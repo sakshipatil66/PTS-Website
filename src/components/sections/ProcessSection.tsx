@@ -10,6 +10,7 @@ import {
   Rocket,
   TrendingUp,
   CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import {
   ArchitecturalCorners,
@@ -42,7 +43,7 @@ const STAGES: Stage[] = [
   },
   {
     step: "02",
-    title: "Strategize",
+    title: "Plan",
     subtitle: "Architecture & Roadmap",
     description:
       "Our engineering and business leads map out milestones, software architecture, integration points, and launch timelines with zero guesswork.",
@@ -71,37 +72,50 @@ const STAGES: Stage[] = [
     title: "Develop",
     subtitle: "Full-Stack Implementation",
     description:
-      "Our developers build modular frontend interfaces, secure backend APIs, cloud databases, and custom CRM/ERP modules with rigorous testing.",
+      "Our engineers build modular frontend interfaces, secure backend APIs, cloud databases, and custom CRM/ERP modules with clean maintainability.",
     deliverables: [
       "Clean TypeScript & API implementation",
-      "Cross-browser & device QA testing",
-      "Security & performance optimization",
+      "Database schema & workflow wiring",
+      "Role-based access & permissions",
     ],
     icon: Code,
   },
   {
     step: "05",
-    title: "Launch",
-    subtitle: "Production Deployment",
+    title: "Test",
+    subtitle: "QA, Security & Verification",
     description:
-      "Seamless rollout with domain setup, SSL, SEO verification, team onboarding, and live monitoring so day one runs without disruption.",
+      "Every release undergoes cross-viewport layout verification, TypeScript & lint gate checks, API validation, and security hardening.",
     deliverables: [
-      "Production cloud deployment",
-      "Team training & documentation",
+      "Cross-browser & mobile QA suite",
+      "Auth & API boundary verification",
+      "Accessibility & performance tuning",
+    ],
+    icon: ShieldCheck,
+  },
+  {
+    step: "06",
+    title: "Deploy",
+    subtitle: "Production Rollout & Training",
+    description:
+      "Seamless rollout with domain SSL, SEO metadata verification, team onboarding, and health endpoints so day one runs smoothly.",
+    deliverables: [
+      "Zero-downtime production deployment",
+      "Team training & admin documentation",
       "SEO & analytics readiness check",
     ],
     icon: Rocket,
   },
   {
-    step: "06",
-    title: "Grow",
+    step: "07",
+    title: "Improve",
     subtitle: "Scale & Continuous Optimization",
     description:
       "Dedicated ongoing maintenance, feature iterations, digital marketing growth, and technical assistance as your organization expands.",
     deliverables: [
       "Ongoing updates & uptime care",
       "Growth & campaign alignment",
-      "Scalable feature enhancements",
+      "Iterative feature enhancements",
     ],
     icon: TrendingUp,
   },
@@ -119,10 +133,10 @@ export default function ProcessSection() {
     >
       <div className="pts-container">
         <SectionIndexRail
-          chapter="03"
-          label="How We Work"
+          chapter="03B"
+          label="Digital Transformation Journey"
           theme="light"
-          rightLabel="Six-Stage Engineering Methodology"
+          rightLabel="Seven-Stage Engineering Methodology"
         />
 
         <RevealBlock className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -130,13 +144,13 @@ export default function ProcessSection() {
             <h2 className="pts-section-title text-[#07111F]">
               Structured Execution From{" "}
               <span className="font-editorial font-normal italic text-[#0077B6]">
-                Discover to Grow.
+                Discover to Improve.
               </span>
             </h2>
           </div>
 
           <p className="pts-lead max-w-md text-[#475569]">
-            A transparent six-stage workflow engineered for predictable business
+            A transparent seven-stage workflow engineered for predictable business
             outcomes and zero delivery surprises.
           </p>
         </RevealBlock>
@@ -157,7 +171,7 @@ export default function ProcessSection() {
               );
             }
           }}
-          className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#D5DEE8] sm:grid-cols-3 lg:grid-cols-6"
+          className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#D5DEE8] sm:grid-cols-4 lg:grid-cols-7"
         >
           {STAGES.map((stage, idx) => {
             const Icon = stage.icon;

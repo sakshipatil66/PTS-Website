@@ -14,12 +14,19 @@ import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import {
   AmbientCyanField,
   ArchitecturalCorners,
+  KineticHeadline,
+  MagneticButton,
   RevealBlock,
   SectionIndexRail,
 } from "@/components/common/MotionPrimitives";
+import BrandParticleStage3D, {
+  ParticleFormation,
+} from "@/components/three/BrandParticleStage3D";
+import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
 
 const CTASection = () => {
   const [showBooking, setShowBooking] = useState(false);
+  const [formation, setFormation] = useState<ParticleFormation>("constellation");
 
   const features = [
     {
@@ -66,8 +73,8 @@ const CTASection = () => {
 
         <div className="pts-container relative z-10">
           <SectionIndexRail
-            chapter="20"
-            label="Commission a Build"
+            chapter="09"
+            label="The Next Chapter"
             theme="dark"
             rightLabel="Boulevard Towers · Camp, Pune"
           />
@@ -87,16 +94,15 @@ const CTASection = () => {
                 className="flex flex-col justify-center"
               >
                 <p className="pts-eyebrow text-[#00D9FF]">
-                  Build The Future
+                  Build The Future With PTS
                 </p>
 
-                <h2 className="pts-section-title mt-4 text-[#F7F9FC]">
-                  Have an Idea?{" "}
-                  <span className="font-editorial font-normal italic text-[#35E6FF]">
-                    Let&apos;s Build Something
-                  </span>{" "}
-                  Exceptional.
-                </h2>
+                <KineticHeadline
+                  text="Have an Idea? Let's Build Something"
+                  accentText="Exceptional."
+                  accentClassName="font-editorial font-normal italic text-[#35E6FF]"
+                  className="pts-section-title mt-4 text-[#F7F9FC]"
+                />
 
                 <div className="mt-5 h-[2px] w-24 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
 
@@ -107,14 +113,13 @@ const CTASection = () => {
                 </p>
 
                 <div className="mt-8 flex flex-wrap gap-3.5 sm:gap-4">
-                  <button
-                    type="button"
+                  <MagneticButton
                     onClick={() => setShowBooking(true)}
                     className="pts-btn-cyan group min-h-[48px] px-6 sm:px-7"
                   >
                     <span>Book a Discovery Call</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                  </button>
+                  </MagneticButton>
 
                   <a
                     href={getWhatsAppUrl(
@@ -130,7 +135,7 @@ const CTASection = () => {
                 </div>
               </motion.div>
 
-              {/* RIGHT ARCHITECTURAL CREST FRAME */}
+              {/* RIGHT ARCHITECTURAL PARTICLE & CREST FRAME */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -138,33 +143,55 @@ const CTASection = () => {
                 transition={{ duration: 0.6, ease: "easeOut" }}
                 className="relative flex min-h-[340px] flex-col items-center justify-center lg:min-h-[420px]"
               >
-                <div className="pts-stage-shell relative grid h-[236px] w-[236px] place-items-center rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] min-[380px]:h-[280px] min-[380px]:w-[280px] sm:h-[320px] sm:w-[320px]">
+                <div className="pts-stage-shell relative flex h-[280px] w-full max-w-[380px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] sm:h-[320px]">
                   <ArchitecturalCorners theme="dark" />
-                  <div className="absolute inset-4 rounded-xl border border-[#00D9FF]/30" />
-                  <div className="absolute inset-8 rounded-lg border border-[#1E3A5F]" />
+                  <div className="absolute inset-0 opacity-85">
+                    <SectionErrorBoundary
+                      name="ClosingParticleStage"
+                      fallback={null}
+                    >
+                      <BrandParticleStage3D
+                        formation={formation}
+                        compact
+                        className="h-full w-full"
+                      />
+                    </SectionErrorBoundary>
+                  </div>
 
-                  <div className="relative z-10 flex flex-col items-center px-6 text-center">
+                  <div className="pointer-events-none relative z-10 flex flex-col items-center rounded-xl bg-[#040A13]/80 px-6 py-4 text-center">
                     <img
                       src="/image/log.png"
                       alt="Pawar Technology Services"
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp w-[150px] object-contain sm:w-[175px]"
+                      className="pts-img-crisp w-[135px] object-contain sm:w-[155px]"
                     />
-
-                    <div className="mt-5 h-px w-14 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-
-                    <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#35E6FF]">
-                      Your Growth
-                    </p>
-                    <p className="mt-1 font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#C5D0DC]">
-                      Our Mission
+                    <div className="mt-3 h-px w-12 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                    <p className="mt-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#35E6FF]">
+                      Your Growth · Our Mission
                     </p>
                   </div>
                 </div>
 
-                <p className="mt-5 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  {(["constellation", "pts", "wave"] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setFormation(f)}
+                      className={`rounded-md border px-2.5 py-1 font-mono text-[11px] uppercase transition-colors ${
+                        formation === f
+                          ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525] font-bold"
+                          : "border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] hover:text-white"
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="mt-3 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
                   Boulevard Towers · Camp, Pune · 18.5196° N, 73.8787° E
                 </p>
               </motion.div>

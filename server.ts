@@ -66,6 +66,8 @@ const leadSchema = z.object({
     "appointment",
     "solution_finder",
     "roi_calculator",
+    "product_configurator",
+    "readiness_assessment",
     "career",
   ]),
   name: z.string().trim().min(2, "Please provide your full name.").max(120),
@@ -1059,6 +1061,8 @@ async function startServer(): Promise<void> {
       appointment: 0,
       solution_finder: 0,
       roi_calculator: 0,
+      product_configurator: 0,
+      readiness_assessment: 0,
       career: 0,
     };
 

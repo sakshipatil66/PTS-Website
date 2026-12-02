@@ -19,6 +19,9 @@ export type LeadType =
   | "booking"
   | "appointment"
   | "solution_finder"
+  | "roi_calculator"
+  | "product_configurator"
+  | "readiness_assessment"
   | "career";
 
 export type LeadStatus =

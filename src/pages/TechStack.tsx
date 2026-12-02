@@ -13,6 +13,8 @@ import {
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import BookingModal from "@/components/BookingModal";
+import ArchitectureVisualizer from "@/components/ArchitectureVisualizer";
+import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import {
   TECH_STACK_ITEMS,
@@ -32,11 +34,13 @@ import {
 
 const CATEGORIES: Array<"All" | TechCategory> = [
   "All",
+  "Programming Languages",
   "Frontend",
   "Backend & APIs",
   "Databases & Storage",
   "Cloud & DevOps",
-  "Security & QA",
+  "AI & Automation",
+  "Cybersecurity & QA",
 ];
 
 const PRINCIPLES = [
@@ -393,6 +397,12 @@ export default function TechStack() {
               );
             })}
           </StaggerGrid>
+
+          <div className="mt-14">
+            <SectionErrorBoundary name="TechStackArchitecture" fallback={null}>
+              <ArchitectureVisualizer />
+            </SectionErrorBoundary>
+          </div>
         </div>
       </section>
 

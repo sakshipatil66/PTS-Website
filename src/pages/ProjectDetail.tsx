@@ -22,11 +22,13 @@ import {
   Code,
   ExternalLink,
   Layers,
+  Maximize2,
   PlayCircle,
   ShieldCheck,
   Target,
   Users,
   Wrench,
+  X,
 } from "lucide-react";
 
 const ProjectDetail = () => {
@@ -34,11 +36,38 @@ const ProjectDetail = () => {
   const project = PTS_PROJECTS.find((p) => p.id === id);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setSelectedMediaIdx(0);
+    setLightboxOpen(false);
   }, [id]);
+
+  const gallery =
+    project && project.galleryImages && project.galleryImages.length > 0
+      ? project.galleryImages
+      : project
+        ? [{ src: project.image, caption: project.title }]
+        : [];
+  const galleryLength = gallery.length;
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowRight" && galleryLength > 1) {
+        setSelectedMediaIdx((prev) => (prev + 1) % galleryLength);
+      } else if (e.key === "ArrowLeft" && galleryLength > 1) {
+        setSelectedMediaIdx(
+          (prev) => (prev - 1 + galleryLength) % galleryLength
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOpen, galleryLength]);
 
   if (!project) {
     return (
@@ -67,10 +96,6 @@ const ProjectDetail = () => {
     .map((item) => item.trim())
     .filter(Boolean);
 
-  const gallery =
-    project.galleryImages && project.galleryImages.length > 0
-      ? project.galleryImages
-      : [{ src: project.image, caption: project.title }];
   const activeMedia = gallery[selectedMediaIdx] || gallery[0];
   const objectives = project.objectives || project.details?.objectives || [];
 
@@ -181,14 +206,25 @@ const ProjectDetail = () => {
                   className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)]"
                 >
                   <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
-                  <ImageReveal
-                    src={activeMedia.src}
-                    alt={activeMedia.caption}
-                    aspectClassName="aspect-[16/9]"
-                    imgClassName="object-top"
-                    kenBurns
-                    overlayClassName="bg-gradient-to-t from-[#071525]/25 via-transparent to-transparent"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label={`Inspect screenshot fullscreen: ${activeMedia.caption}`}
+                    className="group/media relative block w-full cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                  >
+                    <ImageReveal
+                      src={activeMedia.src}
+                      alt={activeMedia.caption}
+                      aspectClassName="aspect-[16/9]"
+                      imgClassName="object-top"
+                      kenBurns
+                      overlayClassName="bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
+                    />
+                    <span className="pointer-events-none absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#00D9FF]/40 bg-[#040A13]/90 px-3 py-1.5 font-mono text-xs font-semibold text-[#35E6FF] opacity-90 transition group-hover/media:opacity-100">
+                      <Maximize2 className="h-3.5 w-3.5" />
+                      <span>Fullscreen</span>
+                    </span>
+                  </button>
 
                   {gallery.length > 1 && (
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF3] bg-[#FAFBFD] px-6 py-3">
@@ -554,6 +590,75 @@ const ProjectDetail = () => {
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
+
+      {/* Fullscreen Keyboard-Accessible Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Screenshot lightbox: ${activeMedia.caption}`}
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A13]/95 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] text-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#14283D] px-5 py-3">
+              <div>
+                <p className="font-mono text-xs font-semibold text-[#35E6FF]">
+                  {project.title} · Screenshot {selectedMediaIdx + 1} of{" "}
+                  {gallery.length}
+                </p>
+                <p className="text-xs text-[#C7D2DE]">{activeMedia.caption}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close lightbox"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-white hover:border-[#00D9FF]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 items-center justify-center overflow-auto bg-[#040A13] p-4">
+              <img
+                src={activeMedia.src}
+                alt={activeMedia.caption}
+                className="max-h-[72vh] w-auto rounded-lg object-contain"
+              />
+            </div>
+
+            {gallery.length > 1 && (
+              <div className="flex items-center justify-between border-t border-[#14283D] px-5 py-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedMediaIdx(
+                      (prev) => (prev - 1 + gallery.length) % gallery.length
+                    )
+                  }
+                  className="pts-btn-secondary-dark !min-h-[38px] text-xs"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Previous</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedMediaIdx((prev) => (prev + 1) % gallery.length)
+                  }
+                  className="pts-btn-cyan !min-h-[38px] text-xs"
+                >
+                  <span>Next</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </Layout>
   );
 };

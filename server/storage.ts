@@ -50,6 +50,8 @@ export interface StoredLead {
     | "appointment"
     | "solution_finder"
     | "roi_calculator"
+    | "product_configurator"
+    | "readiness_assessment"
     | "career";
   name: string;
   email: string;

@@ -21,6 +21,7 @@ import {
 } from "@/components/common/MotionPrimitives";
 import TechArchitecture3D, { TechArchMode } from "@/components/three/TechArchitecture3D";
 import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
+import ArchitectureVisualizer from "@/components/ArchitectureVisualizer";
 
 type CategoryId = "frontend" | "backend" | "spatial" | "systems";
 
@@ -189,10 +190,10 @@ export default function TechStackSection() {
     >
       <div className="pts-container">
         <SectionIndexRail
-          chapter="07"
-          label="Engineering Architecture"
+          chapter="04B"
+          label="Engineering Architecture & Stack"
           theme="light"
-          rightLabel="Modern Full-Stack Foundation"
+          rightLabel="6-Layer Modern Architecture"
         />
 
         <RevealBlock className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -410,6 +411,16 @@ export default function TechStackSection() {
             </div>
           </motion.div>
         </AnimatePresence>
+
+        {/* Interactive 6-Layer Product Assembly & Architecture Visualizer */}
+        <RevealBlock delay={0.12} className="mt-12">
+          <SectionErrorBoundary
+            name="ArchitectureVisualizer"
+            fallback={null}
+          >
+            <ArchitectureVisualizer />
+          </SectionErrorBoundary>
+        </RevealBlock>
       </div>
     </section>
   );

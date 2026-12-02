@@ -1,0 +1,12 @@
+[
+  {
+    "id": "2b0fa1ad-d6d4-4f53-9301-676daeb906a1",
+    "timestamp": "2026-12-02T18:14:28.249Z",
+    "actorRole": "public",
+    "actorLabel": "qa.roi@example.com",
+    "action": "submitted_roi_calculator",
+    "targetType": "lead",
+    "targetId": "0305b158-b5d4-4898-af55-1d078da3133c",
+    "detail": "QA ROI Tester (roi_calculator)"
+  }
+]

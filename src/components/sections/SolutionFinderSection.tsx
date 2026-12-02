@@ -57,6 +57,13 @@ const SERVICE_SELECTIONS = [
   "Cloud & Cybersecurity",
 ];
 
+const MATURITY_LEVELS = [
+  { label: "Manual / Spreadsheet Led", baseScore: 28 },
+  { label: "Basic Website + Email", baseScore: 46 },
+  { label: "Partial Tools (Siloed Apps)", baseScore: 62 },
+  { label: "Structured Cloud Operations", baseScore: 78 },
+];
+
 const TIMELINE_OPTIONS = [
   "Flexible / Advisory First",
   "Immediate (2–4 Weeks)",
@@ -82,6 +89,7 @@ interface RecommendedItem {
 export default function SolutionFinderSection() {
   const [businessType, setBusinessType] = useState(BUSINESS_TYPES[0]);
   const [stage, setStage] = useState(BUSINESS_STAGES[0]);
+  const [maturityIndex, setMaturityIndex] = useState(1);
   const [challenge, setChallenge] = useState(MAIN_CHALLENGES[0]);
   const [selectedServices, setSelectedServices] = useState<string[]>([
     "Website Development",
@@ -108,6 +116,26 @@ export default function SolutionFinderSection() {
         : [...prev, service]
     );
   };
+
+  const readinessSummary = useMemo(() => {
+    const maturity = MATURITY_LEVELS[maturityIndex] || MATURITY_LEVELS[0];
+    const stageBonus =
+      stage === BUSINESS_STAGES[3]
+        ? 10
+        : stage === BUSINESS_STAGES[2]
+        ? 6
+        : stage === BUSINESS_STAGES[1]
+        ? 3
+        : 0;
+    const score = Math.min(92, maturity.baseScore + stageBonus);
+    const tier =
+      score >= 75
+        ? "Optimization & Scale Ready"
+        : score >= 52
+        ? "Systems Integration Phase"
+        : "Foundation & Core Digitization";
+    return { score, tier, currentLevel: maturity.label };
+  }, [maturityIndex, stage]);
 
   const recommendations = useMemo<RecommendedItem[]>(() => {
     const map = new Map<string, RecommendedItem>();
@@ -246,6 +274,7 @@ export default function SolutionFinderSection() {
   const handleReset = () => {
     setBusinessType(BUSINESS_TYPES[0]);
     setStage(BUSINESS_STAGES[0]);
+    setMaturityIndex(1);
     setChallenge(MAIN_CHALLENGES[0]);
     setSelectedServices(["Website Development"]);
     setTimeline(TIMELINE_OPTIONS[0]);
@@ -257,7 +286,7 @@ export default function SolutionFinderSection() {
   const primaryService =
     selectedServices[0] || recommendations[0]?.title || "Website Development";
 
-  const summaryText = `Business Type: ${businessType}\nStage: ${stage}\nChallenge: ${challenge}\nExpected Timeline: ${timeline}\nServices: ${selectedServices.join(
+  const summaryText = `Business Type: ${businessType}\nStage: ${stage}\nCurrent Digital Maturity: ${readinessSummary.currentLevel} (Indicative Readiness Index: ${readinessSummary.score}/100 - ${readinessSummary.tier})\nChallenge: ${challenge}\nExpected Timeline: ${timeline}\nServices: ${selectedServices.join(
     ", "
   )}\nIndicative Budget: ${budget}\nRecommended Tracks: ${recommendations
     .map((r) => r.title)
@@ -270,7 +299,7 @@ export default function SolutionFinderSection() {
     const trimmedName = contactName.trim();
     const trimmedEmail = contactEmail.trim();
     if (!trimmedName) {
-      setErrorMsg("Please enter your name to send this solution brief.");
+      setErrorMsg("Please enter your name to send this readiness report.");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -283,17 +312,20 @@ export default function SolutionFinderSection() {
 
     try {
       const result = await submitLead({
-        type: "solution_finder",
+        type: "readiness_assessment",
         name: trimmedName,
         email: trimmedEmail,
         phone: contactPhone.trim(),
         service: selectedServices.join(", "),
         budgetRange: budget,
         message: summaryText,
-        source: "smart_solution_finder",
+        source: "digital_readiness_experience",
         meta: {
           businessType,
           stage,
+          maturityLevel: readinessSummary.currentLevel,
+          indicativeScore: readinessSummary.score,
+          readinessTier: readinessSummary.tier,
           challenge,
           timeline,
           recommendedTitles: recommendations.map((r) => r.title).join(" | "),
@@ -313,7 +345,7 @@ export default function SolutionFinderSection() {
   };
 
   const directMailto = `mailto:Pawartechnologyservices@gmail.com?subject=${encodeURIComponent(
-    `[PTS Solution Finder] ${businessType} Enquiry`
+    `[PTS Digital Readiness Assessment] ${businessType}`
   )}&body=${encodeURIComponent(
     `Name: ${contactName}\nEmail: ${contactEmail}\nPhone: ${contactPhone}\n\n${summaryText}`
   )}`;
@@ -328,17 +360,17 @@ export default function SolutionFinderSection() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="18"
-          label="Interactive Architecture Advisor"
+          chapter="05B"
+          label="Digital Readiness Experience"
           theme="dark"
-          rightLabel="Smart Business Solution Finder"
+          rightLabel="Interactive Assessment & Solution Finder"
         />
 
         <SectionHeader
-          eyebrow="Solution Configurator"
-          title="Configure Your"
+          eyebrow="Digital Readiness & Solution Finder"
+          title="Assess Readiness & Map Your"
           editorialAccent="PTS Roadmap."
-          description="Select your organization profile, operational stage, and core challenge to identify matching PTS consulting services and proprietary software in seconds."
+          description="Evaluate your current operational maturity and identify tailored PTS consulting services and software systems in seconds."
           theme="dark"
           rightSlot={
             <button
@@ -347,16 +379,20 @@ export default function SolutionFinderSection() {
               className="pts-btn-secondary-dark text-xs"
             >
               <RotateCcw className="h-3.5 w-3.5 text-[#00D9FF]" />
-              <span>Reset Selections</span>
+              <span>Reset Assessment</span>
             </button>
           }
         />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Left: Interactive Selector Controls */}
-          <RevealBlock direction="left" className="pts-glass-dark relative space-y-6 overflow-hidden p-6 sm:p-8 lg:col-span-7">
+          {/* Left: Interactive Assessment & Solution Controls */}
+          <RevealBlock
+            direction="left"
+            className="pts-glass-dark relative space-y-6 overflow-hidden p-6 sm:p-8 lg:col-span-7"
+          >
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" />
             <ArchitecturalCorners theme="dark" />
+
             {/* 1. Business Type */}
             <div>
               <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
@@ -371,7 +407,7 @@ export default function SolutionFinderSection() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setBusinessType(item)}
-                      className={`min-h-[46px] rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-colors sm:text-sm ${
+                      className={`min-h-[44px] rounded-xl border px-4 py-2.5 text-left text-xs font-semibold transition-colors sm:text-sm ${
                         active
                           ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF] shadow-[0_8px_24px_rgba(4,10,19,0.5)]"
                           : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -384,37 +420,65 @@ export default function SolutionFinderSection() {
               </div>
             </div>
 
-            {/* 2. Current Stage */}
-            <div className="border-t border-[#14283D] pt-6">
-              <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                02 · Current Stage
-              </p>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {BUSINESS_STAGES.map((item) => {
-                  const active = stage === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setStage(item)}
-                      className={`min-h-[46px] rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-colors sm:text-sm ${
-                        active
-                          ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
-                          : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
+            {/* 2. Current Stage & Maturity */}
+            <div className="grid grid-cols-1 gap-5 border-t border-[#14283D] pt-6 sm:grid-cols-2">
+              <div>
+                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                  02 · Growth Stage
+                </p>
+                <div className="space-y-2">
+                  {BUSINESS_STAGES.map((item) => {
+                    const active = stage === item;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setStage(item)}
+                        className={`flex min-h-[42px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-colors ${
+                          active
+                            ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
+                            : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
+                        }`}
+                      >
+                        <span>{item}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                  03 · Current Digital Maturity
+                </p>
+                <div className="space-y-2">
+                  {MATURITY_LEVELS.map((m, idx) => {
+                    const active = maturityIndex === idx;
+                    return (
+                      <button
+                        key={m.label}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setMaturityIndex(idx)}
+                        className={`flex min-h-[42px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-colors ${
+                          active
+                            ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
+                            : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
+                        }`}
+                      >
+                        <span>{m.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            {/* 3. Main Challenge */}
+            {/* 4. Main Challenge */}
             <div className="border-t border-[#14283D] pt-6">
               <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                03 · Primary Challenge
+                04 · Primary Operational Bottleneck
               </p>
               <div className="space-y-2">
                 {MAIN_CHALLENGES.map((item) => {
@@ -425,7 +489,7 @@ export default function SolutionFinderSection() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setChallenge(item)}
-                      className={`flex min-h-[46px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-xs font-medium transition-colors sm:text-sm ${
+                      className={`flex min-h-[44px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
                         active
                           ? "border-[#00D9FF]/80 bg-[#0B1930] text-white"
                           : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -441,10 +505,10 @@ export default function SolutionFinderSection() {
               </div>
             </div>
 
-            {/* 4. Required Services (Multi-Select) */}
+            {/* 5. Required Services (Multi-Select) */}
             <div className="border-t border-[#14283D] pt-6">
               <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                04 · Required Capabilities (Multi-Select)
+                05 · Priority Capabilities (Multi-Select)
               </p>
               <div className="flex flex-wrap gap-2">
                 {SERVICE_SELECTIONS.map((srv) => {
@@ -455,7 +519,7 @@ export default function SolutionFinderSection() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleService(srv)}
-                      className={`min-h-[44px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      className={`min-h-[40px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
                         active
                           ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
                           : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF]/60"
@@ -468,14 +532,14 @@ export default function SolutionFinderSection() {
               </div>
             </div>
 
-            {/* 5 & 6. Expected Timeline + Indicative Budget Range */}
+            {/* 6. Expected Timeline + Indicative Budget Range */}
             <div className="grid grid-cols-1 gap-4 border-t border-[#14283D] pt-6 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="finder-timeline"
                   className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
                 >
-                  05 · Expected Timeline
+                  06 · Expected Timeline
                 </label>
                 <select
                   id="finder-timeline"
@@ -496,7 +560,7 @@ export default function SolutionFinderSection() {
                   htmlFor="finder-budget"
                   className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
                 >
-                  06 · Investment Range (Optional)
+                  07 · Investment Range (Optional)
                 </label>
                 <select
                   id="finder-budget"
@@ -514,223 +578,213 @@ export default function SolutionFinderSection() {
             </div>
           </RevealBlock>
 
-          {/* Right: Live Recommended Solutions + Direct Backend Submission */}
+          {/* Right: Indicative Readiness Index + Recommendations + Lead Submission */}
           <RevealBlock direction="right" delay={0.08} className="lg:col-span-5">
-          <SpotlightFrame
-            theme="dark"
-            className="pts-glass-dark relative flex flex-col justify-between space-y-6 overflow-hidden p-6 sm:p-8"
-          >
-            <ArchitecturalCorners theme="dark" />
-            <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
+            <SpotlightFrame
+              theme="dark"
+              className="pts-glass-dark relative flex flex-col justify-between space-y-6 overflow-hidden p-6 sm:p-8"
+            >
+              <ArchitecturalCorners theme="dark" />
+              <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
-            <div>
-              <div className="flex items-center gap-3 border-b border-[#14283D] pb-4">
-                <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#00D9FF]/40 bg-[#040A13] text-[#00D9FF]">
-                  <Compass className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                    Rule-Based PTS Recommendation
-                  </p>
-                  <h3 className="font-display text-xl font-bold text-white">
-                    Tailored Services &amp; Software
-                  </h3>
-                </div>
-              </div>
-
-              {/* Selected Requirements Summary */}
-              <div className="mt-4 rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3.5 text-xs">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
-                  Configured Requirements Summary
-                </p>
-                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[#C5D0DC]">
-                  <div>
-                    <dt className="text-[11px] text-[#94A3B8]">Profile</dt>
-                    <dd className="truncate font-semibold text-white">{businessType}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] text-[#94A3B8]">Stage</dt>
-                    <dd className="truncate font-semibold text-white">{stage}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] text-[#94A3B8]">Timeline</dt>
-                    <dd className="truncate font-semibold text-white">{timeline}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] text-[#94A3B8]">Budget</dt>
-                    <dd className="truncate font-semibold text-white">{budget}</dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="mt-4 space-y-3">
-                {recommendations.map((rec) => (
-                  <Link
-                    key={rec.href}
-                    to={rec.href}
-                    className="group flex items-start justify-between gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 p-4 transition-colors hover:border-[#00D9FF]"
-                  >
-                    <div>
-                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
-                        {rec.category}
-                      </span>
-                      <h4 className="mt-0.5 font-display text-sm font-bold text-white group-hover:text-[#35E6FF]">
-                        {rec.title}
-                      </h4>
-                      <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
-                        {rec.reason}
-                      </p>
+              <div>
+                <div className="flex items-center justify-between gap-3 border-b border-[#14283D] pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#00D9FF]/40 bg-[#040A13] text-[#00D9FF]">
+                      <Compass className="h-5 w-5" />
                     </div>
-                    <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Link>
-                ))}
-              </div>
+                    <div>
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                        Indicative Readiness Profile
+                      </p>
+                      <h3 className="font-display text-lg font-bold text-white">
+                        {readinessSummary.tier}
+                      </h3>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-display text-2xl font-extrabold text-[#35E6FF] tabular-nums">
+                      {readinessSummary.score}
+                    </span>
+                    <span className="font-mono text-xs text-[#94A3B8]">
+                      /100
+                    </span>
+                  </div>
+                </div>
 
-              <p className="mt-4 rounded-lg border border-[#14283D] bg-[#040A13]/75 px-3.5 py-2.5 text-xs leading-relaxed text-[#C5D0DC]">
-                Advisory Note: Recommendations above use deterministic capability
-                matching against verified PTS services and products for initial
-                planning only—not a binding quotation.
-              </p>
-            </div>
+                {/* Progress bar */}
+                <div className="mt-4">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#040A13]">
+                    <div
+                      style={{ width: `${readinessSummary.score}%` }}
+                      className="h-full bg-gradient-to-r from-[#3478F6] via-[#00D9FF] to-[#35E6FF] transition-all duration-500"
+                    />
+                  </div>
+                  <p className="mt-2 font-mono text-[11px] text-[#94A3B8]">
+                    Indicative planning score based on self-selected stage &amp;
+                    digital maturity — not a certified technical audit.
+                  </p>
+                </div>
 
-            {/* Submit Configuration Form */}
-            <div className="border-t border-[#14283D] pt-6">
-              {submitState !== "idle" ? (
-                <div className="space-y-4">
-                  <div
-                    className={`rounded-xl border p-4 ${
-                      submitState === "saved"
-                        ? "border-[#00D9FF]/45 bg-[#040A13] text-white"
-                        : "border-[#C5D0DC]/35 bg-[#040A13] text-white"
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      {submitState === "saved" ? (
-                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#00D9FF]" />
-                      ) : (
-                        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C5D0DC]" />
-                      )}
+                {/* Recommended Solutions */}
+                <div className="mt-5 space-y-3">
+                  {recommendations.map((rec) => (
+                    <Link
+                      key={rec.href}
+                      to={rec.href}
+                      className="group flex items-start justify-between gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 p-3.5 transition-colors hover:border-[#00D9FF]"
+                    >
                       <div>
-                        <p className="text-sm font-bold">
-                          {submitState === "saved"
-                            ? "Solution Brief Recorded"
-                            : "Send Directly to Our Team"}
-                        </p>
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                          {rec.category}
+                        </span>
+                        <h4 className="mt-0.5 font-display text-sm font-bold text-white group-hover:text-[#35E6FF]">
+                          {rec.title}
+                        </h4>
                         <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
-                          {submitState === "saved"
-                            ? `Thank you, ${contactName}. Our Pune advisory team received your configuration and will reach out to ${contactEmail}.`
-                            : "Live database storage is not active in this environment. Send your configured roadmap instantly via Email or WhatsApp below."}
+                          {rec.reason}
                         </p>
                       </div>
-                    </div>
-                  </div>
-
-                  {submitState === "fallback" && (
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <a
-                        href={directMailto}
-                        className="pts-btn-primary text-xs"
-                      >
-                        <Mail className="h-4 w-4" />
-                        <span>Send via Email</span>
-                      </a>
-                      <a
-                        href={getWhatsAppUrl(
-                          `Hello PTS Team, here is my Solution Finder brief:\n${summaryText}\nName: ${contactName} (${contactEmail})`
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="pts-btn-secondary-dark text-xs"
-                      >
-                        <MessageCircle className="h-4 w-4 text-[#00D9FF]" />
-                        <span>WhatsApp Brief</span>
-                      </a>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setSubmitState("idle")}
-                    className="w-full rounded-lg border border-[#1E3A5F] bg-[#040A13] py-2.5 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
-                  >
-                    Modify or Submit Again
-                  </button>
+                      <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </Link>
+                  ))}
                 </div>
-              ) : (
-                <form onSubmit={handleSubmitPlan} className="space-y-3.5">
-                  <p className="font-display text-sm font-bold text-[#35E6FF]">
-                    Receive a Custom Consultation on This Plan
-                  </p>
+              </div>
 
-                  {errorMsg && (
-                    <p className="rounded-lg border border-red-500/40 bg-red-950/35 px-3 py-2 text-xs text-red-200">
-                      {errorMsg}
-                    </p>
-                  )}
+              {/* Submit Readiness Report Form */}
+              <div className="border-t border-[#14283D] pt-6">
+                {submitState !== "idle" ? (
+                  <div className="space-y-4">
+                    <div className="rounded-xl border border-[#00D9FF]/45 bg-[#040A13] p-4 text-white">
+                      <div className="flex items-start gap-2.5">
+                        {submitState === "saved" ? (
+                          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#00D9FF]" />
+                        ) : (
+                          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C5D0DC]" />
+                        )}
+                        <div>
+                          <p className="text-sm font-bold">
+                            {submitState === "saved"
+                              ? "Readiness Brief Recorded"
+                              : "Send Directly to Our Team"}
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
+                            {submitState === "saved"
+                              ? `Thank you, ${contactName}. Our Pune advisory team received your Digital Readiness profile and will reach out to ${contactEmail}.`
+                              : "Send your readiness summary instantly via Email or WhatsApp below."}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <input
-                      type="text"
-                      aria-label="Your Name"
-                      placeholder="Full Name *"
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      required
-                      className="pts-input-dark"
-                    />
-                    <input
-                      type="email"
-                      aria-label="Work Email"
-                      placeholder="Work Email *"
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      required
-                      className="pts-input-dark"
-                    />
-                  </div>
+                    {submitState === "fallback" && (
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        <a
+                          href={directMailto}
+                          className="pts-btn-primary text-xs"
+                        >
+                          <Mail className="h-4 w-4" />
+                          <span>Send via Email</span>
+                        </a>
+                        <a
+                          href={getWhatsAppUrl(
+                            `Hello PTS Team, here is my Digital Readiness summary:\n${summaryText}\nName: ${contactName} (${contactEmail})`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="pts-btn-secondary-dark text-xs"
+                        >
+                          <MessageCircle className="h-4 w-4 text-[#00D9FF]" />
+                          <span>WhatsApp Brief</span>
+                        </a>
+                      </div>
+                    )}
 
-                  <input
-                    type="tel"
-                    aria-label="Phone or WhatsApp Number"
-                    placeholder="Phone / WhatsApp (Optional)"
-                    value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
-                    className="pts-input-dark"
-                  />
-
-                  <div className="flex flex-wrap gap-2.5 pt-1">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="pts-btn-cyan flex-1 text-xs disabled:opacity-50"
-                    >
-                      <Send className="h-3.5 w-3.5" />
-                      <span>
-                        {submitting ? "Sending..." : "Submit Brief"}
-                      </span>
-                    </button>
                     <button
                       type="button"
-                      onClick={() => setBookingOpen(true)}
-                      className="pts-btn-secondary-dark text-xs"
+                      onClick={() => setSubmitState("idle")}
+                      className="w-full rounded-lg border border-[#1E3A5F] bg-[#040A13] py-2.5 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
                     >
-                      <CalendarCheck className="h-3.5 w-3.5 text-[#00D9FF]" />
-                      <span>Schedule With Plan</span>
+                      Modify or Submit Again
                     </button>
-                    <Link
-                      to={`/contact?service=${encodeURIComponent(
-                        primaryService
-                      )}&budget=${encodeURIComponent(budget)}&timeline=${encodeURIComponent(timeline)}`}
-                      className="pts-btn-secondary-dark text-xs"
-                    >
-                      <span>Enquire</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#00D9FF]" />
-                    </Link>
                   </div>
-                </form>
-              )}
-            </div>
-          </SpotlightFrame>
+                ) : (
+                  <form onSubmit={handleSubmitPlan} className="space-y-3.5">
+                    <p className="font-display text-sm font-bold text-[#35E6FF]">
+                      Request Advisory Review for This Profile
+                    </p>
+
+                    {errorMsg && (
+                      <p className="rounded-lg border border-red-500/40 bg-red-950/35 px-3 py-2 text-xs text-red-200">
+                        {errorMsg}
+                      </p>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        aria-label="Your Name"
+                        placeholder="Full Name *"
+                        value={contactName}
+                        onChange={(e) => setContactName(e.target.value)}
+                        required
+                        className="pts-input-dark"
+                      />
+                      <input
+                        type="email"
+                        aria-label="Work Email"
+                        placeholder="Work Email *"
+                        value={contactEmail}
+                        onChange={(e) => setContactEmail(e.target.value)}
+                        required
+                        className="pts-input-dark"
+                      />
+                    </div>
+
+                    <input
+                      type="tel"
+                      aria-label="Phone or WhatsApp Number"
+                      placeholder="Phone / WhatsApp (Optional)"
+                      value={contactPhone}
+                      onChange={(e) => setContactPhone(e.target.value)}
+                      className="pts-input-dark"
+                    />
+
+                    <div className="flex flex-wrap gap-2.5 pt-1">
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="pts-btn-cyan flex-1 text-xs disabled:opacity-50"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        <span>
+                          {submitting ? "Sending..." : "Save Readiness Report"}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBookingOpen(true)}
+                        className="pts-btn-secondary-dark text-xs"
+                      >
+                        <CalendarCheck className="h-3.5 w-3.5 text-[#00D9FF]" />
+                        <span>Schedule Call</span>
+                      </button>
+                      <Link
+                        to={`/contact?service=${encodeURIComponent(
+                          primaryService
+                        )}&budget=${encodeURIComponent(
+                          budget
+                        )}&timeline=${encodeURIComponent(timeline)}`}
+                        className="pts-btn-secondary-dark text-xs"
+                      >
+                        <span>Enquire</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-[#00D9FF]" />
+                      </Link>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </SpotlightFrame>
           </RevealBlock>
         </div>
       </div>
@@ -745,3 +799,4 @@ export default function SolutionFinderSection() {
     </section>
   );
 }
+

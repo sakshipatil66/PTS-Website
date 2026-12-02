@@ -21,6 +21,10 @@ import {
   SectionIndexRail,
   SpotlightFrame,
 } from "@/components/common/MotionPrimitives";
+import BrandParticleStage3D, {
+  ParticleFormation,
+} from "@/components/three/BrandParticleStage3D";
+import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
 
 const capabilities = [
   {
@@ -50,7 +54,11 @@ const capabilities = [
 
 const AboutSection = () => {
   const navigate = useNavigate();
-  const [storyMediaMode, setStoryMediaMode] = useState<"team" | "video">("team");
+  const [storyMediaMode, setStoryMediaMode] = useState<
+    "team" | "particles" | "video"
+  >("team");
+  const [particleFormation, setParticleFormation] =
+    useState<ParticleFormation>("pts");
 
   const scrollToGallery = () => {
     const el = document.getElementById("pts-ecosystem-gallery");
@@ -68,8 +76,8 @@ const AboutSection = () => {
     >
       <div className="pts-container">
         <SectionIndexRail
-          chapter="02"
-          label="About Pawar Technology Services"
+          chapter="03"
+          label="The Vision · About PTS"
           theme="dark"
           rightLabel="Boulevard Towers · Camp, Pune"
         />
@@ -173,33 +181,47 @@ const AboutSection = () => {
                 <span className="font-mono text-xs font-semibold tracking-[0.06em] text-[#00D9FF]">
                   {storyMediaMode === "team"
                     ? "Authentic PTS Studio Engineers"
+                    : storyMediaMode === "particles"
+                    ? "3D PTS Particle Identity"
                     : "Illustrative Studio Environment Film"}
                 </span>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setStoryMediaMode("team")}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
                       storyMediaMode === "team"
                         ? "bg-[#00D9FF] text-[#071525]"
                         : "text-[#C5D0DC] hover:text-white"
                     }`}
                   >
                     <Images className="h-3.5 w-3.5" />
-                    <span>PTS Team Desk</span>
+                    <span>Team Desk</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStoryMediaMode("particles")}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
+                      storyMediaMode === "particles"
+                        ? "bg-[#00D9FF] text-[#071525]"
+                        : "text-[#C5D0DC] hover:text-white"
+                    }`}
+                  >
+                    <Target className="h-3.5 w-3.5" />
+                    <span>3D Crest</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setStoryMediaMode("video")}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
                       storyMediaMode === "video"
                         ? "bg-[#00D9FF] text-[#071525]"
                         : "text-[#C5D0DC] hover:text-white"
                     }`}
                   >
                     <Film className="h-3.5 w-3.5" />
-                    <span>Environment Film</span>
+                    <span>Studio Film</span>
                   </button>
                 </div>
               </div>
@@ -250,6 +272,52 @@ const AboutSection = () => {
                           </p>
                         </div>
                       </ImageReveal>
+                    </div>
+                  </motion.div>
+                ) : storyMediaMode === "particles" ? (
+                  <motion.div
+                    key="particles"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.22 }}
+                    className="relative flex flex-col justify-between bg-[#040A13] p-4"
+                  >
+                    <SectionErrorBoundary
+                      name="BrandParticleStage3D"
+                      fallback={
+                        <div className="flex min-h-[280px] items-center justify-center font-display text-4xl font-bold text-[#35E6FF]">
+                          PTS
+                        </div>
+                      }
+                    >
+                      <BrandParticleStage3D
+                        formation={particleFormation}
+                        className="h-[300px]"
+                      />
+                    </SectionErrorBoundary>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#14283D] pt-3">
+                      <span className="font-mono text-xs text-[#94A3B8]">
+                        Morph Particle Field:
+                      </span>
+                      <div className="flex gap-1.5">
+                        {(["pts", "constellation", "wave"] as const).map(
+                          (form) => (
+                            <button
+                              key={form}
+                              type="button"
+                              onClick={() => setParticleFormation(form)}
+                              className={`rounded-md border px-2.5 py-1 font-mono text-xs uppercase transition-colors ${
+                                particleFormation === form
+                                  ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525] font-bold"
+                                  : "border-[#1E3A5F] text-[#C5D0DC] hover:text-white"
+                              }`}
+                            >
+                              {form}
+                            </button>
+                          )
+                        )}
+                      </div>
                     </div>
                   </motion.div>
                 ) : (

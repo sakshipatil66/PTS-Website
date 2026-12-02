@@ -1,0 +1,23 @@
+[
+  {
+    "id": "0305b158-b5d4-4898-af55-1d078da3133c",
+    "type": "roi_calculator",
+    "name": "QA ROI Tester",
+    "email": "qa.roi@example.com",
+    "phone": "",
+    "company": "",
+    "service": "",
+    "budgetRange": "",
+    "preferredDate": "",
+    "message": "ROI estimate",
+    "source": "roi_calculator",
+    "receivedAt": "2026-12-02T18:14:28.248Z",
+    "updatedAt": "2026-12-02T18:14:28.248Z",
+    "status": "new",
+    "priority": "medium",
+    "assignee": "",
+    "followUpDate": "",
+    "internalNotes": "",
+    "commLog": []
+  }
+]

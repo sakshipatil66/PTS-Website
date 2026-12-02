@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Compass, Cpu, Layers, TrendingUp } from "lucide-react";
 import {
+  KineticHeadline,
   RevealBlock,
   SectionIndexRail,
+  SplitComparisonSlider,
   SpotlightFrame,
   StaggerGrid,
   StaggerItem,
@@ -53,8 +55,8 @@ export default function BrandIntroSection() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="01"
-          label="The Brand Thesis"
+          chapter="02"
+          label="The Challenge & Thesis"
           theme="light"
           rightLabel="Integrated Practice Architecture"
         />
@@ -63,12 +65,12 @@ export default function BrandIntroSection() {
           {/* Left Sticky Editorial Manifesto */}
           <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
             <RevealBlock direction="left">
-              <h2 className="pts-editorial-display text-[#07111F]">
-                Great Ideas Deserve{" "}
-                <span className="mt-1 block font-editorial font-normal italic text-[#0077B6]">
-                  Powerful Execution.
-                </span>
-              </h2>
+              <KineticHeadline
+                text="Great Ideas Deserve"
+                accentText="Powerful Execution."
+                accentClassName="font-editorial font-normal italic text-[#0077B6]"
+                className="pts-editorial-display text-[#07111F]"
+              />
 
               <div className="mt-6 h-[2px] w-20 bg-gradient-to-r from-[#00D9FF] to-[#3478F6]" />
 
@@ -144,7 +146,13 @@ export default function BrandIntroSection() {
             })}
           </StaggerGrid>
         </div>
+
+        {/* Interactive Split-Screen Operational Comparison */}
+        <RevealBlock delay={0.12} className="mt-14 lg:mt-20">
+          <SplitComparisonSlider />
+        </RevealBlock>
       </div>
     </section>
   );
 }
+

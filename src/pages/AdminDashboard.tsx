@@ -131,6 +131,8 @@ const TYPE_OPTIONS = [
   { value: "appointment", label: "Appointment" },
   { value: "solution_finder", label: "Solution Finder" },
   { value: "roi_calculator", label: "ROI Calculator" },
+  { value: "product_configurator", label: "Product Builder" },
+  { value: "readiness_assessment", label: "Digital Readiness" },
   { value: "career", label: "Career" },
 ];
 

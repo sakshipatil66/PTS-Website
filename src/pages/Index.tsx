@@ -3,6 +3,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
+import {
+  AmbientCursorGlow,
+  ChapterItem,
+  ChapterNavRail,
+  MorphChapterDivider,
+} from "@/components/common/MotionPrimitives";
 import HeroSection from "@/components/sections/HeroSection";
 import BrandIntroSection from "@/components/sections/BrandIntroSection";
 import AboutSection from "@/components/sections/AboutSection";
@@ -28,6 +34,18 @@ import ContactSection from "@/components/sections/ContactSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const HOMEPAGE_CHAPTERS: ChapterItem[] = [
+  { code: "01", label: "Digital Future", targetId: "chapter-01" },
+  { code: "02", label: "The Challenge", targetId: "chapter-02" },
+  { code: "03", label: "The Vision", targetId: "chapter-03" },
+  { code: "04", label: "Capabilities", targetId: "chapter-04" },
+  { code: "05", label: "The Solutions", targetId: "chapter-05" },
+  { code: "06", label: "Industries", targetId: "chapter-06" },
+  { code: "07", label: "The Work", targetId: "chapter-07" },
+  { code: "08", label: "Partnership", targetId: "chapter-08" },
+  { code: "09", label: "Next Chapter", targetId: "chapter-09" },
+];
+
 const Index = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -52,73 +70,114 @@ const Index = () => {
         description="Pune-based technology & business consulting firm delivering custom CRM, ERP, GST Billing (BIS), LMS, websites, branding, digital marketing, and company incorporation."
         path="/"
       />
-      {/* Hero — Cinematic Brand Film (#040A13 Dark) + Trusted Client Brands */}
-      <HeroSection />
 
-      {/* 01 · Brand Thesis — Great Ideas Deserve Powerful Execution (Light · Ivory) */}
-      <BrandIntroSection />
+      <AmbientCursorGlow />
+      <ChapterNavRail chapters={HOMEPAGE_CHAPTERS} />
 
-      {/* 02 · About PTS — Editorial Story & Culture Film (Dark · Charcoal Atelier) */}
-      <AboutSection />
+      {/* CHAPTER 01 · THE DIGITAL FUTURE */}
+      <div id="chapter-01">
+        <HeroSection />
+      </div>
 
-      {/* 03 · How We Work — Discover -> Strategize -> Design -> Develop -> Launch -> Grow (Light · Ivory) */}
-      <ProcessSection />
+      <MorphChapterDivider
+        from="dark"
+        to="light"
+        chapterCode="CH 02"
+        chapterTitle="The Challenge"
+      />
 
-      {/* 04 · Services & Capabilities (Dark · Obsidian Cinema) */}
-      <ServicesSection />
+      {/* CHAPTER 02 · THE CHALLENGE (Brand Thesis + Fragmented vs Unified Comparison) */}
+      <div id="chapter-02">
+        <BrandIntroSection />
+      </div>
 
-      {/* 05 · Enterprise Software Suite — CRM, ERP, BIS (Light · Ivory) */}
-      <ProductsSection />
+      <MorphChapterDivider
+        from="light"
+        to="charcoal"
+        chapterCode="CH 03"
+        chapterTitle="The Vision"
+      />
 
-      {/* 06 · 360° Connected Ecosystem — 8-Stage Interactive 3D Hub (Dark · Midnight Atelier) */}
-      <EcosystemShowcase />
+      {/* CHAPTER 03 · THE VISION & TRANSFORMATION JOURNEY */}
+      <div id="chapter-03">
+        <AboutSection />
+        <ProcessSection />
+      </div>
 
-      {/* 07 · Engineering Architecture (Light · Ivory) */}
-      <TechStackSection />
+      <MorphChapterDivider
+        from="light"
+        to="dark"
+        chapterCode="CH 04"
+        chapterTitle="The Capabilities"
+        flip
+      />
 
-      {/* 08 · Growth Performance — Telemetry & Acquisition (Dark · Charcoal Atelier) */}
-      <GrowthPreview />
+      {/* CHAPTER 04 · THE CAPABILITIES & 6-LAYER ARCHITECTURE */}
+      <div id="chapter-04">
+        <ServicesSection />
+        <TechStackSection />
+      </div>
 
-      {/* 09 · Why Choose PTS (Light · Ivory) */}
-      <WhyChoosePTSSection />
+      {/* CHAPTER 05 · THE SOLUTIONS (Software Suite + Product Builder + Digital Readiness) */}
+      <div id="chapter-05">
+        <ProductsSection />
+        <EcosystemShowcase />
+        <SolutionFinderSection />
+      </div>
 
-      {/* 10 · Industry Solutions — 8 Verticals (Dark · Obsidian Cinema) */}
-      <IndustriesSection />
+      <MorphChapterDivider
+        from="charcoal"
+        to="dark"
+        chapterCode="CH 06"
+        chapterTitle="The Industries"
+      />
 
-      {/* 11 · Startup to Scale — Interactive 7-Stage Growth Journey (Light · Ivory) */}
-      <GrowthJourneySection />
+      {/* CHAPTER 06 · THE INDUSTRIES & GROWTH PATH */}
+      <div id="chapter-06">
+        <IndustriesSection />
+        <GrowthJourneySection />
+      </div>
 
-      {/* 12 · Selected Portfolio — Signature Scroll Stage (Dark · Obsidian Cinema) */}
-      <ProjectsSection />
+      <MorphChapterDivider
+        from="light"
+        to="dark"
+        chapterCode="CH 07"
+        chapterTitle="The Work"
+        flip
+      />
 
-      {/* 13 · Client Proof — Client Voices (Light · Ivory) */}
-      <TestimonialsSection />
+      {/* CHAPTER 07 · THE WORK (Portfolio Showcase + Case Studies + Performance Preview) */}
+      <div id="chapter-07">
+        <ProjectsSection />
+        <CaseStudiesSection />
+        <GrowthPreview />
+      </div>
 
-      {/* 14 · Leadership & Engineering Team (Dark · Charcoal Atelier) */}
-      <TeamSection />
+      {/* CHAPTER 08 · THE PARTNERSHIP (Trust, Team, Voices, Culture, Milestones & Insights) */}
+      <div id="chapter-08">
+        <WhyChoosePTSSection />
+        <TestimonialsSection />
+        <TeamSection />
+        <EcosystemGallerySection theme="light" />
+        <CompanyJourneySection />
+        <InsightsSection />
+      </div>
 
-      {/* 15 · Visual Storytelling Archive — Inside the PTS Ecosystem (Light · Ivory) */}
-      <EcosystemGallerySection theme="light" />
+      <MorphChapterDivider
+        from="light"
+        to="dark"
+        chapterCode="CH 09"
+        chapterTitle="The Next Chapter"
+      />
 
-      {/* 16 · Company Evolution — 2024 Pune Incorporation to Present (Dark · Midnight Atelier) */}
-      <CompanyJourneySection />
-
-      {/* 17 · Verified Client Case Studies (Light · Ivory) */}
-      <CaseStudiesSection />
-
-      {/* 18 · Smart Business Solution Finder — Interactive Advisor (Dark · Charcoal Atelier) */}
-      <SolutionFinderSection />
-
-      {/* 19 · Insights & Technical Journal (Light · Ivory) */}
-      <InsightsSection />
-
-      {/* 20 · Commission a Build — Architectural Crest (Dark · Obsidian Cinema) */}
-      <CTASection />
-
-      {/* 21 · Executive Desk & Scope Estimator (Light · Ivory) */}
-      <ContactSection />
+      {/* CHAPTER 09 · THE NEXT CHAPTER (Closing Architectural Statement & Direct Contact) */}
+      <div id="chapter-09">
+        <CTASection />
+        <ContactSection />
+      </div>
     </Layout>
   );
 };
 
 export default Index;
+

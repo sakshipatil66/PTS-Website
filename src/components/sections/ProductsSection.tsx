@@ -20,6 +20,7 @@ import {
 import TechArchitecture3D, {
   TechArchMode,
 } from "@/components/three/TechArchitecture3D";
+import ProductConfigurator from "@/components/ProductConfigurator";
 
 const products = [
   {
@@ -262,9 +263,9 @@ const ProductsSection = () => {
       <div className="pts-container relative z-10">
         <SectionIndexRail
           chapter="05"
-          label="Enterprise Software Suite"
+          label="The Solutions · Software & Custom Builder"
           theme="light"
-          rightLabel="Proprietary SaaS & Operations Platforms"
+          rightLabel="Enterprise Platforms & Scope Planner"
         />
 
         {/* Header + Hardware-Grade Segmented Switcher */}
@@ -723,6 +724,27 @@ const ProductsSection = () => {
               </motion.div>
             </AnimatePresence>
           </RevealBlock>
+        </div>
+
+        {/* Interactive Custom Digital Product Scope Builder */}
+        <div id="product-builder" className="mt-16 border-t border-[#D5DEE8] pt-14">
+          <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="pts-eyebrow text-[#0077B6]">
+                Build Your Own Digital Product
+              </p>
+              <h3 className="pts-subsection-title mt-2 text-[#07111F]">
+                Plan Your Custom{" "}
+                <span className="font-editorial font-normal italic text-[#0077B6]">
+                  Software Architecture.
+                </span>
+              </h3>
+            </div>
+            <p className="pts-lead max-w-md text-[#475569]">
+              Select your business category, desired product architecture, and required integrations to generate an exportable planned concept scope.
+            </p>
+          </div>
+          <ProductConfigurator theme="light" />
         </div>
       </div>
 

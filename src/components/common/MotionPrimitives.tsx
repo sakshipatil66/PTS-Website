@@ -942,3 +942,687 @@ export function SectionHeader({
     </motion.div>
   );
 }
+
+/* ============================================================================
+ * CINEMATIC STORYTELLING & MOTION PRIMITIVES (PHASE 3 TRANSFORMATION)
+ * ============================================================================ */
+
+interface KineticHeadlineProps {
+  text: string;
+  accentText?: string;
+  className?: string;
+  accentClassName?: string;
+  as?: "h1" | "h2" | "h3";
+  delay?: number;
+}
+
+/**
+ * Staggered word-level kinetic display typography powered by Framer Motion.
+ * Respects prefers-reduced-motion automatically without layout shift.
+ */
+export function KineticHeadline({
+  text,
+  accentText,
+  className = "",
+  accentClassName = "font-editorial italic font-normal text-[#35E6FF]",
+  as = "h2",
+  delay = 0,
+}: KineticHeadlineProps) {
+  const prefersReduced = useReducedMotion();
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const accentWords = accentText ? accentText.trim().split(/\s+/).filter(Boolean) : [];
+  const Tag = as;
+
+  if (prefersReduced) {
+    return (
+      <Tag className={className}>
+        {text}
+        {accentText ? (
+          <>
+            {" "}
+            <span className={accentClassName}>{accentText}</span>
+          </>
+        ) : null}
+      </Tag>
+    );
+  }
+
+  return (
+    <Tag className={className}>
+      {words.map((word, i) => (
+        <span key={`${word}-${i}`} className="inline-block overflow-hidden align-bottom">
+          <motion.span
+            initial={{ y: "105%", opacity: 0 }}
+            whileInView={{ y: "0%", opacity: 1 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{
+              duration: 0.55,
+              delay: delay + i * 0.045,
+              ease: EASE_PTS,
+            }}
+            className="inline-block"
+          >
+            {word}
+            {i < words.length - 1 || accentWords.length > 0 ? "\u00A0" : ""}
+          </motion.span>
+        </span>
+      ))}
+      {accentWords.map((word, j) => (
+        <span
+          key={`acc-${word}-${j}`}
+          className="inline-block overflow-hidden align-bottom"
+        >
+          <motion.span
+            initial={{ y: "105%", opacity: 0 }}
+            whileInView={{ y: "0%", opacity: 1 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{
+              duration: 0.58,
+              delay: delay + (words.length + j) * 0.045,
+              ease: EASE_PTS,
+            }}
+            className={`inline-block ${accentClassName}`}
+          >
+            {word}
+            {j < accentWords.length - 1 ? "\u00A0" : ""}
+          </motion.span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+interface MorphChapterDividerProps {
+  from?: "dark" | "midnight" | "charcoal" | "light";
+  to?: "dark" | "midnight" | "charcoal" | "light";
+  chapterCode?: string;
+  chapterTitle?: string;
+  flip?: boolean;
+}
+
+const BAND_HEX_MAP: Record<NonNullable<MorphChapterDividerProps["from"]>, string> = {
+  dark: "#040A13",
+  midnight: "#071525",
+  charcoal: "#0B111C",
+  light: "#FAFBFD",
+};
+
+/**
+ * Architectural morphing SVG boundary transitioning between dark navy/obsidian and ivory bands
+ * with subtle GSAP ScrollTrigger curve parallax.
+ */
+export function MorphChapterDivider({
+  from = "dark",
+  to = "light",
+  chapterCode,
+  chapterTitle,
+  flip = false,
+}: MorphChapterDividerProps) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const fromHex = BAND_HEX_MAP[from];
+  const toHex = BAND_HEX_MAP[to];
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !wrapRef.current || !svgRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        svgRef.current,
+        { scaleY: 1.08, y: 4 },
+        {
+          scaleY: 0.92,
+          y: -4,
+          ease: "none",
+          scrollTrigger: {
+            trigger: wrapRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        }
+      );
+    }, wrapRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div
+      ref={wrapRef}
+      style={{ backgroundColor: fromHex }}
+      className="relative w-full overflow-hidden select-none"
+    >
+      {chapterCode && chapterTitle && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1.5 z-10 mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-8"
+        >
+          <span
+            className={`font-mono text-[10px] font-semibold uppercase tracking-[0.22em] ${
+              from === "light" ? "text-[#475569]/70" : "text-[#94A3B8]/70"
+            }`}
+          >
+            {chapterCode} · {chapterTitle}
+          </span>
+          <span className="h-px w-16 bg-gradient-to-r from-[#00D9FF]/50 to-transparent" />
+        </div>
+      )}
+      <svg
+        ref={svgRef}
+        viewBox="0 0 1440 72"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className={`block h-10 w-full sm:h-14 ${flip ? "-scale-x-100" : ""}`}
+      >
+        <path
+          d="M0,28 C280,72 520,2 820,42 C1080,76 1280,18 1440,34 L1440,72 L0,72 Z"
+          fill={toHex}
+        />
+        <path
+          d="M0,28 C280,72 520,2 820,42 C1080,76 1280,18 1440,34"
+          fill="none"
+          stroke="rgba(0, 217, 255, 0.34)"
+          strokeWidth="1.5"
+        />
+      </svg>
+    </div>
+  );
+}
+
+export interface ComparisonItem {
+  area: string;
+  legacy: string;
+  pts: string;
+}
+
+const DEFAULT_COMPARISON_ITEMS: ComparisonItem[] = [
+  {
+    area: "Lead & Customer Data",
+    legacy: "Scattered spreadsheets, manual WhatsApp forwards, missed follow-ups",
+    pts: "Unified CRM pipeline with automated lead capture, stage tracking & alerts",
+  },
+  {
+    area: "Billing & Operations",
+    legacy: "Disconnected invoice tools, duplicate manual entry, delayed GST checks",
+    pts: "Synced ERP & GST billing workflows with audit trails and ledger exports",
+  },
+  {
+    area: "Digital Presence",
+    legacy: "Template website isolated from backend sales & customer portals",
+    pts: "Custom high-speed platform wired directly to booking, ROI & portal workflows",
+  },
+  {
+    area: "Cloud & Security",
+    legacy: "Ad-hoc hosting, unmonitored SSL/auth, manual risky deployments",
+    pts: "Zero-trust RBAC sessions, structured validation, backups & scalable cloud ops",
+  },
+];
+
+interface SplitComparisonSliderProps {
+  items?: ComparisonItem[];
+  className?: string;
+}
+
+/**
+ * Interactive pointer & keyboard-accessible split-screen comparison:
+ * Traditional Fragmented Ops vs Unified PTS Digital Systems.
+ */
+export function SplitComparisonSlider({
+  items = DEFAULT_COMPARISON_ITEMS,
+  className = "",
+}: SplitComparisonSliderProps) {
+  const [splitPct, setSplitPct] = useState(54);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const draggingRef = useRef(false);
+
+  const updateFromClientX = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setSplitPct(Math.max(14, Math.min(86, Math.round(pct))));
+  };
+
+  return (
+    <div
+      className={`rounded-2xl border border-[#14283D] bg-[#071525] p-5 sm:p-6 ${className}`}
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
+            Interactive System Comparison
+          </p>
+          <h3 className="mt-1 font-display text-lg font-bold text-white sm:text-xl">
+            Fragmented Manual Workflows vs Unified PTS Systems
+          </h3>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSplitPct(22)}
+            className={`min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+              splitPct < 38
+                ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
+                : "border-[#14283D] text-[#94A3B8] hover:text-white"
+            }`}
+          >
+            Focus PTS
+          </button>
+          <button
+            type="button"
+            onClick={() => setSplitPct(50)}
+            className={`min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+              splitPct >= 38 && splitPct <= 62
+                ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
+                : "border-[#14283D] text-[#94A3B8] hover:text-white"
+            }`}
+          >
+            50 / 50
+          </button>
+          <button
+            type="button"
+            onClick={() => setSplitPct(78)}
+            className={`min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+              splitPct > 62
+                ? "border-[#F59E0B]/70 bg-[#F59E0B]/10 text-[#FCD34D]"
+                : "border-[#14283D] text-[#94A3B8] hover:text-white"
+            }`}
+          >
+            Focus Legacy
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop interactive split curtain */}
+      <div
+        ref={trackRef}
+        onPointerDown={(e) => {
+          draggingRef.current = true;
+          updateFromClientX(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (draggingRef.current) updateFromClientX(e.clientX);
+        }}
+        onPointerUp={() => {
+          draggingRef.current = false;
+        }}
+        onPointerCancel={() => {
+          draggingRef.current = false;
+        }}
+        className="relative hidden md:block min-h-[290px] overflow-hidden rounded-xl border border-[#14283D] bg-[#040A13] select-none cursor-ew-resize"
+      >
+        {/* Base Layer: Unified PTS Systems (Full Width Right-Aligned Highlight) */}
+        <div className="grid h-full grid-cols-2 gap-4 bg-gradient-to-br from-[#071525] via-[#091C34] to-[#040A13] p-6">
+          <div className="opacity-25" aria-hidden="true" />
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-[#00D9FF]/30 pb-2">
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#35E6FF]">
+                Unified PTS Digital Architecture
+              </span>
+              <span className="font-mono text-xs text-[#00D9FF]">Structured</span>
+            </div>
+            {items.map((item) => (
+              <div
+                key={`pts-${item.area}`}
+                className="rounded-lg border border-[#00D9FF]/25 bg-[#040A13]/80 px-3.5 py-2.5"
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                  {item.area}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#E2E8F0]">
+                  {item.pts}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Clipped Overlay Layer: Legacy Fragmented Ops */}
+        <div
+          style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
+          className="absolute inset-0 grid grid-cols-2 gap-4 bg-gradient-to-br from-[#12161F] via-[#0E131D] to-[#090C12] p-6"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-amber-400/25 pb-2">
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
+                Traditional Fragmented Operations
+              </span>
+              <span className="font-mono text-xs text-slate-400">Manual</span>
+            </div>
+            {items.map((item) => (
+              <div
+                key={`leg-${item.area}`}
+                className="rounded-lg border border-slate-700/50 bg-[#0B0F17]/90 px-3.5 py-2.5"
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300/90">
+                  {item.area}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#94A3B8]">
+                  {item.legacy}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div aria-hidden="true" />
+        </div>
+
+        {/* Draggable Split Handle */}
+        <div
+          style={{ left: `${splitPct}%` }}
+          className="pointer-events-none absolute inset-y-0 z-20 -translate-x-1/2"
+        >
+          <div className="h-full w-0.5 bg-[#00D9FF]" />
+          <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#00D9FF] bg-[#071525] font-mono text-xs font-bold text-[#35E6FF] shadow-lg">
+            ↔
+          </div>
+        </div>
+      </div>
+
+      {/* Accessible Slider Input for keyboard & fine control */}
+      <div className="mt-3 hidden items-center justify-between gap-4 md:flex">
+        <span className="font-mono text-xs text-[#94A3B8]">
+          Drag divider or use arrow keys ({splitPct}% Legacy / {100 - splitPct}% PTS)
+        </span>
+        <input
+          type="range"
+          min={14}
+          max={86}
+          value={splitPct}
+          onChange={(e) => setSplitPct(Number(e.target.value))}
+          aria-label="Comparison divider position between Traditional Operations and Unified PTS Digital Systems"
+          className="h-1.5 w-48 accent-[#00D9FF] cursor-pointer"
+        />
+      </div>
+
+      {/* Mobile clean side-by-side / stacked comparison cards (zero horizontal clipping) */}
+      <div className="grid gap-3 md:hidden">
+        {items.map((item) => (
+          <div
+            key={`mob-${item.area}`}
+            className="rounded-lg border border-[#14283D] bg-[#040A13] p-3.5"
+          >
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#00D9FF]">
+              {item.area}
+            </p>
+            <p className="mt-2 text-xs text-[#94A3B8]">
+              <span className="font-semibold text-amber-300">Before:</span> {item.legacy}
+            </p>
+            <p className="mt-1.5 text-xs text-[#E2E8F0]">
+              <span className="font-semibold text-[#35E6FF]">With PTS:</span> {item.pts}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export interface ChapterItem {
+  code: string;
+  label: string;
+  targetId: string;
+}
+
+/**
+ * Floating 9-chapter navigation rail on desktop + non-intrusive mobile chapter switcher
+ * using IntersectionObserver scroll-spy.
+ */
+export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
+  const [activeId, setActiveId] = useState<string>(chapters[0]?.targetId || "");
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || chapters.length === 0) {
+      return;
+    }
+
+    const elements = chapters
+      .map((c) => document.getElementById(c.targetId))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0.05, 0.2, 0.45],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [chapters]);
+
+  const jumpTo = (targetId: string) => {
+    setMobileOpen(false);
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveId(targetId);
+    }
+  };
+
+  const activeChapter =
+    chapters.find((c) => c.targetId === activeId) || chapters[0];
+
+  return (
+    <>
+      {/* Desktop right-edge chapter rail */}
+      <nav
+        aria-label="Homepage narrative chapters"
+        className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:flex flex-col items-end gap-2"
+      >
+        <div className="rounded-xl border border-[#14283D] bg-[#040A13]/90 p-2 shadow-lg">
+          <ul className="flex flex-col gap-1.5">
+            {chapters.map((ch) => {
+              const active = activeId === ch.targetId;
+              return (
+                <li key={ch.targetId} className="flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(ch.targetId)}
+                    aria-label={`Jump to Chapter ${ch.code}: ${ch.label}`}
+                    aria-current={active ? "location" : undefined}
+                    className={`group flex items-center gap-2 rounded-md px-2 py-1 text-right transition-colors ${
+                      active
+                        ? "bg-[#00D9FF]/15 text-[#35E6FF]"
+                        : "text-[#94A3B8] hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className={`hidden max-w-[120px] truncate font-mono text-[10px] uppercase tracking-[0.14em] transition-opacity 2xl:inline ${
+                        active ? "opacity-100" : "opacity-60 group-hover:opacity-100"
+                      }`}
+                    >
+                      {ch.label}
+                    </span>
+                    <span
+                      className={`font-mono text-[11px] font-bold tabular-nums ${
+                        active ? "text-[#00D9FF]" : "text-[#64748B] group-hover:text-[#C7D2DE]"
+                      }`}
+                    >
+                      {ch.code}
+                    </span>
+                    <span
+                      className={`h-2 w-2 rounded-full transition-all ${
+                        active
+                          ? "bg-[#00D9FF] scale-110"
+                          : "bg-[#1E3A5F] group-hover:bg-[#35E6FF]/60"
+                      }`}
+                    />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
+
+      {/* Mobile / tablet compact bottom-left chapter jump button (covers < 5% viewport) */}
+      {activeChapter && (
+        <div className="fixed bottom-4 left-4 z-40 xl:hidden">
+          {mobileOpen && (
+            <div
+              role="dialog"
+              aria-label="Story chapters navigation"
+              className="mb-2 w-60 rounded-xl border border-[#14283D] bg-[#040A13]/95 p-2.5 shadow-2xl"
+            >
+              <p className="mb-2 px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
+                9-Chapter Story
+              </p>
+              <ul className="max-h-64 space-y-1 overflow-y-auto">
+                {chapters.map((ch) => {
+                  const active = activeId === ch.targetId;
+                  return (
+                    <li key={`m-${ch.targetId}`}>
+                      <button
+                        type="button"
+                        onClick={() => jumpTo(ch.targetId)}
+                        className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs transition-colors ${
+                          active
+                            ? "bg-[#00D9FF]/15 font-semibold text-[#35E6FF]"
+                            : "text-[#C7D2DE] hover:bg-[#071525]"
+                        }`}
+                      >
+                        <span className="truncate">{ch.label}</span>
+                        <span className="ml-2 font-mono text-[11px] text-[#00D9FF]">
+                          {ch.code}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label="Open 9-chapter homepage navigator"
+            className="flex min-h-[38px] items-center gap-2 rounded-lg border border-[#14283D] bg-[#040A13]/95 px-3 py-1.5 text-xs font-medium text-white shadow-lg"
+          >
+            <span className="font-mono font-bold text-[#00D9FF]">
+              {activeChapter.code}
+            </span>
+            <span className="max-w-[120px] truncate text-[#E2E8F0]">
+              {activeChapter.label}
+            </span>
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Desktop-only GSAP ScrollTrigger pinned narrative container.
+ * Uses gsap.matchMedia() >= 1024px so mobile/tablet remain natural flow with zero scroll trap.
+ */
+export function PinnedNarrativeStage({
+  leftColumn,
+  rightColumn,
+  className = "",
+}: {
+  leftColumn: ReactNode;
+  rightColumn: ReactNode;
+  className?: string;
+}) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const pinRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !rootRef.current || !pinRef.current) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px)", () => {
+      if (!rootRef.current || !pinRef.current) return;
+      ScrollTrigger.create({
+        trigger: rootRef.current,
+        pin: pinRef.current,
+        start: "top 104px",
+        end: "bottom bottom",
+        pinSpacing: false,
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <div ref={rootRef} className={`grid gap-10 lg:grid-cols-12 lg:items-start ${className}`}>
+      <div ref={pinRef} className="lg:col-span-5">
+        {leftColumn}
+      </div>
+      <div className="lg:col-span-7">{rightColumn}</div>
+    </div>
+  );
+}
+
+/**
+ * Subtle desktop cursor illumination accent (zero blocking overlay, pointer: fine only).
+ */
+export function AmbientCursorGlow() {
+  const glowRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduced || !glowRef.current) return;
+
+    const el = glowRef.current;
+    let rafId: number | null = null;
+    let nextX = -999;
+    let nextY = -999;
+
+    const onMove = (e: PointerEvent) => {
+      nextX = e.clientX;
+      nextY = e.clientY;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        el.style.transform = `translate3d(${nextX - 180}px, ${nextY - 180}px, 0)`;
+        el.style.opacity = "1";
+      });
+    };
+
+    const onLeave = () => {
+      el.style.opacity = "0";
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("mouseleave", onLeave);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={glowRef}
+      aria-hidden="true"
+      style={{ opacity: 0 }}
+      className="pointer-events-none fixed left-0 top-0 z-30 hidden h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(0,217,255,0.06)_0%,rgba(52,120,246,0.025)_40%,transparent_70%)] transition-opacity duration-500 lg:block"
+    />
+  );
+}
+

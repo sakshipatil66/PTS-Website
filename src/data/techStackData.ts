@@ -1,9 +1,11 @@
 export type TechCategory =
+  | "Programming Languages"
   | "Frontend"
   | "Backend & APIs"
   | "Databases & Storage"
   | "Cloud & DevOps"
-  | "Security & QA";
+  | "AI & Automation"
+  | "Cybersecurity & QA";
 
 export interface TechStackItem {
   name: string;
@@ -15,20 +17,36 @@ export interface TechStackItem {
 
 export const TECH_STACK_ITEMS: TechStackItem[] = [
   {
+    name: "TypeScript & ES2022",
+    symbol: "TS",
+    category: "Programming Languages",
+    purpose:
+      "Strict static typing across UI components, shared domain models, and API contracts to eliminate silent runtime mismatches.",
+    usedFor: ["Full-Stack Apps", "API Contracts", "Enterprise Systems"],
+  },
+  {
+    name: "Python",
+    symbol: "PY",
+    category: "Programming Languages",
+    purpose:
+      "Clean scripting, backend automation services, security diagnostics, and structured data analysis workflows.",
+    usedFor: ["Automation", "Analytics", "Backend Scripts"],
+  },
+  {
+    name: "SQL & Schema Modeling",
+    symbol: "SQ",
+    category: "Programming Languages",
+    purpose:
+      "Declarative relational querying, transactional ledger integrity, and indexed multi-tenant reporting views.",
+    usedFor: ["ERP Ledgers", "Billing Reports", "CRM Pipelines"],
+  },
+  {
     name: "React 18",
     symbol: "RX",
     category: "Frontend",
     purpose:
       "Component-driven user interfaces powering responsive web platforms, interactive dashboards, and enterprise portals.",
     usedFor: ["Web Platforms", "Client Portal", "CRM / ERP UI"],
-  },
-  {
-    name: "TypeScript",
-    symbol: "TS",
-    category: "Frontend",
-    purpose:
-      "Strict static typing across UI components, shared domain models, and API contracts to eliminate silent runtime bugs.",
-    usedFor: ["Full-Stack Apps", "API Contracts", "Enterprise Systems"],
   },
   {
     name: "Next.js",
@@ -103,12 +121,36 @@ export const TECH_STACK_ITEMS: TechStackItem[] = [
     usedFor: ["CI/CD", "Container Builds", "Release Hygiene"],
   },
   {
+    name: "Google Gemini API Integration",
+    symbol: "AI",
+    category: "AI & Automation",
+    purpose:
+      "Server-isolated advisory assistants and deterministic CRM lead triage workflows with graceful fallback resilience.",
+    usedFor: ["Lead Triage", "Site Advisor", "Summary Drafts"],
+  },
+  {
+    name: "Workflow & Webhook Automation",
+    symbol: "WF",
+    category: "AI & Automation",
+    purpose:
+      "Automated enquiry routing, WhatsApp/SMTP handoffs, duplicate booking protection, and milestone timeline notifications.",
+    usedFor: ["CRM Routing", "Appointment Alerts", "Lead Capture"],
+  },
+  {
     name: "OWASP ZAP & Scrypt QA",
     symbol: "OW",
-    category: "Security & QA",
+    category: "Cybersecurity & QA",
     purpose:
       "Dynamic vulnerability scanning, salted scrypt password hashing, timing-safe token comparison, and RBAC auditing.",
     usedFor: ["Security Audits", "Auth Hardening", "Pre-Launch QA"],
+  },
+  {
+    name: "Zero-Trust RBAC & TLS 1.3",
+    symbol: "ZT",
+    category: "Cybersecurity & QA",
+    purpose:
+      "Role-isolated admin and client portal authentication with HMAC session verification and token revocation lists.",
+    usedFor: ["Client Portal", "Admin CRM", "Protected Files"],
   },
 ];
 

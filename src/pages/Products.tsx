@@ -17,6 +17,7 @@ import {
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import RequestDemoModal from "@/components/RequestDemoModal";
 import BookingModal from "@/components/BookingModal";
+import ProductConfigurator from "@/components/ProductConfigurator";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -577,6 +578,26 @@ const Products = () => {
               </StaggerGrid>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Chapter 03: Build Your Own Digital Product Configurator */}
+      <section className="pts-section bg-[#FAFBFD] border-b border-[#D5DEE8] text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Custom Scope Planner"
+            theme="light"
+            rightLabel="Build Your Own Digital Product"
+          />
+          <SectionHeader
+            theme="light"
+            eyebrow="Build Your Own Digital Product"
+            title="Configure a Custom"
+            editorialAccent="Product Scope"
+            description="Select your domain, desired digital product type, core feature modules, and integrations to generate a structured concept scope brief for PTS architects."
+          />
+          <ProductConfigurator theme="light" />
         </div>
       </section>
 
