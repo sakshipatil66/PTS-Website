@@ -32,11 +32,22 @@ import {
   AlertCircle,
   MessageCircle,
   Building2,
+  Download,
+  Globe2,
+  Loader2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { submitLead } from "@/lib/submissions";
 import { getWhatsAppUrl } from "./WhatsAppButton";
+import {
+  bookAppointment,
+  buildIcsCalendarInvite,
+  fetchAppointmentAvailability,
+  formatSlotWithVisitorTimezone,
+  type BookedAppointment,
+  type ConsultationType,
+  type SlotAvailability,
+} from "@/lib/appointmentsApi";
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -66,7 +77,17 @@ const BookingModal = ({
     meetingType: "",
   });
   const [date, setDate] = useState<Date>();
-  const [time, setTime] = useState<string>("09:00 AM");
+  const [time, setTime] = useState<string>("9:30 AM");
+  const [visitorTimezone] = useState<string>(() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+    } catch {
+      return "Asia/Kolkata";
+    }
+  });
+  const [slots, setSlots] = useState<SlotAvailability[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] = useState<BookedAppointment | null>(null);
   const [step, setStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<"idle" | "saved" | "fallback">(
@@ -127,20 +148,71 @@ const BookingModal = ({
     }
   }, [isOpen, defaultService, defaultBudget, defaultMessage]);
 
-  const meetingTypes = ["Video Call", "Phone Call", "In-Person (Pune)", "Hybrid"];
+  const meetingTypes = ["Video Call", "Phone Call", "In-Person (Pune)"];
 
   const times = [
-    "09:00 AM",
+    "9:30 AM",
     "10:00 AM",
+    "10:30 AM",
     "11:00 AM",
+    "11:30 AM",
     "12:00 PM",
-    "01:00 PM",
-    "02:00 PM",
-    "03:00 PM",
-    "04:00 PM",
-    "05:00 PM",
-    "06:00 PM",
+    "12:30 PM",
+    "2:00 PM",
+    "2:30 PM",
+    "3:00 PM",
+    "3:30 PM",
+    "4:00 PM",
+    "4:30 PM",
+    "5:00 PM",
+    "5:30 PM",
+    "6:00 PM",
   ];
+
+  const loadAvailability = async (selected: Date) => {
+    setLoadingSlots(true);
+    try {
+      const avail = await fetchAppointmentAvailability(format(selected, "yyyy-MM-dd"));
+      setSlots(avail.slots);
+      const firstOpen = avail.slots.find((s) => s.available);
+      setTime((prev) => {
+        const match = avail.slots.find((s) => s.time === prev && s.available);
+        return match ? prev : firstOpen?.time || "";
+      });
+    } catch {
+      setSlots(times.map((t) => ({ time: t, available: true })));
+    } finally {
+      setLoadingSlots(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!date) {
+      setSlots([]);
+      return;
+    }
+    void loadAvailability(date);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
+
+  const mapMeetingType = (val: string): ConsultationType => {
+    if (val === "Phone Call") return "phone";
+    if (val === "In-Person (Pune)") return "in_person";
+    return "video";
+  };
+
+  const handleDownloadIcs = (booking: BookedAppointment) => {
+    const ics = buildIcsCalendarInvite(booking);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${booking.bookingRef}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const resetAll = () => {
     setFormData({
@@ -156,7 +228,9 @@ const BookingModal = ({
       meetingType: "",
     });
     setDate(undefined);
-    setTime("09:00 AM");
+    setTime("9:30 AM");
+    setSlots([]);
+    setConfirmedBooking(null);
     setStep(1);
     setSubmitState("idle");
     setErrorMsg(null);
@@ -172,8 +246,8 @@ const BookingModal = ({
       setStep(1);
       return;
     }
-    if (!date) {
-      setErrorMsg("Please pick a preferred date in Step 2.");
+    if (!date || !time) {
+      setErrorMsg("Please pick an available date and IST slot in Step 2.");
       setStep(2);
       return;
     }
@@ -182,27 +256,39 @@ const BookingModal = ({
     setIsSubmitting(true);
 
     try {
-      const formattedDate = `${format(date, "PPP")} at ${time}`;
-      const result = await submitLead({
-        type: "booking",
+      const result = await bookAppointment({
+        date: format(date, "yyyy-MM-dd"),
+        timeSlot: time,
+        visitorTimezone,
+        consultationType: mapMeetingType(formData.meetingType),
+        service: formData.service || "General Consultation",
+        department: formData.department || "General",
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
         company: formData.company.trim(),
-        service: formData.service,
-        budgetRange: formData.budgetRange || "Flexible",
-        preferredDate: formattedDate,
-        message: formData.message.trim(),
+        message: [
+          formData.budgetRange ? `Budget: ${formData.budgetRange}` : "",
+          formData.attendees && formData.attendees !== "1"
+            ? `Attendees: ${formData.attendees}`
+            : "",
+          formData.message.trim(),
+        ]
+          .filter(Boolean)
+          .join("\n"),
         source: "booking_modal",
-        meta: {
-          department: formData.department || "General",
-          meetingType: formData.meetingType || "Video Call",
-          attendees: formData.attendees,
-        },
       });
 
-      if (result.saved) {
+      if (result.saved && result.appointment) {
+        setConfirmedBooking(result.appointment);
         setSubmitState("saved");
+      } else if (result.statusCode === 409 || result.statusCode === 400) {
+        setErrorMsg(
+          result.error ||
+            "That time slot is already booked. Please choose another available slot."
+        );
+        setStep(2);
+        if (date) void loadAvailability(date);
       } else {
         setSubmitState("fallback");
       }
@@ -276,12 +362,12 @@ const BookingModal = ({
               <>
                 <CheckCircle className="mb-3 h-12 w-12 text-[#35E6FF]" />
                 <h3 className="mb-1.5 font-display text-xl font-bold text-[#F7F9FC]">
-                  Appointment Confirmed
+                  Appointment Confirmed{" "}
+                  {confirmedBooking?.bookingRef ? `· ${confirmedBooking.bookingRef}` : ""}
                 </h3>
                 <p className="mb-5 text-sm text-[#94A3B8]">
-                  We&apos;ve logged your consultation request for{" "}
-                  <span className="text-[#F7F9FC]">{formData.email}</span>. Our team
-                  will reach out prior to your selected slot.
+                  We&apos;ve reserved your slot for{" "}
+                  <span className="text-[#F7F9FC]">{formData.email}</span>.
                 </p>
               </>
             ) : (
@@ -302,15 +388,42 @@ const BookingModal = ({
                 Appointment Summary
               </h4>
               <div className="space-y-1.5 text-sm text-[#C5D0DC]">
+                {confirmedBooking?.bookingRef && (
+                  <SummaryRow label="Booking Ref" value={confirmedBooking.bookingRef} />
+                )}
                 <SummaryRow label="Name" value={formData.name} />
                 <SummaryRow label="Service" value={formData.service} />
                 <SummaryRow
                   label="Date"
                   value={date ? format(date, "PPP") : "-"}
                 />
-                <SummaryRow label="Time" value={time} />
+                <SummaryRow
+                  label="Time"
+                  value={(() => {
+                    if (!date || !time) return time;
+                    const tz = formatSlotWithVisitorTimezone(
+                      format(date, "yyyy-MM-dd"),
+                      time,
+                      visitorTimezone
+                    );
+                    return tz.localLabel
+                      ? `${tz.istLabel} (${tz.localLabel})`
+                      : tz.istLabel;
+                  })()}
+                />
               </div>
             </div>
+
+            {confirmedBooking && (
+              <Button
+                type="button"
+                onClick={() => handleDownloadIcs(confirmedBooking)}
+                className="mb-3 w-full bg-[#14283D] text-[#35E6FF] hover:bg-[#1C3452]"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Download Calendar Invite (.ics)
+              </Button>
+            )}
 
             <div className="mb-4 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
               <a
@@ -322,9 +435,11 @@ const BookingModal = ({
               </a>
               <a
                 href={getWhatsAppUrl(
-                  `Hello PTS, I have requested a consultation for ${formData.service} on ${
+                  `Hello PTS, I booked consultation ${
+                    confirmedBooking?.bookingRef || ""
+                  } for ${formData.service} on ${
                     date ? format(date, "PPP") : ""
-                  } at ${time}. Name: ${formData.name}`
+                  } at ${time} IST. Name: ${formData.name}`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -472,25 +587,54 @@ const BookingModal = ({
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="flex items-center gap-2 text-xs text-[#C5D0DC]">
-                      <Clock className="h-3.5 w-3.5 text-[#35E6FF]" /> Time (IST)
+                    <Label className="flex items-center justify-between gap-2 text-xs text-[#C5D0DC]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-[#35E6FF]" /> Time (IST)
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] text-[#94A3B8]">
+                        <Globe2 className="h-3 w-3 text-[#35E6FF]" /> {visitorTimezone}
+                      </span>
                     </Label>
-                    <Select value={time} onValueChange={setTime}>
-                      <SelectTrigger className="border-[#14283D] bg-[#0B192B] text-white">
-                        <SelectValue placeholder="Select time" />
-                      </SelectTrigger>
-                      <SelectContent className="max-h-60 overflow-y-auto border-[#14283D] bg-[#07111F] text-white">
-                        {times.map((t) => (
-                          <SelectItem
-                            key={t}
-                            value={t}
-                            className="focus:bg-[#14283D] focus:text-white"
-                          >
-                            {t}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    {loadingSlots ? (
+                      <div className="flex h-10 items-center gap-2 rounded-md border border-[#14283D] bg-[#0B192B] px-3 text-xs text-[#94A3B8]">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#35E6FF]" />
+                        Checking slots...
+                      </div>
+                    ) : (
+                      <Select value={time} onValueChange={setTime} disabled={!date}>
+                        <SelectTrigger className="border-[#14283D] bg-[#0B192B] text-white">
+                          <SelectValue placeholder={date ? "Select slot" : "Pick date first"} />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-60 overflow-y-auto border-[#14283D] bg-[#07111F] text-white">
+                          {(slots.length > 0
+                            ? slots
+                            : times.map((t) => ({ time: t, available: true }))
+                          ).map((slot) => (
+                            <SelectItem
+                              key={slot.time}
+                              value={slot.time}
+                              disabled={!slot.available}
+                              className="focus:bg-[#14283D] focus:text-white disabled:opacity-40"
+                            >
+                              {slot.time} {!slot.available ? "(Booked)" : ""}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    {date && time && (() => {
+                      const tz = formatSlotWithVisitorTimezone(
+                        format(date, "yyyy-MM-dd"),
+                        time,
+                        visitorTimezone
+                      );
+                      return (
+                        <p className="text-[10px] text-[#35E6FF]">
+                          {tz.istLabel}
+                          {tz.localLabel ? ` · Local: ${tz.localLabel}` : ""}
+                        </p>
+                      );
+                    })()}
                   </div>
                 </div>
 

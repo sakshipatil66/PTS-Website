@@ -2,12 +2,17 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 
-export const DATA_DIR = path.resolve(process.cwd(), "data");
+export const DATA_DIR = path.resolve(
+  process.cwd(),
+  process.env.PTS_DATA_DIR?.trim() || process.env.DATA_DIR?.trim() || "data"
+);
 export const LEADS_FILE = path.join(DATA_DIR, "leads.json");
 export const NEWSLETTER_FILE = path.join(DATA_DIR, "newsletter.json");
 export const AUTH_FILE = path.join(DATA_DIR, "auth.json");
 export const PORTAL_FILE = path.join(DATA_DIR, "portal.json");
 export const AUDIT_FILE = path.join(DATA_DIR, "audit.json");
+export const APPOINTMENTS_FILE = path.join(DATA_DIR, "appointments.json");
+export const REVOKED_TOKENS_FILE = path.join(DATA_DIR, "revoked_tokens.json");
 
 export type LeadStatus =
   | "new"
@@ -15,6 +20,7 @@ export type LeadStatus =
   | "qualified"
   | "proposal"
   | "won"
+  | "lost"
   | "archived";
 
 export type LeadPriority = "low" | "medium" | "high";
@@ -37,7 +43,14 @@ export interface LeadAiAnalysis {
 
 export interface StoredLead {
   id: string;
-  type: "contact" | "demo" | "booking" | "appointment" | "solution_finder" | "career";
+  type:
+    | "contact"
+    | "demo"
+    | "booking"
+    | "appointment"
+    | "solution_finder"
+    | "roi_calculator"
+    | "career";
   name: string;
   email: string;
   phone: string;
@@ -120,6 +133,15 @@ export interface ProjectDocument {
   addedAt: string;
 }
 
+export interface ProjectTimelineEntry {
+  id: string;
+  authorRole: "client" | "pts_team";
+  authorName: string;
+  kind: "update" | "milestone" | "document" | "status";
+  message: string;
+  createdAt: string;
+}
+
 export interface ClientProject {
   id: string;
   clientId: string;
@@ -133,6 +155,38 @@ export interface ClientProject {
   summary: string;
   milestones: ProjectMilestone[];
   documents: ProjectDocument[];
+  timeline?: ProjectTimelineEntry[];
+  updatedAt: string;
+}
+
+export type ConsultationType = "video" | "in_person" | "phone";
+export type AppointmentStatus =
+  | "pending"
+  | "confirmed"
+  | "completed"
+  | "cancelled"
+  | "rescheduled";
+
+export interface AppointmentRecord {
+  id: string;
+  bookingRef: string;
+  date: string;
+  timeSlot: string;
+  timezone: string;
+  visitorTimezone: string;
+  consultationType: ConsultationType;
+  service: string;
+  department: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  message: string;
+  status: AppointmentStatus;
+  assignee: string;
+  meetingNotes: string;
+  leadId?: string;
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -226,12 +280,60 @@ export async function readAuthState(): Promise<AuthState> {
   }
 }
 
+export const APPOINTMENT_SLOTS_IST = [
+  "09:30 AM",
+  "10:00 AM",
+  "10:30 AM",
+  "11:00 AM",
+  "11:30 AM",
+  "12:00 PM",
+  "12:30 PM",
+  "02:00 PM",
+  "02:30 PM",
+  "03:00 PM",
+  "03:30 PM",
+  "04:00 PM",
+  "04:30 PM",
+  "05:00 PM",
+  "05:30 PM",
+  "06:00 PM",
+] as const;
+
+export function normalizeAppointmentSlot(slot: string): string {
+  const trimmed = slot.trim().toUpperCase();
+  const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+  if (!match) return trimmed;
+  const hh = match[1].padStart(2, "0");
+  return `${hh}:${match[2]} ${match[3]}`;
+}
+
+export function getTodayIstDateString(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const y = parts.find((p) => p.type === "year")?.value || "2026";
+  const m = parts.find((p) => p.type === "month")?.value || "01";
+  const d = parts.find((p) => p.type === "day")?.value || "01";
+  return `${y}-${m}-${d}`;
+}
+
 export async function readPortalState(): Promise<PortalState> {
   try {
     const raw = await fs.readFile(PORTAL_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<PortalState>;
+    const projects = Array.isArray(parsed.projects)
+      ? parsed.projects.map((proj) => ({
+          ...proj,
+          milestones: Array.isArray(proj.milestones) ? proj.milestones : [],
+          documents: Array.isArray(proj.documents) ? proj.documents : [],
+          timeline: Array.isArray(proj.timeline) ? proj.timeline : [],
+        }))
+      : [];
     return {
-      projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+      projects,
       tickets: Array.isArray(parsed.tickets) ? parsed.tickets : [],
       notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
     };
@@ -316,10 +418,29 @@ export function timingSafeEqualPlaintext(input: string, expected: string): boole
 // Never uses a static literal secret.
 const PROCESS_EPHEMERAL_SECRET = crypto.randomBytes(32);
 
+export function getConfiguredSessionSecretSource():
+  | "SESSION_SECRET"
+  | "PTS_SESSION_SECRET"
+  | "ephemeral" {
+  const primary = process.env.SESSION_SECRET?.trim();
+  if (primary && primary.length >= 16) {
+    return "SESSION_SECRET";
+  }
+  const legacy = process.env.PTS_SESSION_SECRET?.trim();
+  if (legacy && legacy.length >= 16) {
+    return "PTS_SESSION_SECRET";
+  }
+  return "ephemeral";
+}
+
 function getSigningKey(): Buffer {
-  const envSecret = process.env.SESSION_SECRET?.trim();
-  if (envSecret && envSecret.length >= 16) {
-    return crypto.createHash("sha256").update(envSecret).digest();
+  const primary = process.env.SESSION_SECRET?.trim();
+  if (primary && primary.length >= 16) {
+    return crypto.createHash("sha256").update(primary).digest();
+  }
+  const legacy = process.env.PTS_SESSION_SECRET?.trim();
+  if (legacy && legacy.length >= 16) {
+    return crypto.createHash("sha256").update(legacy).digest();
   }
   return PROCESS_EPHEMERAL_SECRET;
 }
@@ -333,7 +454,25 @@ export interface SessionPayload {
   exp: number;
 }
 
-const revokedTokenIds = new Set<string>();
+interface RevokedTokenEntry {
+  jti: string;
+  exp: number;
+}
+
+const revokedTokenIds = new Map<string, number>();
+let revokedLoaded = false;
+
+export async function loadRevokedTokens(): Promise<void> {
+  if (revokedLoaded) return;
+  revokedLoaded = true;
+  const entries = await readJsonArray<RevokedTokenEntry>(REVOKED_TOKENS_FILE);
+  const now = Date.now();
+  for (const item of entries) {
+    if (item && typeof item.jti === "string" && typeof item.exp === "number" && item.exp > now) {
+      revokedTokenIds.set(item.jti, item.exp);
+    }
+  }
+}
 
 export function issueSessionToken(
   input: Omit<SessionPayload, "jti" | "exp">,
@@ -384,10 +523,21 @@ export function verifySessionToken(token: string): SessionPayload | null {
   }
 }
 
-export function revokeSessionToken(jti: string): void {
-  if (jti) {
-    revokedTokenIds.add(jti);
-  }
+export async function revokeSessionToken(jti: string, exp?: number): Promise<void> {
+  if (!jti) return;
+  const expiry = typeof exp === "number" && exp > Date.now() ? exp : Date.now() + 1000 * 60 * 60 * 12;
+  revokedTokenIds.set(jti, expiry);
+
+  await enqueueWrite(async () => {
+    const now = Date.now();
+    for (const [id, entryExp] of revokedTokenIds.entries()) {
+      if (entryExp <= now) revokedTokenIds.delete(id);
+    }
+    const entries: RevokedTokenEntry[] = Array.from(revokedTokenIds.entries()).map(
+      ([id, entryExp]) => ({ jti: id, exp: entryExp })
+    );
+    await writeJsonFile(REVOKED_TOKENS_FILE, entries);
+  });
 }
 
 export function toCsvCell(value: unknown): string {

@@ -4,6 +4,7 @@ export type LeadStatus =
   | "qualified"
   | "proposal"
   | "won"
+  | "lost"
   | "archived";
 
 export type LeadPriority = "low" | "medium" | "high";
@@ -26,7 +27,14 @@ export interface LeadAiAnalysis {
 
 export interface AdminLeadRecord {
   id: string;
-  type: "contact" | "demo" | "booking" | "appointment" | "solution_finder" | "career";
+  type:
+    | "contact"
+    | "demo"
+    | "booking"
+    | "appointment"
+    | "solution_finder"
+    | "roi_calculator"
+    | "career";
   name: string;
   email: string;
   phone: string;
@@ -79,6 +87,15 @@ export interface ProjectDocument {
   addedAt: string;
 }
 
+export interface ProjectTimelineEntry {
+  id: string;
+  authorRole: "pts_team" | "client";
+  authorName: string;
+  kind: "update" | "milestone" | "document" | "status";
+  message: string;
+  createdAt: string;
+}
+
 export interface AdminProjectRecord {
   id: string;
   clientId: string;
@@ -92,6 +109,39 @@ export interface AdminProjectRecord {
   summary: string;
   milestones: ProjectMilestone[];
   documents: ProjectDocument[];
+  timeline?: ProjectTimelineEntry[];
+  updatedAt: string;
+}
+
+export type ConsultationType = "video" | "in_person" | "phone";
+
+export type AppointmentStatus =
+  | "pending"
+  | "confirmed"
+  | "completed"
+  | "cancelled"
+  | "rescheduled";
+
+export interface AdminAppointmentRecord {
+  id: string;
+  bookingRef: string;
+  date: string;
+  timeSlot: string;
+  timezone: string;
+  visitorTimezone: string;
+  consultationType: ConsultationType;
+  service: string;
+  department: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  message: string;
+  status: AppointmentStatus;
+  assignee: string;
+  meetingNotes: string;
+  leadId?: string;
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -126,19 +176,62 @@ export interface AuditRecord {
 
 export interface AdminOverviewData {
   aiConfigured: boolean;
+  range?: {
+    preset: string;
+    from: string;
+    to: string;
+  };
   metrics: {
     totalLeads: number;
     newLeads: number;
     activePipeline: number;
     wonDeals: number;
+    lostDeals: number;
+    conversionRate: number;
     totalSubscribers: number;
     totalClients: number;
     activeProjects: number;
+    completedProjects: number;
+    avgProjectProgress: number;
     openTickets: number;
+    totalAppointments: number;
+    confirmedAppointments: number;
+    upcomingAppointments: number;
+    overdueFollowUps: number;
+    upcomingFollowUps: number;
   };
   statusCounts: Record<string, number>;
   typeCounts: Record<string, number>;
-  trend: Array<{ date: string; label: string; leads: number; subscribers: number }>;
+  trend: Array<{
+    date: string;
+    label: string;
+    leads: number;
+    subscribers: number;
+    appointments?: number;
+  }>;
+  monthlyTrend: Array<{
+    month: string;
+    label: string;
+    leads: number;
+    won: number;
+    appointments: number;
+    subscribers: number;
+  }>;
+  appointmentAnalytics: {
+    byStatus: Record<string, number>;
+    byConsultationType: Record<string, number>;
+    topServices: Array<{ service: string; count: number }>;
+  };
+  projectAnalytics: {
+    byStatus: Record<string, number>;
+    averageProgress: number;
+    totalMilestones: number;
+    completedMilestones: number;
+  };
+  ticketAnalytics: {
+    byStatus: Record<string, number>;
+    byPriority: Record<string, number>;
+  };
   recentAudit: AuditRecord[];
 }
 
@@ -214,8 +307,19 @@ export async function logoutAdmin(token: string): Promise<void> {
   await adminFetch("/api/admin/logout", token, { method: "POST" }).catch(() => {});
 }
 
-export async function fetchAdminOverview(token: string): Promise<AdminOverviewData> {
-  return adminFetch<AdminOverviewData>("/api/admin/overview", token);
+export async function fetchAdminOverview(
+  token: string,
+  params?: { range?: string; from?: string; to?: string }
+): Promise<AdminOverviewData> {
+  const query = new URLSearchParams();
+  if (params?.range) query.set("range", params.range);
+  if (params?.from) query.set("from", params.from);
+  if (params?.to) query.set("to", params.to);
+  const qs = query.toString();
+  return adminFetch<AdminOverviewData>(
+    `/api/admin/overview${qs ? `?${qs}` : ""}`,
+    token
+  );
 }
 
 export async function fetchAdminLeads(
@@ -395,6 +499,62 @@ export async function replyPortalTicketAsAdmin(
     }
   );
   return res.ticket;
+}
+
+export async function postAdminProjectTimeline(
+  token: string,
+  projectId: string,
+  message: string,
+  kind: "update" | "milestone" | "document" | "status" = "update"
+): Promise<AdminProjectRecord> {
+  const res = await adminFetch<{ project: AdminProjectRecord }>(
+    `/api/admin/projects/${projectId}/timeline`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({ message, kind }),
+    }
+  );
+  return res.project;
+}
+
+export async function fetchAdminAppointments(
+  token: string,
+  params?: { status?: string; date?: string; search?: string }
+): Promise<AdminAppointmentRecord[]> {
+  const query = new URLSearchParams();
+  if (params?.status) query.set("status", params.status);
+  if (params?.date) query.set("date", params.date);
+  if (params?.search) query.set("search", params.search);
+  const qs = query.toString();
+  const res = await adminFetch<{ appointments: AdminAppointmentRecord[] }>(
+    `/api/admin/appointments${qs ? `?${qs}` : ""}`,
+    token
+  );
+  return res.appointments;
+}
+
+export async function updateAdminAppointment(
+  token: string,
+  appointmentId: string,
+  patch: Partial<{
+    status: AppointmentStatus;
+    date: string;
+    timeSlot: string;
+    consultationType: ConsultationType;
+    assignee: string;
+    meetingNotes: string;
+  }>
+): Promise<AdminAppointmentRecord> {
+  const res = await adminFetch<{ appointment: AdminAppointmentRecord }>(
+    `/api/admin/appointments/${appointmentId}`,
+    token,
+    {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }
+  );
+  return res.appointment;
 }
 
 export async function downloadProtectedCsv(

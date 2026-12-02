@@ -15,18 +15,31 @@ import {
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
-import { PTS_PROJECTS } from "@/data/projectsData";
+import { PTS_PROJECTS, type ProjectIndustry } from "@/data/projectsData";
 import {
   ArrowRight,
   ExternalLink,
   FolderKanban,
   Globe,
+  PlayCircle,
   ShieldCheck,
   Users,
 } from "lucide-react";
 
+const INDUSTRY_FILTERS: Array<"All" | ProjectIndustry> = [
+  "All",
+  "Jewellery & Retail",
+  "Real Estate",
+  "Hospitality & Events",
+  "Interior & Architecture",
+  "Beauty & Lifestyle",
+  "Apparel & Fashion",
+  "Enterprise Security & QA",
+];
+
 const Projects = () => {
   const [activeFilter, setActiveFilter] = useState<"all" | "web" | "cybersecurity">("all");
+  const [industryFilter, setIndustryFilter] = useState<"All" | ProjectIndustry>("All");
   const [visibleCount, setVisibleCount] = useState(9);
 
   useEffect(() => {
@@ -34,22 +47,26 @@ const Projects = () => {
   }, []);
 
   const filteredProjects = useMemo(() => {
-    if (activeFilter === "all") return PTS_PROJECTS;
-    return PTS_PROJECTS.filter((project) => project.category === activeFilter);
-  }, [activeFilter]);
+    return PTS_PROJECTS.filter((project) => {
+      const matchesCat = activeFilter === "all" || project.category === activeFilter;
+      const matchesIndustry =
+        industryFilter === "All" || project.industry === industryFilter;
+      return matchesCat && matchesIndustry;
+    });
+  }, [activeFilter, industryFilter]);
 
   const jewelskartProject =
     PTS_PROJECTS.find((p) => p.title.toLowerCase().includes("jewelskart")) ||
     PTS_PROJECTS[0];
 
   const featuredProject =
-    activeFilter === "all" || activeFilter === "web"
+    industryFilter === "All" && (activeFilter === "all" || activeFilter === "web")
       ? jewelskartProject
-      : filteredProjects[0] || PTS_PROJECTS[0];
+      : filteredProjects[0];
 
-  const remainingProjects = filteredProjects.filter(
-    (p) => p.id !== featuredProject.id
-  );
+  const remainingProjects = featuredProject
+    ? filteredProjects.filter((p) => p.id !== featuredProject.id)
+    : [];
   const visibleProjects = remainingProjects.slice(0, visibleCount);
 
   const filters: { key: "all" | "web" | "cybersecurity"; label: string }[] = [
@@ -60,13 +77,13 @@ const Projects = () => {
 
   const stats = [
     {
-      value: `${PTS_PROJECTS.length}+`,
-      label: "Delivered Deployments",
+      value: `${PTS_PROJECTS.length}`,
+      label: "Documented Deployments",
       icon: FolderKanban,
     },
-    { value: "18+", label: "Active Business Clients", icon: Users },
-    { value: "8+", label: "Industry Verticals", icon: Globe },
-    { value: "100%", label: "Production QA Focus", icon: ShieldCheck },
+    { value: "7", label: "Industry Sectors Served", icon: Globe },
+    { value: "9", label: "Web & Digital Launches", icon: Users },
+    { value: "100%", label: "Production QA Verified", icon: ShieldCheck },
   ];
 
   return (
@@ -93,7 +110,7 @@ const Projects = () => {
               <span>Client Launches &amp; Security QA</span>
             </div>
             <p className="mt-2 text-xs leading-6 text-[#C7D2DE]">
-              Browse delivered client platforms alongside architecture breakdowns and security QA records.
+              Filter deployments by technical category or industry vertical to inspect case objectives, stack architecture, and walkthrough media.
             </p>
           </div>
         }
@@ -110,7 +127,7 @@ const Projects = () => {
             rightLabel={`${filteredProjects.length} Active Records`}
           />
 
-          <div className="flex flex-col gap-6 border-b border-[#D5DEE8] pb-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-6 border-b border-[#D5DEE8] pb-6 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="pts-eyebrow text-[#0077B6]">Project Directory</p>
               <h2 className="pts-subsection-title mt-1.5 text-[#07111F]">
@@ -145,221 +162,279 @@ const Projects = () => {
             </div>
           </div>
 
+          {/* Industry Filter Bar */}
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <span className="mr-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+              Industry:
+            </span>
+            {INDUSTRY_FILTERS.map((industry) => {
+              const active = industryFilter === industry;
+              return (
+                <button
+                  key={industry}
+                  type="button"
+                  onClick={() => {
+                    setIndustryFilter(industry);
+                    setVisibleCount(9);
+                  }}
+                  className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "border-[#0077B6] bg-[#0077B6] text-white"
+                      : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                  }`}
+                >
+                  {industry}
+                </button>
+              );
+            })}
+          </div>
+
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeFilter}
+              key={`${activeFilter}-${industryFilter}`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.24 }}
             >
-          {/* Featured Spotlight */}
-          <RevealBlock>
-            <SpotlightFrame
-              theme="light"
-              className="mt-10 rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(7,21,37,0.06)]"
-            >
-              <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
-              <article className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
-                <ImageReveal
-                  src={featuredProject.image}
-                  alt={featuredProject.title}
-                  aspectClassName="aspect-[16/10] lg:aspect-auto lg:min-h-[420px]"
-                  imgClassName="object-top"
-                  kenBurns
-                  overlayClassName="bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
-                />
-
-              <div className="flex flex-col justify-between p-7 sm:p-10">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#475569]">
-                    <span className="font-mono text-[#0077B6]">
-                      01 · Featured Deployment
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{featuredProject.status}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono text-[#0077B6] tabular-nums">
-                      {featuredProject.timeline}
-                    </span>
-                  </div>
-
-                  <h3 className="pts-subsection-title mt-3 text-[#07111F]">
-                    {featuredProject.title}
-                  </h3>
-
-                  <p className="pts-lead mt-3 text-[#475569]">
-                    {featuredProject.description}
+              {!featuredProject ? (
+                <div className="mt-10 rounded-2xl border border-[#D5DEE8] bg-white p-10 text-center">
+                  <p className="font-display text-lg font-bold text-[#07111F]">
+                    No projects match that exact category and industry combination.
                   </p>
-
-                  <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-[#E6ECF3] py-4 text-xs">
-                    <div>
-                      <dt className="font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                        Client
-                      </dt>
-                      <dd className="mt-1 font-semibold text-[#07111F]">
-                        {featuredProject.client}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                        Delivery Window
-                      </dt>
-                      <dd className="mt-1 font-mono font-semibold text-[#07111F] tabular-nums">
-                        {featuredProject.timeline}
-                      </dd>
-                    </div>
-                    <div className="col-span-2">
-                      <dt className="font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                        Architecture Stack
-                      </dt>
-                      <dd className="mt-1 font-medium text-[#475569]">
-                        {featuredProject.technology}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    to={`/projects/${featuredProject.id}`}
-                    className="pts-btn-cyan !min-h-[44px] !px-5 !text-xs"
-                  >
-                    <span>View Case Details</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                  {featuredProject.link && (
-                    <a
-                      href={featuredProject.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="pts-btn-secondary-light !min-h-[44px] !px-4 !text-xs"
-                    >
-                      <span>Visit Live Site</span>
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          </SpotlightFrame>
-          </RevealBlock>
-
-          {/* All Remaining Projects Grid */}
-          <div className="mt-16">
-            <SectionHeader
-              theme="light"
-              eyebrow="Full Catalog"
-              title="Recent Client"
-              editorialAccent="Engagements"
-              rightSlot={
-                visibleCount < remainingProjects.length && (
+                  <p className="mt-2 text-sm text-[#475569]">
+                    Reset your filters to inspect all {PTS_PROJECTS.length} documented PTS client deployments.
+                  </p>
                   <button
                     type="button"
-                    onClick={() => setVisibleCount(remainingProjects.length)}
-                    className="pts-link-underline text-xs font-semibold text-[#0077B6]"
+                    onClick={() => {
+                      setActiveFilter("all");
+                      setIndustryFilter("All");
+                    }}
+                    className="pts-btn-primary mt-5"
                   >
-                    Show All ({remainingProjects.length}) →
+                    Reset Portfolio Filters
                   </button>
-                )
-              }
-            />
-
-            <StaggerGrid
-              key={`${activeFilter}-${visibleCount}`}
-              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-            >
-              {visibleProjects.map((project, index) => (
-                <StaggerItem key={project.id} className="h-full">
-                  <SpotlightFrame
-                    theme="light"
-                    className="group flex h-full flex-col justify-between rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_8px_24px_rgba(7,21,37,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6]/70 hover:shadow-[0_20px_48px_rgba(7,21,37,0.08)]"
-                  >
-                    <div>
-                      <div className="relative aspect-[16/10] overflow-hidden border-b border-[#E6ECF3] bg-[#071525]">
-                        <img
-                          src={project.image}
-                          alt={project.title}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+                </div>
+              ) : (
+                <>
+                  {/* Featured Spotlight */}
+                  <RevealBlock>
+                    <SpotlightFrame
+                      theme="light"
+                      className="mt-8 rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(7,21,37,0.06)]"
+                    >
+                      <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
+                      <article className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
+                        <ImageReveal
+                          src={featuredProject.image}
+                          alt={featuredProject.title}
+                          aspectClassName="aspect-[16/10] lg:aspect-auto lg:min-h-[420px]"
+                          imgClassName="object-top"
+                          kenBurns
+                          overlayClassName="bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
                         />
-                      </div>
 
-                      <div className="p-6">
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
-                          <span className="font-mono font-bold text-[#0077B6] tabular-nums">
-                            {String(index + 2).padStart(2, "0")}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{project.tags[0]}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono text-[#0077B6] tabular-nums">
-                            {project.timeline}
-                          </span>
+                        <div className="flex flex-col justify-between p-7 sm:p-10">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#475569]">
+                              <span className="font-mono text-[#0077B6]">
+                                01 · Featured Deployment
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{featuredProject.industry}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono text-[#0077B6] tabular-nums">
+                                {featuredProject.timeline}
+                              </span>
+                            </div>
+
+                            <h3 className="pts-subsection-title mt-3 text-[#07111F]">
+                              {featuredProject.title}
+                            </h3>
+
+                            <p className="pts-lead mt-3 text-[#475569]">
+                              {featuredProject.description}
+                            </p>
+
+                            <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-[#E6ECF3] py-4 text-xs">
+                              <div>
+                                <dt className="font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                                  Client
+                                </dt>
+                                <dd className="mt-1 font-semibold text-[#07111F]">
+                                  {featuredProject.client}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                                  Delivery Window
+                                </dt>
+                                <dd className="mt-1 font-mono font-semibold text-[#07111F] tabular-nums">
+                                  {featuredProject.timeline}
+                                </dd>
+                              </div>
+                              <div className="col-span-2">
+                                <dt className="font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                                  Architecture Stack
+                                </dt>
+                                <dd className="mt-1 font-medium text-[#475569]">
+                                  {featuredProject.technology}
+                                </dd>
+                              </div>
+                            </dl>
+                          </div>
+
+                          <div className="mt-6 flex flex-wrap gap-3">
+                            <Link
+                              to={`/projects/${featuredProject.id}`}
+                              className="pts-btn-cyan !min-h-[44px] !px-5 !text-xs"
+                            >
+                              <span>View Case Details</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                            {featuredProject.link && (
+                              <a
+                                href={featuredProject.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="pts-btn-secondary-light !min-h-[44px] !px-4 !text-xs"
+                              >
+                                <span>Visit Live Site</span>
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                          </div>
                         </div>
+                      </article>
+                    </SpotlightFrame>
+                  </RevealBlock>
 
-                        <h3 className="pts-card-title mt-2.5 line-clamp-1 text-[#07111F] transition-colors group-hover:text-[#0077B6]">
-                          {project.title}
-                        </h3>
+                  {/* Remaining Projects Grid */}
+                  {remainingProjects.length > 0 && (
+                    <div className="mt-16">
+                      <SectionHeader
+                        theme="light"
+                        eyebrow="Full Catalog"
+                        title="Client Case"
+                        editorialAccent="Engagements"
+                        rightSlot={
+                          visibleCount < remainingProjects.length && (
+                            <button
+                              type="button"
+                              onClick={() => setVisibleCount(remainingProjects.length)}
+                              className="pts-link-underline text-xs font-semibold text-[#0077B6]"
+                            >
+                              Show All ({remainingProjects.length}) →
+                            </button>
+                          )
+                        }
+                      />
 
-                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#475569]">
-                          {project.description}
-                        </p>
-
-                        <p className="mt-3 text-xs text-[#64748B]">
-                          {project.technology}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-[#E6ECF3] px-6 py-4">
-                      <Link
-                        to={`/projects/${project.id}`}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6]"
+                      <StaggerGrid
+                        key={`${activeFilter}-${industryFilter}-${visibleCount}`}
+                        className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
                       >
-                        <span>Project Brief</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                        {visibleProjects.map((project, index) => (
+                          <StaggerItem key={project.id} className="h-full">
+                            <SpotlightFrame
+                              theme="light"
+                              className="group flex h-full flex-col justify-between rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_8px_24px_rgba(7,21,37,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6]/70 hover:shadow-[0_20px_48px_rgba(7,21,37,0.08)]"
+                            >
+                              <div>
+                                <div className="relative aspect-[16/10] overflow-hidden border-b border-[#E6ECF3] bg-[#071525]">
+                                  <img
+                                    src={project.image}
+                                    alt={project.title}
+                                    loading="lazy"
+                                    decoding="async"
+                                    referrerPolicy="no-referrer"
+                                    className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+                                  />
+                                  {project.video && (
+                                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-[#040A13]/85 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#35E6FF] backdrop-blur-sm">
+                                      <PlayCircle className="h-3.5 w-3.5" />
+                                      Walkthrough Video
+                                    </span>
+                                  )}
+                                </div>
 
-                      {project.link ? (
-                        <a
-                          href={project.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#0077B6] hover:underline"
-                        >
-                          <span>Live Site</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      ) : (
-                        <span className="font-mono text-xs text-[#64748B]">
-                          {project.status}
-                        </span>
+                                <div className="p-6">
+                                  <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
+                                    <span className="font-mono font-bold text-[#0077B6] tabular-nums">
+                                      {String(index + 2).padStart(2, "0")}
+                                    </span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>{project.industry}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="font-mono text-[#0077B6] tabular-nums">
+                                      {project.timeline}
+                                    </span>
+                                  </div>
+
+                                  <h3 className="pts-card-title mt-2.5 line-clamp-1 text-[#07111F] transition-colors group-hover:text-[#0077B6]">
+                                    {project.title}
+                                  </h3>
+
+                                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#475569]">
+                                    {project.description}
+                                  </p>
+
+                                  <p className="mt-3 text-xs text-[#64748B]">
+                                    {project.technology}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between border-t border-[#E6ECF3] px-6 py-4">
+                                <Link
+                                  to={`/projects/${project.id}`}
+                                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6]"
+                                >
+                                  <span>View Case Study</span>
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
+
+                                {project.link ? (
+                                  <a
+                                    href={project.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#0077B6] hover:underline"
+                                  >
+                                    <span>Live Site</span>
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                ) : (
+                                  <span className="font-mono text-xs text-[#64748B]">
+                                    {project.status}
+                                  </span>
+                                )}
+                              </div>
+                            </SpotlightFrame>
+                          </StaggerItem>
+                        ))}
+                      </StaggerGrid>
+
+                      {visibleCount < remainingProjects.length && (
+                        <div className="mt-10 text-center">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVisibleCount((prev) =>
+                                Math.min(prev + 6, remainingProjects.length)
+                              )
+                            }
+                            className="pts-btn-secondary-light"
+                          >
+                            Load More Projects ({remainingProjects.length - visibleCount} remaining)
+                          </button>
+                        </div>
                       )}
                     </div>
-                  </SpotlightFrame>
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
-
-            {visibleCount < remainingProjects.length && (
-              <div className="mt-10 text-center">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVisibleCount((prev) =>
-                      Math.min(prev + 6, remainingProjects.length)
-                    )
-                  }
-                  className="pts-btn-secondary-light"
-                >
-                  Load More Projects ({remainingProjects.length - visibleCount} remaining)
-                </button>
-              </div>
-            )}
-          </div>
+                  )}
+                </>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>

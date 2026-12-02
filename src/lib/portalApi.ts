@@ -107,3 +107,19 @@ export async function replyClientSupportTicket(
   );
   return res.ticket;
 }
+
+export async function postClientProjectTimeline(
+  token: string,
+  projectId: string,
+  message: string
+): Promise<AdminProjectRecord> {
+  const res = await portalFetch<{ project: AdminProjectRecord }>(
+    `/api/portal/projects/${projectId}/timeline`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }
+  );
+  return res.project;
+}

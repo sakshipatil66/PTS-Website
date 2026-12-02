@@ -4,15 +4,23 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { z } from "zod";
 import {
+  APPOINTMENTS_FILE,
+  APPOINTMENT_SLOTS_IST,
   AUDIT_FILE,
   AUTH_FILE,
+  DATA_DIR,
   LEADS_FILE,
   NEWSLETTER_FILE,
   PORTAL_FILE,
   appendAuditEntry,
   enqueueWrite,
+  ensureDataDir,
+  getConfiguredSessionSecretSource,
+  getTodayIstDateString,
   hashSecret,
   issueSessionToken,
+  loadRevokedTokens,
+  normalizeAppointmentSlot,
   normalizeLead,
   readAuthState,
   readJsonArray,
@@ -24,18 +32,22 @@ import {
   verifySecretHash,
   verifySessionToken,
   writeJsonFile,
+  type AppointmentRecord,
   type AuditEntry,
   type ClientAccount,
   type ClientProject,
   type ClientTicket,
   type NormalizedLead,
+  type ProjectTimelineEntry,
   type SessionPayload,
   type StoredLead,
   type StoredSubscriber,
 } from "./server/storage.js";
 import {
+  GeminiServiceError,
   analyzeLeadWithGemini,
   askPtsAssistant,
+  getGeminiStatus,
   isGeminiConfigured,
 } from "./server/ai.js";
 
@@ -53,6 +65,7 @@ const leadSchema = z.object({
     "booking",
     "appointment",
     "solution_finder",
+    "roi_calculator",
     "career",
   ]),
   name: z.string().trim().min(2, "Please provide your full name.").max(120),
@@ -71,7 +84,7 @@ const leadSchema = z.object({
 
 const leadPatchSchema = z.object({
   status: z
-    .enum(["new", "contacted", "qualified", "proposal", "won", "archived"])
+    .enum(["new", "contacted", "qualified", "proposal", "won", "lost", "archived"])
     .optional(),
   priority: z.enum(["low", "medium", "high"]).optional(),
   assignee: z.string().trim().max(100).optional(),
@@ -182,6 +195,46 @@ const projectPatchSchema = z.object({
       "Invalid URL"
     )
     .optional(),
+  removeDocumentId: z.string().trim().optional(),
+});
+
+const projectTimelineSchema = z.object({
+  message: z.string().trim().min(2, "Update message cannot be empty.").max(1500),
+  kind: z.enum(["update", "milestone", "document", "status"]).default("update"),
+});
+
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+function isSundayIsoDate(dateStr: string): boolean {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return false;
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
+}
+
+const appointmentCreateSchema = z.object({
+  date: z.string().trim().regex(ISO_DATE_REGEX, "Invalid date format (YYYY-MM-DD)."),
+  timeSlot: z.string().trim().min(4).max(20),
+  consultationType: z.enum(["video", "in_person", "phone"]).default("video"),
+  visitorTimezone: z.string().trim().max(80).optional().default("Asia/Kolkata"),
+  service: z.string().trim().min(2, "Please choose a service.").max(160),
+  department: z.string().trim().max(100).optional().default("General Inquiry"),
+  name: z.string().trim().min(2, "Please provide your full name.").max(120),
+  email: z.string().trim().email("Please enter a valid email address.").max(180),
+  phone: z.string().trim().min(6, "Please provide a valid phone number.").max(40),
+  company: z.string().trim().max(140).optional().default(""),
+  message: z.string().trim().max(2500).optional().default(""),
+  source: z.string().trim().max(100).optional().default("appointment_page"),
+});
+
+const appointmentPatchSchema = z.object({
+  status: z
+    .enum(["pending", "confirmed", "completed", "cancelled", "rescheduled"])
+    .optional(),
+  date: z.string().trim().regex(ISO_DATE_REGEX).optional(),
+  timeSlot: z.string().trim().min(4).max(20).optional(),
+  consultationType: z.enum(["video", "in_person", "phone"]).optional(),
+  assignee: z.string().trim().max(100).optional(),
+  meetingNotes: z.string().trim().max(2000).optional(),
 });
 
 const ticketCreateSchema = z.object({
@@ -256,13 +309,81 @@ async function requireClient(
   next();
 }
 
+function createEndpointRateLimiter(options: {
+  windowMs: number;
+  max: number;
+  message: string;
+}) {
+  const buckets = new Map<string, { count: number; resetAt: number }>();
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const ip =
+      (req.headers["x-forwarded-for"] as string | undefined)
+        ?.split(",")[0]
+        ?.trim() ||
+      req.ip ||
+      "unknown";
+    const now = Date.now();
+    const bucket = buckets.get(ip);
+    if (!bucket || bucket.resetAt <= now) {
+      buckets.set(ip, { count: 1, resetAt: now + options.windowMs });
+      if (buckets.size > 1000) {
+        for (const [k, v] of buckets.entries()) {
+          if (v.resetAt <= now) buckets.delete(k);
+        }
+      }
+      next();
+      return;
+    }
+    bucket.count += 1;
+    if (bucket.count > options.max) {
+      res.status(429).json({ ok: false, error: options.message });
+      return;
+    }
+    next();
+  };
+}
+
+const authRateLimiter = createEndpointRateLimiter({
+  windowMs: 60_000,
+  max: 20,
+  message: "Too many sign-in attempts. Please wait a minute and try again.",
+});
+
+const aiRateLimiter = createEndpointRateLimiter({
+  windowMs: 60_000,
+  max: 25,
+  message: "Too many assistant requests. Please wait a moment or use Smart Search.",
+});
+
+const bookingRateLimiter = createEndpointRateLimiter({
+  windowMs: 60_000,
+  max: 20,
+  message: "Too many booking requests. Please wait a minute before trying again.",
+});
+
 async function startServer(): Promise<void> {
+  await ensureDataDir();
+  await loadRevokedTokens();
+
   const app = express();
   app.disable("x-powered-by");
 
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=()"
+    );
+    if (IS_PRODUCTION) {
+      res.setHeader(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains"
+      );
+    }
+    if (req.path.startsWith("/api/admin") || req.path.startsWith("/api/portal")) {
+      res.setHeader("Cache-Control", "no-store");
+    }
     next();
   });
 
@@ -271,27 +392,51 @@ async function startServer(): Promise<void> {
   // =========================================================================
   // PUBLIC HEALTH & AI STATUS
   // =========================================================================
-  app.get("/api/health", (_req, res) => {
+  app.get("/api/health", async (_req, res) => {
+    const aiStatus = await getGeminiStatus(false);
+    const sessionSecretSource = getConfiguredSessionSecretSource();
+    let dataWritable = false;
+    try {
+      await ensureDataDir();
+      await fs.access(DATA_DIR);
+      dataWritable = true;
+    } catch {
+      dataWritable = false;
+    }
+
     res.json({
       ok: true,
       service: "pts-api",
-      aiConfigured: isGeminiConfigured(),
+      environment: IS_PRODUCTION ? "production" : "development",
+      aiConfigured: aiStatus.configured,
+      aiAvailable: aiStatus.available,
+      aiModel: aiStatus.model,
+      ...(aiStatus.reason ? { aiReason: aiStatus.reason } : {}),
+      sessionPersistent: sessionSecretSource !== "ephemeral",
+      sessionSecretSource,
+      adminPasscodeConfigured: Boolean(process.env.ADMIN_PASSCODE?.trim()),
+      dataWritable,
       timestamp: new Date().toISOString(),
     });
   });
 
-  app.get("/api/ai/status", (_req, res) => {
+  app.get("/api/ai/status", async (req, res) => {
+    const forceProbe = req.query.probe === "true" || req.query.probe === "1";
+    const skipProbe = req.query.probe === "false" || req.query.probe === "0";
+    const status = await getGeminiStatus(forceProbe || (!skipProbe && isGeminiConfigured()));
     res.json({
       ok: true,
-      configured: isGeminiConfigured(),
+      ...status,
     });
   });
 
-  app.post("/api/ai/assistant", async (req, res) => {
+  app.post("/api/ai/assistant", aiRateLimiter, async (req, res) => {
     if (!isGeminiConfigured()) {
       res.status(503).json({
         ok: false,
         configured: false,
+        fallback: true,
+        reason: "not_configured",
         error: "AI assistant is not configured on the server.",
       });
       return;
@@ -306,14 +451,36 @@ async function startServer(): Promise<void> {
     }
 
     try {
-      const answer = await askPtsAssistant(parsed.data.question, parsed.data.history);
+      const historyTurns = parsed.data.history.map((h) => ({
+        role: h.role ?? "user",
+        text: h.text ?? "",
+      }));
+      const answer = await askPtsAssistant(parsed.data.question, historyTurns);
       res.json({ ok: true, answer });
     } catch (err) {
+      if (err instanceof GeminiServiceError) {
+        console.error(
+          `[PTS AI /assistant error] (${err.reason}):`,
+          err.message
+        );
+        res.status(err.statusCode).json({
+          ok: false,
+          configured: true,
+          fallback: true,
+          reason: err.reason,
+          error: err.userMessage,
+        });
+        return;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       console.error("[PTS AI /assistant error]:", msg);
       res.status(502).json({
         ok: false,
-        error: "AI service is temporarily unavailable. Use Smart Search or contact our Pune team directly.",
+        configured: true,
+        fallback: true,
+        reason: "upstream_unavailable",
+        error:
+          "AI service is temporarily unavailable. Use Smart Search or contact our Pune team directly.",
       });
     }
   });
@@ -335,7 +502,17 @@ async function startServer(): Promise<void> {
     const now = new Date().toISOString();
     const record: NormalizedLead = {
       id: crypto.randomUUID(),
-      ...parsed.data,
+      type: parsed.data.type,
+      name: parsed.data.name,
+      email: parsed.data.email,
+      phone: parsed.data.phone ?? "",
+      company: parsed.data.company ?? "",
+      service: parsed.data.service ?? "",
+      budgetRange: parsed.data.budgetRange ?? "",
+      preferredDate: parsed.data.preferredDate ?? "",
+      message: parsed.data.message ?? "",
+      source: parsed.data.source ?? "website",
+      meta: parsed.data.meta,
       receivedAt: now,
       updatedAt: now,
       status: "new",
@@ -441,21 +618,226 @@ async function startServer(): Promise<void> {
   });
 
   // =========================================================================
+  // PUBLIC SMART APPOINTMENT AVAILABILITY & BOOKING
+  // =========================================================================
+  app.get("/api/appointments/availability", async (req, res) => {
+    const rawDate =
+      typeof req.query.date === "string"
+        ? req.query.date.trim()
+        : getTodayIstDateString();
+    if (!ISO_DATE_REGEX.test(rawDate)) {
+      res.status(400).json({ ok: false, error: "Invalid date format (YYYY-MM-DD)." });
+      return;
+    }
+
+    const todayIst = getTodayIstDateString();
+    const isPast = rawDate < todayIst;
+    const isSunday = isSundayIsoDate(rawDate);
+    const appointments = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
+    const takenSlots = new Set(
+      appointments
+        .filter((a) => a.date === rawDate && a.status !== "cancelled")
+        .map((a) => normalizeAppointmentSlot(a.timeSlot))
+    );
+
+    const slots = APPOINTMENT_SLOTS_IST.map((slot) => ({
+      time: slot,
+      available: !isPast && !isSunday && !takenSlots.has(slot),
+    }));
+
+    res.json({
+      ok: true,
+      date: rawDate,
+      timezone: "Asia/Kolkata",
+      isPast,
+      isSunday,
+      slots,
+    });
+  });
+
+  app.post("/api/appointments", bookingRateLimiter, async (req, res) => {
+    const parsed = appointmentCreateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        ok: false,
+        error: parsed.error.issues[0]?.message || "Invalid booking details.",
+      });
+      return;
+    }
+
+    const normalizedSlot = normalizeAppointmentSlot(parsed.data.timeSlot);
+    if (
+      !(APPOINTMENT_SLOTS_IST as readonly string[]).includes(normalizedSlot)
+    ) {
+      res.status(400).json({
+        ok: false,
+        error: "Please select one of our active IST consultation slots (9:30 AM – 6:00 PM).",
+      });
+      return;
+    }
+
+    const todayIst = getTodayIstDateString();
+    if (parsed.data.date < todayIst) {
+      res.status(400).json({
+        ok: false,
+        error: "Cannot schedule a consultation for a past date.",
+      });
+      return;
+    }
+
+    if (isSundayIsoDate(parsed.data.date)) {
+      res.status(400).json({
+        ok: false,
+        error: "Our office is closed on Sundays. Please pick Monday through Saturday.",
+      });
+      return;
+    }
+
+    const normalizedEmail = parsed.data.email.toLowerCase();
+    const now = new Date().toISOString();
+    let conflictError = "";
+    let createdAppointment: AppointmentRecord | null = null;
+    const leadId = crypto.randomUUID();
+    const appointmentId = crypto.randomUUID();
+    const bookingRef = `PTS-${parsed.data.date.replace(/-/g, "").slice(2)}-${crypto
+      .randomBytes(2)
+      .toString("hex")
+      .toUpperCase()}`;
+
+    try {
+      await enqueueWrite(async () => {
+        const existing = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
+        const slotTaken = existing.some(
+          (a) =>
+            a.date === parsed.data.date &&
+            normalizeAppointmentSlot(a.timeSlot) === normalizedSlot &&
+            a.status !== "cancelled"
+        );
+        if (slotTaken) {
+          conflictError =
+            "That IST time slot has already been reserved. Please choose another available slot.";
+          return;
+        }
+
+        const duplicateEmailSameDay = existing.some(
+          (a) =>
+            a.date === parsed.data.date &&
+            a.email.toLowerCase() === normalizedEmail &&
+            a.status !== "cancelled"
+        );
+        if (duplicateEmailSameDay) {
+          conflictError =
+            "An active booking already exists for this email on the selected date. Contact our desk if you need to reschedule.";
+          return;
+        }
+
+        createdAppointment = {
+          id: appointmentId,
+          bookingRef,
+          date: parsed.data.date,
+          timeSlot: normalizedSlot,
+          timezone: "Asia/Kolkata",
+          visitorTimezone: parsed.data.visitorTimezone || "Asia/Kolkata",
+          consultationType: parsed.data.consultationType,
+          service: parsed.data.service,
+          department: parsed.data.department || "General Inquiry",
+          name: parsed.data.name,
+          email: normalizedEmail,
+          phone: parsed.data.phone,
+          company: parsed.data.company || "",
+          message: parsed.data.message || "",
+          status: "pending",
+          assignee: "",
+          meetingNotes: "",
+          leadId,
+          createdAt: now,
+          updatedAt: now,
+        };
+
+        existing.unshift(createdAppointment);
+        await writeJsonFile(APPOINTMENTS_FILE, existing);
+
+        const existingLeads = await readJsonArray<StoredLead>(LEADS_FILE);
+        const mirroredLead: NormalizedLead = {
+          id: leadId,
+          type: "appointment",
+          name: parsed.data.name,
+          email: normalizedEmail,
+          phone: parsed.data.phone,
+          company: parsed.data.company || "",
+          service: parsed.data.service,
+          budgetRange: "Consultation",
+          preferredDate: `${parsed.data.date} · ${normalizedSlot} IST`,
+          message:
+            parsed.data.message ||
+            `${parsed.data.consultationType.replace("_", " ")} consultation booked (${bookingRef}).`,
+          source: parsed.data.source || "appointment_page",
+          meta: {
+            bookingRef,
+            appointmentId,
+            consultationType: parsed.data.consultationType,
+            timeSlot: normalizedSlot,
+            visitorTimezone: parsed.data.visitorTimezone || "Asia/Kolkata",
+            department: parsed.data.department || "General Inquiry",
+          },
+          receivedAt: now,
+          updatedAt: now,
+          status: "new",
+          priority: "high",
+          assignee: "",
+          followUpDate: parsed.data.date,
+          internalNotes: `Booking Ref: ${bookingRef} (${parsed.data.consultationType})`,
+          commLog: [],
+        };
+        existingLeads.push(mirroredLead);
+        await writeJsonFile(LEADS_FILE, existingLeads);
+      });
+
+      if (conflictError) {
+        res.status(409).json({ ok: false, error: conflictError });
+        return;
+      }
+
+      await appendAuditEntry({
+        actorRole: "public",
+        actorLabel: normalizedEmail,
+        action: "booked_appointment",
+        targetType: "appointment",
+        targetId: appointmentId,
+        detail: `${parsed.data.name} booked ${parsed.data.service} (${parsed.data.date} ${normalizedSlot} IST · ${bookingRef})`,
+      });
+
+      res.status(201).json({
+        ok: true,
+        appointment: createdAppointment,
+      });
+    } catch {
+      res.status(500).json({
+        ok: false,
+        error:
+          "Unable to save your appointment right now. Please try again or reach us via WhatsApp/Email.",
+      });
+    }
+  });
+
+  // =========================================================================
   // ADMIN AUTHENTICATION & BOOTSTRAP SETUP
   // =========================================================================
   app.get("/api/admin/bootstrap-status", async (_req, res) => {
     const envPass = process.env.ADMIN_PASSCODE?.trim();
     const authState = await readAuthState();
     const claimed = Boolean(authState.adminHash && authState.adminSalt);
+    const sessionSecretSource = getConfiguredSessionSecretSource();
     res.json({
       ok: true,
       envConfigured: Boolean(envPass),
       claimed,
       requiresSetup: !envPass && !claimed,
+      sessionPersistent: sessionSecretSource !== "ephemeral",
     });
   });
 
-  app.post("/api/admin/claim", async (req, res) => {
+  app.post("/api/admin/claim", authRateLimiter, async (req, res) => {
     const envPass = process.env.ADMIN_PASSCODE?.trim();
     if (envPass) {
       res.status(409).json({
@@ -520,7 +902,7 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post("/api/admin/login", async (req, res) => {
+  app.post("/api/admin/login", authRateLimiter, async (req, res) => {
     const parsed = adminPasscodeSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -582,9 +964,9 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post("/api/admin/logout", requireAdmin, (req: AuthedRequest, res) => {
+  app.post("/api/admin/logout", requireAdmin, async (req: AuthedRequest, res) => {
     if (req.auth?.jti) {
-      revokeSessionToken(req.auth.jti);
+      await revokeSessionToken(req.auth.jti, req.auth.exp);
     }
     res.json({ ok: true });
   });
@@ -603,22 +985,71 @@ async function startServer(): Promise<void> {
   // =========================================================================
   // ADMIN OVERVIEW, LEAD CRM, CSV EXPORT, NEWSLETTER, PORTAL & AUDIT
   // =========================================================================
-  app.get("/api/admin/overview", requireAdmin, async (_req, res) => {
-    const [rawLeads, subscribers, portal, authState, audit] = await Promise.all([
-      readJsonArray<StoredLead>(LEADS_FILE),
-      readJsonArray<StoredSubscriber>(NEWSLETTER_FILE),
-      readPortalState(),
-      readAuthState(),
-      readJsonArray<AuditEntry>(AUDIT_FILE),
-    ]);
+  app.get("/api/admin/overview", requireAdmin, async (req, res) => {
+    const [rawLeads, subscribers, portal, authState, audit, rawAppointments] =
+      await Promise.all([
+        readJsonArray<StoredLead>(LEADS_FILE),
+        readJsonArray<StoredSubscriber>(NEWSLETTER_FILE),
+        readPortalState(),
+        readAuthState(),
+        readJsonArray<AuditEntry>(AUDIT_FILE),
+        readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE),
+      ]);
 
-    const leads = rawLeads.map(normalizeLead);
+    const rangeParam =
+      typeof req.query.range === "string" ? req.query.range : "30d";
+    const fromParam =
+      typeof req.query.from === "string" && ISO_DATE_REGEX.test(req.query.from)
+        ? req.query.from
+        : "";
+    const toParam =
+      typeof req.query.to === "string" && ISO_DATE_REGEX.test(req.query.to)
+        ? req.query.to
+        : "";
+
+    const now = new Date();
+    const todayIst = getTodayIstDateString();
+    let rangeStartIso = "";
+    let rangeEndIso = `${todayIst}T23:59:59.999Z`;
+
+    if (fromParam || toParam) {
+      if (fromParam) rangeStartIso = `${fromParam}T00:00:00.000Z`;
+      if (toParam) rangeEndIso = `${toParam}T23:59:59.999Z`;
+    } else if (rangeParam === "7d" || rangeParam === "30d" || rangeParam === "90d") {
+      const days = rangeParam === "7d" ? 7 : rangeParam === "30d" ? 30 : 90;
+      const start = new Date(now);
+      start.setDate(now.getDate() - (days - 1));
+      start.setHours(0, 0, 0, 0);
+      rangeStartIso = start.toISOString();
+    }
+
+    const inRange = (iso: string): boolean => {
+      if (!iso) return false;
+      if (rangeStartIso && iso < rangeStartIso) return false;
+      if ((fromParam || toParam) && iso > rangeEndIso) return false;
+      return true;
+    };
+
+    const allLeads = rawLeads.map(normalizeLead);
+    const leads = rangeParam === "all" && !fromParam && !toParam
+      ? allLeads
+      : allLeads.filter((l) => inRange(l.receivedAt));
+    const filteredSubscribers =
+      rangeParam === "all" && !fromParam && !toParam
+        ? subscribers
+        : subscribers.filter((s) => inRange(s.subscribedAt));
+    const filteredAppointments =
+      rangeParam === "all" && !fromParam && !toParam
+        ? rawAppointments
+        : rawAppointments.filter((a) => inRange(a.createdAt));
+
     const statusCounts: Record<string, number> = {
       new: 0,
       contacted: 0,
       qualified: 0,
       proposal: 0,
       won: 0,
+      lost: 0,
       archived: 0,
     };
     const typeCounts: Record<string, number> = {
@@ -627,6 +1058,7 @@ async function startServer(): Promise<void> {
       booking: 0,
       appointment: 0,
       solution_finder: 0,
+      roi_calculator: 0,
       career: 0,
     };
 
@@ -635,10 +1067,36 @@ async function startServer(): Promise<void> {
       typeCounts[lead.type] = (typeCounts[lead.type] || 0) + 1;
     }
 
-    // Build real 7-day trend buckets from stored lead & subscriber timestamps
-    const trendDays: Array<{ date: string; label: string; leads: number; subscribers: number }> = [];
-    const now = new Date();
-    for (let i = 6; i >= 0; i--) {
+    const nonArchivedLeads = Math.max(0, leads.length - (statusCounts.archived || 0));
+    const conversionRate =
+      nonArchivedLeads > 0
+        ? Number(((statusCounts.won / nonArchivedLeads) * 100).toFixed(1))
+        : 0;
+
+    let overdueFollowUps = 0;
+    let upcomingFollowUps = 0;
+    for (const lead of allLeads) {
+      if (
+        lead.followUpDate &&
+        lead.status !== "won" &&
+        lead.status !== "lost" &&
+        lead.status !== "archived"
+      ) {
+        if (lead.followUpDate < todayIst) overdueFollowUps += 1;
+        else upcomingFollowUps += 1;
+      }
+    }
+
+    // Build daily trend buckets (7 days or up to 14 days for wider ranges)
+    const bucketDays = rangeParam === "7d" ? 7 : 14;
+    const trendDays: Array<{
+      date: string;
+      label: string;
+      leads: number;
+      subscribers: number;
+      appointments: number;
+    }> = [];
+    for (let i = bucketDays - 1; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(now.getDate() - i);
       const isoPrefix = d.toISOString().slice(0, 10);
@@ -646,14 +1104,116 @@ async function startServer(): Promise<void> {
       trendDays.push({
         date: isoPrefix,
         label,
-        leads: leads.filter((l) => l.receivedAt.startsWith(isoPrefix)).length,
-        subscribers: subscribers.filter((s) => s.subscribedAt.startsWith(isoPrefix)).length,
+        leads: allLeads.filter((l) => l.receivedAt.startsWith(isoPrefix)).length,
+        subscribers: subscribers.filter((s) => s.subscribedAt.startsWith(isoPrefix))
+          .length,
+        appointments: rawAppointments.filter((a) =>
+          a.createdAt.startsWith(isoPrefix)
+        ).length,
       });
+    }
+
+    // Monthly enquiry trend (last 6 months)
+    const monthlyTrend: Array<{
+      month: string;
+      label: string;
+      leads: number;
+      won: number;
+      appointments: number;
+      subscribers: number;
+    }> = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const label = d.toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+      monthlyTrend.push({
+        month: ym,
+        label,
+        leads: allLeads.filter((l) => l.receivedAt.startsWith(ym)).length,
+        won: allLeads.filter(
+          (l) => l.status === "won" && l.receivedAt.startsWith(ym)
+        ).length,
+        appointments: rawAppointments.filter((a) => a.createdAt.startsWith(ym))
+          .length,
+        subscribers: subscribers.filter((s) => s.subscribedAt.startsWith(ym))
+          .length,
+      });
+    }
+
+    // Appointment analytics
+    const apptByStatus: Record<string, number> = {
+      pending: 0,
+      confirmed: 0,
+      completed: 0,
+      cancelled: 0,
+      rescheduled: 0,
+    };
+    const apptByType: Record<string, number> = {
+      video: 0,
+      in_person: 0,
+      phone: 0,
+    };
+    const apptServiceCounts: Record<string, number> = {};
+    for (const appt of filteredAppointments) {
+      apptByStatus[appt.status] = (apptByStatus[appt.status] || 0) + 1;
+      apptByType[appt.consultationType] =
+        (apptByType[appt.consultationType] || 0) + 1;
+      if (appt.service) {
+        apptServiceCounts[appt.service] =
+          (apptServiceCounts[appt.service] || 0) + 1;
+      }
+    }
+    const topAppointmentServices = Object.entries(apptServiceCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([service, count]) => ({ service, count }));
+
+    // Project & Support Ticket analytics
+    const projByStatus: Record<string, number> = {
+      onboarding: 0,
+      in_progress: 0,
+      review: 0,
+      completed: 0,
+    };
+    let totalMilestones = 0;
+    let completedMilestones = 0;
+    let progressSum = 0;
+    for (const proj of portal.projects) {
+      projByStatus[proj.status] = (projByStatus[proj.status] || 0) + 1;
+      progressSum += proj.progress;
+      totalMilestones += proj.milestones.length;
+      completedMilestones += proj.milestones.filter(
+        (m) => m.status === "completed"
+      ).length;
+    }
+    const avgProjectProgress =
+      portal.projects.length > 0
+        ? Math.round(progressSum / portal.projects.length)
+        : 0;
+
+    const ticketByStatus: Record<string, number> = {
+      open: 0,
+      in_progress: 0,
+      resolved: 0,
+    };
+    const ticketByPriority: Record<string, number> = {
+      normal: 0,
+      high: 0,
+      urgent: 0,
+    };
+    for (const t of portal.tickets) {
+      ticketByStatus[t.status] = (ticketByStatus[t.status] || 0) + 1;
+      ticketByPriority[t.priority] = (ticketByPriority[t.priority] || 0) + 1;
     }
 
     res.json({
       ok: true,
       aiConfigured: isGeminiConfigured(),
+      range: {
+        preset: rangeParam,
+        from: fromParam || rangeStartIso.slice(0, 10),
+        to: toParam || todayIst,
+      },
       metrics: {
         totalLeads: leads.length,
         newLeads: statusCounts.new,
@@ -663,16 +1223,320 @@ async function startServer(): Promise<void> {
           statusCounts.qualified +
           statusCounts.proposal,
         wonDeals: statusCounts.won,
-        totalSubscribers: subscribers.length,
+        lostDeals: statusCounts.lost || 0,
+        conversionRate,
+        totalSubscribers: filteredSubscribers.length,
         totalClients: authState.clients.length,
-        activeProjects: portal.projects.filter((p) => p.status !== "completed").length,
+        activeProjects: portal.projects.filter((p) => p.status !== "completed")
+          .length,
+        completedProjects: portal.projects.filter((p) => p.status === "completed")
+          .length,
+        avgProjectProgress,
         openTickets: portal.tickets.filter((t) => t.status !== "resolved").length,
+        totalAppointments: filteredAppointments.length,
+        confirmedAppointments: apptByStatus.confirmed,
+        upcomingAppointments: rawAppointments.filter(
+          (a) =>
+            a.date >= todayIst &&
+            a.status !== "cancelled" &&
+            a.status !== "completed"
+        ).length,
+        overdueFollowUps,
+        upcomingFollowUps,
       },
       statusCounts,
       typeCounts,
       trend: trendDays,
+      monthlyTrend,
+      appointmentAnalytics: {
+        byStatus: apptByStatus,
+        byConsultationType: apptByType,
+        topServices: topAppointmentServices,
+      },
+      projectAnalytics: {
+        byStatus: projByStatus,
+        averageProgress: avgProjectProgress,
+        totalMilestones,
+        completedMilestones,
+      },
+      ticketAnalytics: {
+        byStatus: ticketByStatus,
+        byPriority: ticketByPriority,
+      },
       recentAudit: audit.slice(0, 15),
     });
+  });
+
+  app.get("/api/admin/analytics/export", requireAdmin, async (_req, res) => {
+    const [rawLeads, subscribers, portal, appointments] = await Promise.all([
+      readJsonArray<StoredLead>(LEADS_FILE),
+      readJsonArray<StoredSubscriber>(NEWSLETTER_FILE),
+      readPortalState(),
+      readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE),
+    ]);
+    const leads = rawLeads.map(normalizeLead);
+    const header = ["Metric Category", "Metric", "Value"].join(",");
+    const won = leads.filter((l) => l.status === "won").length;
+    const lost = leads.filter((l) => l.status === "lost").length;
+    const active = leads.filter((l) =>
+      ["new", "contacted", "qualified", "proposal"].includes(l.status)
+    ).length;
+
+    const rowsData: Array<[string, string, string | number]> = [
+      ["Leads", "Total Inbound Leads", leads.length],
+      ["Leads", "Active Pipeline", active],
+      ["Leads", "Won Deals", won],
+      ["Leads", "Lost Deals", lost],
+      ["Leads", "Subscribers", subscribers.length],
+      ["Appointments", "Total Appointments", appointments.length],
+      [
+        "Appointments",
+        "Confirmed",
+        appointments.filter((a) => a.status === "confirmed").length,
+      ],
+      [
+        "Appointments",
+        "Completed",
+        appointments.filter((a) => a.status === "completed").length,
+      ],
+      [
+        "Appointments",
+        "Cancelled",
+        appointments.filter((a) => a.status === "cancelled").length,
+      ],
+      ["Projects", "Total Client Projects", portal.projects.length],
+      [
+        "Projects",
+        "Active Projects",
+        portal.projects.filter((p) => p.status !== "completed").length,
+      ],
+      ["Tickets", "Total Support Tickets", portal.tickets.length],
+      [
+        "Tickets",
+        "Open / In-Progress Tickets",
+        portal.tickets.filter((t) => t.status !== "resolved").length,
+      ],
+    ];
+
+    const rows = rowsData.map((r) => r.map(toCsvCell).join(","));
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="pts-analytics-${getTodayIstDateString()}.csv"`
+    );
+    res.send([header, ...rows].join("\n"));
+  });
+
+  // =========================================================================
+  // ADMIN: APPOINTMENTS MANAGEMENT
+  // =========================================================================
+  app.get("/api/admin/appointments", requireAdmin, async (req, res) => {
+    let items = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
+    const statusFilter =
+      typeof req.query.status === "string" ? req.query.status : "";
+    const dateFilter =
+      typeof req.query.date === "string" ? req.query.date : "";
+    const search =
+      typeof req.query.search === "string"
+        ? req.query.search.trim().toLowerCase()
+        : "";
+
+    if (statusFilter && statusFilter !== "all") {
+      items = items.filter((a) => a.status === statusFilter);
+    }
+    if (dateFilter && ISO_DATE_REGEX.test(dateFilter)) {
+      items = items.filter((a) => a.date === dateFilter);
+    }
+    if (search) {
+      items = items.filter(
+        (a) =>
+          a.name.toLowerCase().includes(search) ||
+          a.email.toLowerCase().includes(search) ||
+          a.bookingRef.toLowerCase().includes(search) ||
+          a.service.toLowerCase().includes(search) ||
+          a.company.toLowerCase().includes(search)
+      );
+    }
+
+    items.sort((a, b) => {
+      const dateCmp = b.date.localeCompare(a.date);
+      if (dateCmp !== 0) return dateCmp;
+      return b.createdAt.localeCompare(a.createdAt);
+    });
+    res.json({ ok: true, appointments: items });
+  });
+
+  app.get("/api/admin/appointments/export", requireAdmin, async (_req, res) => {
+    const items = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    const header = [
+      "Booking Ref",
+      "Status",
+      "Date (IST)",
+      "Time Slot (IST)",
+      "Consultation Type",
+      "Service",
+      "Department",
+      "Name",
+      "Email",
+      "Phone",
+      "Company",
+      "Visitor Timezone",
+      "Assignee",
+      "Meeting Notes",
+      "Created At",
+    ].join(",");
+
+    const rows = items.map((a) =>
+      [
+        toCsvCell(a.bookingRef),
+        toCsvCell(a.status),
+        toCsvCell(a.date),
+        toCsvCell(a.timeSlot),
+        toCsvCell(a.consultationType),
+        toCsvCell(a.service),
+        toCsvCell(a.department),
+        toCsvCell(a.name),
+        toCsvCell(a.email),
+        toCsvCell(a.phone),
+        toCsvCell(a.company),
+        toCsvCell(a.visitorTimezone),
+        toCsvCell(a.assignee),
+        toCsvCell(a.meetingNotes),
+        toCsvCell(a.createdAt),
+      ].join(",")
+    );
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="pts-appointments-${getTodayIstDateString()}.csv"`
+    );
+    res.send([header, ...rows].join("\n"));
+  });
+
+  app.patch("/api/admin/appointments/:id", requireAdmin, async (req, res) => {
+    const parsed = appointmentPatchSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        ok: false,
+        error: parsed.error.issues[0]?.message || "Invalid appointment update.",
+      });
+      return;
+    }
+
+    const apptId = String(req.params.id || "");
+    let notFound = false;
+    let errorMsg = "";
+    let updated: AppointmentRecord | null = null;
+    const now = new Date().toISOString();
+
+    await enqueueWrite(async () => {
+      const items = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
+      const idx = items.findIndex((a) => a.id === apptId);
+      if (idx === -1) {
+        notFound = true;
+        return;
+      }
+
+      const curr = items[idx];
+      const targetDate = parsed.data.date ?? curr.date;
+      const targetSlot = parsed.data.timeSlot
+        ? normalizeAppointmentSlot(parsed.data.timeSlot)
+        : curr.timeSlot;
+      const targetStatus = parsed.data.status ?? curr.status;
+
+      if (
+        (parsed.data.date !== undefined || parsed.data.timeSlot !== undefined) &&
+        targetStatus !== "cancelled"
+      ) {
+        if (
+          !(APPOINTMENT_SLOTS_IST as readonly string[]).includes(targetSlot)
+        ) {
+          errorMsg = "Selected time slot is outside IST business hours.";
+          return;
+        }
+        if (isSundayIsoDate(targetDate)) {
+          errorMsg = "Cannot reschedule to a Sunday.";
+          return;
+        }
+        const collision = items.some(
+          (a) =>
+            a.id !== apptId &&
+            a.date === targetDate &&
+            normalizeAppointmentSlot(a.timeSlot) === targetSlot &&
+            a.status !== "cancelled"
+        );
+        if (collision) {
+          errorMsg = "Another active appointment already occupies that slot.";
+          return;
+        }
+      }
+
+      updated = {
+        ...curr,
+        status: targetStatus,
+        date: targetDate,
+        timeSlot: targetSlot,
+        consultationType:
+          parsed.data.consultationType ?? curr.consultationType,
+        assignee:
+          parsed.data.assignee !== undefined
+            ? parsed.data.assignee
+            : curr.assignee,
+        meetingNotes:
+          parsed.data.meetingNotes !== undefined
+            ? parsed.data.meetingNotes
+            : curr.meetingNotes,
+        updatedAt: now,
+      };
+      items[idx] = updated;
+      await writeJsonFile(APPOINTMENTS_FILE, items);
+
+      if (curr.leadId) {
+        const leads = await readJsonArray<StoredLead>(LEADS_FILE);
+        const lIdx = leads.findIndex((l) => l.id === curr.leadId);
+        if (lIdx !== -1) {
+          const leadNorm = normalizeLead(leads[lIdx]);
+          leads[lIdx] = {
+            ...leadNorm,
+            preferredDate: `${updated.date} · ${updated.timeSlot} IST`,
+            assignee: updated.assignee || leadNorm.assignee,
+            followUpDate: updated.date,
+            status:
+              targetStatus === "confirmed" && leadNorm.status === "new"
+                ? "qualified"
+                : targetStatus === "completed" &&
+                  leadNorm.status !== "won"
+                ? "proposal"
+                : leadNorm.status,
+            updatedAt: now,
+          };
+          await writeJsonFile(LEADS_FILE, leads);
+        }
+      }
+    });
+
+    if (notFound) {
+      res.status(404).json({ ok: false, error: "Appointment not found." });
+      return;
+    }
+    if (errorMsg) {
+      res.status(409).json({ ok: false, error: errorMsg });
+      return;
+    }
+
+    await appendAuditEntry({
+      actorRole: "admin",
+      actorLabel: "PTS Administrator",
+      action: "updated_appointment",
+      targetType: "appointment",
+      targetId: apptId,
+      detail: `Updated appointment ${updated!.bookingRef} (${updated!.status} · ${updated!.date} ${updated!.timeSlot})`,
+    });
+
+    res.json({ ok: true, appointment: updated });
   });
 
   app.get("/api/admin/leads", requireAdmin, async (req, res) => {
@@ -774,7 +1638,7 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const leadId = req.params.id;
+    const leadId = String(req.params.id || "");
     let updatedLead: NormalizedLead | null = null;
 
     await enqueueWrite(async () => {
@@ -827,7 +1691,7 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const leadId = req.params.id;
+    const leadId = String(req.params.id || "");
     let updatedLead: NormalizedLead | null = null;
 
     await enqueueWrite(async () => {
@@ -870,7 +1734,7 @@ async function startServer(): Promise<void> {
   });
 
   app.delete("/api/admin/leads/:id", requireAdmin, async (req, res) => {
-    const leadId = req.params.id;
+    const leadId = String(req.params.id || "");
     let removedName = "";
 
     await enqueueWrite(async () => {
@@ -952,10 +1816,23 @@ async function startServer(): Promise<void> {
 
       res.json({ ok: true, analysis, lead: updatedLead });
     } catch (err) {
+      if (err instanceof GeminiServiceError) {
+        console.error(
+          `[PTS AI /analyze-lead error] (${err.reason}):`,
+          err.message
+        );
+        res.status(err.statusCode).json({
+          ok: false,
+          reason: err.reason,
+          error: err.userMessage,
+        });
+        return;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       console.error("[PTS AI /analyze-lead error]:", msg);
       res.status(502).json({
         ok: false,
+        reason: "upstream_unavailable",
         error: "Unable to analyze lead right now.",
       });
     }
@@ -988,7 +1865,7 @@ async function startServer(): Promise<void> {
   });
 
   app.delete("/api/admin/newsletter/:id", requireAdmin, async (req, res) => {
-    const subId = req.params.id;
+    const subId = String(req.params.id || "");
     let removedEmail = "";
 
     await enqueueWrite(async () => {
@@ -1150,6 +2027,16 @@ async function startServer(): Promise<void> {
         url: d.url,
         addedAt: now,
       })),
+      timeline: [
+        {
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: parsed.data.leadName || "PTS Delivery Team",
+          kind: "status",
+          message: `Project workspace initialized (${parsed.data.serviceCategory}).`,
+          createdAt: now,
+        },
+      ],
       updatedAt: now,
     };
 
@@ -1188,7 +2075,7 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const projectId = req.params.id;
+    const projectId = String(req.params.id || "");
     let updated: ClientProject | null = null;
     const now = new Date().toISOString();
 
@@ -1197,9 +2084,28 @@ async function startServer(): Promise<void> {
       const idx = portal.projects.findIndex((p) => p.id === projectId);
       if (idx === -1) return;
 
-      const curr = { ...portal.projects[idx] };
-      if (parsed.data.status !== undefined) curr.status = parsed.data.status;
-      if (parsed.data.progress !== undefined) curr.progress = parsed.data.progress;
+      const curr: ClientProject = {
+        ...portal.projects[idx],
+        timeline: Array.isArray(portal.projects[idx].timeline)
+          ? [...portal.projects[idx].timeline!]
+          : [],
+      };
+      const timelineEvents: ProjectTimelineEntry[] = [];
+
+      if (parsed.data.status !== undefined && parsed.data.status !== curr.status) {
+        curr.status = parsed.data.status;
+        timelineEvents.push({
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: curr.leadName || "PTS Team",
+          kind: "status",
+          message: `Project stage moved to ${parsed.data.status.replace("_", " ")}.`,
+          createdAt: now,
+        });
+      }
+      if (parsed.data.progress !== undefined) {
+        curr.progress = parsed.data.progress;
+      }
       if (parsed.data.summary !== undefined) curr.summary = parsed.data.summary;
       if (parsed.data.targetDate !== undefined) curr.targetDate = parsed.data.targetDate;
 
@@ -1213,14 +2119,35 @@ async function startServer(): Promise<void> {
             status: parsed.data.milestoneStatus || "planned",
           },
         ];
+        timelineEvents.push({
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: curr.leadName || "PTS Team",
+          kind: "milestone",
+          message: `Added milestone: ${parsed.data.milestoneTitle}`,
+          createdAt: now,
+        });
       }
 
       if (parsed.data.toggleMilestoneId && parsed.data.nextMilestoneStatus) {
+        const targetMs = curr.milestones.find(
+          (m) => m.id === parsed.data.toggleMilestoneId
+        );
         curr.milestones = curr.milestones.map((m) =>
           m.id === parsed.data.toggleMilestoneId
             ? { ...m, status: parsed.data.nextMilestoneStatus! }
             : m
         );
+        if (targetMs) {
+          timelineEvents.push({
+            id: crypto.randomUUID(),
+            authorRole: "pts_team",
+            authorName: curr.leadName || "PTS Team",
+            kind: "milestone",
+            message: `Milestone "${targetMs.title}" marked ${parsed.data.nextMilestoneStatus.replace("_", " ")}.`,
+            createdAt: now,
+          });
+        }
       }
 
       if (parsed.data.documentTitle && parsed.data.documentUrl) {
@@ -1234,6 +2161,24 @@ async function startServer(): Promise<void> {
             addedAt: now,
           },
         ];
+        timelineEvents.push({
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: curr.leadName || "PTS Team",
+          kind: "document",
+          message: `Shared document: ${parsed.data.documentTitle}`,
+          createdAt: now,
+        });
+      }
+
+      if (parsed.data.removeDocumentId) {
+        curr.documents = curr.documents.filter(
+          (d) => d.id !== parsed.data.removeDocumentId
+        );
+      }
+
+      if (timelineEvents.length > 0) {
+        curr.timeline = [...timelineEvents, ...(curr.timeline || [])].slice(0, 60);
       }
 
       curr.updatedAt = now;
@@ -1244,7 +2189,9 @@ async function startServer(): Promise<void> {
         id: crypto.randomUUID(),
         clientId: curr.clientId,
         title: `Project Updated: ${curr.title}`,
-        detail: `Progress is now ${curr.progress}% (${curr.status.replace("_", " ")}).`,
+        detail:
+          timelineEvents[0]?.message ||
+          `Progress is now ${curr.progress}% (${curr.status.replace("_", " ")}).`,
         createdAt: now,
       });
 
@@ -1257,6 +2204,60 @@ async function startServer(): Promise<void> {
     }
 
     res.json({ ok: true, project: updated });
+  });
+
+  app.post("/api/admin/projects/:id/timeline", requireAdmin, async (req, res) => {
+    const parsed = projectTimelineSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        ok: false,
+        error: parsed.error.issues[0]?.message || "Invalid timeline update.",
+      });
+      return;
+    }
+
+    const projectId = String(req.params.id || "");
+    let updated: ClientProject | null = null;
+    const now = new Date().toISOString();
+
+    await enqueueWrite(async () => {
+      const portal = await readPortalState();
+      const idx = portal.projects.findIndex((p) => p.id === projectId);
+      if (idx === -1) return;
+
+      const curr = portal.projects[idx];
+      const entry: ProjectTimelineEntry = {
+        id: crypto.randomUUID(),
+        authorRole: "pts_team",
+        authorName: curr.leadName || "PTS Delivery Team",
+        kind: parsed.data.kind,
+        message: parsed.data.message,
+        createdAt: now,
+      };
+      const nextProj: ClientProject = {
+        ...curr,
+        timeline: [entry, ...(curr.timeline || [])].slice(0, 60),
+        updatedAt: now,
+      };
+      portal.projects[idx] = nextProj;
+      updated = nextProj;
+
+      portal.notifications.unshift({
+        id: crypto.randomUUID(),
+        clientId: curr.clientId,
+        title: `Project Communication: ${curr.title}`,
+        detail: parsed.data.message.slice(0, 140),
+        createdAt: now,
+      });
+      await writeJsonFile(PORTAL_FILE, portal);
+    });
+
+    if (!updated) {
+      res.status(404).json({ ok: false, error: "Project not found." });
+      return;
+    }
+
+    res.status(201).json({ ok: true, project: updated });
   });
 
   app.post("/api/admin/tickets/:id/reply", requireAdmin, async (req, res) => {
@@ -1320,7 +2321,7 @@ async function startServer(): Promise<void> {
   // =========================================================================
   // CLIENT PORTAL AUTHENTICATION & STRICTLY SCOPED WORKSPACE APIS
   // =========================================================================
-  app.post("/api/portal/login", async (req, res) => {
+  app.post("/api/portal/login", authRateLimiter, async (req, res) => {
     const parsed = clientLoginSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -1371,9 +2372,9 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post("/api/portal/logout", requireClient, (req: AuthedRequest, res) => {
+  app.post("/api/portal/logout", requireClient, async (req: AuthedRequest, res) => {
     if (req.auth?.jti) {
-      revokeSessionToken(req.auth.jti);
+      await revokeSessionToken(req.auth.jti, req.auth.exp);
     }
     res.json({ ok: true });
   });
@@ -1555,6 +2556,84 @@ async function startServer(): Promise<void> {
     }
   );
 
+  app.post(
+    "/api/portal/projects/:id/timeline",
+    requireClient,
+    async (req: AuthedRequest, res) => {
+      const parsed = projectTimelineSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid project message.",
+        });
+        return;
+      }
+
+      const clientId = req.auth!.sub;
+      const clientName = req.auth!.name;
+      const projectId = String(req.params.id || "");
+      const now = new Date().toISOString();
+
+      let notFound = false;
+      let forbidden = false;
+      let updatedProject: ClientProject | null = null;
+
+      await enqueueWrite(async () => {
+        const portal = await readPortalState();
+        const idx = portal.projects.findIndex((p) => p.id === projectId);
+        if (idx === -1) {
+          notFound = true;
+          return;
+        }
+        if (portal.projects[idx].clientId !== clientId) {
+          forbidden = true;
+          return;
+        }
+
+        const curr = portal.projects[idx];
+        const entry: ProjectTimelineEntry = {
+          id: crypto.randomUUID(),
+          authorRole: "client",
+          authorName: clientName,
+          kind: "update",
+          message: parsed.data.message,
+          createdAt: now,
+        };
+        const nextProj: ClientProject = {
+          ...curr,
+          timeline: [entry, ...(curr.timeline || [])].slice(0, 60),
+          updatedAt: now,
+        };
+        portal.projects[idx] = nextProj;
+        updatedProject = nextProj;
+        await writeJsonFile(PORTAL_FILE, portal);
+      });
+
+      if (notFound) {
+        res.status(404).json({ ok: false, error: "Project not found." });
+        return;
+      }
+      if (forbidden) {
+        res.status(403).json({
+          ok: false,
+          error: "Access denied for this project.",
+        });
+        return;
+      }
+
+      await appendAuditEntry({
+        actorRole: "client",
+        actorLabel: req.auth!.email,
+        action: "posted_project_update",
+        targetType: "project",
+        targetId: projectId,
+        detail: parsed.data.message.slice(0, 120),
+      });
+
+      res.status(201).json({ ok: true, project: updatedProject });
+    }
+  );
+
   // Unknown /api/* handler returning clean JSON 404
   app.use("/api", (_req, res) => {
     res.status(404).json({ ok: false, error: "API route not found." });
@@ -1569,11 +2648,33 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), "dist");
-    await fs.access(distDir).catch(() => {});
-    app.use(express.static(distDir, { index: false }));
+    const indexPath = path.join(distDir, "index.html");
+    const hasDist = await fs
+      .access(indexPath)
+      .then(() => true)
+      .catch(() => false);
+    if (!hasDist) {
+      console.warn(
+        "[PTS Server] dist/index.html not found. Run `npm run build` before starting in production mode."
+      );
+    }
+    app.use(
+      "/assets",
+      express.static(path.join(distDir, "assets"), {
+        immutable: true,
+        maxAge: "365d",
+      })
+    );
+    app.use(
+      express.static(distDir, {
+        index: false,
+        maxAge: "1h",
+      })
+    );
     app.use((req, res, next) => {
       if (req.method === "GET" && !req.path.startsWith("/api/")) {
-        res.sendFile(path.join(distDir, "index.html"));
+        res.setHeader("Cache-Control", "no-cache");
+        res.sendFile(indexPath);
         return;
       }
       next();

@@ -32,16 +32,22 @@ import {
 } from "@/components/ui/popover";
 import {
   ArrowRight,
+  Building2,
   CalendarDays,
   CalendarIcon,
+  CheckCircle2,
   Clock,
+  Download,
+  Globe2,
   Headphones,
+  Loader2,
   Mail,
   MessageCircle,
   Phone,
   ShieldCheck,
   Target,
   Users,
+  Video,
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -49,14 +55,34 @@ import { getWhatsAppUrl } from "@/components/WhatsAppButton";
 import {
   buildMailtoUrl,
   buildWhatsAppUrl,
-  submitLead,
 } from "@/lib/submissions";
+import {
+  bookAppointment,
+  buildIcsCalendarInvite,
+  fetchAppointmentAvailability,
+  formatSlotWithVisitorTimezone,
+  type BookedAppointment,
+  type ConsultationType,
+  type SlotAvailability,
+} from "@/lib/appointmentsApi";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 
 const Appointment = () => {
   const [searchParams] = useSearchParams();
   const [date, setDate] = useState<Date>();
   const [selectedTime, setSelectedTime] = useState("");
+  const [consultationType, setConsultationType] = useState<ConsultationType>("video");
+  const [visitorTimezone] = useState<string>(() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+    } catch {
+      return "Asia/Kolkata";
+    }
+  });
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [liveSlots, setLiveSlots] = useState<SlotAvailability[]>([]);
+  const [confirmedBooking, setConfirmedBooking] = useState<BookedAppointment | null>(null);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -112,6 +138,32 @@ const Appointment = () => {
     "General Inquiry",
   ];
 
+  const consultationModes: Array<{
+    id: ConsultationType;
+    label: string;
+    subtitle: string;
+    icon: typeof Video;
+  }> = [
+    {
+      id: "video",
+      label: "Online Video Call",
+      subtitle: "Google Meet / screen-share discovery",
+      icon: Video,
+    },
+    {
+      id: "in_person",
+      label: "In-Office (Pune)",
+      subtitle: "Boulevard Towers, Camp, Pune",
+      icon: Building2,
+    },
+    {
+      id: "phone",
+      label: "Phone Strategy Call",
+      subtitle: "Direct phone call with specialist",
+      icon: Phone,
+    },
+  ];
+
   const timeSlots = [
     "9:30 AM",
     "10:00 AM",
@@ -130,6 +182,39 @@ const Appointment = () => {
     "5:30 PM",
     "6:00 PM",
   ];
+
+  const refreshAvailabilityForDate = async (selectedDateObj: Date) => {
+    const isoDate = format(selectedDateObj, "yyyy-MM-dd");
+    setAvailabilityLoading(true);
+    setAvailabilityError("");
+    try {
+      const avail = await fetchAppointmentAvailability(isoDate);
+      setLiveSlots(avail.slots);
+      setSelectedTime((prev) => {
+        if (!prev) return "";
+        const found = avail.slots.find((s) => s.time === prev);
+        return found && !found.available ? "" : prev;
+      });
+    } catch (err) {
+      setAvailabilityError(
+        err instanceof Error
+          ? err.message
+          : "Unable to check live slot availability. Standard IST slots shown."
+      );
+      setLiveSlots(timeSlots.map((time) => ({ time, available: true })));
+    } finally {
+      setAvailabilityLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!date) {
+      setLiveSlots([]);
+      return;
+    }
+    void refreshAvailabilityForDate(date);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
 
   const benefits = [
     {
@@ -202,6 +287,19 @@ const Appointment = () => {
     },
   ];
 
+  const handleDownloadCalendarInvite = (booking: BookedAppointment) => {
+    const ics = buildIcsCalendarInvite(booking);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${booking.bookingRef}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -242,7 +340,7 @@ const Appointment = () => {
     if (!date || !selectedTime) {
       setSubmitFeedback({
         type: "error",
-        text: "Please pick both a preferred date and time slot.",
+        text: "Please pick both a preferred date and an available IST time slot.",
       });
       return;
     }
@@ -250,29 +348,30 @@ const Appointment = () => {
     setIsSubmitting(true);
     setSubmitFeedback(null);
 
-    const formattedDate = `${format(date, "PPP")} at ${selectedTime}`;
+    const isoDate = format(date, "yyyy-MM-dd");
 
     try {
-      const result = await submitLead({
-        type: "appointment",
+      const result = await bookAppointment({
+        date: isoDate,
+        timeSlot: selectedTime,
+        visitorTimezone,
+        consultationType,
+        service: formData.service,
+        department: formData.department || "General Inquiry",
         name: `${firstName} ${lastName}`,
         email,
         phone,
         company: formData.company.trim(),
-        service: formData.service,
-        preferredDate: formattedDate,
         message: formData.message.trim(),
         source: "appointment_page",
-        meta: {
-          department: formData.department || "General Inquiry",
-          timeSlot: selectedTime,
-        },
       });
 
-      if (result.saved) {
+      if (result.saved && result.appointment) {
+        const booking = result.appointment;
+        setConfirmedBooking(booking);
         setSubmitFeedback({
           type: "saved",
-          text: `Consultation request received for ${formattedDate}. Our team will follow up at ${email}.`,
+          text: `Appointment reserved (${booking.bookingRef}) for ${booking.date} at ${booking.timeSlot} IST.`,
         });
         setFormData({
           firstName: "",
@@ -284,21 +383,27 @@ const Appointment = () => {
           department: "",
           message: "",
         });
-        setDate(undefined);
         setSelectedTime("");
+        await refreshAvailabilityForDate(date);
       } else {
+        const isConflict =
+          result.statusCode === 409 || result.statusCode === 400;
+        if (isConflict && date) {
+          void refreshAvailabilityForDate(date);
+        }
         setSubmitFeedback({
-          type: "fallback",
+          type: isConflict ? "error" : "fallback",
           text:
-            result.error ||
-            "Online scheduling is temporarily unavailable. Please confirm your slot directly via Email or WhatsApp below.",
+            result.error || "Could not complete online booking right now.",
         });
       }
     } catch (error) {
-      console.error("Appointment submission error:", error);
       setSubmitFeedback({
         type: "fallback",
-        text: "Could not save your appointment online. Please confirm via Email or WhatsApp below.",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not complete online booking right now.",
       });
     } finally {
       setIsSubmitting(false);
@@ -573,7 +678,50 @@ const Appointment = () => {
                       </div>
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label className="text-xs font-semibold text-[#07111F]">
+                        Consultation Mode *
+                      </Label>
+                      <div className="mt-2 grid gap-2.5 sm:grid-cols-3">
+                        {consultationModes.map((mode) => {
+                          const ModeIcon = mode.icon;
+                          const active = consultationType === mode.id;
+                          return (
+                            <button
+                              key={mode.id}
+                              type="button"
+                              onClick={() => setConsultationType(mode.id)}
+                              className={cn(
+                                "rounded-xl border p-3 text-left transition-all cursor-pointer",
+                                active
+                                  ? "border-[#071525] bg-[#071525] text-white"
+                                  : "border-[#D5DEE8] bg-[#FAFBFD] text-[#07111F] hover:border-[#0077B6]"
+                              )}
+                            >
+                              <div className="flex items-center gap-2">
+                                <ModeIcon
+                                  className={cn(
+                                    "h-4 w-4 shrink-0",
+                                    active ? "text-[#35E6FF]" : "text-[#0077B6]"
+                                  )}
+                                />
+                                <span className="text-xs font-bold">{mode.label}</span>
+                              </div>
+                              <p
+                                className={cn(
+                                  "mt-1 text-[11px] leading-snug",
+                                  active ? "text-[#B5C6D8]" : "text-[#52657D]"
+                                )}
+                              >
+                                {mode.subtitle}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
                       <div>
                         <Label className="text-xs font-semibold text-[#07111F]">
                           Preferred Date *
@@ -589,7 +737,7 @@ const Appointment = () => {
                               )}
                             >
                               <CalendarIcon className="mr-2 h-4 w-4 text-[#0077B6]" />
-                              {date ? format(date, "PPP") : <span>Pick a date</span>}
+                              {date ? format(date, "PPP") : <span>Pick a Monday–Saturday date</span>}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto border-[#D5DEE8] bg-white p-0">
@@ -610,26 +758,78 @@ const Appointment = () => {
                       </div>
 
                       <div>
-                        <Label className="text-xs font-semibold text-[#07111F]">
-                          Preferred Time (IST) *
-                        </Label>
-                        <Select
-                          value={selectedTime}
-                          onValueChange={setSelectedTime}
-                        >
-                          <SelectTrigger className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0">
-                            <SelectValue placeholder="Select time" />
-                          </SelectTrigger>
-                          <SelectContent className="border-[#D5DEE8] bg-white text-[#07111F]">
-                            <div className="max-h-60 overflow-y-auto p-1">
-                              {timeSlots.map((time) => (
-                                <SelectItem key={time} value={time} className="text-xs">
-                                  {time}
-                                </SelectItem>
-                              ))}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Label className="text-xs font-semibold text-[#07111F]">
+                            Available IST Time Slots *
+                          </Label>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-[#52657D]">
+                            <Globe2 className="h-3.5 w-3.5 text-[#0077B6]" />
+                            Local TZ: {visitorTimezone}
+                          </span>
+                        </div>
+
+                        {!date ? (
+                          <div className="mt-2 rounded-lg border border-dashed border-[#CBD7E4] bg-[#FAFBFD] p-4 text-xs text-[#52657D]">
+                            Select a date first to inspect real-time slot availability.
+                          </div>
+                        ) : availabilityLoading ? (
+                          <div className="mt-2 flex items-center gap-2 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-xs text-[#475569]">
+                            <Loader2 className="h-4 w-4 animate-spin text-[#0077B6]" />
+                            Checking live availability for {format(date, "PPP")}...
+                          </div>
+                        ) : (
+                          <>
+                            {availabilityError && (
+                              <p className="mt-1.5 text-[11px] text-amber-700">
+                                {availabilityError}
+                              </p>
+                            )}
+                            <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                              {(liveSlots.length > 0
+                                ? liveSlots
+                                : timeSlots.map((time) => ({ time, available: true }))
+                              ).map((slot) => {
+                                const picked = selectedTime === slot.time;
+                                return (
+                                  <button
+                                    key={slot.time}
+                                    type="button"
+                                    disabled={!slot.available}
+                                    onClick={() => setSelectedTime(slot.time)}
+                                    className={cn(
+                                      "rounded-lg border px-2.5 py-2 text-xs font-semibold transition-all text-center",
+                                      !slot.available
+                                        ? "border-[#E6ECF3] bg-[#F1F5F9] text-[#94A3B8] line-through cursor-not-allowed"
+                                        : picked
+                                          ? "border-[#071525] bg-[#071525] text-[#35E6FF] cursor-pointer"
+                                          : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6] cursor-pointer"
+                                    )}
+                                  >
+                                    <span>{slot.time}</span>
+                                    {!slot.available && (
+                                      <span className="block text-[9px] font-normal no-underline text-[#94A3B8]">
+                                        Booked
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })}
                             </div>
-                          </SelectContent>
-                        </Select>
+                            {selectedTime && (() => {
+                              const tz = formatSlotWithVisitorTimezone(
+                                format(date, "yyyy-MM-dd"),
+                                selectedTime,
+                                visitorTimezone
+                              );
+                              return (
+                                <p className="mt-2 text-[11px] font-medium text-[#0077B6]">
+                                  Selected slot: {tz.istLabel}
+                                  {tz.localLabel ? ` · Local: ${tz.localLabel}` : ""}
+                                </p>
+                              );
+                            })()}
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -652,7 +852,56 @@ const Appointment = () => {
                       />
                     </div>
 
-                    {submitFeedback && (
+                    {confirmedBooking && (
+                      <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-5 text-emerald-950 space-y-3">
+                        <div className="flex items-start gap-3">
+                          <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                              Consultation Reserved · Ref {confirmedBooking.bookingRef}
+                            </p>
+                            <p className="text-sm font-bold mt-0.5">
+                              {confirmedBooking.service} ({confirmedBooking.consultationType.replace("_", " ")})
+                            </p>
+                            <p className="text-xs mt-1 text-emerald-900">
+                              {(() => {
+                                const tz = formatSlotWithVisitorTimezone(
+                                  confirmedBooking.date,
+                                  confirmedBooking.timeSlot,
+                                  visitorTimezone
+                                );
+                                return tz.localLabel
+                                  ? `${confirmedBooking.date} · ${tz.istLabel} (${tz.localLabel})`
+                                  : `${confirmedBooking.date} · ${tz.istLabel}`;
+                              })()}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadCalendarInvite(confirmedBooking)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#071525] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] hover:opacity-95 cursor-pointer"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            <span>Add to Calendar (.ics)</span>
+                          </button>
+                          <a
+                            href={buildWhatsAppUrl(
+                              `Hello PTS Team, I have booked consultation ${confirmedBooking.bookingRef} for ${confirmedBooking.service} on ${confirmedBooking.date} at ${confirmedBooking.timeSlot} IST.`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            <span>Confirm on WhatsApp</span>
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {submitFeedback && !confirmedBooking && (
                       <div
                         className={`rounded-xl border p-4 text-xs leading-relaxed ${
                           submitFeedback.type === "saved"

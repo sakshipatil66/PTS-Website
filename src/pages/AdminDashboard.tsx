@@ -12,6 +12,7 @@ import {
   deleteAdminLead,
   deleteAdminSubscriber,
   downloadProtectedCsv,
+  fetchAdminAppointments,
   fetchAdminAudit,
   fetchAdminLeads,
   fetchAdminOverview,
@@ -20,16 +21,21 @@ import {
   getAdminBootstrapStatus,
   loginAdmin,
   logoutAdmin,
+  postAdminProjectTimeline,
   replyPortalTicketAsAdmin,
+  updateAdminAppointment,
   updateAdminLead,
   updatePortalProject,
+  type AdminAppointmentRecord,
   type AdminClientRecord,
   type AdminLeadRecord,
   type AdminOverviewData,
   type AdminProjectRecord,
   type AdminSubscriberRecord,
   type AdminTicketRecord,
+  type AppointmentStatus,
   type AuditRecord,
+  type ConsultationType,
   type LeadNoteEntry,
   type LeadPriority,
   type LeadStatus,
@@ -38,6 +44,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -46,17 +53,23 @@ import {
 import {
   Activity,
   Briefcase,
+  CalendarClock,
+  CalendarDays,
   CheckCircle2,
   ClipboardCopy,
   Download,
+  ExternalLink,
+  FileText,
   FolderPlus,
   Inbox,
   KeyRound,
   LogOut,
   Mail,
   MessageSquare,
+  Plus,
   RefreshCw,
   Search,
+  Send,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -64,7 +77,13 @@ import {
   Users,
 } from "lucide-react";
 
-type AdminTab = "overview" | "leads" | "clients" | "subscribers" | "audit";
+type AdminTab =
+  | "overview"
+  | "leads"
+  | "appointments"
+  | "clients"
+  | "subscribers"
+  | "audit";
 
 const STATUS_OPTIONS: LeadStatus[] = [
   "new",
@@ -72,7 +91,36 @@ const STATUS_OPTIONS: LeadStatus[] = [
   "qualified",
   "proposal",
   "won",
+  "lost",
   "archived",
+];
+
+const PIPELINE_STAGES: LeadStatus[] = [
+  "new",
+  "contacted",
+  "qualified",
+  "proposal",
+  "won",
+  "lost",
+];
+
+const APPOINTMENT_SLOTS_IST = [
+  "9:30 AM",
+  "10:00 AM",
+  "10:30 AM",
+  "11:00 AM",
+  "11:30 AM",
+  "12:00 PM",
+  "12:30 PM",
+  "2:00 PM",
+  "2:30 PM",
+  "3:00 PM",
+  "3:30 PM",
+  "4:00 PM",
+  "4:30 PM",
+  "5:00 PM",
+  "5:30 PM",
+  "6:00 PM",
 ];
 
 const TYPE_OPTIONS = [
@@ -82,6 +130,7 @@ const TYPE_OPTIONS = [
   { value: "booking", label: "Booking" },
   { value: "appointment", label: "Appointment" },
   { value: "solution_finder", label: "Solution Finder" },
+  { value: "roi_calculator", label: "ROI Calculator" },
   { value: "career", label: "Career" },
 ];
 
@@ -105,26 +154,45 @@ export default function AdminDashboard() {
   // Core data states
   const [overview, setOverview] = useState<AdminOverviewData | null>(null);
   const [leads, setLeads] = useState<AdminLeadRecord[]>([]);
+  const [appointments, setAppointments] = useState<AdminAppointmentRecord[]>([]);
   const [subscribers, setSubscribers] = useState<AdminSubscriberRecord[]>([]);
   const [clients, setClients] = useState<AdminClientRecord[]>([]);
   const [projects, setProjects] = useState<AdminProjectRecord[]>([]);
   const [tickets, setTickets] = useState<AdminTicketRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditRecord[]>([]);
 
+  // Overview analytics date filters
+  const [analyticsRange, setAnalyticsRange] = useState<"7d" | "30d" | "90d" | "all">("30d");
+  const [analyticsFrom, setAnalyticsFrom] = useState("");
+  const [analyticsTo, setAnalyticsTo] = useState("");
+
   // Leads filters & selection
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [dueFollowUpOnly, setDueFollowUpOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
 
   // Selected lead editable fields
   const [noteChannel, setNoteChannel] = useState<LeadNoteEntry["channel"]>("note");
   const [noteContent, setNoteContent] = useState("");
+  const [internalNotesDraft, setInternalNotesDraft] = useState("");
   const [savingLead, setSavingLead] = useState(false);
   const [analyzingAi, setAnalyzingAi] = useState(false);
   const [crmNotice, setCrmNotice] = useState<string | null>(null);
 
-  // Client & Project creation states
+  // Appointments filters & management
+  const [apptStatusFilter, setApptStatusFilter] = useState("all");
+  const [apptSearch, setApptSearch] = useState("");
+  const [selectedApptId, setSelectedApptId] = useState<string | null>(null);
+  const [apptRescheduleDate, setApptRescheduleDate] = useState("");
+  const [apptRescheduleSlot, setApptRescheduleSlot] = useState("");
+  const [apptAssigneeDraft, setApptAssigneeDraft] = useState("");
+  const [apptNotesDraft, setApptNotesDraft] = useState("");
+  const [savingAppt, setSavingAppt] = useState(false);
+  const [apptNotice, setApptNotice] = useState<string | null>(null);
+
+  // Client & Project creation / workspace inspector states
   const [newClientName, setNewClientName] = useState("");
   const [newClientCompany, setNewClientCompany] = useState("");
   const [newClientEmail, setNewClientEmail] = useState("");
@@ -142,6 +210,18 @@ export default function AdminDashboard() {
   const [projSummary, setProjSummary] = useState("");
   const [creatingProject, setCreatingProject] = useState(false);
 
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [msTitleDraft, setMsTitleDraft] = useState("");
+  const [msDueDraft, setMsDueDraft] = useState("");
+  const [docTitleDraft, setDocTitleDraft] = useState("");
+  const [docTypeDraft, setDocTypeDraft] = useState<
+    "proposal" | "architecture" | "invoice" | "deliverable"
+  >("deliverable");
+  const [docUrlDraft, setDocUrlDraft] = useState("");
+  const [projTimelineDraft, setProjTimelineDraft] = useState("");
+  const [savingProject, setSavingProject] = useState(false);
+  const [projectNotice, setProjectNotice] = useState<string | null>(null);
+
   const [ticketReplyMap, setTicketReplyMap] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -152,39 +232,67 @@ export default function AdminDashboard() {
       );
   }, []);
 
-  const refreshWorkspace = useCallback(async (activeToken: string) => {
-    setLoadingData(true);
-    try {
-      const [ov, ld, sub, portalData, logs] = await Promise.all([
-        fetchAdminOverview(activeToken),
-        fetchAdminLeads(activeToken),
-        fetchAdminSubscribers(activeToken),
-        fetchAdminPortalWorkspace(activeToken),
-        fetchAdminAudit(activeToken),
-      ]);
+  const refreshOverviewOnly = useCallback(
+    async (
+      activeToken: string,
+      opts?: { range?: string; from?: string; to?: string }
+    ) => {
+      const ov = await fetchAdminOverview(activeToken, {
+        range: opts?.range ?? analyticsRange,
+        from: opts?.from ?? analyticsFrom,
+        to: opts?.to ?? analyticsTo,
+      });
       setOverview(ov);
-      setLeads(ld);
-      setSubscribers(sub);
-      setClients(portalData.clients);
-      setProjects(portalData.projects);
-      setTickets(portalData.tickets);
-      setAuditLogs(logs);
-      if (portalData.clients.length > 0 && !projClientId) {
-        setProjClientId(portalData.clients[0].id);
+    },
+    [analyticsRange, analyticsFrom, analyticsTo]
+  );
+
+  const refreshWorkspace = useCallback(
+    async (activeToken: string) => {
+      setLoadingData(true);
+      try {
+        const [ov, ld, appts, sub, portalData, logs] = await Promise.all([
+          fetchAdminOverview(activeToken, {
+            range: analyticsRange,
+            from: analyticsFrom,
+            to: analyticsTo,
+          }),
+          fetchAdminLeads(activeToken),
+          fetchAdminAppointments(activeToken),
+          fetchAdminSubscribers(activeToken),
+          fetchAdminPortalWorkspace(activeToken),
+          fetchAdminAudit(activeToken),
+        ]);
+        setOverview(ov);
+        setLeads(ld);
+        setAppointments(appts);
+        setSubscribers(sub);
+        setClients(portalData.clients);
+        setProjects(portalData.projects);
+        setTickets(portalData.tickets);
+        setAuditLogs(logs);
+        if (portalData.clients.length > 0 && !projClientId) {
+          setProjClientId(portalData.clients[0].id);
+        }
+        if (portalData.projects.length > 0 && !selectedProjectId) {
+          setSelectedProjectId(portalData.projects[0].id);
+        }
+      } catch (err) {
+        setAuthError(err instanceof Error ? err.message : "Session expired.");
+        setToken(null);
+      } finally {
+        setLoadingData(false);
       }
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Session expired.");
-      setToken(null);
-    } finally {
-      setLoadingData(false);
-    }
-  }, [projClientId]);
+    },
+    [analyticsRange, analyticsFrom, analyticsTo, projClientId, selectedProjectId]
+  );
 
   useEffect(() => {
     if (token) {
       void refreshWorkspace(token);
     }
-  }, [token, refreshWorkspace]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -234,11 +342,31 @@ export default function AdminDashboard() {
     setOverview(null);
   };
 
+  const todayIso = useMemo(() => {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  }, []);
+
   const filteredLeads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return leads.filter((l) => {
       if (typeFilter !== "all" && l.type !== typeFilter) return false;
       if (statusFilter !== "all" && l.status !== statusFilter) return false;
+      if (dueFollowUpOnly) {
+        if (
+          !l.followUpDate ||
+          l.followUpDate > todayIso ||
+          l.status === "won" ||
+          l.status === "lost" ||
+          l.status === "archived"
+        ) {
+          return false;
+        }
+      }
       if (!q) return true;
       return (
         l.name.toLowerCase().includes(q) ||
@@ -248,11 +376,49 @@ export default function AdminDashboard() {
         l.message.toLowerCase().includes(q)
       );
     });
-  }, [leads, typeFilter, statusFilter, searchQuery]);
+  }, [leads, typeFilter, statusFilter, dueFollowUpOnly, todayIso, searchQuery]);
 
   const selectedLead = useMemo(
     () => leads.find((l) => l.id === selectedLeadId) || null,
     [leads, selectedLeadId]
+  );
+
+  useEffect(() => {
+    setInternalNotesDraft(selectedLead?.internalNotes || "");
+  }, [selectedLead]);
+
+  const filteredAppointments = useMemo(() => {
+    const q = apptSearch.trim().toLowerCase();
+    return appointments.filter((a) => {
+      if (apptStatusFilter !== "all" && a.status !== apptStatusFilter) return false;
+      if (!q) return true;
+      return (
+        a.name.toLowerCase().includes(q) ||
+        a.email.toLowerCase().includes(q) ||
+        a.bookingRef.toLowerCase().includes(q) ||
+        a.service.toLowerCase().includes(q) ||
+        a.company.toLowerCase().includes(q)
+      );
+    });
+  }, [appointments, apptStatusFilter, apptSearch]);
+
+  const selectedAppointment = useMemo(
+    () => appointments.find((a) => a.id === selectedApptId) || null,
+    [appointments, selectedApptId]
+  );
+
+  useEffect(() => {
+    if (!selectedAppointment) return;
+    setApptRescheduleDate(selectedAppointment.date);
+    setApptRescheduleSlot(selectedAppointment.timeSlot);
+    setApptAssigneeDraft(selectedAppointment.assignee || "");
+    setApptNotesDraft(selectedAppointment.meetingNotes || "");
+    setApptNotice(null);
+  }, [selectedAppointment]);
+
+  const selectedProject = useMemo(
+    () => projects.find((p) => p.id === selectedProjectId) || projects[0] || null,
+    [projects, selectedProjectId]
   );
 
   const handleLeadUpdate = async (
@@ -385,14 +551,162 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleBumpProgress = async (proj: AdminProjectRecord, nextProgress: number) => {
+  const handleAppointmentUpdate = async (
+    appointmentId: string,
+    patch: Partial<{
+      status: AppointmentStatus;
+      date: string;
+      timeSlot: string;
+      consultationType: ConsultationType;
+      assignee: string;
+      meetingNotes: string;
+    }>
+  ) => {
     if (!token) return;
-    const status = nextProgress >= 100 ? "completed" : "in_progress";
-    const updated = await updatePortalProject(token, proj.id, {
-      progress: nextProgress,
-      status,
-    });
-    setProjects((prev) => prev.map((p) => (p.id === proj.id ? updated : p)));
+    setSavingAppt(true);
+    setApptNotice(null);
+    try {
+      const updated = await updateAdminAppointment(token, appointmentId, patch);
+      setAppointments((prev) =>
+        prev.map((a) => (a.id === appointmentId ? updated : a))
+      );
+      setApptNotice("Appointment record updated.");
+      void refreshOverviewOnly(token).catch(() => {});
+    } catch (err) {
+      setApptNotice(err instanceof Error ? err.message : "Update failed.");
+    } finally {
+      setSavingAppt(false);
+    }
+  };
+
+  const handleBumpProgress = async (
+    proj: AdminProjectRecord,
+    nextProgress: number,
+    nextStatus?: AdminProjectRecord["status"]
+  ) => {
+    if (!token) return;
+    setSavingProject(true);
+    setProjectNotice(null);
+    try {
+      const status =
+        nextStatus ?? (nextProgress >= 100 ? "completed" : proj.status === "onboarding" && nextProgress > 0 ? "in_progress" : proj.status);
+      const updated = await updatePortalProject(token, proj.id, {
+        progress: nextProgress,
+        status,
+      });
+      setProjects((prev) => prev.map((p) => (p.id === proj.id ? updated : p)));
+      setProjectNotice("Project progress updated.");
+      void refreshOverviewOnly(token).catch(() => {});
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handleToggleMilestone = async (
+    proj: AdminProjectRecord,
+    milestoneId: string,
+    nextMilestoneStatus: "planned" | "in_progress" | "completed"
+  ) => {
+    if (!token) return;
+    setSavingProject(true);
+    try {
+      const updated = await updatePortalProject(token, proj.id, {
+        toggleMilestoneId: milestoneId,
+        nextMilestoneStatus,
+      });
+      setProjects((prev) => prev.map((p) => (p.id === proj.id ? updated : p)));
+      setProjectNotice("Milestone status updated.");
+      void refreshOverviewOnly(token).catch(() => {});
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handleAddProjectMilestone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token || !selectedProject || !msTitleDraft.trim()) return;
+    setSavingProject(true);
+    try {
+      const updated = await updatePortalProject(token, selectedProject.id, {
+        milestoneTitle: msTitleDraft.trim(),
+        milestoneDueDate: msDueDraft,
+        milestoneStatus: "planned",
+      });
+      setProjects((prev) =>
+        prev.map((p) => (p.id === selectedProject.id ? updated : p))
+      );
+      setMsTitleDraft("");
+      setMsDueDraft("");
+      setProjectNotice("Milestone added to client roadmap.");
+    } catch (err) {
+      setProjectNotice(err instanceof Error ? err.message : "Failed to add milestone.");
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handleAddProjectDocument = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token || !selectedProject || !docTitleDraft.trim() || !docUrlDraft.trim()) return;
+    setSavingProject(true);
+    setProjectNotice(null);
+    try {
+      const updated = await updatePortalProject(token, selectedProject.id, {
+        documentTitle: docTitleDraft.trim(),
+        documentType: docTypeDraft,
+        documentUrl: docUrlDraft.trim(),
+      });
+      setProjects((prev) =>
+        prev.map((p) => (p.id === selectedProject.id ? updated : p))
+      );
+      setDocTitleDraft("");
+      setDocUrlDraft("");
+      setProjectNotice("Document shared with client portal.");
+    } catch (err) {
+      setProjectNotice(err instanceof Error ? err.message : "Failed to share document.");
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handleRemoveProjectDocument = async (
+    proj: AdminProjectRecord,
+    docId: string
+  ) => {
+    if (!token) return;
+    setSavingProject(true);
+    try {
+      const updated = await updatePortalProject(token, proj.id, {
+        removeDocumentId: docId,
+      });
+      setProjects((prev) => prev.map((p) => (p.id === proj.id ? updated : p)));
+      setProjectNotice("Document removed.");
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handlePostAdminTimeline = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token || !selectedProject || projTimelineDraft.trim().length < 2) return;
+    setSavingProject(true);
+    try {
+      const updated = await postAdminProjectTimeline(
+        token,
+        selectedProject.id,
+        projTimelineDraft.trim(),
+        "update"
+      );
+      setProjects((prev) =>
+        prev.map((p) => (p.id === selectedProject.id ? updated : p))
+      );
+      setProjTimelineDraft("");
+      setProjectNotice("Timeline update published to client portal.");
+    } catch (err) {
+      setProjectNotice(err instanceof Error ? err.message : "Failed to post timeline update.");
+    } finally {
+      setSavingProject(false);
+    }
   };
 
   const handleReplyTicket = async (
@@ -405,6 +719,7 @@ export default function AdminDashboard() {
     const updated = await replyPortalTicketAsAdmin(token, ticketId, msg, status);
     setTickets((prev) => prev.map((t) => (t.id === ticketId ? updated : t)));
     setTicketReplyMap((prev) => ({ ...prev, [ticketId]: "" }));
+    void refreshOverviewOnly(token).catch(() => {});
   };
 
   return (
@@ -574,6 +889,11 @@ export default function AdminDashboard() {
                     icon: Inbox,
                   },
                   {
+                    id: "appointments" as const,
+                    label: `Appointments (${appointments.length})`,
+                    icon: CalendarDays,
+                  },
+                  {
                     id: "clients" as const,
                     label: `Client Portal & Projects (${projects.length})`,
                     icon: Briefcase,
@@ -592,7 +912,7 @@ export default function AdminDashboard() {
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
                         active
                           ? "bg-[#00D9FF] text-[#071525] shadow-[0_8px_22px_rgba(0,217,255,0.28)]"
                           : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/60 hover:text-white"
@@ -613,15 +933,108 @@ export default function AdminDashboard() {
                   exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
                   transition={{ duration: prefersReduced ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
                 >
-              {/* OVERVIEW TAB */}
+              {/* OVERVIEW & ADVANCED ANALYTICS TAB */}
               {activeTab === "overview" && overview && (
                 <div className="space-y-6">
+                  {/* Date Filter & Export Bar */}
+                  <div className="pts-glass-dark flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(["7d", "30d", "90d", "all"] as const).map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => {
+                            setAnalyticsRange(preset);
+                            setAnalyticsFrom("");
+                            setAnalyticsTo("");
+                            void refreshOverviewOnly(token, {
+                              range: preset,
+                              from: "",
+                              to: "",
+                            });
+                          }}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                            analyticsRange === preset && !analyticsFrom && !analyticsTo
+                              ? "bg-[#00D9FF] text-[#071525]"
+                              : "border border-[#14283D] bg-[#071525] text-[#C7D2DE] hover:border-[#00D9FF]/50"
+                          }`}
+                        >
+                          {preset === "all" ? "All Time" : `Last ${preset}`}
+                        </button>
+                      ))}
+                      <div className="flex flex-wrap items-center gap-1.5 pl-1">
+                        <input
+                          type="date"
+                          aria-label="Analytics start date"
+                          value={analyticsFrom}
+                          onChange={(e) => setAnalyticsFrom(e.target.value)}
+                          className="h-8 rounded border border-[#14283D] bg-[#071525] px-2 text-xs text-[#F7F9FC]"
+                        />
+                        <span className="text-xs text-[#94A3B8]">to</span>
+                        <input
+                          type="date"
+                          aria-label="Analytics end date"
+                          value={analyticsTo}
+                          onChange={(e) => setAnalyticsTo(e.target.value)}
+                          className="h-8 rounded border border-[#14283D] bg-[#071525] px-2 text-xs text-[#F7F9FC]"
+                        />
+                        {(analyticsFrom || analyticsTo) && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void refreshOverviewOnly(token, {
+                                range: analyticsRange,
+                                from: analyticsFrom,
+                                to: analyticsTo,
+                              })
+                            }
+                            className="h-8 rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525]"
+                          >
+                            Apply
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void downloadProtectedCsv(
+                          "/api/admin/analytics/export",
+                          token,
+                          `pts-analytics-${new Date().toISOString().slice(0, 10)}.csv`
+                        )
+                      }
+                      className="pts-btn-secondary-dark text-xs"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[#35E6FF]" />
+                      <span>Export Analytics CSV</span>
+                    </button>
+                  </div>
+
+                  {/* Top KPIs */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {[
-                      { label: "Total Inbound Leads", value: overview.metrics.totalLeads, sub: `${overview.metrics.newLeads} awaiting first touch` },
-                      { label: "Active Pipeline", value: overview.metrics.activePipeline, sub: `${overview.metrics.wonDeals} won engagements` },
-                      { label: "Client Accounts", value: overview.metrics.totalClients, sub: `${overview.metrics.activeProjects} active projects` },
-                      { label: "Newsletter & Support", value: overview.metrics.totalSubscribers, sub: `${overview.metrics.openTickets} open portal tickets` },
+                      {
+                        label: "Leads & Win Rate",
+                        value: `${overview.metrics.totalLeads}`,
+                        sub: `${overview.metrics.conversionRate}% win rate (${overview.metrics.wonDeals} won · ${overview.metrics.lostDeals} lost)`,
+                      },
+                      {
+                        label: "Active Pipeline & Reminders",
+                        value: `${overview.metrics.activePipeline}`,
+                        sub: `${overview.metrics.overdueFollowUps} overdue · ${overview.metrics.upcomingFollowUps} scheduled follow-ups`,
+                      },
+                      {
+                        label: "Appointments & Consultations",
+                        value: `${overview.metrics.totalAppointments}`,
+                        sub: `${overview.metrics.confirmedAppointments} confirmed · ${overview.metrics.upcomingAppointments} upcoming`,
+                      },
+                      {
+                        label: "Portal Projects & Tickets",
+                        value: `${overview.metrics.activeProjects} Active`,
+                        sub: `${overview.metrics.avgProjectProgress}% avg progress · ${overview.metrics.openTickets} open tickets`,
+                      },
                     ].map((card) => (
                       <div
                         key={card.label}
@@ -639,14 +1052,15 @@ export default function AdminDashboard() {
                     ))}
                   </div>
 
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+                  {/* Charts Row: Daily Volume + Monthly Enquiry Trends */}
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <div className="pts-glass-dark relative overflow-hidden p-6">
                       <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-60" />
                       <h2 className="font-display text-base font-bold text-[#F7F9FC]">
-                        7-Day Submission Volume
+                        Recent Daily Activity
                       </h2>
                       <p className="mt-1 text-xs text-[#C7D2DE]">
-                        Live daily counts aggregated directly from stored enquiries and subscribers.
+                        Inbound leads, booked consultations, and subscribers per day.
                       </p>
                       <div className="mt-5 h-64 w-full">
                         <ResponsiveContainer width="100%" height="100%">
@@ -670,10 +1084,17 @@ export default function AdminDashboard() {
                                 fontSize: "12px",
                               }}
                             />
+                            <Legend wrapperStyle={{ fontSize: "11px" }} />
                             <Bar
                               dataKey="leads"
-                              name="Leads & Demos"
+                              name="Leads"
                               fill="#00D9FF"
+                              radius={[4, 4, 0, 0]}
+                            />
+                            <Bar
+                              dataKey="appointments"
+                              name="Appointments"
+                              fill="#3478F6"
                               radius={[4, 4, 0, 0]}
                             />
                             <Bar
@@ -690,39 +1111,163 @@ export default function AdminDashboard() {
                     <div className="pts-glass-dark relative overflow-hidden p-6">
                       <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-60" />
                       <h2 className="font-display text-base font-bold text-[#F7F9FC]">
-                        Pipeline &amp; Channel Breakdown
+                        6-Month Enquiry &amp; Conversion Trends
                       </h2>
-                      <div className="mt-4 space-y-2.5">
+                      <p className="mt-1 text-xs text-[#C7D2DE]">
+                        Monthly total leads vs. won engagements and booked consultations.
+                      </p>
+                      <div className="mt-5 h-64 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={overview.monthlyTrend || []}>
+                            <CartesianGrid stroke="#14283D" strokeDasharray="3 3" />
+                            <XAxis
+                              dataKey="label"
+                              stroke="#94A3B8"
+                              tick={{ fontSize: 11 }}
+                            />
+                            <YAxis
+                              allowDecimals={false}
+                              stroke="#94A3B8"
+                              tick={{ fontSize: 11 }}
+                            />
+                            <Tooltip
+                              contentStyle={{
+                                backgroundColor: "#071525",
+                                borderColor: "rgba(0,217,255,0.4)",
+                                color: "#F7F9FC",
+                                fontSize: "12px",
+                              }}
+                            />
+                            <Legend wrapperStyle={{ fontSize: "11px" }} />
+                            <Bar
+                              dataKey="leads"
+                              name="Total Enquiries"
+                              fill="#00D9FF"
+                              radius={[4, 4, 0, 0]}
+                            />
+                            <Bar
+                              dataKey="won"
+                              name="Won Deals"
+                              fill="#10B981"
+                              radius={[4, 4, 0, 0]}
+                            />
+                            <Bar
+                              dataKey="appointments"
+                              name="Appointments"
+                              fill="#3478F6"
+                              radius={[4, 4, 0, 0]}
+                            />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Operational Breakdown Row */}
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    {/* Lead Pipeline Funnel */}
+                    <div className="pts-glass-dark p-6">
+                      <h3 className="font-display text-base font-bold text-[#F7F9FC]">
+                        Lead Conversion Pipeline
+                      </h3>
+                      <div className="mt-4 space-y-2">
                         {STATUS_OPTIONS.map((st) => (
                           <div
                             key={st}
                             className="flex items-center justify-between rounded-lg border border-[#14283D] bg-[#071525] px-3.5 py-2 text-xs"
                           >
-                            <span className="font-mono uppercase text-[#C7D2DE]">
-                              {st}
-                            </span>
+                            <span className="font-mono uppercase text-[#C7D2DE]">{st}</span>
                             <span className="font-mono font-bold tabular-nums text-[#35E6FF]">
                               {overview.statusCounts[st] || 0}
                             </span>
                           </div>
                         ))}
                       </div>
+                    </div>
 
-                      <h3 className="mt-5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
-                        Recent Audit Events
+                    {/* Appointment Analytics */}
+                    <div className="pts-glass-dark p-6 space-y-4">
+                      <h3 className="font-display text-base font-bold text-[#F7F9FC]">
+                        Appointment Analytics
                       </h3>
-                      <div className="mt-2.5 space-y-2">
-                        {overview.recentAudit.slice(0, 4).map((ev) => (
+                      <div className="space-y-2">
+                        {Object.entries(
+                          overview.appointmentAnalytics?.byConsultationType || {}
+                        ).map(([mode, count]) => (
                           <div
-                            key={ev.id}
-                            className="rounded-lg border border-[#14283D] bg-[#071525] px-3 py-2 text-xs"
+                            key={mode}
+                            className="flex items-center justify-between rounded-lg border border-[#14283D] bg-[#071525] px-3.5 py-2 text-xs"
                           >
-                            <p className="font-semibold text-[#F7F9FC]">{ev.detail}</p>
-                            <p className="mt-0.5 font-mono text-xs text-[#35E6FF]">
-                              {ev.action} · {new Date(ev.timestamp).toLocaleString("en-IN")}
-                            </p>
+                            <span className="font-mono uppercase text-[#C7D2DE]">
+                              {mode.replace("_", " ")} Mode
+                            </span>
+                            <span className="font-mono font-bold text-[#35E6FF] tabular-nums">
+                              {count}
+                            </span>
                           </div>
                         ))}
+                      </div>
+                      <div>
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[#00D9FF] mb-2">
+                          By Status
+                        </p>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          {Object.entries(overview.appointmentAnalytics?.byStatus || {}).map(
+                            ([st, cnt]) => (
+                              <div
+                                key={st}
+                                className="flex justify-between rounded border border-[#14283D] bg-[#071525] px-2.5 py-1.5"
+                              >
+                                <span className="uppercase text-[#C7D2DE]">{st}</span>
+                                <span className="font-bold text-white tabular-nums">{cnt}</span>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Project & Support Ticket Analytics */}
+                    <div className="pts-glass-dark p-6 space-y-4">
+                      <h3 className="font-display text-base font-bold text-[#F7F9FC]">
+                        Projects &amp; Support SLA
+                      </h3>
+                      <div className="rounded-lg border border-[#14283D] bg-[#071525] p-3.5 text-xs space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-[#C7D2DE]">Milestones Completed</span>
+                          <span className="font-bold text-[#35E6FF] tabular-nums">
+                            {overview.projectAnalytics?.completedMilestones ?? 0} /{" "}
+                            {overview.projectAnalytics?.totalMilestones ?? 0}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#C7D2DE]">Average Progress</span>
+                          <span className="font-bold text-white tabular-nums">
+                            {overview.projectAnalytics?.averageProgress ?? 0}%
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[#00D9FF] mb-2">
+                          Support Tickets
+                        </p>
+                        <div className="space-y-2 text-xs">
+                          {Object.entries(overview.ticketAnalytics?.byStatus || {}).map(
+                            ([st, cnt]) => (
+                              <div
+                                key={st}
+                                className="flex justify-between rounded border border-[#14283D] bg-[#071525] px-3 py-1.5"
+                              >
+                                <span className="uppercase text-[#C7D2DE]">
+                                  {st.replace("_", " ")}
+                                </span>
+                                <span className="font-bold text-[#35E6FF] tabular-nums">
+                                  {cnt}
+                                </span>
+                              </div>
+                            )
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -732,6 +1277,35 @@ export default function AdminDashboard() {
               {/* LEAD CRM TAB */}
               {activeTab === "leads" && (
                 <div className="space-y-5">
+                  {/* Pipeline Conversion Strip */}
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+                    {PIPELINE_STAGES.map((stage) => {
+                      const count = leads.filter((l) => l.status === stage).length;
+                      const active = statusFilter === stage;
+                      return (
+                        <button
+                          key={stage}
+                          type="button"
+                          onClick={() =>
+                            setStatusFilter((prev) => (prev === stage ? "all" : stage))
+                          }
+                          className={`rounded-xl border p-3 text-left transition cursor-pointer ${
+                            active
+                              ? "border-[#00D9FF] bg-[#0B1930]"
+                              : "border-[#14283D] bg-[#071525] hover:border-[#00D9FF]/50"
+                          }`}
+                        >
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#9EB3CA]">
+                            {stage}
+                          </p>
+                          <p className="mt-1 font-display text-xl font-bold text-[#F7F9FC] tabular-nums">
+                            {count}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <div className="pts-glass-dark flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                     <div className="relative flex-1">
                       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#00D9FF]" />
@@ -770,6 +1344,19 @@ export default function AdminDashboard() {
                         </option>
                       ))}
                     </select>
+
+                    <button
+                      type="button"
+                      onClick={() => setDueFollowUpOnly((v) => !v)}
+                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                        dueFollowUpOnly
+                          ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                          : "border-[#14283D] bg-[#071525] text-[#C7D2DE] hover:border-[#00D9FF]/50"
+                      }`}
+                    >
+                      <CalendarClock className="h-3.5 w-3.5" />
+                      <span>Due Follow-Ups</span>
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -777,12 +1364,25 @@ export default function AdminDashboard() {
                     <div className="pts-glass-dark overflow-hidden">
                       {filteredLeads.length === 0 ? (
                         <div className="p-10 text-center text-sm text-[#C5D0DC]">
-                          No matching leads found yet. Inbound submissions from Contact, Demos, Bookings, Solution Finder, and Careers appear here automatically.
+                          No matching leads found yet. Inbound submissions from Contact, Demos, Bookings, Solution Finder, ROI Calculator, and Careers appear here automatically.
                         </div>
                       ) : (
                         <div className="divide-y divide-[#14283D]">
                           {filteredLeads.map((lead) => {
                             const selected = lead.id === selectedLeadId;
+                            const isOpenLead =
+                              lead.status !== "won" &&
+                              lead.status !== "lost" &&
+                              lead.status !== "archived";
+                            const followBadge =
+                              isOpenLead && lead.followUpDate
+                                ? lead.followUpDate < todayIso
+                                  ? { label: "OVERDUE", cls: "border-red-500/50 bg-red-950/60 text-red-200" }
+                                  : lead.followUpDate === todayIso
+                                    ? { label: "TODAY", cls: "border-amber-400/50 bg-amber-950/60 text-amber-200" }
+                                    : { label: `F/U ${lead.followUpDate}`, cls: "border-[#00D9FF]/30 bg-[#071525] text-[#9EB3CA]" }
+                                : null;
+
                             return (
                               <button
                                 key={lead.id}
@@ -805,6 +1405,13 @@ export default function AdminDashboard() {
                                     {lead.priority === "high" && (
                                       <span className="rounded border border-amber-500/40 bg-amber-950/50 px-2 py-0.5 font-mono text-xs uppercase text-amber-300">
                                         HIGH
+                                      </span>
+                                    )}
+                                    {followBadge && (
+                                      <span
+                                        className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${followBadge.cls}`}
+                                      >
+                                        {followBadge.label}
                                       </span>
                                     )}
                                   </div>
@@ -838,7 +1445,7 @@ export default function AdminDashboard() {
                       <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                       {!selectedLead ? (
                         <div className="py-10 text-center text-sm text-[#C7D2DE]">
-                          Select any lead on the left to inspect its full details, assign ownership, update stage, or log communications.
+                          Select any lead on the left to inspect its full details, assign ownership, update stage, save internal notes, or log communications.
                         </div>
                       ) : (
                         <div className="space-y-5">
@@ -881,7 +1488,7 @@ export default function AdminDashboard() {
                                 ? `· ${selectedLead.preferredDate}`
                                 : ""}
                             </p>
-                            <p className="mt-2 border-t border-[#14283D] pt-2 text-[#F7F9FC]">
+                            <p className="mt-2 whitespace-pre-line border-t border-[#14283D] pt-2 text-[#F7F9FC]">
                               {selectedLead.message || "No enquiry message provided."}
                             </p>
                           </div>
@@ -964,6 +1571,34 @@ export default function AdminDashboard() {
                                 className="mt-1 h-10 w-full rounded-lg border border-[#14283D] bg-[#071525] px-2.5 text-xs text-[#F7F9FC]"
                               />
                             </div>
+                          </div>
+
+                          {/* Internal Notes */}
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <label className="block font-mono text-xs uppercase text-[#C7D2DE]">
+                                Internal CRM Notes
+                              </label>
+                              <button
+                                type="button"
+                                disabled={savingLead}
+                                onClick={() =>
+                                  void handleLeadUpdate(selectedLead.id, {
+                                    internalNotes: internalNotesDraft,
+                                  })
+                                }
+                                className="text-xs font-semibold text-[#35E6FF] hover:underline cursor-pointer"
+                              >
+                                Save Notes
+                              </button>
+                            </div>
+                            <textarea
+                              rows={2}
+                              value={internalNotesDraft}
+                              onChange={(e) => setInternalNotesDraft(e.target.value)}
+                              placeholder="Internal deal summary, budget caveats, or handoff notes..."
+                              className="pts-input-dark mt-1.5 text-xs"
+                            />
                           </div>
 
                           {/* Optional Server-Side Gemini AI Triage */}
@@ -1056,6 +1691,260 @@ export default function AdminDashboard() {
                                 </div>
                               ))}
                             </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* APPOINTMENTS TAB */}
+              {activeTab === "appointments" && (
+                <div className="space-y-5">
+                  <div className="pts-glass-dark flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#00D9FF]" />
+                      <input
+                        type="text"
+                        value={apptSearch}
+                        onChange={(e) => setApptSearch(e.target.value)}
+                        placeholder="Search booking ref, name, service, email..."
+                        className="pts-input-dark pl-9 text-xs"
+                      />
+                    </div>
+                    <select
+                      aria-label="Filter appointments by status"
+                      value={apptStatusFilter}
+                      onChange={(e) => setApptStatusFilter(e.target.value)}
+                      className="pts-input-dark text-xs sm:w-auto"
+                    >
+                      <option value="all">All Statuses</option>
+                      <option value="pending">PENDING</option>
+                      <option value="confirmed">CONFIRMED</option>
+                      <option value="rescheduled">RESCHEDULED</option>
+                      <option value="completed">COMPLETED</option>
+                      <option value="cancelled">CANCELLED</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void downloadProtectedCsv(
+                          "/api/admin/appointments/export",
+                          token,
+                          `pts-appointments-${new Date().toISOString().slice(0, 10)}.csv`
+                        )
+                      }
+                      className="pts-btn-secondary-dark text-xs"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[#35E6FF]" />
+                      <span>Export Appointments CSV</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+                    <div className="pts-glass-dark overflow-hidden">
+                      {filteredAppointments.length === 0 ? (
+                        <div className="p-10 text-center text-sm text-[#C7D2DE]">
+                          No appointments match your current filter. Live consultations booked via /appointment or Booking Modal appear here.
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-[#14283D]">
+                          {filteredAppointments.map((appt) => {
+                            const selected = appt.id === selectedApptId;
+                            return (
+                              <button
+                                key={appt.id}
+                                type="button"
+                                onClick={() => setSelectedApptId(appt.id)}
+                                className={`flex w-full items-start justify-between gap-4 p-4 text-left transition cursor-pointer ${
+                                  selected
+                                    ? "bg-[#0B1930] ring-1 ring-inset ring-[#00D9FF]/55"
+                                    : "hover:bg-[#071525]/70"
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-mono text-xs font-bold text-[#35E6FF]">
+                                      {appt.bookingRef}
+                                    </span>
+                                    <span className="font-display text-sm font-bold text-[#F7F9FC]">
+                                      {appt.name}
+                                    </span>
+                                    <span className="rounded border border-[#14283D] bg-[#071525] px-2 py-0.5 font-mono text-[10px] uppercase text-[#C7D2DE]">
+                                      {appt.consultationType.replace("_", " ")}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1 truncate text-xs text-[#C7D2DE]">
+                                    {appt.service} · {appt.email}
+                                  </p>
+                                  <p className="mt-1 text-xs text-[#94A3B8]">
+                                    {appt.date} · {appt.timeSlot} IST ({appt.visitorTimezone})
+                                  </p>
+                                </div>
+                                <span
+                                  className={`shrink-0 rounded border px-2 py-1 font-mono text-xs font-semibold uppercase ${
+                                    appt.status === "confirmed"
+                                      ? "border-emerald-500/40 bg-emerald-950/50 text-emerald-300"
+                                      : appt.status === "cancelled"
+                                        ? "border-red-500/40 bg-red-950/50 text-red-300"
+                                        : "border-[#14283D] bg-[#071525] text-[#35E6FF]"
+                                  }`}
+                                >
+                                  {appt.status}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pts-glass-dark relative h-fit overflow-hidden p-6">
+                      <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
+                      {!selectedAppointment ? (
+                        <div className="py-10 text-center text-sm text-[#C7D2DE]">
+                          Select an appointment to confirm, reschedule, assign owner, or save consultation notes.
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          <div>
+                            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#00D9FF]">
+                              {selectedAppointment.bookingRef} ·{" "}
+                              {selectedAppointment.consultationType.replace("_", " ")}
+                            </p>
+                            <h2 className="mt-1 font-display text-xl font-bold text-[#F7F9FC]">
+                              {selectedAppointment.name}
+                            </h2>
+                            <p className="text-xs text-[#C7D2DE]">
+                              {selectedAppointment.email} · {selectedAppointment.phone}
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl border border-[#14283D] bg-[#071525] p-4 text-xs leading-6 text-[#C7D2DE]">
+                            <p>
+                              <strong className="text-white">Service:</strong>{" "}
+                              {selectedAppointment.service}
+                            </p>
+                            <p>
+                              <strong className="text-white">Department:</strong>{" "}
+                              {selectedAppointment.department}
+                            </p>
+                            <p>
+                              <strong className="text-white">Scheduled:</strong>{" "}
+                              {selectedAppointment.date} at {selectedAppointment.timeSlot} IST
+                            </p>
+                            <p>
+                              <strong className="text-white">Visitor TZ:</strong>{" "}
+                              {selectedAppointment.visitorTimezone}
+                            </p>
+                            {selectedAppointment.message && (
+                              <p className="mt-2 border-t border-[#14283D] pt-2 text-[#F7F9FC]">
+                                {selectedAppointment.message}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            {(
+                              ["confirmed", "completed", "cancelled"] as const
+                            ).map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                disabled={savingAppt}
+                                onClick={() =>
+                                  void handleAppointmentUpdate(selectedAppointment.id, {
+                                    status: st,
+                                  })
+                                }
+                                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
+                                  selectedAppointment.status === st
+                                    ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
+                                    : "border-[#14283D] bg-[#071525] text-[#C7D2DE] hover:border-[#00D9FF]"
+                                }`}
+                              >
+                                Mark {st}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2 border-t border-[#14283D]">
+                            <div>
+                              <label className="block font-mono text-xs uppercase text-[#C7D2DE]">
+                                Reschedule Date
+                              </label>
+                              <input
+                                type="date"
+                                value={apptRescheduleDate}
+                                onChange={(e) => setApptRescheduleDate(e.target.value)}
+                                className="mt-1 h-9 w-full rounded-lg border border-[#14283D] bg-[#071525] px-2.5 text-xs text-[#F7F9FC]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block font-mono text-xs uppercase text-[#C7D2DE]">
+                                IST Time Slot
+                              </label>
+                              <select
+                                value={apptRescheduleSlot}
+                                onChange={(e) => setApptRescheduleSlot(e.target.value)}
+                                className="mt-1 h-9 w-full rounded-lg border border-[#14283D] bg-[#071525] px-2.5 text-xs text-[#F7F9FC]"
+                              >
+                                {APPOINTMENT_SLOTS_IST.map((slot) => (
+                                  <option key={slot} value={slot}>
+                                    {slot}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={savingAppt}
+                            onClick={() =>
+                              void handleAppointmentUpdate(selectedAppointment.id, {
+                                date: apptRescheduleDate,
+                                timeSlot: apptRescheduleSlot,
+                                status: "rescheduled",
+                              })
+                            }
+                            className="pts-btn-secondary-dark w-full justify-center text-xs"
+                          >
+                            Apply Reschedule (Checks Slot Availability)
+                          </button>
+
+                          <div className="space-y-2.5 pt-2 border-t border-[#14283D]">
+                            <input
+                              type="text"
+                              value={apptAssigneeDraft}
+                              onChange={(e) => setApptAssigneeDraft(e.target.value)}
+                              placeholder="Assigned PTS Specialist (e.g. Rahul Pawar)"
+                              className="pts-input-dark text-xs"
+                            />
+                            <textarea
+                              rows={2}
+                              value={apptNotesDraft}
+                              onChange={(e) => setApptNotesDraft(e.target.value)}
+                              placeholder="Meeting agenda, call link, or post-session summary..."
+                              className="pts-input-dark text-xs"
+                            />
+                            <button
+                              type="button"
+                              disabled={savingAppt}
+                              onClick={() =>
+                                void handleAppointmentUpdate(selectedAppointment.id, {
+                                  assignee: apptAssigneeDraft,
+                                  meetingNotes: apptNotesDraft,
+                                })
+                              }
+                              className="pts-btn-cyan w-full justify-center text-xs"
+                            >
+                              Save Assignee &amp; Meeting Notes
+                            </button>
+                            {apptNotice && (
+                              <p className="text-xs text-[#35E6FF]">{apptNotice}</p>
+                            )}
                           </div>
                         </div>
                       )}
@@ -1226,46 +2115,264 @@ export default function AdminDashboard() {
 
                   {/* Active Projects & Support Tickets */}
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <div className="pts-glass-dark p-6">
-                      <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F7F9FC]">
-                        <Users className="h-4 w-4 text-[#00D9FF]" />
-                        Client Projects ({projects.length})
-                      </h3>
-                      <div className="mt-4 space-y-3">
-                        {projects.length === 0 ? (
-                          <p className="text-xs text-[#94A3B8]">No projects published yet.</p>
-                        ) : (
-                          projects.map((p) => (
-                            <div
-                              key={p.id}
-                              className="rounded-xl border border-[#14283D] bg-[#071525] p-4 text-xs"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="font-bold text-[#F7F9FC]">{p.title}</p>
-                                <span className="font-mono text-[#35E6FF] tabular-nums">
-                                  {p.progress}%
-                                </span>
-                              </div>
-                              <p className="mt-1 text-[#C7D2DE]">
-                                {p.serviceCategory} · Status: {p.status}
-                              </p>
-                              <div className="mt-3 flex flex-wrap gap-2">
-                                {[25, 50, 75, 100].map((pct) => (
-                                    <button
-                                      key={pct}
-                                      type="button"
-                                      onClick={() => void handleBumpProgress(p, pct)}
-                                      className="rounded border border-[#14283D] bg-[#0B1930] px-2.5 py-1.5 font-mono text-xs text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
-                                    >
-                                      Set {pct}%
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            ))
-                          )}
-                        </div>
+                    <div className="pts-glass-dark p-6 space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F7F9FC]">
+                          <Users className="h-4 w-4 text-[#00D9FF]" />
+                          Client Projects ({projects.length})
+                        </h3>
+                        {projectNotice && (
+                          <span className="text-xs text-[#35E6FF]">{projectNotice}</span>
+                        )}
                       </div>
+
+                      {projects.length === 0 ? (
+                        <p className="text-xs text-[#94A3B8]">No projects published yet.</p>
+                      ) : (
+                        <>
+                          {/* Project Selector Pills */}
+                          <div className="flex flex-wrap gap-2">
+                            {projects.map((p) => {
+                              const active = selectedProject?.id === p.id;
+                              return (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  onClick={() => setSelectedProjectId(p.id)}
+                                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                                    active
+                                      ? "border-[#00D9FF] bg-[#0B1930] text-[#35E6FF]"
+                                      : "border-[#14283D] bg-[#071525] text-[#C7D2DE] hover:border-[#00D9FF]/40"
+                                  }`}
+                                >
+                                  {p.title} ({p.progress}%)
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {selectedProject && (
+                            <div className="rounded-xl border border-[#14283D] bg-[#071525] p-4 text-xs space-y-4">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                  <p className="font-bold text-sm text-[#F7F9FC]">
+                                    {selectedProject.title}
+                                  </p>
+                                  <p className="text-[#C7D2DE]">
+                                    {selectedProject.serviceCategory} · Lead:{" "}
+                                    {selectedProject.leadName}
+                                  </p>
+                                </div>
+                                <select
+                                  value={selectedProject.status}
+                                  disabled={savingProject}
+                                  onChange={(e) =>
+                                    void handleBumpProgress(
+                                      selectedProject,
+                                      selectedProject.progress,
+                                      e.target.value as AdminProjectRecord["status"]
+                                    )
+                                  }
+                                  className="h-8 rounded border border-[#14283D] bg-[#0B1930] px-2 text-xs text-[#35E6FF]"
+                                >
+                                  <option value="onboarding">ONBOARDING</option>
+                                  <option value="in_progress">IN PROGRESS</option>
+                                  <option value="review">REVIEW</option>
+                                  <option value="completed">COMPLETED</option>
+                                </select>
+                              </div>
+
+                              <div className="flex flex-wrap gap-2">
+                                {[20, 40, 60, 80, 100].map((pct) => (
+                                  <button
+                                    key={pct}
+                                    type="button"
+                                    disabled={savingProject}
+                                    onClick={() => void handleBumpProgress(selectedProject, pct)}
+                                    className={`rounded border px-2.5 py-1 font-mono text-xs transition cursor-pointer ${
+                                      selectedProject.progress === pct
+                                        ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525] font-bold"
+                                        : "border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]"
+                                    }`}
+                                  >
+                                    {pct}%
+                                  </button>
+                                ))}
+                              </div>
+
+                              {/* Milestones Control */}
+                              <div className="border-t border-[#14283D] pt-3 space-y-2">
+                                <p className="font-mono text-[11px] uppercase tracking-wider text-[#00D9FF]">
+                                  Milestones ({selectedProject.milestones.length})
+                                </p>
+                                {selectedProject.milestones.map((ms) => (
+                                  <div
+                                    key={ms.id}
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded bg-[#0B1930] px-2.5 py-2"
+                                  >
+                                    <span className="font-medium text-[#F7F9FC]">{ms.title}</span>
+                                    <select
+                                      value={ms.status}
+                                      disabled={savingProject}
+                                      onChange={(e) =>
+                                        void handleToggleMilestone(
+                                          selectedProject,
+                                          ms.id,
+                                          e.target.value as
+                                            | "planned"
+                                            | "in_progress"
+                                            | "completed"
+                                        )
+                                      }
+                                      className="h-7 rounded border border-[#14283D] bg-[#071525] px-2 font-mono text-[11px] text-[#35E6FF]"
+                                    >
+                                      <option value="planned">PLANNED</option>
+                                      <option value="in_progress">IN PROGRESS</option>
+                                      <option value="completed">COMPLETED</option>
+                                    </select>
+                                  </div>
+                                ))}
+                                <form onSubmit={handleAddProjectMilestone} className="flex flex-wrap gap-2 pt-1">
+                                  <input
+                                    type="text"
+                                    value={msTitleDraft}
+                                    onChange={(e) => setMsTitleDraft(e.target.value)}
+                                    placeholder="New milestone title..."
+                                    className="h-8 flex-1 min-w-[140px] rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs text-white"
+                                  />
+                                  <input
+                                    type="date"
+                                    value={msDueDraft}
+                                    onChange={(e) => setMsDueDraft(e.target.value)}
+                                    className="h-8 rounded border border-[#14283D] bg-[#0B1930] px-2 text-xs text-white"
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={savingProject}
+                                    className="inline-flex h-8 items-center gap-1 rounded bg-[#00D9FF] px-2.5 text-xs font-bold text-[#071525]"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" /> Add
+                                  </button>
+                                </form>
+                              </div>
+
+                              {/* Shared Documents Control */}
+                              <div className="border-t border-[#14283D] pt-3 space-y-2">
+                                <p className="font-mono text-[11px] uppercase tracking-wider text-[#35E6FF]">
+                                  Shared Project Documents ({selectedProject.documents.length})
+                                </p>
+                                {selectedProject.documents.map((doc) => (
+                                  <div
+                                    key={doc.id}
+                                    className="flex items-center justify-between gap-2 rounded bg-[#0B1930] px-2.5 py-2"
+                                  >
+                                    <a
+                                      href={doc.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1.5 text-[#F7F9FC] hover:text-[#35E6FF] truncate"
+                                    >
+                                      <FileText className="h-3.5 w-3.5 text-[#00D9FF] shrink-0" />
+                                      <span className="truncate">{doc.title}</span>
+                                      <span className="font-mono text-[10px] uppercase text-[#94A3B8]">
+                                        ({doc.type})
+                                      </span>
+                                      <ExternalLink className="h-3 w-3 shrink-0" />
+                                    </a>
+                                    <button
+                                      type="button"
+                                      disabled={savingProject}
+                                      onClick={() =>
+                                        void handleRemoveProjectDocument(selectedProject, doc.id)
+                                      }
+                                      aria-label={`Remove ${doc.title}`}
+                                      className="text-[#94A3B8] hover:text-red-300 cursor-pointer"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                ))}
+                                <form onSubmit={handleAddProjectDocument} className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+                                  <input
+                                    type="text"
+                                    value={docTitleDraft}
+                                    onChange={(e) => setDocTitleDraft(e.target.value)}
+                                    placeholder="Document title..."
+                                    className="h-8 rounded border border-[#14283D] bg-[#0B1930] px-2 text-xs text-white"
+                                  />
+                                  <select
+                                    value={docTypeDraft}
+                                    onChange={(e) =>
+                                      setDocTypeDraft(
+                                        e.target.value as
+                                          | "proposal"
+                                          | "architecture"
+                                          | "invoice"
+                                          | "deliverable"
+                                      )
+                                    }
+                                    className="h-8 rounded border border-[#14283D] bg-[#0B1930] px-2 text-xs text-white"
+                                  >
+                                    <option value="deliverable">Deliverable</option>
+                                    <option value="proposal">Proposal</option>
+                                    <option value="architecture">Architecture</option>
+                                    <option value="invoice">Invoice</option>
+                                  </select>
+                                  <input
+                                    type="text"
+                                    value={docUrlDraft}
+                                    onChange={(e) => setDocUrlDraft(e.target.value)}
+                                    placeholder="https://... or /..."
+                                    className="h-8 rounded border border-[#14283D] bg-[#0B1930] px-2 text-xs text-white"
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={savingProject}
+                                    className="h-8 rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525]"
+                                  >
+                                    Share Doc
+                                  </button>
+                                </form>
+                              </div>
+
+                              {/* Admin Timeline Publisher */}
+                              <div className="border-t border-[#14283D] pt-3 space-y-2">
+                                <p className="font-mono text-[11px] uppercase tracking-wider text-[#00D9FF]">
+                                  Project Communication Timeline ({(selectedProject.timeline || []).length})
+                                </p>
+                                <form onSubmit={handlePostAdminTimeline} className="flex gap-2">
+                                  <input
+                                    type="text"
+                                    value={projTimelineDraft}
+                                    onChange={(e) => setProjTimelineDraft(e.target.value)}
+                                    placeholder="Publish sprint update to client timeline..."
+                                    className="h-8 flex-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs text-white"
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={savingProject}
+                                    className="inline-flex h-8 items-center gap-1 rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525]"
+                                  >
+                                    <Send className="h-3 w-3" /> Post
+                                  </button>
+                                </form>
+                                {(selectedProject.timeline || []).slice(0, 4).map((entry) => (
+                                  <div
+                                    key={entry.id}
+                                    className="rounded bg-[#0B1930] px-2.5 py-1.5 text-[11px] text-[#C7D2DE]"
+                                  >
+                                    <span className="font-semibold text-[#35E6FF]">
+                                      {entry.authorName}
+                                    </span>{" "}
+                                    · {entry.message}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
 
                     <div className="pts-glass-dark p-6">
                       <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F7F9FC]">

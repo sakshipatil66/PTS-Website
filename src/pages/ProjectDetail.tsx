@@ -21,17 +21,23 @@ import {
   Clock,
   Code,
   ExternalLink,
+  Layers,
+  PlayCircle,
   ShieldCheck,
+  Target,
   Users,
+  Wrench,
 } from "lucide-react";
 
 const ProjectDetail = () => {
   const { id } = useParams();
   const project = PTS_PROJECTS.find((p) => p.id === id);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setSelectedMediaIdx(0);
   }, [id]);
 
   if (!project) {
@@ -61,6 +67,13 @@ const ProjectDetail = () => {
     .map((item) => item.trim())
     .filter(Boolean);
 
+  const gallery =
+    project.galleryImages && project.galleryImages.length > 0
+      ? project.galleryImages
+      : [{ src: project.image, caption: project.title }];
+  const activeMedia = gallery[selectedMediaIdx] || gallery[0];
+  const objectives = project.objectives || project.details?.objectives || [];
+
   return (
     <Layout>
       <SeoHead
@@ -70,7 +83,7 @@ const ProjectDetail = () => {
       />
       <SubpageHero
         variant="cinematic"
-        eyebrow={`${project.status} Engagement · ${project.client}`}
+        eyebrow={`${project.industry} · ${project.status}`}
         title={project.title}
         description={project.description}
         image={project.image || MEDIA_PHOTOS.portfolio.banner}
@@ -137,14 +150,12 @@ const ProjectDetail = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-5 w-5 text-[#00D9FF]" />
+            <Layers className="h-5 w-5 text-[#00D9FF]" />
             <div>
               <p className="text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
-                Discipline
+                Industry
               </p>
-              <p className="text-sm font-bold text-white">
-                {project.isSecurity ? "Security & QA Audit" : "Production Web Build"}
-              </p>
+              <p className="text-sm font-bold text-white">{project.industry}</p>
             </div>
           </div>
         </div>
@@ -171,65 +182,193 @@ const ProjectDetail = () => {
                 >
                   <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <ImageReveal
-                    src={project.image}
-                    alt={project.title}
+                    src={activeMedia.src}
+                    alt={activeMedia.caption}
                     aspectClassName="aspect-[16/9]"
                     imgClassName="object-top"
                     kenBurns
                     overlayClassName="bg-gradient-to-t from-[#071525]/25 via-transparent to-transparent"
                   />
-                <div className="p-7 sm:p-9">
-                  <div className="pts-eyebrow flex items-center gap-2 text-[#0077B6]">
-                    <Award className="h-4 w-4" />
-                    <span>Project Overview</span>
+
+                  {gallery.length > 1 && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF3] bg-[#FAFBFD] px-6 py-3">
+                      <span className="font-mono text-xs font-semibold text-[#475569]">
+                        {activeMedia.caption}
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {gallery.map((item, idx) => (
+                          <button
+                            key={item.src + idx}
+                            type="button"
+                            onClick={() => setSelectedMediaIdx(idx)}
+                            className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition ${
+                              selectedMediaIdx === idx
+                                ? "border-[#0077B6] bg-[#071525] text-[#35E6FF]"
+                                : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6]"
+                            }`}
+                          >
+                            View {String(idx + 1).padStart(2, "0")}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-7 sm:p-9">
+                    <div className="pts-eyebrow flex items-center gap-2 text-[#0077B6]">
+                      <Award className="h-4 w-4" />
+                      <span>Project Overview</span>
+                    </div>
+                    <h2 className="pts-subsection-title mt-2 text-[#07111F]">
+                      Delivery Scope &amp; Business Alignment
+                    </h2>
+                    <p className="pts-lead mt-3 text-[#475569]">
+                      {project.description} Delivered on schedule within {project.timeline} for{" "}
+                      {project.client}, combining responsive layout engineering, clear user conversion pathways, and production reliability testing.
+                    </p>
                   </div>
-                  <h2 className="pts-subsection-title mt-2 text-[#07111F]">
-                    Delivery Scope &amp; Business Alignment
-                  </h2>
-                  <p className="pts-lead mt-3 text-[#475569]">
-                    {project.description} Delivered on schedule within {project.timeline} for{" "}
-                    {project.client}, combining responsive layout engineering, clear user conversion pathways, and production reliability testing.
-                  </p>
-                </div>
                 </SpotlightFrame>
               </RevealBlock>
+
+              {/* Walkthrough Video Player when available */}
+              {project.video && (
+                <RevealBlock delay={0.04}>
+                  <SpotlightFrame
+                    theme="light"
+                    className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_10px_28px_rgba(7,21,37,0.04)] sm:p-9"
+                  >
+                    <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                      <PlayCircle className="h-4 w-4" />
+                      <span>Platform Walkthrough Video</span>
+                    </div>
+                    <h2 className="pts-card-title mt-2 text-[#07111F]">
+                      System Workflow &amp; Control Demonstration
+                    </h2>
+                    <div className="mt-4 overflow-hidden rounded-xl border border-[#D5DEE8] bg-[#040A13]">
+                      <video
+                        controls
+                        muted
+                        playsInline
+                        preload="metadata"
+                        poster={project.image}
+                        className="aspect-video w-full"
+                      >
+                        <source src={project.video} type="video/mp4" />
+                      </video>
+                    </div>
+                  </SpotlightFrame>
+                </RevealBlock>
+              )}
+
+              {/* Challenge, Solution & Verified Outcomes */}
+              {(project.challenge || project.solution || objectives.length > 0 || (project.verifiedOutcomes && project.verifiedOutcomes.length > 0)) && (
+                <RevealBlock delay={0.06}>
+                  <SpotlightFrame
+                    theme="light"
+                    className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_10px_28px_rgba(7,21,37,0.04)] sm:p-9"
+                  >
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      {project.challenge && (
+                        <div className="rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-5">
+                          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#0077B6]">
+                            <Target className="h-4 w-4" />
+                            <span>Business Challenge</span>
+                          </div>
+                          <p className="mt-2.5 text-sm leading-6 text-[#475569]">
+                            {project.challenge}
+                          </p>
+                        </div>
+                      )}
+                      {project.solution && (
+                        <div className="rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-5">
+                          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#0077B6]">
+                            <Wrench className="h-4 w-4" />
+                            <span>Engineering Solution</span>
+                          </div>
+                          <p className="mt-2.5 text-sm leading-6 text-[#475569]">
+                            {project.solution}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {objectives.length > 0 && (
+                      <div className="mt-6 border-t border-[#E6ECF3] pt-6">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#64748B]">
+                          Project Objectives
+                        </h3>
+                        <ul className="mt-3 space-y-2.5">
+                          {objectives.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-start gap-2.5 text-sm text-[#475569]"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {project.verifiedOutcomes && project.verifiedOutcomes.length > 0 && (
+                      <div className="mt-6 border-t border-[#E6ECF3] pt-6">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
+                          Verified Delivery Outcomes
+                        </h3>
+                        <ul className="mt-3 space-y-2.5">
+                          {project.verifiedOutcomes.map((outcome) => (
+                            <li
+                              key={outcome}
+                              className="flex items-start gap-2.5 text-sm font-medium text-[#07111F]"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                              <span>{outcome}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </SpotlightFrame>
+                </RevealBlock>
+              )}
 
               <RevealBlock delay={0.08}>
                 <SpotlightFrame
                   theme="light"
                   className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_10px_28px_rgba(7,21,37,0.04)] sm:p-9"
                 >
-                <h2 className="pts-card-title text-[#07111F]">
-                  Engineering Stack &amp; Capabilities
-                </h2>
-                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-[#475569]">
-                  {stackList.map((tech, idx) => (
-                    <span key={tech} className="inline-flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#0077B6] tabular-nums">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span>{tech}</span>
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-6 border-t border-[#E6ECF3] pt-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                    Engagement Disciplines
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#07111F]">
-                    {project.tags.map((tag, idx) => (
-                      <span key={tag} className="inline-flex items-center gap-2">
-                        {idx > 0 && (
-                          <span aria-hidden="true" className="text-[#0077B6]">
-                            ·
-                          </span>
-                        )}
-                        <span>{tag}</span>
+                  <h2 className="pts-card-title text-[#07111F]">
+                    Engineering Stack &amp; Capabilities
+                  </h2>
+                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-[#475569]">
+                    {stackList.map((tech, idx) => (
+                      <span key={tech} className="inline-flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-[#0077B6] tabular-nums">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span>{tech}</span>
                       </span>
                     ))}
                   </div>
-                </div>
+
+                  <div className="mt-6 border-t border-[#E6ECF3] pt-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                      Engagement Disciplines
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#07111F]">
+                      {project.tags.map((tag, idx) => (
+                        <span key={tag} className="inline-flex items-center gap-2">
+                          {idx > 0 && (
+                            <span aria-hidden="true" className="text-[#0077B6]">
+                              ·
+                            </span>
+                          )}
+                          <span>{tag}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </SpotlightFrame>
               </RevealBlock>
 
@@ -240,78 +379,59 @@ const ProjectDetail = () => {
                     theme="light"
                     className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_10px_28px_rgba(7,21,37,0.04)] sm:p-9"
                   >
-                  <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>Security &amp; QA Assessment</span>
-                  </div>
-                  <h2 className="mt-2 font-display text-2xl font-bold text-[#07111F]">
-                    Audit Findings &amp; Remediation Matrix
-                  </h2>
-
-                  {project.details.objectives && (
-                    <div className="mt-6">
-                      <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#475569]">
-                        Assessment Objectives
-                      </h3>
-                      <ul className="mt-3 space-y-2.5">
-                        {project.details.objectives.map((objective) => (
-                          <li
-                            key={objective}
-                            className="flex items-start gap-2.5 text-sm text-[#475569]"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
-                            <span>{objective}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
+                      <ShieldCheck className="h-4 w-4" />
+                      <span>Security &amp; QA Assessment</span>
                     </div>
-                  )}
+                    <h2 className="mt-2 font-display text-2xl font-bold text-[#07111F]">
+                      Audit Findings &amp; Remediation Matrix
+                    </h2>
 
-                  {project.details.tools && (
-                    <div className="mt-8">
-                      <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#475569]">
-                        Auditing Toolset
-                      </h3>
-                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        {project.details.tools.map((tool) => (
-                          <div
-                            key={tool.category}
-                            className="rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4"
-                          >
-                            <p className="text-xs font-bold text-[#0077B6]">
-                              {tool.category}
-                            </p>
-                            <p className="mt-1 text-sm font-medium text-[#07111F]">
-                              {tool.tools}
-                            </p>
-                          </div>
-                        ))}
+                    {project.details.tools && (
+                      <div className="mt-6">
+                        <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#475569]">
+                          Auditing Toolset
+                        </h3>
+                        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {project.details.tools.map((tool) => (
+                            <div
+                              key={tool.category}
+                              className="rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4"
+                            >
+                              <p className="text-xs font-bold text-[#0077B6]">
+                                {tool.category}
+                              </p>
+                              <p className="mt-1 text-sm font-medium text-[#07111F]">
+                                {tool.tools}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {project.details.riskAssessment && (
-                    <div className="mt-8">
-                      <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#475569]">
-                        Control Verification
-                      </h3>
-                      <div className="mt-3 overflow-hidden rounded-xl border border-[#D5DEE8]">
-                        {project.details.riskAssessment.map((item) => (
-                          <div
-                            key={item.category}
-                            className="flex items-center justify-between border-b border-[#D5DEE8] px-4 py-3 text-sm last:border-b-0"
-                          >
-                            <span className="font-medium text-[#07111F]">
-                              {item.category}
-                            </span>
-                            <span className="font-mono text-xs font-semibold text-[#0077B6]">
-                              {item.severity} · {item.status}
-                            </span>
-                          </div>
-                        ))}
+                    {project.details.riskAssessment && (
+                      <div className="mt-8">
+                        <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#475569]">
+                          Control Verification
+                        </h3>
+                        <div className="mt-3 overflow-hidden rounded-xl border border-[#D5DEE8]">
+                          {project.details.riskAssessment.map((item) => (
+                            <div
+                              key={item.category}
+                              className="flex items-center justify-between border-b border-[#D5DEE8] px-4 py-3 text-sm last:border-b-0"
+                            >
+                              <span className="font-medium text-[#07111F]">
+                                {item.category}
+                              </span>
+                              <span className="font-mono text-xs font-semibold text-[#0077B6]">
+                                {item.severity} · {item.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
                   </SpotlightFrame>
                 </RevealBlock>
               )}
@@ -320,75 +440,113 @@ const ProjectDetail = () => {
             {/* Sidebar */}
             <aside className="space-y-6">
               <RevealBlock direction="right">
-              <div className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_8px_24px_rgba(7,21,37,0.04)]">
-                <h3 className="font-display text-lg font-bold text-[#07111F]">
-                  Engagement Summary
-                </h3>
-                <dl className="mt-5 space-y-4 text-sm">
-                  <div className="flex items-start gap-3">
-                    <Users className="mt-0.5 h-4 w-4 text-[#0077B6]" />
-                    <div>
-                      <dt className="text-xs text-[#64748B]">Client</dt>
-                      <dd className="font-semibold text-[#07111F]">
-                        {project.client}
-                      </dd>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Clock className="mt-0.5 h-4 w-4 text-[#0077B6]" />
-                    <div>
-                      <dt className="text-xs text-[#64748B]">Delivery Window</dt>
-                      <dd className="font-mono font-semibold text-[#07111F] tabular-nums">
-                        {project.timeline}
-                      </dd>
-                    </div>
-                  </div>
-                  <div className="pt-2">
-                    <div className="mb-1.5 flex justify-between text-xs">
-                      <span className="text-[#475569]">Completion</span>
-                      <span className="font-mono font-bold text-[#0077B6] tabular-nums">
-                        {project.progress}%
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-sm bg-[#E6ECF3]">
-                      <div
-                        className="h-1.5 rounded-sm bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]"
-                        style={{ width: `${project.progress}%` }}
-                      />
-                    </div>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="bg-obsidian-cinema relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-[0_24px_64px_rgba(7,21,37,0.28)]">
-                <AmbientCyanField />
-                <div className="pts-hairline-cyan relative z-10 h-[2px] w-full" />
-                <div className="relative z-10 p-7">
-                  <h3 className="font-display text-lg font-bold">
-                    Planning a Similar Launch?
+                <div className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_8px_24px_rgba(7,21,37,0.04)]">
+                  <h3 className="font-display text-lg font-bold text-[#07111F]">
+                    Engagement Summary
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
-                    Work directly with our Pune engineering team on scope, timeline, and scalable architecture.
-                  </p>
-                  <div className="mt-6 flex flex-col gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setBookingOpen(true)}
-                      className="pts-btn-cyan w-full justify-center"
-                    >
-                      <span>Book Strategy Call</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                    <Link
-                      to="/projects"
-                      className="pts-btn-secondary-dark w-full justify-center"
-                    >
-                      <ArrowLeft className="h-4 w-4" />
-                      <span>All Projects</span>
-                    </Link>
+                  <dl className="mt-5 space-y-4 text-sm">
+                    <div className="flex items-start gap-3">
+                      <Users className="mt-0.5 h-4 w-4 text-[#0077B6]" />
+                      <div>
+                        <dt className="text-xs text-[#64748B]">Client</dt>
+                        <dd className="font-semibold text-[#07111F]">
+                          {project.client}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Layers className="mt-0.5 h-4 w-4 text-[#0077B6]" />
+                      <div>
+                        <dt className="text-xs text-[#64748B]">Industry</dt>
+                        <dd className="font-semibold text-[#07111F]">
+                          {project.industry}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Clock className="mt-0.5 h-4 w-4 text-[#0077B6]" />
+                      <div>
+                        <dt className="text-xs text-[#64748B]">Delivery Window</dt>
+                        <dd className="font-mono font-semibold text-[#07111F] tabular-nums">
+                          {project.timeline}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="pt-2">
+                      <div className="mb-1.5 flex justify-between text-xs">
+                        <span className="text-[#475569]">Completion</span>
+                        <span className="font-mono font-bold text-[#0077B6] tabular-nums">
+                          {project.progress}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-sm bg-[#E6ECF3]">
+                        <div
+                          className="h-1.5 rounded-sm bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]"
+                          style={{ width: `${project.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </dl>
+                </div>
+
+                {project.relatedServices && project.relatedServices.length > 0 && (
+                  <div className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_8px_24px_rgba(7,21,37,0.04)]">
+                    <h3 className="font-display text-lg font-bold text-[#07111F]">
+                      Related PTS Services
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-5 text-[#475569]">
+                      Explore the capabilities behind this delivery.
+                    </p>
+                    <div className="mt-4 space-y-2.5">
+                      {project.relatedServices.map((svc) => (
+                        <Link
+                          key={svc.to}
+                          to={svc.to}
+                          className="flex items-center justify-between rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] px-4 py-3 text-xs font-semibold text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6]"
+                        >
+                          <span>{svc.label}</span>
+                          <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="bg-obsidian-cinema relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-[0_24px_64px_rgba(7,21,37,0.28)]">
+                  <AmbientCyanField />
+                  <div className="pts-hairline-cyan relative z-10 h-[2px] w-full" />
+                  <div className="relative z-10 p-7">
+                    <h3 className="font-display text-lg font-bold">
+                      Planning a Similar Launch?
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
+                      Work directly with our Pune engineering team on scope, timeline, and scalable architecture.
+                    </p>
+                    <div className="mt-6 flex flex-col gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setBookingOpen(true)}
+                        className="pts-btn-cyan w-full justify-center"
+                      >
+                        <span>Book Strategy Call</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                      <Link
+                        to="/contact#roi"
+                        className="pts-btn-secondary-dark w-full justify-center"
+                      >
+                        <span>Calculate Project ROI</span>
+                      </Link>
+                      <Link
+                        to="/projects"
+                        className="pts-btn-secondary-dark w-full justify-center"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                        <span>All Projects</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
               </RevealBlock>
             </aside>
           </div>

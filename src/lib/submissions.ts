@@ -6,6 +6,7 @@ export type LeadSubmissionType =
   | "booking"
   | "appointment"
   | "solution_finder"
+  | "roi_calculator"
   | "career";
 
 export interface LeadSubmissionPayload {
@@ -52,6 +53,7 @@ async function mirrorLeadToFirebase(
     booking: "bookings",
     appointment: "appointments",
     solution_finder: "solution_finder_leads",
+    roi_calculator: "roi_calculator_leads",
     career: "jobApplications",
   };
   try {

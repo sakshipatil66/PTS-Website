@@ -9,11 +9,13 @@ import {
   fetchPortalDashboard,
   loginClientPortal,
   logoutClientPortal,
+  postClientProjectTimeline,
   replyClientSupportTicket,
   type PortalDashboardData,
 } from "@/lib/portalApi";
 import {
   Bell,
+  CalendarClock,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -21,6 +23,7 @@ import {
   FolderKanban,
   Lock,
   LogOut,
+  MessageSquare,
   MessageSquarePlus,
   Send,
   ShieldCheck,
@@ -57,6 +60,17 @@ export default function ClientPortal() {
   // Reply state per ticket
   const [replyTextMap, setReplyTextMap] = useState<Record<string, string>>({});
   const [replySendingId, setReplySendingId] = useState<string | null>(null);
+
+  // Phase 2 filters & project timeline message state
+  const [milestoneFilter, setMilestoneFilter] = useState<
+    "all" | "completed" | "in_progress" | "planned"
+  >("all");
+  const [ticketStatusFilter, setTicketStatusFilter] = useState<
+    "all" | "open" | "in_progress" | "resolved"
+  >("all");
+  const [timelineDrafts, setTimelineDrafts] = useState<Record<string, string>>({});
+  const [timelinePostingId, setTimelinePostingId] = useState<string | null>(null);
+  const [timelineError, setTimelineError] = useState<string | null>(null);
 
   const loadDashboard = async (activeToken: string) => {
     setLoading(true);
@@ -143,6 +157,34 @@ export default function ClientPortal() {
       // handled in UI reload
     } finally {
       setReplySendingId(null);
+    }
+  };
+
+  const handleTimelinePost = async (projectId: string) => {
+    if (!token || timelinePostingId) return;
+    const message = (timelineDrafts[projectId] || "").trim();
+    if (message.length < 2) return;
+    setTimelinePostingId(projectId);
+    setTimelineError(null);
+    try {
+      const updatedProject = await postClientProjectTimeline(token, projectId, message);
+      setTimelineDrafts((prev) => ({ ...prev, [projectId]: "" }));
+      setDashboard((prev) =>
+        prev
+          ? {
+              ...prev,
+              projects: prev.projects.map((p) =>
+                p.id === projectId ? updatedProject : p
+              ),
+            }
+          : prev
+      );
+    } catch (err) {
+      setTimelineError(
+        err instanceof Error ? err.message : "Unable to post timeline message."
+      );
+    } finally {
+      setTimelinePostingId(null);
     }
   };
 
@@ -377,6 +419,37 @@ export default function ClientPortal() {
                   >
               {activeTab === "projects" && (
                 <div className="space-y-6">
+                  {dashboard.projects.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#14283D] bg-[#071525] px-4 py-3">
+                      <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
+                        Filter Milestones
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {(
+                          [
+                            { id: "all", label: "All" },
+                            { id: "completed", label: "Completed" },
+                            { id: "in_progress", label: "In Progress" },
+                            { id: "planned", label: "Planned" },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setMilestoneFilter(opt.id)}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                              milestoneFilter === opt.id
+                                ? "bg-[#00D9FF] text-[#071525]"
+                                : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/50"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {dashboard.projects.length === 0 ? (
                     <div className="pts-glass-dark p-8 text-center">
                       <p className="text-sm text-[#C7D2DE]">
@@ -384,120 +457,266 @@ export default function ClientPortal() {
                       </p>
                     </div>
                   ) : (
-                    dashboard.projects.map((project) => (
-                      <article
-                        key={project.id}
-                        className="pts-glass-dark relative overflow-hidden p-6 sm:p-8"
-                      >
-                        <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
-                        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="h-2 w-2 rotate-45 bg-[#00D9FF]" />
-                              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                                {project.serviceCategory} · Lead: {project.leadName}
+                    dashboard.projects.map((project) => {
+                      const completedCount = project.milestones.filter(
+                        (m) => m.status === "completed"
+                      ).length;
+                      const visibleMilestones =
+                        milestoneFilter === "all"
+                          ? project.milestones
+                          : project.milestones.filter(
+                              (m) => m.status === milestoneFilter
+                            );
+                      const timelineEntries = project.timeline || [];
+
+                      return (
+                        <article
+                          key={project.id}
+                          className="pts-glass-dark relative overflow-hidden p-6 sm:p-8"
+                        >
+                          <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
+                          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="h-2 w-2 rotate-45 bg-[#00D9FF]" />
+                                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                  {project.serviceCategory} · Lead: {project.leadName}
+                                </p>
+                              </div>
+                              <h2 className="mt-1.5 font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
+                                {project.title}
+                              </h2>
+                              {project.summary && (
+                                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#C7D2DE]">
+                                  {project.summary}
+                                </p>
+                              )}
+                              <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#9EB3CA]">
+                                {project.startDate && (
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <CalendarClock className="h-3.5 w-3.5 text-[#00D9FF]" />
+                                    Started: {project.startDate}
+                                  </span>
+                                )}
+                                {project.targetDate && (
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <Clock className="h-3.5 w-3.5 text-[#35E6FF]" />
+                                    Target Delivery: {project.targetDate}
+                                  </span>
+                                )}
+                                {project.milestones.length > 0 && (
+                                  <span className="inline-flex items-center gap-1.5 text-[#35E6FF]">
+                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                    {completedCount} / {project.milestones.length} Milestones Done
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 rounded-xl border border-[#00D9FF]/30 bg-[#071525] px-4 py-3 text-right">
+                              <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
+                                Status: {project.status.replace("_", " ")}
+                              </p>
+                              <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#35E6FF]">
+                                {project.progress}%
                               </p>
                             </div>
-                            <h2 className="mt-1.5 font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
-                              {project.title}
-                            </h2>
-                            {project.summary && (
-                              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#C7D2DE]">
-                                {project.summary}
+                          </div>
+
+                          <div className="mt-5 h-2 w-full overflow-hidden rounded-sm bg-[#071525]">
+                            <div
+                              className="h-full rounded-sm bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#35E6FF]"
+                              style={{ width: `${Math.min(100, Math.max(0, project.progress))}%` }}
+                            />
+                          </div>
+
+                          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div className="rounded-xl border border-[#14283D] bg-[#071525] p-5">
+                              <div className="flex items-center justify-between gap-2">
+                                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                  Delivery Milestones
+                                </h3>
+                                <span className="font-mono text-[11px] text-[#94A3B8]">
+                                  {visibleMilestones.length} shown
+                                </span>
+                              </div>
+                              {visibleMilestones.length === 0 ? (
+                                <p className="mt-3 text-xs text-[#94A3B8]">
+                                  {project.milestones.length === 0
+                                    ? "Milestones will appear here as sprints begin."
+                                    : `No milestones in "${milestoneFilter.replace("_", " ")}" status.`}
+                                </p>
+                              ) : (
+                                <div className="mt-3 space-y-2.5">
+                                  {visibleMilestones.map((ms) => (
+                                    <div
+                                      key={ms.id}
+                                      className="flex items-center justify-between gap-3 rounded-lg border border-[#14283D] bg-[#0B1930] px-3.5 py-2.5 text-xs"
+                                    >
+                                      <div className="flex min-w-0 items-center gap-2.5">
+                                        {ms.status === "completed" ? (
+                                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                                        ) : (
+                                          <Clock className="h-4 w-4 shrink-0 text-[#35E6FF]" />
+                                        )}
+                                        <span className="truncate font-medium text-[#F7F9FC]">
+                                          {ms.title}
+                                        </span>
+                                      </div>
+                                      <div className="flex shrink-0 items-center gap-2">
+                                        {ms.dueDate && (
+                                          <span className="font-mono text-[11px] text-[#9EB3CA]">
+                                            {ms.dueDate}
+                                          </span>
+                                        )}
+                                        <span
+                                          className={`rounded px-2 py-0.5 font-mono text-[10px] uppercase ${
+                                            ms.status === "completed"
+                                              ? "bg-emerald-500/15 text-emerald-300"
+                                              : ms.status === "in_progress"
+                                                ? "bg-[#00D9FF]/15 text-[#35E6FF]"
+                                                : "bg-white/10 text-[#C7D2DE]"
+                                          }`}
+                                        >
+                                          {ms.status.replace("_", " ")}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="rounded-xl border border-[#14283D] bg-[#071525] p-5">
+                              <div className="flex items-center justify-between gap-2">
+                                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                                  Project Documents &amp; Deliverables
+                                </h3>
+                                <span className="font-mono text-[11px] text-[#94A3B8]">
+                                  {project.documents.length} files
+                                </span>
+                              </div>
+                              {project.documents.length === 0 ? (
+                                <p className="mt-3 text-xs text-[#94A3B8]">
+                                  Proposals, staging previews, architecture briefs, and invoices shared with your team appear here.
+                                </p>
+                              ) : (
+                                <div className="mt-3 space-y-2.5">
+                                  {project.documents.map((doc) => (
+                                    <a
+                                      key={doc.id}
+                                      href={doc.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex items-center justify-between gap-3 rounded-lg border border-[#14283D] bg-[#0B1930] px-3.5 py-2.5 text-xs transition hover:border-[#00D9FF]"
+                                    >
+                                      <div className="flex min-w-0 items-center gap-2.5">
+                                        <FileText className="h-4 w-4 shrink-0 text-[#00D9FF]" />
+                                        <div className="min-w-0">
+                                          <p className="truncate font-semibold text-[#F7F9FC]">
+                                            {doc.title}
+                                          </p>
+                                          <p className="font-mono text-[11px] uppercase text-[#9EB3CA]">
+                                            {doc.type} · Added{" "}
+                                            {new Date(doc.addedAt).toLocaleDateString("en-IN")}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#00D9FF]" />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Project Communication Timeline */}
+                          <div className="mt-6 rounded-xl border border-[#14283D] bg-[#071525] p-5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                              <div className="flex items-center gap-2">
+                                <MessageSquare className="h-4 w-4 text-[#00D9FF]" />
+                                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                  Project Communication Timeline
+                                </h3>
+                              </div>
+                              <span className="font-mono text-[11px] text-[#94A3B8]">
+                                {timelineEntries.length} updates
+                              </span>
+                            </div>
+
+                            {timelineError && (
+                              <p className="mb-3 rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-2 text-xs text-red-200">
+                                {timelineError}
                               </p>
                             )}
-                          </div>
 
-                          <div className="shrink-0 rounded-xl border border-[#00D9FF]/30 bg-[#071525] px-4 py-3 text-right">
-                            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
-                              Status: {project.status.replace("_", " ")}
-                            </p>
-                            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#35E6FF]">
-                              {project.progress}%
-                            </p>
-                          </div>
-                        </div>
+                            <div className="flex flex-col sm:flex-row gap-2 mb-4">
+                              <input
+                                type="text"
+                                value={timelineDrafts[project.id] || ""}
+                                onChange={(e) =>
+                                  setTimelineDrafts((prev) => ({
+                                    ...prev,
+                                    [project.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder="Post a project note, approval, or question to your PTS team..."
+                                className="pts-input-dark flex-1 text-xs"
+                              />
+                              <button
+                                type="button"
+                                disabled={timelinePostingId === project.id}
+                                onClick={() => void handleTimelinePost(project.id)}
+                                className="pts-btn-cyan text-xs disabled:opacity-60 shrink-0"
+                              >
+                                <Send className="h-3.5 w-3.5" />
+                                <span>
+                                  {timelinePostingId === project.id
+                                    ? "Posting..."
+                                    : "Post Update"}
+                                </span>
+                              </button>
+                            </div>
 
-                        <div className="mt-5 h-2 w-full overflow-hidden rounded-sm bg-[#071525]">
-                          <div
-                            className="h-full rounded-sm bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#35E6FF]"
-                            style={{ width: `${Math.min(100, Math.max(0, project.progress))}%` }}
-                          />
-                        </div>
-
-                        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                          <div className="rounded-xl border border-[#14283D] bg-[#071525] p-5">
-                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                              Delivery Milestones
-                            </h3>
-                            {project.milestones.length === 0 ? (
-                              <p className="mt-3 text-xs text-[#94A3B8]">
-                                Milestones will appear here as sprints begin.
+                            {timelineEntries.length === 0 ? (
+                              <p className="text-xs text-[#94A3B8]">
+                                No timeline updates posted yet. Send a message above to start your delivery log.
                               </p>
                             ) : (
-                              <div className="mt-3 space-y-2.5">
-                                {project.milestones.map((ms) => (
+                              <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                                {timelineEntries.map((item) => (
                                   <div
-                                    key={ms.id}
-                                    className="flex items-center justify-between gap-3 rounded-lg border border-[#14283D] bg-[#0B1930] px-3.5 py-2.5 text-xs"
+                                    key={item.id}
+                                    className={`rounded-lg border p-3 text-xs ${
+                                      item.authorRole === "pts_team"
+                                        ? "border-[#00D9FF]/35 bg-[#0B1930]"
+                                        : "border-[#14283D] bg-[#040A13]"
+                                    }`}
                                   >
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                      {ms.status === "completed" ? (
-                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00D9FF]" />
-                                      ) : (
-                                        <Clock className="h-4 w-4 shrink-0 text-[#35E6FF]" />
-                                      )}
-                                      <span className="truncate font-medium text-[#F7F9FC]">
-                                        {ms.title}
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <div className="flex items-center gap-2">
+                                        <span className="font-semibold text-[#F7F9FC]">
+                                          {item.authorName}
+                                        </span>
+                                        <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#35E6FF]">
+                                          {item.kind}
+                                        </span>
+                                      </div>
+                                      <span className="font-mono text-[11px] text-[#9EB3CA]">
+                                        {new Date(item.createdAt).toLocaleString("en-IN")}
                                       </span>
                                     </div>
-                                    <span className="shrink-0 font-mono text-xs uppercase text-[#C7D2DE]">
-                                      {ms.dueDate || ms.status.replace("_", " ")}
-                                    </span>
+                                    <p className="mt-1.5 leading-5 text-[#DDE6F0]">
+                                      {item.message}
+                                    </p>
                                   </div>
                                 ))}
                               </div>
                             )}
                           </div>
-
-                          <div className="rounded-xl border border-[#14283D] bg-[#071525] p-5">
-                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
-                              Shared Documents &amp; Links
-                            </h3>
-                            {project.documents.length === 0 ? (
-                              <p className="mt-3 text-xs text-[#94A3B8]">
-                                Proposals, staging previews, and invoices shared with your team appear here.
-                              </p>
-                            ) : (
-                              <div className="mt-3 space-y-2.5">
-                                {project.documents.map((doc) => (
-                                  <a
-                                    key={doc.id}
-                                    href={doc.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center justify-between gap-3 rounded-lg border border-[#14283D] bg-[#0B1930] px-3.5 py-2.5 text-xs transition hover:border-[#00D9FF]"
-                                  >
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                      <FileText className="h-4 w-4 shrink-0 text-[#00D9FF]" />
-                                      <div className="min-w-0">
-                                        <p className="truncate font-semibold text-[#F7F9FC]">
-                                          {doc.title}
-                                        </p>
-                                        <p className="font-mono text-xs uppercase text-[#C7D2DE]">
-                                          {doc.type}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#00D9FF]" />
-                                  </a>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </article>
-                    ))
+                        </article>
+                      );
+                    })
                   )}
                 </div>
               )}
@@ -604,12 +823,65 @@ export default function ClientPortal() {
 
                   {/* Ticket List & Threads */}
                   <div className="space-y-4">
-                    {dashboard.tickets.length === 0 ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#14283D] bg-[#071525] px-4 py-3">
+                      <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
+                        Ticket Status
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {(
+                          [
+                            { id: "all", label: `All (${dashboard.tickets.length})` },
+                            {
+                              id: "open",
+                              label: `Open (${
+                                dashboard.tickets.filter((t) => t.status === "open").length
+                              })`,
+                            },
+                            {
+                              id: "in_progress",
+                              label: `In Progress (${
+                                dashboard.tickets.filter((t) => t.status === "in_progress").length
+                              })`,
+                            },
+                            {
+                              id: "resolved",
+                              label: `Resolved (${
+                                dashboard.tickets.filter((t) => t.status === "resolved").length
+                              })`,
+                            },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setTicketStatusFilter(opt.id)}
+                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                              ticketStatusFilter === opt.id
+                                ? "bg-[#00D9FF] text-[#071525]"
+                                : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE]"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {dashboard.tickets.filter(
+                      (t) =>
+                        ticketStatusFilter === "all" || t.status === ticketStatusFilter
+                    ).length === 0 ? (
                       <div className="pts-glass-dark p-8 text-center text-sm text-[#C7D2DE]">
-                        No support tickets submitted yet.
+                        No support tickets match the selected status filter.
                       </div>
                     ) : (
-                      dashboard.tickets.map((ticket) => (
+                      dashboard.tickets
+                        .filter(
+                          (t) =>
+                            ticketStatusFilter === "all" ||
+                            t.status === ticketStatusFilter
+                        )
+                        .map((ticket) => (
                         <article
                           key={ticket.id}
                           className="pts-glass-dark p-6"

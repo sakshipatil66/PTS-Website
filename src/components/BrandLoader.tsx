@@ -5,26 +5,26 @@ import { FastForward } from "lucide-react";
 const PTS_LOGO_SRC = "/image/log.png";
 
 const ORBIT_SPARKLES = [
-  { id: 1, angle: 0, size: 6, delay: 0 },
-  { id: 2, angle: 72, size: 4, delay: 0.25 },
-  { id: 3, angle: 144, size: 5, delay: 0.45 },
-  { id: 4, angle: 216, size: 4, delay: 0.65 },
-  { id: 5, angle: 288, size: 6, delay: 0.85 },
+  { id: 1, angle: 0, size: 6 },
+  { id: 2, angle: 72, size: 4 },
+  { id: 3, angle: 144, size: 5 },
+  { id: 4, angle: 216, size: 4 },
+  { id: 5, angle: 288, size: 6 },
 ];
 
 const AMBIENT_STARS = [
-  { id: "s1", left: "14%", top: "22%", size: 2, delay: 0.2 },
-  { id: "s2", left: "82%", top: "18%", size: 2.5, delay: 0.5 },
-  { id: "s3", left: "24%", top: "76%", size: 2, delay: 0.35 },
-  { id: "s4", left: "78%", top: "74%", size: 2, delay: 0.65 },
-  { id: "s5", left: "48%", top: "14%", size: 1.5, delay: 0.4 },
-  { id: "s6", left: "66%", top: "86%", size: 2, delay: 0.7 },
-  { id: "s7", left: "10%", top: "52%", size: 1.5, delay: 0.15 },
-  { id: "s8", left: "90%", top: "48%", size: 2, delay: 0.8 },
+  { id: "s1", left: "14%", top: "22%", size: 2, delay: 0.15 },
+  { id: "s2", left: "82%", top: "18%", size: 2.5, delay: 0.3 },
+  { id: "s3", left: "24%", top: "76%", size: 2, delay: 0.25 },
+  { id: "s4", left: "78%", top: "74%", size: 2, delay: 0.4 },
+  { id: "s5", left: "48%", top: "14%", size: 1.5, delay: 0.3 },
+  { id: "s6", left: "66%", top: "86%", size: 2, delay: 0.45 },
+  { id: "s7", left: "10%", top: "52%", size: 1.5, delay: 0.1 },
+  { id: "s8", left: "90%", top: "48%", size: 2, delay: 0.5 },
 ];
 
 /**
- * Cinematic PTS Animated Logo Intro (~3.4s) played once per session on homepage load
+ * Refined PTS Animated Logo Intro (~2.05s) played once per session on homepage load
  * (or on manual replay trigger). Skippable at any moment, respects prefers-reduced-motion,
  * and safely guards against asset load failure so content is never blocked.
  */
@@ -55,10 +55,10 @@ export default function BrandLoader() {
     setVisible(true);
 
     timersRef.current = [
-      window.setTimeout(() => setStage("logo"), 500),
-      window.setTimeout(() => setStage("title"), 1250),
-      window.setTimeout(() => setStage("expand"), 2150),
-      window.setTimeout(() => setVisible(false), 2750),
+      window.setTimeout(() => setStage("logo"), 360),
+      window.setTimeout(() => setStage("title"), 880),
+      window.setTimeout(() => setStage("expand"), 1550),
+      window.setTimeout(() => setVisible(false), 2050),
     ];
   }, [clearTimers, prefersReduced]);
 
@@ -91,7 +91,7 @@ export default function BrandLoader() {
   useEffect(() => {
     if (!visible) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
         finishIntro();
       }
     };
@@ -110,8 +110,8 @@ export default function BrandLoader() {
           animate={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            scale: 1.04,
-            transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+            scale: 1.03,
+            transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
           }}
           className="fixed inset-0 z-[240] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#07111F] via-[#0A1626] to-[#0B192B] px-6 text-[#F7F9FC]"
         >
@@ -136,7 +136,7 @@ export default function BrandLoader() {
                   scale: [0.6, 1.15, 0.9],
                 }}
                 transition={{
-                  duration: 2.6,
+                  duration: 1.8,
                   delay: star.delay,
                   ease: "easeInOut",
                 }}
@@ -156,28 +156,26 @@ export default function BrandLoader() {
             <motion.div
               animate={
                 stage === "expand"
-                  ? { scale: 2.35, opacity: 0 }
+                  ? { scale: 2.25, opacity: 0 }
                   : { scale: 1, opacity: 1 }
               }
-              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64"
             >
-              {/* Soft outer ambient ring glow */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 0.9, scale: 1 }}
-                transition={{ duration: 0.9, ease: "easeOut" }}
+                transition={{ duration: 0.65, ease: "easeOut" }}
                 className="absolute inset-0 rounded-full bg-[#3478F6]/15 blur-2xl"
               />
 
-              {/* Rotating thin metallic silver & electric-blue circular ring */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.78, rotate: -40 }}
                 animate={{ opacity: 1, scale: 1, rotate: 320 }}
                 transition={{
-                  opacity: { duration: 0.65, ease: "easeOut" },
-                  scale: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-                  rotate: { duration: 6, ease: "linear", repeat: Infinity },
+                  opacity: { duration: 0.5, ease: "easeOut" },
+                  scale: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+                  rotate: { duration: 5, ease: "linear", repeat: Infinity },
                 }}
                 className="absolute inset-0 rounded-full p-[1.5px]"
                 style={{
@@ -188,25 +186,23 @@ export default function BrandLoader() {
                 <div className="h-full w-full rounded-full bg-[#07111F]" />
               </motion.div>
 
-              {/* Counter-rotating inner precision hairline ring */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.85, rotate: 0 }}
                 animate={{ opacity: 0.85, scale: 1, rotate: -180 }}
                 transition={{
-                  opacity: { duration: 0.75 },
-                  scale: { duration: 0.8 },
-                  rotate: { duration: 8, ease: "linear", repeat: Infinity },
+                  opacity: { duration: 0.55 },
+                  scale: { duration: 0.65 },
+                  rotate: { duration: 7, ease: "linear", repeat: Infinity },
                 }}
                 className="absolute inset-3.5 rounded-full border border-dashed border-[#00D9FF]/40"
               />
 
-              {/* Orbiting light particles around circular frame */}
               <motion.div
                 initial={{ opacity: 0, rotate: 0 }}
                 animate={{ opacity: 1, rotate: 360 }}
                 transition={{
-                  opacity: { duration: 0.6 },
-                  rotate: { duration: 4.8, ease: "linear", repeat: Infinity },
+                  opacity: { duration: 0.5 },
+                  rotate: { duration: 4.2, ease: "linear", repeat: Infinity },
                 }}
                 className="pointer-events-none absolute inset-[-6px]"
               >
@@ -229,7 +225,6 @@ export default function BrandLoader() {
                 })}
               </motion.div>
 
-              {/* Official PTS Logo Inside Circular Ring */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.84, filter: "blur(6px)" }}
                 animate={
@@ -237,7 +232,7 @@ export default function BrandLoader() {
                     ? { opacity: 0, scale: 0.84, filter: "blur(6px)" }
                     : { opacity: 1, scale: 1, filter: "blur(0px)" }
                 }
-                transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 flex h-40 w-40 items-center justify-center overflow-hidden rounded-full bg-[#07111F]/80 px-5 sm:h-44 sm:w-44"
               >
                 {!logoError ? (
@@ -254,20 +249,18 @@ export default function BrandLoader() {
                   </span>
                 )}
 
-                {/* Cinematic diagonal light sweep sheen across logo */}
                 {stage !== "ring" && (
                   <motion.span
                     aria-hidden="true"
                     initial={{ x: "-140%", opacity: 0 }}
                     animate={{ x: "160%", opacity: [0, 0.85, 0] }}
-                    transition={{ duration: 1.1, delay: 0.25, ease: "easeInOut" }}
+                    transition={{ duration: 0.9, delay: 0.15, ease: "easeInOut" }}
                     className="pointer-events-none absolute inset-y-0 z-20 w-16 -skew-x-12 bg-gradient-to-r from-transparent via-[#F7F9FC]/35 to-transparent"
                   />
                 )}
               </motion.div>
             </motion.div>
 
-            {/* Brand Name & Positioning Tagline */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={
@@ -277,7 +270,7 @@ export default function BrandLoader() {
                   ? { opacity: 0, y: -10 }
                   : { opacity: 0, y: 14 }
               }
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="mt-7 flex flex-col items-center text-center"
             >
               <p className="font-display text-base font-bold uppercase tracking-[0.26em] text-[#F7F9FC] sm:text-lg">
@@ -290,10 +283,10 @@ export default function BrandLoader() {
             </motion.div>
           </div>
 
-          {/* Non-blocking Skip Intro Control */}
           <button
             type="button"
             onClick={finishIntro}
+            aria-label="Skip brand intro transition"
             className="absolute bottom-7 right-6 z-30 inline-flex items-center gap-2 rounded-lg border border-[#1E3A5F] bg-[#0B192B]/90 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
           >
             <span>Skip Intro</span>

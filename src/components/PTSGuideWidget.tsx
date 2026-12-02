@@ -61,6 +61,8 @@ export default function PTSGuideWidget() {
   const [tab, setTab] = useState<"navigate" | "search" | "ask">("navigate");
   const [searchQuery, setSearchQuery] = useState("");
   const [aiConfigured, setAiConfigured] = useState<boolean>(false);
+  const [aiAvailable, setAiAvailable] = useState<boolean>(true);
+  const [fallbackMatches, setFallbackMatches] = useState<typeof SITE_SEARCH_INDEX>([]);
 
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
@@ -77,10 +79,14 @@ export default function PTSGuideWidget() {
     if (!open) return;
     fetch("/api/ai/status")
       .then((res) => res.json())
-      .then((data: { configured?: boolean }) => {
+      .then((data: { configured?: boolean; available?: boolean }) => {
         setAiConfigured(Boolean(data.configured));
+        setAiAvailable(data.available !== false);
       })
-      .catch(() => setAiConfigured(false));
+      .catch(() => {
+        setAiConfigured(false);
+        setAiAvailable(false);
+      });
   }, [open]);
 
   const searchResults = useMemo(() => {
@@ -108,6 +114,24 @@ export default function PTSGuideWidget() {
     navigate(to);
   };
 
+  const findLocalFallbackMatches = (queryText: string) => {
+    const tokens = queryText
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) => t.length >= 2);
+    if (tokens.length === 0) return SITE_SEARCH_INDEX.slice(0, 3);
+    const scored = SITE_SEARCH_INDEX.map((item) => {
+      const hay = `${item.title} ${item.description} ${item.category} ${item.keywords.join(" ")}`.toLowerCase();
+      const score = tokens.reduce((acc, tok) => (hay.includes(tok) ? acc + 1 : acc), 0);
+      return { item, score };
+    })
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((entry) => entry.item);
+    return scored.length > 0 ? scored : SITE_SEARCH_INDEX.slice(0, 3);
+  };
+
   const handleAskSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = question.trim();
@@ -117,6 +141,7 @@ export default function PTSGuideWidget() {
     setMessages(nextHistory);
     setQuestion("");
     setAsking(true);
+    setFallbackMatches([]);
 
     try {
       const response = await fetch("/api/ai/assistant", {
@@ -131,13 +156,17 @@ export default function PTSGuideWidget() {
         ok?: boolean;
         answer?: string;
         error?: string;
+        fallback?: boolean;
       };
       if (response.ok && data.ok && data.answer) {
+        setAiAvailable(true);
         setMessages((prev) => [
           ...prev,
           { role: "assistant", text: data.answer! },
         ]);
       } else {
+        setAiAvailable(false);
+        setFallbackMatches(findLocalFallbackMatches(trimmed));
         setMessages((prev) => [
           ...prev,
           {
@@ -149,6 +178,8 @@ export default function PTSGuideWidget() {
         ]);
       }
     } catch {
+      setAiAvailable(false);
+      setFallbackMatches(findLocalFallbackMatches(trimmed));
       setMessages((prev) => [
         ...prev,
         {
@@ -359,6 +390,26 @@ export default function PTSGuideWidget() {
                           {m.text}
                         </div>
                       ))}
+                      {!aiAvailable && fallbackMatches.length > 0 && (
+                        <div className="mr-2 rounded-xl border border-[#14283D] bg-[#071525] p-2.5">
+                          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#00D9FF]">
+                            Recommended Catalog Pages
+                          </p>
+                          <div className="space-y-1">
+                            {fallbackMatches.map((item) => (
+                              <button
+                                key={item.to}
+                                type="button"
+                                onClick={() => handleNavigate(item.to)}
+                                className="flex w-full items-center justify-between rounded-lg bg-[#040A13] px-2.5 py-1.5 text-left text-xs text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                              >
+                                <span className="truncate font-medium">{item.title}</span>
+                                <ArrowRight className="h-3 w-3 shrink-0 text-[#00D9FF]" />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                     <form onSubmit={handleAskSubmit} className="mt-2.5 flex gap-2">
                       <input

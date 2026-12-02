@@ -15,6 +15,7 @@ import {
 import ProjectCostEstimator, {
   EstimatorPayload,
 } from "@/components/ProjectCostEstimator";
+import BusinessROICalculator from "@/components/BusinessROICalculator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,6 +33,7 @@ import {
   MessageCircle,
   Phone,
   Send,
+  TrendingUp,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { getWhatsAppUrl } from "@/components/WhatsAppButton";
@@ -64,11 +66,11 @@ const TIMELINE_OPTIONS = [
 const Contact = () => {
   const { hash } = useLocation();
   const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"enquiry" | "estimator">(() =>
-    hash === "#estimator" || searchParams.get("tab") === "estimator"
-      ? "estimator"
-      : "enquiry"
-  );
+  const [activeTab, setActiveTab] = useState<"enquiry" | "estimator" | "roi">(() => {
+    if (hash === "#estimator" || searchParams.get("tab") === "estimator") return "estimator";
+    if (hash === "#roi" || searchParams.get("tab") === "roi") return "roi";
+    return "enquiry";
+  });
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -100,8 +102,14 @@ const Contact = () => {
   }, []);
 
   useEffect(() => {
-    if (hash === "#estimator" || searchParams.get("tab") === "estimator") {
-      setActiveTab("estimator");
+    const requestedTab =
+      hash === "#estimator" || searchParams.get("tab") === "estimator"
+        ? "estimator"
+        : hash === "#roi" || searchParams.get("tab") === "roi"
+          ? "roi"
+          : null;
+    if (requestedTab) {
+      setActiveTab(requestedTab);
       const timer = window.setTimeout(() => {
         document
           .getElementById("contact-hub-tabs")
@@ -358,7 +366,7 @@ const Contact = () => {
               rightSlot={
                 <div
                   id="contact-hub-tabs"
-                  className="inline-flex scroll-mt-28 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
+                  className="inline-flex flex-wrap scroll-mt-28 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
                 >
                   <button
                     type="button"
@@ -384,9 +392,27 @@ const Contact = () => {
                     <Calculator className="h-3.5 w-3.5" />
                     <span>Scope Estimator</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("roi")}
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                      activeTab === "roi"
+                        ? "bg-[#071525] text-[#35E6FF]"
+                        : "text-[#475569] hover:text-[#07111F]"
+                    }`}
+                  >
+                    <TrendingUp className="h-3.5 w-3.5" />
+                    <span>ROI Calculator</span>
+                  </button>
                 </div>
               }
             />
+
+            {activeTab === "roi" ? (
+              <div className="mb-8">
+                <BusinessROICalculator onApplyToEnquiry={handleApplyEstimate} />
+              </div>
+            ) : null}
 
             <div className="grid gap-8 lg:grid-cols-[1.12fr_0.88fr]">
               {/* Left Column: Enquiry Form OR Interactive Estimator */}
