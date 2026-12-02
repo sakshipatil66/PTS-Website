@@ -810,6 +810,98 @@
   animation-play-state: paused;
 }
 
+/* Fixed 3D Architectural Facade Signage & Single Left-to-Right Light Sweep */
+.pts-facade-perspective {
+  transform: none;
+}
+
+@media (min-width: 1024px) {
+  .pts-facade-perspective {
+    transform: perspective(920px) rotateY(-18deg) skewY(-13.5deg);
+    transform-origin: center center;
+  }
+}
+
+@keyframes ptsFacadeLightSweep {
+  0% {
+    background-position: 100% 0%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+.pts-facade-sign-extrusion {
+  color: #6f7f91;
+  text-shadow:
+    -1px 1px 0 #7f90a3,
+    -2px 2px 0 #5b6b7d,
+    -3px 3px 0 #3f4e60,
+    -4px 4px 0 #263342,
+    -5px 5px 0 #141e2b,
+    -6px 7px 14px rgba(2, 6, 14, 0.95),
+    -10px 12px 28px rgba(2, 6, 14, 0.85),
+    0 0 28px rgba(4, 10, 19, 0.78);
+}
+
+.pts-facade-sign-face {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(
+    174deg,
+    #ffffff 0%,
+    #dce6f2 24%,
+    #9ab0c6 50%,
+    #e4edf7 74%,
+    #b7c7d8 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.48);
+}
+
+.pts-facade-sign-sheen {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(
+    108deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 255, 255, 0.35) 42%,
+    rgba(255, 255, 255, 0.98) 49%,
+    #ffffff 50%,
+    rgba(210, 244, 255, 0.95) 52%,
+    rgba(255, 255, 255, 0.35) 58%,
+    transparent 65%,
+    transparent 100%
+  );
+  background-size: 320% 100%;
+  background-position: 100% 0%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.55));
+}
+
+.pts-facade-sign-sheen-active {
+  animation: ptsFacadeLightSweep 1.55s cubic-bezier(0.42, 0, 0.58, 1) var(--pts-sweep-delay, 0.25s) 1 forwards;
+}
+
+@keyframes ptsHeroCopyEnter {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pts-hero-copy-enter {
+  animation: ptsHeroCopyEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -818,7 +910,9 @@
   .pts-marquee-track,
   .pts-ken-burns,
   .pts-hairline-sweep,
-  .pts-float-slow {
+  .pts-float-slow,
+  .pts-facade-sign-sheen-active,
+  .pts-hero-copy-enter {
     animation: none !important;
     transform: none !important;
   }

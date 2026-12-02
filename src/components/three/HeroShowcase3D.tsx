@@ -49,6 +49,7 @@ export default function HeroShowcase3D({
     typeof performance !== "undefined" ? performance.now() : 0
   );
   const forceRenderRef = useRef<(() => void) | null>(null);
+  const syncLoopRef = useRef<(() => void) | null>(null);
 
   const [webglSupported, setWebglSupported] = useState(true);
   const [contextLost, setContextLost] = useState(false);
@@ -58,6 +59,7 @@ export default function HeroShowcase3D({
       activeSlideRef.current = activeSlide;
       slideActivatedAtRef.current = performance.now();
       forceRenderRef.current?.();
+      syncLoopRef.current?.();
     }
   }, [activeSlide]);
 
@@ -116,15 +118,17 @@ export default function HeroShowcase3D({
     scene.fog = new THREE.FogExp2(0x040a13, 0.014);
 
     let envTarget: THREE.WebGLRenderTarget | null = null;
-    try {
-      const pmremGenerator = new THREE.PMREMGenerator(renderer);
-      const roomEnv = new RoomEnvironment();
-      envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
-      scene.environment = envTarget.texture;
-      roomEnv.dispose();
-      pmremGenerator.dispose();
-    } catch {
-      envTarget = null;
+    if (!isSoftwareGl) {
+      try {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const roomEnv = new RoomEnvironment();
+        envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+        scene.environment = envTarget.texture;
+        roomEnv.dispose();
+        pmremGenerator.dispose();
+      } catch {
+        envTarget = null;
+      }
     }
 
     const camera = new THREE.PerspectiveCamera(37, width / height, 0.1, 80);
@@ -765,7 +769,9 @@ export default function HeroShowcase3D({
 
     const renderTick = () => {
       pendingFrameId = null;
-      if (disposed || !isInViewport) return;
+      pendingTimeoutId = null;
+      // Pause completely while Slide 1's 3D building stage is active so GPU is 100% dedicated to Slide 1
+      if (disposed || !isInViewport || activeSlideRef.current <= 0) return;
 
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -866,15 +872,37 @@ export default function HeroShowcase3D({
       }
     };
 
+    const syncLoop = () => {
+      const shouldRun =
+        !disposed &&
+        !prefersReducedMotion &&
+        isInViewport &&
+        activeSlideRef.current > 0;
+      if (shouldRun) {
+        if (pendingFrameId === null && pendingTimeoutId === null) {
+          lastTime = performance.now();
+          pendingFrameId = requestAnimationFrame(renderTick);
+        }
+      } else {
+        if (pendingFrameId !== null) {
+          cancelAnimationFrame(pendingFrameId);
+          pendingFrameId = null;
+        }
+        if (pendingTimeoutId !== null) {
+          window.clearTimeout(pendingTimeoutId);
+          pendingTimeoutId = null;
+        }
+      }
+    };
+    syncLoopRef.current = syncLoop;
+
     const handleContextLost = (e: Event) => {
       e.preventDefault();
       setContextLost(true);
     };
     const handleContextRestored = () => {
       setContextLost(false);
-      if (pendingFrameId === null && !disposed && isInViewport) {
-        pendingFrameId = requestAnimationFrame(renderTick);
-      }
+      syncLoop();
     };
 
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
@@ -887,18 +915,7 @@ export default function HeroShowcase3D({
       (entries) => {
         const visible = entries[0]?.isIntersecting ?? true;
         isInViewport = visible;
-        if (
-          visible &&
-          !disposed &&
-          !prefersReducedMotion &&
-          pendingFrameId === null
-        ) {
-          lastTime = performance.now();
-          pendingFrameId = requestAnimationFrame(renderTick);
-        } else if (!visible && pendingFrameId !== null) {
-          cancelAnimationFrame(pendingFrameId);
-          pendingFrameId = null;
-        }
+        syncLoop();
       },
       { threshold: 0.05 }
     );
@@ -909,6 +926,7 @@ export default function HeroShowcase3D({
       if (!entry || disposed) return;
       const nextWidth = Math.max(1, Math.round(entry.contentRect.width));
       const nextHeight = Math.max(1, Math.round(entry.contentRect.height));
+      if (nextWidth < 2 || nextHeight < 2) return;
       if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
       resizeRafId = requestAnimationFrame(() => {
         resizeRafId = null;
@@ -916,7 +934,9 @@ export default function HeroShowcase3D({
         camera.aspect = nextWidth / nextHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(nextWidth, nextHeight, false);
-        renderer.render(scene, camera);
+        if (activeSlideRef.current > 0) {
+          renderer.render(scene, camera);
+        }
       });
     });
     resizeObserver.observe(container);
@@ -924,6 +944,7 @@ export default function HeroShowcase3D({
     forceRenderRef.current = () => {
       if (disposed) return;
       applySceneVisibility(performance.now());
+      if (activeSlideRef.current <= 0) return;
       try {
         renderer.render(scene, camera);
       } catch {
@@ -935,19 +956,20 @@ export default function HeroShowcase3D({
     camera.position.set(0.18, 0.58, 8.85);
     camera.lookAt(0.04, 0.08, 0);
 
-    try {
-      renderer.render(scene, camera);
-    } catch {
-      setWebglSupported(false);
+    if (activeSlideRef.current > 0) {
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        setWebglSupported(false);
+      }
     }
 
-    if (!prefersReducedMotion) {
-      pendingFrameId = requestAnimationFrame(renderTick);
-    }
+    syncLoop();
 
     return () => {
       disposed = true;
       forceRenderRef.current = null;
+      syncLoopRef.current = null;
       if (pendingFrameId !== null) cancelAnimationFrame(pendingFrameId);
       if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
       if (pendingTimeoutId !== null) window.clearTimeout(pendingTimeoutId);
@@ -976,10 +998,6 @@ export default function HeroShowcase3D({
       }
     };
   }, []);
-
-  if (activeSlide === 0) {
-    return null;
-  }
 
   if (!webglSupported || contextLost) {
     return (

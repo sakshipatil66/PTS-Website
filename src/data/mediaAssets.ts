@@ -1,13 +1,16 @@
+import ptsCorporateHqDesktop from "@/assets/images/pts_corporate_hq_desktop_1796199302200.jpg";
+import ptsCorporateHqMobile from "@/assets/images/pts_corporate_hq_mobile_1796199302626.jpg";
+
 export const HERO_VIDEO = {
   desktopSrc: "/media/videos/hero-engineering-desktop.mp4",
   mobileSrc: "/media/videos/hero-engineering-mobile.mp4",
   poster: "/media/photos/hero/hero-engineering-poster.jpg",
   caption:
     "Pawar Technology Services — Engineering, Business Consulting & Enterprise Platforms",
-  buildingDesktopSrc: "/media/videos/hero-pts-building-desktop.mp4",
-  buildingMobileSrc: "/media/videos/hero-pts-building-mobile.mp4",
-  buildingPoster: "/media/photos/hero/hero-pts-building-poster.jpg",
-  buildingMobilePoster: "/media/photos/hero/hero-pts-building-mobile-poster.jpg",
+  buildingDesktopSrc: "",
+  buildingMobileSrc: "",
+  buildingPoster: ptsCorporateHqDesktop,
+  buildingMobilePoster: ptsCorporateHqMobile,
   collaborationSrc: "/media/videos/hero-collaboration-desktop.mp4",
   collaborationMobileSrc: "/media/videos/hero-collaboration-mobile.mp4",
   collaborationPoster: "/media/photos/hero/hero-collaboration-poster.jpg",

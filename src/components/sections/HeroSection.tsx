@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CountUp from "react-countup";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Code2,
@@ -15,13 +15,12 @@ import HeroVideoStage, { HeroVideoSlideMedia } from "./HeroVideoStage";
 import HeroShowcase3D from "../three/HeroShowcase3D";
 import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
 
-const AUTOPLAY_INTERVAL_MS = 4500;
-const OFFICIAL_PTS_LOGO = "/image/log.png";
+const AUTOPLAY_INTERVAL_MS = 2500;
 const EASE_PTS: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-// Module-level flag ensures the animated logo opening plays once on initial page load
-// without replaying on slide changes or in-app navigation back to home.
-let hasPlayedHeroOpening = false;
+// Module-level flag ensures the single left-to-right light sweep plays once
+// without replaying on slide loops or in-app navigation back to home.
+let hasPlayedFacadeSweep = false;
 
 interface HeroSlide {
   id: string;
@@ -70,9 +69,9 @@ const HERO_SLIDES: HeroSlide[] = [
     poster: HERO_VIDEO.buildingPoster,
     mobilePoster: HERO_VIDEO.buildingMobilePoster,
     posterAlt:
-      "Pawar Technology Services modern glass corporate headquarters building",
+      "Pawar Technology Services modern glass and aluminum corporate headquarters building",
     objectPositionClass:
-      "object-center md:object-[50%_72%] lg:object-[78%_8%] xl:object-[center_8%]",
+      "object-[center_45%] md:object-[center_35%] lg:object-top xl:object-top",
   },
   {
     id: "enterprise-software",
@@ -222,34 +221,23 @@ const HeroSection = () => {
     getInitialReducedMotion
   );
 
-  // Short non-blocking logo reveal overlay played once on initial load
-  const [showOpening, setShowOpening] = useState(() => {
-    if (typeof window === "undefined") return false;
-    if (hasPlayedHeroOpening) return false;
-    if (getInitialReducedMotion()) return false;
-    return true;
-  });
-  const [openingLogoError, setOpeningLogoError] = useState(false);
+  const [facadeSweepDone, setFacadeSweepDone] = useState(
+    () => hasPlayedFacadeSweep || getInitialReducedMotion()
+  );
 
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isHoverPaused, setIsHoverPaused] = useState(false);
   const [interactionTick, setInteractionTick] = useState(0);
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const currentSlide = HERO_SLIDES[activeSlide];
-  const autoplayPaused = isHoverPaused || prefersReducedMotion || showOpening;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const updatePrefs = () => {
-      const reduced = mqMotion.matches;
-      setPrefersReducedMotion(reduced);
-      if (reduced) {
-        setShowOpening(false);
-      }
+      setPrefersReducedMotion(mqMotion.matches);
     };
     updatePrefs();
 
@@ -260,15 +248,6 @@ const HeroSection = () => {
   }, []);
 
   useEffect(() => {
-    if (!showOpening) return;
-    const timer = window.setTimeout(() => {
-      hasPlayedHeroOpening = true;
-      setShowOpening(false);
-    }, 950);
-    return () => window.clearTimeout(timer);
-  }, [showOpening]);
-
-  useEffect(() => {
     if (typeof window === "undefined") return;
     HERO_SLIDES.forEach((slide) => {
       const img = new window.Image();
@@ -277,43 +256,31 @@ const HeroSection = () => {
     });
   }, []);
 
+  // Nonstop automatic 2.5-second slide rotation (never pauses on hover or cursor entry)
   useEffect(() => {
-    if (autoplayPaused) return;
-
     const timerId = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     }, AUTOPLAY_INTERVAL_MS);
 
     return () => window.clearInterval(timerId);
-  }, [autoplayPaused, interactionTick]);
-
-  const finishOpeningEarly = useCallback(() => {
-    hasPlayedHeroOpening = true;
-    setShowOpening(false);
-  }, []);
+  }, [interactionTick]);
 
   const goToNext = useCallback(() => {
-    finishOpeningEarly();
     setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     setInteractionTick((t) => t + 1);
-  }, [finishOpeningEarly]);
+  }, []);
 
   const goToPrev = useCallback(() => {
-    finishOpeningEarly();
     setActiveSlide((prev) =>
       prev === 0 ? HERO_SLIDES.length - 1 : prev - 1
     );
     setInteractionTick((t) => t + 1);
-  }, [finishOpeningEarly]);
+  }, []);
 
-  const goToSlide = useCallback(
-    (index: number) => {
-      finishOpeningEarly();
-      setActiveSlide(index);
-      setInteractionTick((t) => t + 1);
-    },
-    [finishOpeningEarly]
-  );
+  const goToSlide = useCallback((index: number) => {
+    setActiveSlide(index);
+    setInteractionTick((t) => t + 1);
+  }, []);
 
   const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     const touch = e.touches[0];
@@ -404,23 +371,11 @@ const HeroSection = () => {
     );
   };
 
-  const slideAnimateTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { duration: 0.42, ease: EASE_PTS };
-
   return (
     <>
       <section
         aria-roledescription="carousel"
         aria-label="Pawar Technology Services highlights"
-        onMouseEnter={() => setIsHoverPaused(true)}
-        onMouseLeave={() => setIsHoverPaused(false)}
-        onFocusCapture={() => setIsHoverPaused(true)}
-        onBlurCapture={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            setIsHoverPaused(false);
-          }
-        }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onKeyDown={(e) => {
@@ -432,7 +387,7 @@ const HeroSection = () => {
         }}
         className="relative flex min-h-[440px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[475px] lg:min-h-[505px]"
       >
-        {/* Full-Bleed Multi-Video Slide Stage + Subtle Architectural Texture */}
+        {/* Full-Bleed Multi-Slide Stage + Subtle Architectural Texture */}
         <div
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
           aria-hidden="true"
@@ -443,158 +398,56 @@ const HeroSection = () => {
             prefersReducedMotion={prefersReducedMotion}
           />
 
-          <div className="bg-architectural-grid absolute inset-0 z-[4] opacity-20" />
           <div
-            className="absolute inset-0 z-[4]"
-            style={{
-              background:
-                "radial-gradient(ellipse 46% 52% at 76% 42%, rgba(0,217,255,0.12), transparent 68%)",
-            }}
+            className={`bg-architectural-grid absolute inset-0 z-[4] ${
+              activeSlide === 0 ? "opacity-10" : "opacity-20"
+            }`}
           />
-        </div>
-
-        {/* Non-Blocking Animated Official PTS Logo Opening (Once on Initial Load) */}
-        <AnimatePresence>
-          {showOpening && (
-            <motion.div
-              aria-hidden="true"
-              initial={{ opacity: 1 }}
-              animate={{ opacity: 1 }}
-              exit={{
-                opacity: 0,
-                scale: 1.015,
-                transition: { duration: 0.32, ease: EASE_PTS },
+          {activeSlide > 0 && (
+            <div
+              className="absolute inset-0 z-[4]"
+              style={{
+                background:
+                  "radial-gradient(ellipse 46% 52% at 76% 42%, rgba(0,217,255,0.12), transparent 68%)",
               }}
-              className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#040A13]/92 px-6 backdrop-blur-[2px]"
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.93 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.52, ease: EASE_PTS }}
-                className="relative flex flex-col items-center overflow-hidden px-4 py-2"
-              >
-                {!openingLogoError ? (
-                  <img
-                    src={OFFICIAL_PTS_LOGO}
-                    alt="Pawar Technology Services"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => setOpeningLogoError(true)}
-                    className="pts-img-crisp relative z-10 h-12 w-auto object-contain sm:h-16 md:h-[72px]"
-                  />
-                ) : (
-                  <span className="relative z-10 font-display text-2xl font-bold tracking-[0.16em] text-[#F7F9FC] sm:text-3xl">
-                    PTS
-                  </span>
-                )}
-
-                {/* Subtle Diagonal Light Sweep Across Official Logo */}
-                <motion.span
-                  initial={{ x: "-130%", opacity: 0 }}
-                  animate={{ x: "145%", opacity: [0, 0.85, 0] }}
-                  transition={{ duration: 0.78, delay: 0.16, ease: "easeInOut" }}
-                  className="pointer-events-none absolute inset-y-0 z-20 w-20 -skew-x-12 bg-gradient-to-r from-transparent via-[#35E6FF]/40 to-transparent"
-                />
-              </motion.div>
-
-              <motion.div
-                initial={{ scaleX: 0, opacity: 0 }}
-                animate={{ scaleX: 1, opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.22, ease: EASE_PTS }}
-                className="mt-4 h-px w-36 origin-center bg-gradient-to-r from-transparent via-[#00D9FF] to-transparent sm:w-48"
-              />
-            </motion.div>
+            />
           )}
-        </AnimatePresence>
+        </div>
 
         {/* Main Hero Content Container: Left Copy + Right 3D Architectural / Tech Stage */}
         <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-5 pt-[82px] sm:pb-6 sm:pt-24 lg:pb-6 lg:pt-24">
           <div className="grid flex-1 grid-cols-1 items-center gap-3 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-2">
             {/* LEFT COLUMN: Headline, Description, CTAs & Minimal Slide Tabs */}
             <div className="flex flex-col justify-center lg:min-h-[454px] xl:min-h-[454px]">
-              <AnimatePresence mode="wait" initial={!prefersReducedMotion}>
-                <motion.div
-                  key={currentSlide.id}
-                  initial={
-                    prefersReducedMotion ? false : { opacity: 0, y: 8 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={
-                    prefersReducedMotion
-                      ? undefined
-                      : { opacity: 0, y: -6, transition: { duration: 0.14 } }
-                  }
-                  transition={{
-                    duration: 0.24,
-                    delay: showOpening ? 0.22 : 0,
-                    ease: EASE_PTS,
-                  }}
-                  className="max-w-[600px]"
-                >
-                  <motion.div
-                    initial={
-                      prefersReducedMotion ? false : { opacity: 0.2, y: 6 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      ...slideAnimateTransition,
-                      delay: showOpening ? 0.38 : 0,
-                    }}
-                    className="flex items-center gap-3"
-                  >
-                    <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
-                      {currentSlide.eyebrow}
-                    </p>
-                  </motion.div>
+              <div
+                key={currentSlide.id}
+                className={`${
+                  prefersReducedMotion ? "" : "pts-hero-copy-enter"
+                } max-w-[600px]`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
+                    {currentSlide.eyebrow}
+                  </p>
+                </div>
 
-                  <motion.h1
-                    initial={
-                      prefersReducedMotion ? false : { opacity: 0.2, y: 10 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      ...slideAnimateTransition,
-                      delay: showOpening ? 0.44 : 0.04,
-                    }}
-                    className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5"
-                  >
-                    {currentSlide.titleMain}{" "}
-                    <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
-                      {currentSlide.titleAccent}
-                    </span>
-                  </motion.h1>
+                <h1 className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5">
+                  {currentSlide.titleMain}{" "}
+                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
+                    {currentSlide.titleAccent}
+                  </span>
+                </h1>
 
-                  <motion.p
-                    initial={
-                      prefersReducedMotion ? false : { opacity: 0.2, y: 8 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      ...slideAnimateTransition,
-                      delay: showOpening ? 0.5 : 0.08,
-                    }}
-                    className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5"
-                  >
-                    {currentSlide.description}
-                  </motion.p>
+                <p className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5">
+                  {currentSlide.description}
+                </p>
 
-                  <motion.div
-                    initial={
-                      prefersReducedMotion ? false : { opacity: 0.2, y: 8 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      ...slideAnimateTransition,
-                      delay: showOpening ? 0.56 : 0.12,
-                    }}
-                    className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5"
-                  >
-                    {renderCta(currentSlide.primaryCta, "primary")}
-                    {renderCta(currentSlide.secondaryCta, "secondary")}
-                  </motion.div>
-                </motion.div>
-              </AnimatePresence>
+                <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
+                  {renderCta(currentSlide.primaryCta, "primary")}
+                  {renderCta(currentSlide.secondaryCta, "secondary")}
+                </div>
+              </div>
 
               {/* Minimal Slide Progress Indicators */}
               <div
@@ -627,9 +480,90 @@ const HeroSection = () => {
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Open Stage for Slide 1 Building Video; 3D Tech Scenes Exclusively on Slides 2-4 */}
+            {/* RIGHT COLUMN: Fixed Architectural Facade Signage on Slide 1 Building; 3D Tech Scenes Exclusively on Slides 2-4 */}
             <div className="relative h-[220px] w-full sm:h-[260px] lg:h-[385px] xl:h-[405px]">
-              {activeSlide > 0 && <HeroShowcase3D activeSlide={activeSlide} />}
+              <div
+                aria-hidden={activeSlide === 0}
+                className={`absolute inset-0 transition-opacity duration-300 ${
+                  activeSlide === 0
+                    ? "pointer-events-none opacity-0"
+                    : "opacity-100"
+                }`}
+              >
+                <HeroShowcase3D activeSlide={activeSlide} />
+              </div>
+
+              {activeSlide === 0 && (
+                <div className="relative z-10 flex h-full w-full items-center justify-center px-2 lg:items-start lg:justify-end lg:pr-6 lg:pt-16 xl:pr-10 xl:pt-16">
+                  <div
+                    className="pts-facade-perspective relative inline-block select-none text-center"
+                    aria-label="PAWAR TECHNOLOGY SERVICES"
+                  >
+                    {/* Subtle anodized curtain-wall mounting rails anchored behind letters */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-3 top-[38%] h-[1.5px] bg-gradient-to-r from-transparent via-[#94A3B8]/40 to-transparent"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-1 bottom-[12%] h-[1.5px] bg-gradient-to-r from-transparent via-[#94A3B8]/35 to-transparent"
+                    />
+
+                    {/* Layer 1: Physical 3D Extruded Steel Depth & Facade Shadow */}
+                    <span className="pts-facade-sign-extrusion relative block font-display uppercase leading-[1.2]">
+                      <span className="inline text-[1.75rem] font-extrabold tracking-[0.26em] sm:text-[2.1rem] lg:text-[2.45rem] xl:text-[2.75rem]">
+                        PAWAR
+                      </span>{" "}
+                      <br />
+                      <span className="inline text-[0.82rem] font-semibold tracking-[0.24em] sm:text-[0.95rem] lg:text-[1.1rem] xl:text-[1.22rem]">
+                        TECHNOLOGY SERVICES
+                      </span>
+                    </span>
+
+                    {/* Layer 2: Brushed Metal & Glass Specular Letter Faces */}
+                    <span
+                      aria-hidden="true"
+                      className="pts-facade-sign-face pointer-events-none absolute inset-0 block font-display uppercase leading-[1.2]"
+                    >
+                      <span className="inline text-[1.75rem] font-extrabold tracking-[0.26em] sm:text-[2.1rem] lg:text-[2.45rem] xl:text-[2.75rem]">
+                        PAWAR
+                      </span>{" "}
+                      <br />
+                      <span className="inline text-[0.82rem] font-semibold tracking-[0.24em] sm:text-[0.95rem] lg:text-[1.1rem] xl:text-[1.22rem]">
+                        TECHNOLOGY SERVICES
+                      </span>
+                    </span>
+
+                    {/* Layer 3: Single Left-to-Right Light Reflection Sweep (Static After Completion) */}
+                    {!prefersReducedMotion && (
+                      <span
+                        aria-hidden="true"
+                        style={
+                          {
+                            "--pts-sweep-delay": "0.25s",
+                            ...(facadeSweepDone ? { backgroundPosition: "0% 0%" } : {}),
+                          } as React.CSSProperties
+                        }
+                        onAnimationEnd={() => {
+                          hasPlayedFacadeSweep = true;
+                          setFacadeSweepDone(true);
+                        }}
+                        className={`pts-facade-sign-sheen ${
+                          !facadeSweepDone ? "pts-facade-sign-sheen-active" : ""
+                        } pointer-events-none absolute inset-0 block font-display uppercase leading-[1.2]`}
+                      >
+                        <span className="inline text-[1.75rem] font-extrabold tracking-[0.26em] sm:text-[2.1rem] lg:text-[2.45rem] xl:text-[2.75rem]">
+                          PAWAR
+                        </span>{" "}
+                        <br />
+                        <span className="inline text-[0.82rem] font-semibold tracking-[0.24em] sm:text-[0.95rem] lg:text-[1.1rem] xl:text-[1.22rem]">
+                          TECHNOLOGY SERVICES
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

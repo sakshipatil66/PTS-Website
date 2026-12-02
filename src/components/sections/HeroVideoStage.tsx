@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import HeroBuilding3DStage from "../three/HeroBuilding3DStage";
 
 export interface HeroVideoSlideMedia {
   id: string;
@@ -98,24 +99,25 @@ export default function HeroVideoStage({
         const isNext = idx === nextSlide;
         const activeSrc =
           isMobile && slide.mobileSrc ? slide.mobileSrc : slide.desktopSrc;
+        const hasVideo = Boolean(activeSrc && activeSrc.trim().length > 0);
         const activePoster =
           isMobile && slide.mobilePoster ? slide.mobilePoster : slide.poster;
         const hasFailed = Boolean(failedMap[slide.id]);
-        const isVideoReady = Boolean(readyMap[slide.id]);
-        const showPoster = prefersReducedMotion || hasFailed || !isVideoReady;
+        const isVideoReady = hasVideo && Boolean(readyMap[slide.id]);
+        const showPoster = !hasVideo || prefersReducedMotion || hasFailed || !isVideoReady;
 
         return (
           <div
             key={slide.id}
             data-slide-video={slide.id}
             data-active={isActive ? "true" : "false"}
-            className="absolute inset-0 transition-opacity duration-700 ease-out"
+            className="absolute inset-0 transition-opacity duration-500 ease-out"
             style={{
               opacity: isActive ? 1 : 0,
               zIndex: isActive ? 2 : isNext ? 1 : 0,
             }}
           >
-            {/* Always-present crisp poster fallback eliminates black frames */}
+            {/* Always-present crisp architectural photo / poster layer */}
             <img
               src={activePoster}
               alt={slide.posterAlt}
@@ -129,7 +131,17 @@ export default function HeroVideoStage({
               }`}
             />
 
-            {!prefersReducedMotion && !hasFailed && (
+            {idx === 0 && (
+              <HeroBuilding3DStage
+                desktopImage={slide.poster}
+                mobileImage={slide.mobilePoster ?? slide.poster}
+                isActive={isActive}
+                isMobile={isMobile}
+                prefersReducedMotion={prefersReducedMotion}
+              />
+            )}
+
+            {hasVideo && !prefersReducedMotion && !hasFailed && (
               <video
                 ref={(el) => {
                   videoRefs.current[idx] = el;
