@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import type { LeadAiAnalysis, NormalizedLead } from "./storage.js";
 
 const MODEL_NAME = "gemini-4-hydrogen";
@@ -72,8 +72,7 @@ export async function askPtsAssistant(
     contents: prompt,
     config: {
       systemInstruction: PTS_SYSTEM_CONTEXT,
-      temperature: 0.35,
-      maxOutputTokens: 320,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
     },
   });
 
@@ -132,7 +131,7 @@ export async function analyzeLeadWithGemini(
           "suggestedReply",
         ],
       },
-      temperature: 0.25,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
     },
   });
 

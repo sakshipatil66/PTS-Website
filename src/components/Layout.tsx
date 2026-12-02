@@ -4,7 +4,6 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppButton from "./WhatsAppButton";
 import PTSGuideWidget from "./PTSGuideWidget";
-import BrandLoader from "./BrandLoader";
 import AmbientCursor from "./AmbientCursor";
 
 interface LayoutProps {
@@ -22,7 +21,6 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-[#040A13] text-[#F7F9FC] antialiased">
-      <BrandLoader />
       <AmbientCursor />
 
       {/* Subtle architectural reading progress hairline */}

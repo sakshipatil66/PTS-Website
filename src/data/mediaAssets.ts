@@ -4,8 +4,17 @@ export const HERO_VIDEO = {
   poster: "/media/photos/hero/hero-engineering-poster.jpg",
   caption:
     "Pawar Technology Services — Engineering, Business Consulting & Enterprise Platforms",
+  buildingDesktopSrc: "/media/videos/hero-pts-building-desktop.mp4",
+  buildingMobileSrc: "/media/videos/hero-pts-building-mobile.mp4",
+  buildingPoster: "/media/photos/hero/hero-pts-building-poster.jpg",
+  buildingMobilePoster: "/media/photos/hero/hero-pts-building-mobile-poster.jpg",
   collaborationSrc: "/media/videos/hero-collaboration-desktop.mp4",
+  collaborationMobileSrc: "/media/videos/hero-collaboration-mobile.mp4",
   collaborationPoster: "/media/photos/hero/hero-collaboration-poster.jpg",
+  cloudDesktopSrc: "/media/videos/hero-cloud-desktop.mp4",
+  cloudMobileSrc: "/media/videos/hero-cloud-mobile.mp4",
+  infrastructureDesktopSrc: "/media/videos/hero-infrastructure-desktop.mp4",
+  infrastructureMobileSrc: "/media/videos/hero-infrastructure-mobile.mp4",
 } as const;
 
 export const PRODUCT_WALKTHROUGH_VIDEOS = {

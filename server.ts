@@ -308,7 +308,9 @@ async function startServer(): Promise<void> {
     try {
       const answer = await askPtsAssistant(parsed.data.question, parsed.data.history);
       res.json({ ok: true, answer });
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error("[PTS AI /assistant error]:", msg);
       res.status(502).json({
         ok: false,
         error: "AI service is temporarily unavailable. Use Smart Search or contact our Pune team directly.",
@@ -949,7 +951,9 @@ async function startServer(): Promise<void> {
       });
 
       res.json({ ok: true, analysis, lead: updatedLead });
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error("[PTS AI /analyze-lead error]:", msg);
       res.status(502).json({
         ok: false,
         error: "Unable to analyze lead right now.",

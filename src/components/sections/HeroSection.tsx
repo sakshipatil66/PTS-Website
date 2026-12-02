@@ -4,20 +4,24 @@ import CountUp from "react-countup";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   ShieldCheck,
   TrendingUp,
   Users,
 } from "lucide-react";
-import heroTeamImg from "@/assets/hero.jpeg";
-import ptsTowerHeroImg from "@/assets/images/pts_tower_hero_1796091247352.jpg";
 import BookingModal from "../BookingModal";
 import { MagneticButton } from "../common/MotionPrimitives";
-import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import HeroVideoStage, { HeroVideoSlideMedia } from "./HeroVideoStage";
+import HeroShowcase3D from "../three/HeroShowcase3D";
+import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
 
 const AUTOPLAY_INTERVAL_MS = 4500;
+const OFFICIAL_PTS_LOGO = "/image/log.png";
+const EASE_PTS: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+// Module-level flag ensures the animated logo opening plays once on initial page load
+// without replaying on slide changes or in-app navigation back to home.
+let hasPlayedHeroOpening = false;
 
 interface HeroSlide {
   id: string;
@@ -35,19 +39,22 @@ interface HeroSlide {
     action: "scroll" | "link" | "booking";
     target: string;
   };
-  image: string;
-  imagePosition?: string;
-  imageAlt: string;
+  videoDesktopSrc: string;
+  videoMobileSrc: string;
+  poster: string;
+  mobilePoster?: string;
+  posterAlt: string;
+  objectPositionClass?: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: "pts-team-partner",
+    id: "pts-building-reveal",
     eyebrow: "Your 360° Business & Technology Partner · Pune",
     titleMain: "Building Tomorrow.",
     titleAccent: "Transforming Business Today.",
     description:
-      "Uniting business consulting, incorporation, corporate branding, web & software engineering, and digital growth inside one accountable partner in Pune.",
+      "Uniting business consulting, incorporation, corporate branding, web & software engineering, and digital growth inside one accountable partner.",
     primaryCta: {
       label: "Find Your Solution",
       action: "scroll",
@@ -58,9 +65,14 @@ const HERO_SLIDES: HeroSlide[] = [
       action: "booking",
       target: "booking",
     },
-    image: heroTeamImg,
-    imagePosition: "object-[72%_25%] lg:object-right",
-    imageAlt: "Pawar Technology Services team in Pune",
+    videoDesktopSrc: HERO_VIDEO.buildingDesktopSrc,
+    videoMobileSrc: HERO_VIDEO.buildingMobileSrc,
+    poster: HERO_VIDEO.buildingPoster,
+    mobilePoster: HERO_VIDEO.buildingMobilePoster,
+    posterAlt:
+      "Pawar Technology Services modern glass corporate headquarters building",
+    objectPositionClass:
+      "object-center md:object-[50%_72%] lg:object-[78%_8%] xl:object-[center_8%]",
   },
   {
     id: "enterprise-software",
@@ -79,38 +91,40 @@ const HERO_SLIDES: HeroSlide[] = [
       action: "booking",
       target: "booking",
     },
-    image: MEDIA_PHOTOS.products.suiteBanner,
-    imagePosition: "object-center",
-    imageAlt: "Custom enterprise software development at Pawar Technology Services",
+    videoDesktopSrc: HERO_VIDEO.desktopSrc,
+    videoMobileSrc: HERO_VIDEO.mobileSrc,
+    poster: HERO_VIDEO.poster,
+    posterAlt: "Software engineering team collaborating at Pawar Technology Services",
   },
   {
-    id: "brand-authority",
-    eyebrow: "Company Incorporation & Corporate Branding",
-    titleMain: "Launch Ready.",
-    titleAccent: "Authority From Day One.",
+    id: "cloud-ai-ecosystem",
+    eyebrow: "Cloud Infrastructure, AI & Connected Ecosystems",
+    titleMain: "Connected Systems.",
+    titleAccent: "Engineered to Scale.",
     description:
-      "Private Limited, LLP & Proprietorship setup paired with bespoke logos, corporate profiles, and cohesive visual identity systems built for lasting trust.",
+      "Architect resilient cloud infrastructure, automated business workflows, and connected enterprise platforms built for measurable speed and reliability.",
     primaryCta: {
-      label: "Branding & Identity",
+      label: "Explore Cloud & DevOps",
       action: "link",
-      target: "/business/branding",
+      target: "/technology/cloud-services",
     },
     secondaryCta: {
-      label: "Company Registration",
+      label: "Technology Solutions",
       action: "link",
-      target: "/business/company-registration",
+      target: "/technology/software-development",
     },
-    image: ptsTowerHeroImg,
-    imagePosition: "object-[70%_center]",
-    imageAlt: "Pawar Technology Services corporate identity and headquarters visual",
+    videoDesktopSrc: HERO_VIDEO.cloudDesktopSrc,
+    videoMobileSrc: HERO_VIDEO.cloudMobileSrc,
+    poster: MEDIA_PHOTOS.services.cloud,
+    posterAlt: "Cloud computing and connected technology engineering at PTS",
   },
   {
     id: "digital-growth",
-    eyebrow: "Web Engineering, SEO & Performance Growth",
-    titleMain: "Digital Platforms.",
-    titleAccent: "Engineered for Traction.",
+    eyebrow: "Incorporation, Branding & Digital Growth",
+    titleMain: "Launch Ready.",
+    titleAccent: "Authority From Day One.",
     description:
-      "Responsive websites, e-commerce storefronts, technical SEO, and performance acquisition campaigns designed to convert prospects into clients.",
+      "Private Limited & LLP incorporation paired with corporate identity, responsive web engineering, technical SEO, and performance acquisition campaigns.",
     primaryCta: {
       label: "Explore Growth Services",
       action: "link",
@@ -121,11 +135,23 @@ const HERO_SLIDES: HeroSlide[] = [
       action: "link",
       target: "/case-studies",
     },
-    image: MEDIA_PHOTOS.services.digitalMarketing,
-    imagePosition: "object-center",
-    imageAlt: "Digital analytics and marketing campaign management at PTS",
+    videoDesktopSrc: HERO_VIDEO.infrastructureDesktopSrc,
+    videoMobileSrc: HERO_VIDEO.infrastructureMobileSrc,
+    poster: MEDIA_PHOTOS.services.cybersecurity,
+    posterAlt: "Digital platforms, telemetry and corporate growth services at PTS",
   },
 ];
+
+const HERO_VIDEO_MEDIA: HeroVideoSlideMedia[] = HERO_SLIDES.map((slide) => ({
+  id: slide.id,
+  desktopSrc: slide.videoDesktopSrc,
+  mobileSrc: slide.videoMobileSrc,
+  poster: slide.poster,
+  mobilePoster: slide.mobilePoster,
+  posterAlt: slide.posterAlt,
+  playbackRate: 0.92,
+  objectPositionClass: slide.objectPositionClass,
+}));
 
 const TRUSTED_CLIENT_BRANDS = [
   {
@@ -152,6 +178,30 @@ const TRUSTED_CLIENT_BRANDS = [
     src: "/image/brand/6.jpg",
     name: "Celeb Fashion",
   },
+  {
+    src: "/image/brand/7.jpg",
+    name: "Pawar Realty & Infrastructure",
+  },
+  {
+    src: "/image/brand/8.jpg",
+    name: "Edera",
+  },
+  {
+    src: "/image/brand/12_removebg.png",
+    name: "Dharma",
+  },
+  {
+    src: "/image/brand/17_removebg.png",
+    name: "Shree Omkar Infocom Pvt Ltd",
+  },
+  {
+    src: "/image/brand/21_removebg.png",
+    name: "Security 360 Plus",
+  },
+  {
+    src: "/image/brand/kalcon_logo_removebg.png",
+    name: "Kalcon Fiber",
+  },
 ];
 
 const HERO_METRICS = [
@@ -161,9 +211,25 @@ const HERO_METRICS = [
   { end: 2024, suffix: "", label: "Founded in Pune", icon: Code2 },
 ];
 
+const getInitialReducedMotion = () => {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
 const HeroSection = () => {
   const [showBooking, setShowBooking] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    getInitialReducedMotion
+  );
+
+  // Short non-blocking logo reveal overlay played once on initial load
+  const [showOpening, setShowOpening] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (hasPlayedHeroOpening) return false;
+    if (getInitialReducedMotion()) return false;
+    return true;
+  });
+  const [openingLogoError, setOpeningLogoError] = useState(false);
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
@@ -172,14 +238,18 @@ const HeroSection = () => {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const currentSlide = HERO_SLIDES[activeSlide];
-  const autoplayPaused = isHoverPaused || prefersReducedMotion;
+  const autoplayPaused = isHoverPaused || prefersReducedMotion || showOpening;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const updatePrefs = () => {
-      setPrefersReducedMotion(mqMotion.matches);
+      const reduced = mqMotion.matches;
+      setPrefersReducedMotion(reduced);
+      if (reduced) {
+        setShowOpening(false);
+      }
     };
     updatePrefs();
 
@@ -187,6 +257,24 @@ const HeroSection = () => {
     return () => {
       mqMotion.removeEventListener("change", updatePrefs);
     };
+  }, []);
+
+  useEffect(() => {
+    if (!showOpening) return;
+    const timer = window.setTimeout(() => {
+      hasPlayedHeroOpening = true;
+      setShowOpening(false);
+    }, 950);
+    return () => window.clearTimeout(timer);
+  }, [showOpening]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    HERO_SLIDES.forEach((slide) => {
+      const img = new window.Image();
+      img.referrerPolicy = "no-referrer";
+      img.src = slide.poster;
+    });
   }, []);
 
   useEffect(() => {
@@ -199,22 +287,33 @@ const HeroSection = () => {
     return () => window.clearInterval(timerId);
   }, [autoplayPaused, interactionTick]);
 
-  const goToNext = useCallback(() => {
-    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    setInteractionTick((t) => t + 1);
+  const finishOpeningEarly = useCallback(() => {
+    hasPlayedHeroOpening = true;
+    setShowOpening(false);
   }, []);
 
+  const goToNext = useCallback(() => {
+    finishOpeningEarly();
+    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    setInteractionTick((t) => t + 1);
+  }, [finishOpeningEarly]);
+
   const goToPrev = useCallback(() => {
+    finishOpeningEarly();
     setActiveSlide((prev) =>
       prev === 0 ? HERO_SLIDES.length - 1 : prev - 1
     );
     setInteractionTick((t) => t + 1);
-  }, []);
+  }, [finishOpeningEarly]);
 
-  const goToSlide = useCallback((index: number) => {
-    setActiveSlide(index);
-    setInteractionTick((t) => t + 1);
-  }, []);
+  const goToSlide = useCallback(
+    (index: number) => {
+      finishOpeningEarly();
+      setActiveSlide(index);
+      setInteractionTick((t) => t + 1);
+    },
+    [finishOpeningEarly]
+  );
 
   const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     const touch = e.touches[0];
@@ -256,8 +355,8 @@ const HeroSection = () => {
   ) => {
     const className =
       variant === "primary"
-        ? "pts-btn-cyan group min-h-[46px] px-6 sm:px-7"
-        : "pts-btn-secondary-dark min-h-[46px] px-6 sm:px-7";
+        ? "pts-btn-cyan group min-h-[44px] px-5 sm:min-h-[46px] sm:px-7"
+        : "pts-btn-secondary-dark min-h-[44px] px-5 sm:min-h-[46px] sm:px-7";
 
     const content = (
       <>
@@ -305,6 +404,10 @@ const HeroSection = () => {
     );
   };
 
+  const slideAnimateTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.42, ease: EASE_PTS };
+
   return (
     <>
       <section
@@ -327,93 +430,175 @@ const HeroSection = () => {
             goToNext();
           }
         }}
-        className="relative flex min-h-[500px] sm:min-h-[540px] lg:min-h-[580px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC]"
+        className="relative flex min-h-[440px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[475px] lg:min-h-[505px]"
       >
-        {/* Full-Bleed Background Photography Crossfade */}
+        {/* Full-Bleed Multi-Video Slide Stage + Subtle Architectural Texture */}
         <div
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
           aria-hidden="true"
         >
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.div
-              key={currentSlide.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0"
-            >
-              <img
-                src={currentSlide.image}
-                alt={currentSlide.imageAlt}
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className={`pts-img-crisp h-full w-full object-cover ${
-                  currentSlide.imagePosition ?? "object-center"
-                }`}
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Directional Dark Navy Gradient Scrim for Crisp Text Contrast */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(96deg, rgba(4,10,19,0.94) 0%, rgba(4,10,19,0.82) 44%, rgba(7,17,31,0.38) 100%)",
-            }}
+          <HeroVideoStage
+            slides={HERO_VIDEO_MEDIA}
+            activeSlide={activeSlide}
+            prefersReducedMotion={prefersReducedMotion}
           />
+
+          <div className="bg-architectural-grid absolute inset-0 z-[4] opacity-20" />
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 z-[4]"
             style={{
               background:
-                "linear-gradient(to bottom, rgba(4,10,19,0.68) 0%, rgba(4,10,19,0.12) 26%, rgba(4,10,19,0.22) 72%, rgba(4,10,19,0.94) 100%)",
+                "radial-gradient(ellipse 46% 52% at 76% 42%, rgba(0,217,255,0.12), transparent 68%)",
             }}
           />
         </div>
 
-        {/* Main Hero Content Container */}
-        <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-6 pt-24 sm:pb-8 sm:pt-28 lg:pb-9 lg:pt-28">
-          <div className="flex flex-1 flex-col justify-center py-4 sm:py-6">
-            <AnimatePresence mode="wait">
+        {/* Non-Blocking Animated Official PTS Logo Opening (Once on Initial Load) */}
+        <AnimatePresence>
+          {showOpening && (
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 1 }}
+              animate={{ opacity: 1 }}
+              exit={{
+                opacity: 0,
+                scale: 1.015,
+                transition: { duration: 0.32, ease: EASE_PTS },
+              }}
+              className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#040A13]/92 px-6 backdrop-blur-[2px]"
+            >
               <motion.div
-                key={currentSlide.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="max-w-[650px]"
+                initial={{ opacity: 0, scale: 0.93 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.52, ease: EASE_PTS }}
+                className="relative flex flex-col items-center overflow-hidden px-4 py-2"
               >
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#00D9FF]">
-                    {currentSlide.eyebrow}
-                  </p>
-                </div>
-
-                <h1 className="pts-hero-title mt-4 text-[#F7F9FC]">
-                  {currentSlide.titleMain}{" "}
-                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
-                    {currentSlide.titleAccent}
+                {!openingLogoError ? (
+                  <img
+                    src={OFFICIAL_PTS_LOGO}
+                    alt="Pawar Technology Services"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={() => setOpeningLogoError(true)}
+                    className="pts-img-crisp relative z-10 h-12 w-auto object-contain sm:h-16 md:h-[72px]"
+                  />
+                ) : (
+                  <span className="relative z-10 font-display text-2xl font-bold tracking-[0.16em] text-[#F7F9FC] sm:text-3xl">
+                    PTS
                   </span>
-                </h1>
+                )}
 
-                <p className="pts-lead mt-4 text-[#E2E8F0]">
-                  {currentSlide.description}
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-3.5 sm:mt-7">
-                  {renderCta(currentSlide.primaryCta, "primary")}
-                  {renderCta(currentSlide.secondaryCta, "secondary")}
-                </div>
+                {/* Subtle Diagonal Light Sweep Across Official Logo */}
+                <motion.span
+                  initial={{ x: "-130%", opacity: 0 }}
+                  animate={{ x: "145%", opacity: [0, 0.85, 0] }}
+                  transition={{ duration: 0.78, delay: 0.16, ease: "easeInOut" }}
+                  className="pointer-events-none absolute inset-y-0 z-20 w-20 -skew-x-12 bg-gradient-to-r from-transparent via-[#35E6FF]/40 to-transparent"
+                />
               </motion.div>
-            </AnimatePresence>
 
-            {/* Minimal, Subtle Slider Controls */}
-            <div className="mt-7 flex items-center justify-between gap-4">
+              <motion.div
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.22, ease: EASE_PTS }}
+                className="mt-4 h-px w-36 origin-center bg-gradient-to-r from-transparent via-[#00D9FF] to-transparent sm:w-48"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Main Hero Content Container: Left Copy + Right 3D Architectural / Tech Stage */}
+        <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-5 pt-[82px] sm:pb-6 sm:pt-24 lg:pb-6 lg:pt-24">
+          <div className="grid flex-1 grid-cols-1 items-center gap-3 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-2">
+            {/* LEFT COLUMN: Headline, Description, CTAs & Minimal Slide Tabs */}
+            <div className="flex flex-col justify-center lg:min-h-[454px] xl:min-h-[454px]">
+              <AnimatePresence mode="wait" initial={!prefersReducedMotion}>
+                <motion.div
+                  key={currentSlide.id}
+                  initial={
+                    prefersReducedMotion ? false : { opacity: 0, y: 8 }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? undefined
+                      : { opacity: 0, y: -6, transition: { duration: 0.14 } }
+                  }
+                  transition={{
+                    duration: 0.24,
+                    delay: showOpening ? 0.22 : 0,
+                    ease: EASE_PTS,
+                  }}
+                  className="max-w-[600px]"
+                >
+                  <motion.div
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0.2, y: 6 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      ...slideAnimateTransition,
+                      delay: showOpening ? 0.38 : 0,
+                    }}
+                    className="flex items-center gap-3"
+                  >
+                    <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
+                      {currentSlide.eyebrow}
+                    </p>
+                  </motion.div>
+
+                  <motion.h1
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0.2, y: 10 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      ...slideAnimateTransition,
+                      delay: showOpening ? 0.44 : 0.04,
+                    }}
+                    className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5"
+                  >
+                    {currentSlide.titleMain}{" "}
+                    <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
+                      {currentSlide.titleAccent}
+                    </span>
+                  </motion.h1>
+
+                  <motion.p
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0.2, y: 8 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      ...slideAnimateTransition,
+                      delay: showOpening ? 0.5 : 0.08,
+                    }}
+                    className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5"
+                  >
+                    {currentSlide.description}
+                  </motion.p>
+
+                  <motion.div
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0.2, y: 8 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      ...slideAnimateTransition,
+                      delay: showOpening ? 0.56 : 0.12,
+                    }}
+                    className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5"
+                  >
+                    {renderCta(currentSlide.primaryCta, "primary")}
+                    {renderCta(currentSlide.secondaryCta, "secondary")}
+                  </motion.div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Minimal Slide Progress Indicators */}
               <div
-                className="flex items-center gap-1"
+                className="mt-2.5 flex items-center gap-1 sm:mt-3.5"
                 role="tablist"
                 aria-label="Hero slide indicators"
               >
@@ -440,30 +625,16 @@ const HeroSection = () => {
                   );
                 })}
               </div>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={goToPrev}
-                  aria-label="Previous slide"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-[#040A13]/60 text-[#F7F9FC] backdrop-blur-sm transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={goToNext}
-                  aria-label="Next slide"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-[#040A13]/60 text-[#F7F9FC] backdrop-blur-sm transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+            {/* RIGHT COLUMN: Open Stage for Slide 1 Building Video; 3D Tech Scenes Exclusively on Slides 2-4 */}
+            <div className="relative h-[220px] w-full sm:h-[260px] lg:h-[385px] xl:h-[405px]">
+              {activeSlide > 0 && <HeroShowcase3D activeSlide={activeSlide} />}
             </div>
           </div>
 
           {/* Key PTS Milestones Strip */}
-          <div className="mt-2">
+          <div className="mt-1">
             <div className="pts-glass-dark relative grid grid-cols-2 overflow-hidden lg:grid-cols-4">
               <span
                 aria-hidden="true"
@@ -474,18 +645,27 @@ const HeroSection = () => {
                 return (
                   <div
                     key={item.label}
-                    className={`group flex items-center gap-3.5 px-4 py-3 transition-colors duration-200 hover:bg-[#0B192B]/65 sm:px-6 sm:py-3.5 ${
+                    className={`group flex items-center gap-3 px-3.5 py-2.5 transition-colors duration-200 hover:bg-[#0B192B]/65 sm:gap-3.5 sm:px-6 sm:py-3.5 ${
                       idx < 2 ? "border-b border-[#14283D] lg:border-b-0" : ""
                     } ${idx % 2 === 0 ? "border-r border-[#14283D]" : ""} ${
                       idx < 3 ? "lg:border-r lg:border-[#14283D]" : ""
                     }`}
                   >
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#00D9FF]/30 bg-[#040A13] transition-colors group-hover:border-[#00D9FF]/70 sm:h-10 sm:w-10">
+                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-[#00D9FF]/30 bg-[#040A13] transition-colors group-hover:border-[#00D9FF]/70 sm:h-10 sm:w-10">
                       <Icon className="h-4 w-4 text-[#35E6FF]" strokeWidth={1.7} />
                     </div>
                     <div className="min-w-0">
-                      <strong className="block font-display text-lg font-bold leading-tight text-[#F7F9FC] tabular-nums sm:text-xl">
-                        <CountUp end={item.end} duration={2} suffix={item.suffix} />
+                      <strong className="block font-display text-base font-bold leading-tight text-[#F7F9FC] tabular-nums sm:text-xl">
+                        {prefersReducedMotion || item.end === 2024 ? (
+                          `${item.end}${item.suffix}`
+                        ) : (
+                          <CountUp
+                            end={item.end}
+                            duration={1.1}
+                            separator=""
+                            suffix={item.suffix}
+                          />
+                        )}
                       </strong>
                       <span className="mt-0.5 block text-xs font-medium text-[#C7D2DE]">
                         {item.label}
@@ -503,7 +683,7 @@ const HeroSection = () => {
       <section
         id="trusted-client-brands"
         aria-label="Trusted By 30+ Client Brands"
-        className="relative z-10 scroll-mt-20 border-y border-[#14283D] bg-[#040A13] py-14 text-[#F7F9FC] sm:py-20"
+        className="relative z-10 scroll-mt-20 border-y border-[#14283D] bg-[#040A13] py-10 text-[#F7F9FC] sm:py-14"
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan opacity-60"
@@ -511,15 +691,15 @@ const HeroSection = () => {
         />
 
         <div className="pts-container">
-          <div className="mx-auto mb-10 max-w-3xl text-center">
+          <div className="mx-auto mb-7 max-w-3xl text-center">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, ease: EASE_PTS }}
               className="flex flex-col items-center"
             >
-              <div className="mb-3.5 flex items-center justify-center gap-3" aria-hidden="true">
+              <div className="mb-3 flex items-center justify-center gap-3" aria-hidden="true">
                 <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#00D9FF]/70 sm:w-20" />
                 <span className="h-1.5 w-1.5 rotate-45 bg-[#00D9FF]" />
                 <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#00D9FF]/70 sm:w-20" />
@@ -537,8 +717,8 @@ const HeroSection = () => {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="pts-lead mx-auto mt-3.5 text-[#C5D0DC]"
+              transition={{ duration: 0.55, delay: 0.14, ease: EASE_PTS }}
+              className="pts-lead mx-auto mt-3 text-[#C5D0DC]"
             >
               Selected organizations partnering with PTS across retail, hospitality, education, finance, and enterprise services.
             </motion.p>
