@@ -5,6 +5,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -360,18 +361,19 @@ export default function LeadSalesGeneration() {
         </div>
       </section>
 
-      {/* 6-Step Revenue Process & Outcomes — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* 6-Step Revenue Process & Outcomes — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Deployment Method"
-            theme="light"
+            theme="dark"
             rightLabel="Six-Step Rollout"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Deployment Method"
             title="Six-Step Pipeline"
             editorialAccent="Rollout."
@@ -383,19 +385,20 @@ export default function LeadSalesGeneration() {
               const Icon = step.icon;
               return (
                 <StaggerItem key={step.step}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
+                  <article className="pts-glass-dark relative h-full p-6 transition hover:border-[#00D9FF]/50">
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                     <div className="flex items-center justify-between">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#0077B6] tabular-nums">
+                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#00D9FF] tabular-nums">
                         STEP {step.step}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="mt-5 font-display text-lg font-bold text-white">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
                       {step.description}
                     </p>
                   </article>
@@ -407,7 +410,7 @@ export default function LeadSalesGeneration() {
           {/* Technology Ecosystem */}
           <div className="mt-20">
             <SectionHeader
-              theme="light"
+              theme="dark"
               eyebrow="CRM &amp; Data Ecosystem"
               title="Integrated Sales"
               editorialAccent="Tooling."
@@ -418,14 +421,14 @@ export default function LeadSalesGeneration() {
                 const Icon = tool.icon;
                 return (
                   <StaggerItem key={tool.name}>
-                    <div className="pts-surface-light h-full bg-[#FAFBFD] p-5 text-center transition hover:border-[#0077B6]">
-                      <div className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
+                    <div className="pts-glass-dark relative h-full p-5 text-center transition hover:border-[#00D9FF]/50">
+                      <div className="mx-auto grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <p className="mt-3 font-display text-sm font-bold text-[#07111F]">
+                      <p className="mt-3 font-display text-sm font-bold text-white">
                         {tool.name}
                       </p>
-                      <p className="mt-1 font-mono text-xs uppercase tracking-[0.12em] text-[#0077B6]">
+                      <p className="mt-1 font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]">
                         {tool.role}
                       </p>
                     </div>
@@ -437,19 +440,18 @@ export default function LeadSalesGeneration() {
         </div>
       </section>
 
-      {/* Architecture Benchmarks & Delivery Pillars — Obsidian Cinema */}
-      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <div className="pts-container relative z-10">
+      {/* Architecture Benchmarks & Delivery Pillars — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
           <SectionIndexRail
             chapter="03"
             label="Sales Architecture"
-            theme="dark"
+            theme="light"
             rightLabel="Illustrative Target Scope"
           />
 
           <SectionHeader
-            theme="dark"
+            theme="light"
             eyebrow="Sales Architecture"
             title="Pipeline Delivery"
             editorialAccent="Standards."
@@ -461,17 +463,17 @@ export default function LeadSalesGeneration() {
               return (
                 <StaggerItem key={item.label}>
                   <SpotlightFrame
-                    theme="dark"
-                    className="pts-glass-dark relative h-full p-6"
+                    theme="light"
+                    className="pts-surface-light relative h-full bg-white p-6 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
-                    <div className="grid h-10 w-10 place-items-center rounded-xl border border-[#1C3452] bg-[#040A13] text-[#35E6FF]">
+                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <p className="mt-4 font-mono text-3xl font-extrabold text-[#35E6FF] tabular-nums">
+                    <p className="mt-4 font-mono text-3xl font-extrabold text-[#07111F] tabular-nums">
                       {item.value}
                     </p>
-                    <p className="mt-1.5 text-sm text-[#C5D0DC]">{item.label}</p>
+                    <p className="mt-1.5 text-sm text-[#475569]">{item.label}</p>
                   </SpotlightFrame>
                 </StaggerItem>
               );
@@ -482,18 +484,18 @@ export default function LeadSalesGeneration() {
             {revenuePillars.map((pillar) => (
               <StaggerItem key={pillar.title}>
                 <SpotlightFrame
-                  theme="dark"
-                  className="pts-glass-dark relative flex h-full flex-col justify-between p-7"
+                  theme="light"
+                  className="pts-surface-light relative flex h-full flex-col justify-between bg-white p-7 transition hover:-translate-y-1 hover:border-[#0077B6]"
                 >
                   <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
                   <div>
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#00D9FF]">
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
                       {pillar.label}
                     </p>
-                    <h3 className="mt-2 font-display text-lg font-bold text-white">
+                    <h3 className="mt-2 font-display text-lg font-bold text-[#07111F]">
                       {pillar.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-7 text-[#C5D0DC]">
+                    <p className="mt-3 text-sm leading-7 text-[#475569]">
                       {pillar.summary}
                     </p>
                   </div>
@@ -504,18 +506,19 @@ export default function LeadSalesGeneration() {
         </div>
       </section>
 
-      {/* Investment Tiers — Ivory Editorial */}
-      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
-        <div className="pts-container">
+      {/* Investment Tiers — Obsidian Cinema Dark */}
+      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="04"
             label="Engagement Retainers"
-            theme="light"
+            theme="dark"
             rightLabel="Growth Programs"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Engagement Retainers"
             title="Choose Your Growth"
             editorialAccent="Program."
@@ -527,19 +530,13 @@ export default function LeadSalesGeneration() {
                 <article
                   className={`relative flex h-full flex-col overflow-hidden rounded-2xl border p-7 ${
                     plan.popular
-                      ? "border-[#00D9FF] bg-[#040A13] text-white shadow-[0_24px_60px_rgba(4,10,19,0.28)]"
-                      : "border-[#D5DEE8] bg-white text-[#07111F]"
+                      ? "border-[#00D9FF] bg-[#040A13]/95 text-white shadow-[0_24px_60px_rgba(0,217,255,0.14)]"
+                      : "pts-glass-dark text-white"
                   }`}
                 >
-                  {plan.popular && (
-                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-90" />
-                  )}
+                  <div className={`pts-hairline-cyan absolute inset-x-0 top-0 h-px ${plan.popular ? "opacity-95" : "opacity-60"}`} />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p
-                      className={`font-mono text-xs font-bold uppercase tracking-[0.16em] ${
-                        plan.popular ? "text-[#00D9FF]" : "text-[#0077B6]"
-                      }`}
-                    >
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#00D9FF]">
                       {plan.bestFor}
                     </p>
                     {plan.popular && (
@@ -549,30 +546,18 @@ export default function LeadSalesGeneration() {
                     )}
                   </div>
 
-                  <h3 className="pts-subsection-title mt-3">{plan.name}</h3>
-                  <p className={`mt-3 font-mono text-3xl font-extrabold tabular-nums ${plan.popular ? "text-[#35E6FF]" : "text-[#07111F]"}`}>
+                  <h3 className="pts-subsection-title mt-3 text-white">{plan.name}</h3>
+                  <p className="mt-3 font-mono text-3xl font-extrabold text-[#35E6FF] tabular-nums">
                     {plan.price}
                   </p>
-                  <p
-                    className={`mt-3 text-sm leading-6 ${
-                      plan.popular ? "text-[#C5D0DC]" : "text-[#475569]"
-                    }`}
-                  >
+                  <p className="mt-3 text-sm leading-6 text-[#C7D2DE]">
                     {plan.description}
                   </p>
 
-                  <div
-                    className={`mt-6 flex-1 space-y-2.5 border-t pt-5 ${
-                      plan.popular ? "border-[#14283D]" : "border-[#D5DEE8]"
-                    }`}
-                  >
+                  <div className="mt-6 flex-1 space-y-2.5 border-t border-[#14283D] pt-5">
                     {plan.features.map((feature) => (
-                      <div key={feature} className="flex items-start gap-2.5 text-sm">
-                        <CheckCircle2
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${
-                            plan.popular ? "text-[#00D9FF]" : "text-[#0077B6]"
-                          }`}
-                        />
+                      <div key={feature} className="flex items-start gap-2.5 text-sm text-white">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                         <span>{feature}</span>
                       </div>
                     ))}
@@ -582,7 +567,7 @@ export default function LeadSalesGeneration() {
                     type="button"
                     onClick={() => setBookingOpen(true)}
                     className={`mt-7 min-h-[44px] w-full ${
-                      plan.popular ? "pts-btn-cyan" : "pts-btn-primary"
+                      plan.popular ? "pts-btn-cyan" : "pts-btn-secondary-dark"
                     }`}
                   >
                     <span>Start {plan.name}</span>
@@ -595,43 +580,50 @@ export default function LeadSalesGeneration() {
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Pipeline Acceleration
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="05"
+            label="Next Step"
+            theme="light"
+            rightLabel="Pipeline Acceleration"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Pipeline Acceleration
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready to Systematize Your{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Sales Pipeline?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#475569]">
+              Book a diagnostic review with our growth engineers to map your ICP, outbound sequence, and conversion attribution.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Systematize Your{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Sales Pipeline?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C5D0DC]">
-            Book a diagnostic review with our growth engineers to map your ICP, outbound sequence, and conversion attribution.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Schedule Pipeline Review</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Contact Sales Team
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-primary min-h-[44px]"
+              >
+                <span>Schedule Pipeline Review</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/contact"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Contact Sales Team
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

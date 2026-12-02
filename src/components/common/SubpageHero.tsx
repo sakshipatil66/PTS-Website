@@ -279,6 +279,8 @@ export default function SubpageHero({
         <div className="bg-architectural-grid absolute inset-0 opacity-45" />
         <div className="pts-grain absolute inset-0 opacity-55" />
       </div>
+      <AmbientCyanField />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan opacity-60" />
 
       <div className="pts-container relative z-10">
         {renderBreadcrumbs()}

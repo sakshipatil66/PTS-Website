@@ -111,9 +111,14 @@ export default function HeroVideoStage({
             key={slide.id}
             data-slide-video={slide.id}
             data-active={isActive ? "true" : "false"}
-            className="absolute inset-0 transition-opacity duration-500 ease-out"
+            className="absolute inset-0 transition-all duration-700 ease-out will-change-transform"
             style={{
               opacity: isActive ? 1 : 0,
+              transform: prefersReducedMotion
+                ? "none"
+                : isActive
+                ? "scale(1)"
+                : "scale(1.03)",
               zIndex: isActive ? 2 : isNext ? 1 : 0,
             }}
           >

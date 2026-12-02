@@ -22,6 +22,7 @@ import CompanyJourneySection from "@/components/sections/CompanyJourneySection";
 import EcosystemGallerySection from "@/components/sections/EcosystemGallerySection";
 import SolutionFinderSection from "@/components/sections/SolutionFinderSection";
 import CaseStudiesSection from "@/components/sections/CaseStudiesSection";
+import InsightsSection from "@/components/sections/InsightsSection";
 import CTASection from "@/components/sections/CTASection";
 import ContactSection from "@/components/sections/ContactSection";
 
@@ -51,67 +52,70 @@ const Index = () => {
         description="Pune-based technology & business consulting firm delivering custom CRM, ERP, GST Billing (BIS), LMS, websites, branding, digital marketing, and company incorporation."
         path="/"
       />
-      {/* Hero — Cinematic Brand Film (#040A13) + Trusted Client Brands */}
+      {/* Hero — Cinematic Brand Film (#040A13 Dark) + Trusted Client Brands */}
       <HeroSection />
 
-      {/* 01 · Brand Thesis — Great Ideas Deserve Powerful Execution (Ivory) */}
+      {/* 01 · Brand Thesis — Great Ideas Deserve Powerful Execution (Light · Ivory) */}
       <BrandIntroSection />
 
-      {/* 02 · About PTS — Editorial Story & Culture Film (Ivory) */}
+      {/* 02 · About PTS — Editorial Story & Culture Film (Dark · Charcoal Atelier) */}
       <AboutSection />
 
-      {/* 03 · How We Work — Discover -> Strategize -> Design -> Develop -> Launch -> Grow */}
+      {/* 03 · How We Work — Discover -> Strategize -> Design -> Develop -> Launch -> Grow (Light · Ivory) */}
       <ProcessSection />
 
-      {/* 04 · Services & Capabilities — Obsidian Cinema */}
+      {/* 04 · Services & Capabilities (Dark · Obsidian Cinema) */}
       <ServicesSection />
 
-      {/* 05 · Enterprise Software Suite — CRM, ERP, BIS (Ivory) */}
+      {/* 05 · Enterprise Software Suite — CRM, ERP, BIS (Light · Ivory) */}
       <ProductsSection />
 
-      {/* 06 · 360° Connected Ecosystem — 8-Stage Interactive 3D Hub (Obsidian) */}
+      {/* 06 · 360° Connected Ecosystem — 8-Stage Interactive 3D Hub (Dark · Midnight Atelier) */}
       <EcosystemShowcase />
 
-      {/* 07 · Engineering Architecture (Ivory) */}
+      {/* 07 · Engineering Architecture (Light · Ivory) */}
       <TechStackSection />
 
-      {/* 08 · Growth Performance — Obsidian Telemetry */}
+      {/* 08 · Growth Performance — Telemetry & Acquisition (Dark · Charcoal Atelier) */}
       <GrowthPreview />
 
-      {/* 09 · Why Choose PTS — Ivory Editorial */}
+      {/* 09 · Why Choose PTS (Light · Ivory) */}
       <WhyChoosePTSSection />
 
-      {/* 10 · Industry Solutions — 8 Verticals (Obsidian) */}
+      {/* 10 · Industry Solutions — 8 Verticals (Dark · Obsidian Cinema) */}
       <IndustriesSection />
 
-      {/* 10B · Startup to Scale — Interactive 7-Stage Growth Journey (Ivory) */}
+      {/* 11 · Startup to Scale — Interactive 7-Stage Growth Journey (Light · Ivory) */}
       <GrowthJourneySection />
 
-      {/* 11 · Selected Portfolio — Signature Scroll Stage (Obsidian) */}
+      {/* 12 · Selected Portfolio — Signature Scroll Stage (Dark · Obsidian Cinema) */}
       <ProjectsSection />
 
-      {/* 12 · Client Proof — Ivory Editorial */}
+      {/* 13 · Client Proof — Client Voices (Light · Ivory) */}
       <TestimonialsSection />
 
-      {/* 13 · Leadership & People — Ivory Editorial */}
+      {/* 14 · Leadership & Engineering Team (Dark · Charcoal Atelier) */}
       <TeamSection />
 
-      {/* 14 · Company Evolution — 2024 Pune Incorporation to Present (Obsidian) */}
-      <CompanyJourneySection />
-
-      {/* 15 · Visual Storytelling Archive — Inside the PTS Ecosystem (Ivory) */}
+      {/* 15 · Visual Storytelling Archive — Inside the PTS Ecosystem (Light · Ivory) */}
       <EcosystemGallerySection theme="light" />
 
-      {/* 16 · Smart Business Solution Finder — Interactive Advisor (Obsidian) */}
-      <SolutionFinderSection />
+      {/* 16 · Company Evolution — 2024 Pune Incorporation to Present (Dark · Midnight Atelier) */}
+      <CompanyJourneySection />
 
-      {/* 17 · Verified Client Case Studies (Ivory) */}
+      {/* 17 · Verified Client Case Studies (Light · Ivory) */}
       <CaseStudiesSection />
 
-      {/* 18 · Commission a Build — Obsidian Architectural Crest */}
+      {/* 18 · Smart Business Solution Finder — Interactive Advisor (Dark · Charcoal Atelier) */}
+      <SolutionFinderSection />
+
+      {/* 19 · Insights & Technical Journal (Light · Ivory) */}
+      <InsightsSection />
+
+      {/* 20 · Commission a Build — Architectural Crest (Dark · Obsidian Cinema) */}
       <CTASection />
 
-      {/* 19 · Executive Desk & Scope Estimator (Ivory) */}
+      {/* 21 · Executive Desk & Scope Estimator (Light · Ivory) */}
       <ContactSection />
     </Layout>
   );

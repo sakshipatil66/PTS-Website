@@ -285,6 +285,16 @@
     transition: border-color 260ms var(--pts-ease), box-shadow 260ms var(--pts-ease), transform 260ms var(--pts-ease);
   }
 
+  .pts-surface-charcoal {
+    background: linear-gradient(166deg, rgba(16, 26, 42, 0.96) 0%, rgba(10, 17, 29, 0.98) 100%);
+    border: 1px solid rgba(40, 62, 92, 0.85);
+    border-radius: var(--pts-radius-card);
+    box-shadow:
+      0 24px 56px -22px rgba(2, 6, 14, 0.86),
+      inset 0 1px 0 rgba(0, 217, 255, 0.12);
+    transition: border-color 260ms var(--pts-ease), box-shadow 260ms var(--pts-ease), transform 260ms var(--pts-ease);
+  }
+
   .pts-surface-light {
     background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
     border: 1px solid #D5DEE8;
@@ -582,6 +592,13 @@
     linear-gradient(162deg, #040A13 0%, #071525 54%, #0B1930 100%);
 }
 
+.bg-charcoal-atelier {
+  background:
+    radial-gradient(ellipse 64% 48% at 22% 14%, rgba(0, 217, 255, 0.09), transparent 56%),
+    radial-gradient(ellipse 52% 46% at 84% 84%, rgba(52, 120, 246, 0.1), transparent 56%),
+    linear-gradient(158deg, #0B111C 0%, #111B2B 52%, #162235 100%);
+}
+
 .bg-midnight-atelier {
   background:
     radial-gradient(ellipse 60% 50% at 15% 18%, rgba(0, 217, 255, 0.11), transparent 56%),
@@ -740,6 +757,24 @@
   }
 }
 
+@keyframes ptsOrbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ptsHeroSlideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .pts-ken-burns {
   animation: ptsKenBurnsSlow 22s ease-in-out infinite;
   will-change: transform;
@@ -752,6 +787,17 @@
 
 .pts-float-slow {
   animation: ptsFloatSlow 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.pts-orbit-slow {
+  animation: ptsOrbitSlow 48s linear infinite;
+  will-change: transform;
+}
+
+.pts-hero-progress {
+  transform-origin: left center;
+  animation: ptsHeroSlideProgress 2500ms linear 1 forwards;
   will-change: transform;
 }
 
@@ -825,9 +871,17 @@
 @keyframes ptsFacadeLightSweep {
   0% {
     background-position: 100% 0%;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
   }
   100% {
     background-position: 0% 0%;
+    opacity: 0;
   }
 }
 
@@ -911,6 +965,8 @@
   .pts-ken-burns,
   .pts-hairline-sweep,
   .pts-float-slow,
+  .pts-orbit-slow,
+  .pts-hero-progress,
   .pts-facade-sign-sheen-active,
   .pts-hero-copy-enter {
     animation: none !important;

@@ -5,6 +5,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  CinematicMask,
   MagneticButton,
   RevealBlock,
   SectionHeader,
@@ -162,8 +163,8 @@ const Billing = () => {
         }
       />
 
-      {/* Chapter 01: Official PTS Billing Walkthrough Video Showcase */}
-      <section className="pts-section-tight bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] text-white">
+      {/* Chapter 01: Official PTS Billing Walkthrough Video Showcase — Charcoal Atelier */}
+      <section className="pts-section-tight bg-charcoal-atelier relative overflow-x-clip border-b border-[#1E3A5F]/60 text-white">
         <AmbientCyanField intensity="subtle" />
         <div className="pts-container relative z-10">
           <SectionIndexRail
@@ -203,8 +204,8 @@ const Billing = () => {
               </div>
             </RevealBlock>
 
-            <RevealBlock direction="right" className="lg:col-span-7">
-              <div className="overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] shadow-[0_28px_72px_rgba(2,6,14,0.75)]">
+            <div className="lg:col-span-7">
+              <CinematicMask className="overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] shadow-[0_28px_72px_rgba(2,6,14,0.75)]">
                 <div className="pts-hairline-cyan h-[2px] w-full" />
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#14283D] bg-[#0B1930] px-4 py-2.5">
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
@@ -225,8 +226,8 @@ const Billing = () => {
                   preload="metadata"
                   className="aspect-video w-full bg-[#040A13] object-cover"
                 />
-              </div>
-            </RevealBlock>
+              </CinematicMask>
+            </div>
           </div>
         </div>
       </section>

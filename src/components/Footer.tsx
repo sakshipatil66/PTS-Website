@@ -19,7 +19,7 @@ import {
   ArchitecturalCorners,
   RevealBlock,
 } from "./common/MotionPrimitives";
-import img from "/image/logo.png";
+const footerLogo = "/image/logo.png";
 
 const Footer = () => {
   const [email, setEmail] = useState("");
@@ -34,6 +34,7 @@ const Footer = () => {
     { label: "Leadership & Team", to: "/team" },
     { label: "Technology Stack", to: "/tech-stack" },
     { label: "Case Studies", to: "/case-studies" },
+    { label: "Insights & Journal", to: "/blog" },
     { label: "Client Testimonials", to: "/testimonials" },
     { label: "Client Portal", to: "/portal" },
     { label: "Careers", to: "/careers" },
@@ -157,7 +158,7 @@ const Footer = () => {
           {/* Brand & Coordinates Column */}
           <div>
             <img
-              src={img}
+              src={footerLogo}
               alt="Pawar Technology Services"
               loading="lazy"
               decoding="async"

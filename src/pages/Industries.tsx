@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
@@ -124,117 +125,125 @@ export default function Industries() {
           </RevealBlock>
 
           {/* Active Sector Detail Panel */}
-          <RevealBlock delay={0.1}>
-            <SpotlightFrame
-              theme="light"
-              className="pts-surface-light mt-8 overflow-hidden"
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.26 }}
             >
-              <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr]">
-                <div className="relative min-h-[280px] border-b border-[#D5DEE8] bg-[#071525] lg:border-b-0 lg:border-r">
-                  <ImageReveal
-                    key={active.id}
-                    src={active.image}
-                    alt={active.name}
-                    aspectClassName="h-full min-h-[280px]"
-                    objectPosition="center"
-                    kenBurns
-                    overlayClassName="bg-gradient-to-t from-[#071525] via-[#071525]/45 to-transparent"
-                  >
-                    <div className="absolute bottom-6 left-6 right-6 z-10 text-[#F7F9FC]">
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF]">
-                        {active.tagline}
-                      </p>
-                      <h3 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
-                        {active.name}
-                      </h3>
-                      {active.caseStudyClient && (
-                        <p className="mt-2 text-xs text-[#C7D2DE]">
-                          PTS Experience:{" "}
-                          <strong className="text-[#35E6FF]">
-                            {active.caseStudyClient}
-                          </strong>
-                        </p>
-                      )}
-                    </div>
-                  </ImageReveal>
-                </div>
-
-              <div className="p-6 sm:p-8 lg:p-10">
-                <p className="text-sm leading-7 text-[#475569] sm:text-base">
-                  {active.summary}
-                </p>
-
-                <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
-                  <div className="rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-5">
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
-                      Sector Challenges
-                    </p>
-                    <ul className="mt-3 space-y-2.5 text-xs leading-5 text-[#07111F] sm:text-sm">
-                      {active.challenges.map((c) => (
-                        <li key={c} className="flex items-start gap-2.5">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#0077B6]" />
-                          <span>{c}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-xl border border-[#0077B6]/35 bg-[#FAFBFD] p-5">
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
-                      PTS Engineering &amp; Delivery
-                    </p>
-                    <ul className="mt-3 space-y-2.5 text-xs leading-5 text-[#07111F] sm:text-sm">
-                      {active.solutions.map((s) => (
-                        <li key={s} className="flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
-                          <span>{s}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-5">
-                  <span className="mr-2 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#64748B]">
-                    <Layers className="h-3.5 w-3.5 text-[#0077B6]" />
-                    Stack:
-                  </span>
-                  {active.ptsStack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-2.5 py-1 font-mono text-xs font-semibold text-[#07111F]"
+              <SpotlightFrame
+                theme="light"
+                className="pts-surface-light mt-8 overflow-hidden"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr]">
+                  <div className="relative min-h-[280px] border-b border-[#D5DEE8] bg-[#071525] lg:border-b-0 lg:border-r">
+                    <ImageReveal
+                      key={active.id}
+                      src={active.image}
+                      alt={active.name}
+                      aspectClassName="h-full min-h-[280px]"
+                      objectPosition="center"
+                      kenBurns
+                      overlayClassName="bg-gradient-to-t from-[#071525] via-[#071525]/45 to-transparent"
                     >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                      <div className="absolute bottom-6 left-6 right-6 z-10 text-[#F7F9FC]">
+                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF]">
+                          {active.tagline}
+                        </p>
+                        <h3 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
+                          {active.name}
+                        </h3>
+                        {active.caseStudyClient && (
+                          <p className="mt-2 text-xs text-[#C7D2DE]">
+                            PTS Experience:{" "}
+                            <strong className="text-[#35E6FF]">
+                              {active.caseStudyClient}
+                            </strong>
+                          </p>
+                        )}
+                      </div>
+                    </ImageReveal>
+                  </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <Link
-                    to={active.primaryServiceRoute}
-                    className="pts-btn-cyan !min-h-[44px] text-xs"
-                  >
-                    <span>{active.primaryServiceLabel}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                  <Link
-                    to={active.secondaryRoute}
-                    className="pts-btn-secondary-light !min-h-[44px] text-xs"
-                  >
-                    <span>{active.secondaryLabel}</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setBookingOpen(true)}
-                    className="pts-btn-primary !min-h-[44px] text-xs"
-                  >
-                    Schedule Discovery Call
-                  </button>
+                <div className="p-6 sm:p-8 lg:p-10">
+                  <p className="text-sm leading-7 text-[#475569] sm:text-base">
+                    {active.summary}
+                  </p>
+
+                  <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-5">
+                      <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
+                        Sector Challenges
+                      </p>
+                      <ul className="mt-3 space-y-2.5 text-xs leading-5 text-[#07111F] sm:text-sm">
+                        {active.challenges.map((c) => (
+                          <li key={c} className="flex items-start gap-2.5">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#0077B6]" />
+                            <span>{c}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-xl border border-[#0077B6]/35 bg-[#FAFBFD] p-5">
+                      <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
+                        PTS Engineering &amp; Delivery
+                      </p>
+                      <ul className="mt-3 space-y-2.5 text-xs leading-5 text-[#07111F] sm:text-sm">
+                        {active.solutions.map((s) => (
+                          <li key={s} className="flex items-start gap-2">
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                            <span>{s}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-5">
+                    <span className="mr-2 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#64748B]">
+                      <Layers className="h-3.5 w-3.5 text-[#0077B6]" />
+                      Stack:
+                    </span>
+                    {active.ptsStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-2.5 py-1 font-mono text-xs font-semibold text-[#07111F]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <Link
+                      to={active.primaryServiceRoute}
+                      className="pts-btn-cyan !min-h-[44px] text-xs"
+                    >
+                      <span>{active.primaryServiceLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      to={active.secondaryRoute}
+                      className="pts-btn-secondary-light !min-h-[44px] text-xs"
+                    >
+                      <span>{active.secondaryLabel}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setBookingOpen(true)}
+                      className="pts-btn-primary !min-h-[44px] text-xs"
+                    >
+                      Schedule Discovery Call
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </SpotlightFrame>
-          </RevealBlock>
+              </SpotlightFrame>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 

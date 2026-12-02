@@ -833,9 +833,15 @@ const Careers = () => {
           }
         />
 
-        {/* Culture Values Band */}
+        {/* Chapter 01: Culture Values Band — Crisp Light */}
         <section className="pts-section-tight border-b border-[#D5DEE8] bg-white">
           <div className="pts-container">
+            <SectionIndexRail
+              chapter="01"
+              label="Engineering Culture"
+              theme="light"
+              rightLabel="Values & Ownership"
+            />
             <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {cultureValues.map((item) => {
                 const Icon = item.icon;
@@ -862,17 +868,17 @@ const Careers = () => {
           </div>
         </section>
 
-        {/* Chapter 01: Current Openings — Ivory Editorial */}
+        {/* Chapter 02: Current Openings — Charcoal Atelier */}
         <section
           id="openings"
-          className="pts-section bg-ivory-editorial relative scroll-mt-24"
+          className="pts-section bg-charcoal-atelier relative scroll-mt-24 overflow-x-clip border-b border-[#14283D] text-[#F7F9FC]"
         >
-          <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
+          <AmbientCyanField />
           <div className="pts-container relative z-10">
             <SectionIndexRail
-              chapter="01"
+              chapter="02"
               label="Open Roles & Internships"
-              theme="light"
+              theme="dark"
               rightLabel={`${String(openings.length).padStart(2, "0")} Active Positions`}
             />
 
@@ -881,13 +887,13 @@ const Careers = () => {
               title="Current"
               editorialAccent="Openings."
               description="Explore available positions across sales, project coordination, cloud engineering, and cybersecurity."
-              theme="light"
+              theme="dark"
               rightSlot={
-                <div className="rounded-xl border border-[#D5DEE8] bg-white px-5 py-3 text-right shadow-sm">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                <div className="rounded-xl border border-[#1E3A5F] bg-[#040A13] px-5 py-3 text-right shadow-sm">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
                     Open Positions
                   </p>
-                  <p className="mt-0.5 font-display text-2xl font-bold text-[#07111F] tabular-nums">
+                  <p className="mt-0.5 font-display text-2xl font-bold text-[#F7F9FC] tabular-nums">
                     {String(openings.length).padStart(2, "0")}
                   </p>
                 </div>
@@ -898,56 +904,56 @@ const Careers = () => {
               {openings.map((job, index) => (
                 <RevealBlock key={job.title} delay={index * 0.04}>
                   <SpotlightFrame
-                    theme="light"
-                    className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_12px_32px_rgba(4,10,19,0.04)]"
+                    theme="dark"
+                    className="pts-surface-charcoal rounded-2xl shadow-[0_18px_46px_rgba(4,10,19,0.5)]"
                   >
                   <div className="pts-hairline-cyan h-[2px] w-full" />
                   <article className="p-6 sm:p-8">
                     <div className="grid gap-8 lg:grid-cols-[1fr_290px]">
                       <div>
-                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                           {String(index + 1).padStart(2, "0")} · {job.department}
                         </p>
 
-                        <h3 className="mt-2 font-display text-2xl font-bold text-[#07111F]">
+                        <h3 className="mt-2 font-display text-2xl font-bold text-[#F7F9FC]">
                           {job.title}
                         </h3>
 
-                        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#475569]">
+                        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#C7D2DE]">
                           <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5 text-[#0077B6]" />
+                            <MapPin className="h-3.5 w-3.5 text-[#00D9FF]" />
                             {job.location}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <Clock className="h-3.5 w-3.5 text-[#0077B6]" />
+                            <Clock className="h-3.5 w-3.5 text-[#00D9FF]" />
                             {job.type}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <Users className="h-3.5 w-3.5 text-[#0077B6]" />
+                            <Users className="h-3.5 w-3.5 text-[#00D9FF]" />
                             {job.experience}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <DollarSign className="h-3.5 w-3.5 text-[#0077B6]" />
+                            <DollarSign className="h-3.5 w-3.5 text-[#00D9FF]" />
                             {job.salary}
                           </span>
                         </div>
 
-                        <p className="mt-4 max-w-3xl text-sm leading-7 text-[#475569]">
+                        <p className="mt-4 max-w-3xl text-sm leading-7 text-[#C5D0DC]">
                           {job.description}
                         </p>
 
-                        <div className="mt-6 grid gap-6 rounded-xl border border-[#E6ECF3] bg-[#FAFBFD] p-5 md:grid-cols-2">
+                        <div className="mt-6 grid gap-6 rounded-xl border border-[#1C3452] bg-[#040A13]/85 p-5 md:grid-cols-2">
                           <div>
-                            <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#07111F]">
+                            <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                               Key Responsibilities
                             </h4>
                             <ul className="mt-3 space-y-2">
                               {job.responsibilities.map((resp) => (
                                 <li
                                   key={resp}
-                                  className="flex items-start gap-2 text-xs leading-6 text-[#475569]"
+                                  className="flex items-start gap-2 text-xs leading-6 text-[#C7D2DE]"
                                 >
-                                  <CheckCircle className="mt-1 h-3.5 w-3.5 shrink-0 text-[#0077B6]" />
+                                  <CheckCircle className="mt-1 h-3.5 w-3.5 shrink-0 text-[#00D9FF]" />
                                   <span>{resp}</span>
                                 </li>
                               ))}
@@ -955,16 +961,16 @@ const Careers = () => {
                           </div>
 
                           <div>
-                            <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#07111F]">
+                            <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                               Requirements
                             </h4>
                             <ul className="mt-3 space-y-2">
                               {job.requirements.map((req) => (
                                 <li
                                   key={req}
-                                  className="flex items-start gap-2 text-xs leading-6 text-[#475569]"
+                                  className="flex items-start gap-2 text-xs leading-6 text-[#C7D2DE]"
                                 >
-                                  <CheckCircle className="mt-1 h-3.5 w-3.5 shrink-0 text-[#0077B6]" />
+                                  <CheckCircle className="mt-1 h-3.5 w-3.5 shrink-0 text-[#00D9FF]" />
                                   <span>{req}</span>
                                 </li>
                               ))}
@@ -972,12 +978,12 @@ const Careers = () => {
                           </div>
                         </div>
 
-                        <p className="mt-4 font-mono text-xs text-[#64748B]">
+                        <p className="mt-4 font-mono text-xs text-[#9FB0C3]">
                           Core Skills: {job.skills.join(" · ")}
                         </p>
                       </div>
 
-                      <aside className="bg-obsidian-cinema flex flex-col justify-between gap-4 overflow-hidden rounded-xl border border-[#1E3A5F] text-white">
+                      <aside className="flex flex-col justify-between gap-4 overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#040A13] text-white">
                         <div className="pts-hairline-cyan h-[2px] w-full" />
                         <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                           <div>
@@ -1029,80 +1035,89 @@ const Careers = () => {
           </div>
         </section>
 
-        {/* Benefits + Internship Track */}
-        <section className="pts-section border-t border-[#D5DEE8] bg-white">
-          <div className="pts-container grid gap-8 lg:grid-cols-2">
-            <div className="rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-6 sm:p-8">
-              <p className="pts-eyebrow text-[#0077B6]">Employee Experience</p>
-              <h2 className="pts-subsection-title mt-1 text-[#07111F]">
-                What We Offer
-              </h2>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {benefits.map((benefit) => (
-                  <div
-                    key={benefit}
-                    className="flex items-center gap-3 rounded-xl border border-[#D5DEE8] bg-white px-4 py-3 text-xs font-medium text-[#07111F]"
-                  >
-                    <CheckCircle className="h-4 w-4 shrink-0 text-[#0077B6]" />
-                    <span>{benefit}</span>
-                  </div>
-                ))}
+        {/* Chapter 03: Benefits + Internship Track — Ivory Editorial */}
+        <section className="pts-section bg-ivory-editorial relative">
+          <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
+          <div className="pts-container relative z-10">
+            <SectionIndexRail
+              chapter="03"
+              label="Growth & Internship Track"
+              theme="light"
+              rightLabel="Employee Experience"
+            />
+            <div className="grid gap-8 lg:grid-cols-2">
+              <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6 sm:p-8 shadow-sm">
+                <p className="pts-eyebrow text-[#0077B6]">Employee Experience</p>
+                <h2 className="pts-subsection-title mt-1 text-[#07111F]">
+                  What We Offer
+                </h2>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {benefits.map((benefit) => (
+                    <div
+                      key={benefit}
+                      className="flex items-center gap-3 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] px-4 py-3 text-xs font-medium text-[#07111F]"
+                    >
+                      <CheckCircle className="h-4 w-4 shrink-0 text-[#0077B6]" />
+                      <span>{benefit}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="bg-obsidian-cinema flex flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3A5F] text-white">
-              <div className="pts-hairline-cyan h-[2px] w-full" />
-              <div className="p-6 sm:p-8">
-                <div className="grid gap-6 sm:grid-cols-[140px_1fr] sm:items-center">
-                  <div className="rounded-xl border border-[#14283D] bg-[#0B1930] p-5 text-center">
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
-                      Minimum
-                    </p>
-                    <p className="mt-2 font-display text-4xl font-bold text-white tabular-nums">
-                      03
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-[#C7D2DE]/80">
-                      Months
-                    </p>
-                  </div>
+              <div className="bg-obsidian-cinema flex flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3A5F] text-white">
+                <div className="pts-hairline-cyan h-[2px] w-full" />
+                <div className="p-6 sm:p-8">
+                  <div className="grid gap-6 sm:grid-cols-[140px_1fr] sm:items-center">
+                    <div className="rounded-xl border border-[#14283D] bg-[#0B1930] p-5 text-center">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                        Minimum
+                      </p>
+                      <p className="mt-2 font-display text-4xl font-bold text-white tabular-nums">
+                        03
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-[#C7D2DE]/80">
+                        Months
+                      </p>
+                    </div>
 
-                  <div>
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
-                      Learn · Build · Grow
-                    </p>
-                    <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                      PTS Internship Program
-                    </h3>
-                    <div className="mt-4 divide-y divide-[#14283D] text-xs">
-                      {[
-                        ["Evaluation", "Monthly Performance Reviews"],
-                        ["Conversion", "Merit & Role Availability"],
-                        ["Focus", "Production Engineering & Design"],
-                      ].map(([k, v]) => (
-                        <div key={k} className="flex justify-between py-2.5">
-                          <span className="text-[#9FB0C3]">{k}</span>
-                          <span className="font-semibold text-white">{v}</span>
-                        </div>
-                      ))}
+                    <div>
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
+                        Learn · Build · Grow
+                      </p>
+                      <h3 className="mt-1 font-display text-2xl font-bold text-white">
+                        PTS Internship Program
+                      </h3>
+                      <div className="mt-4 divide-y divide-[#14283D] text-xs">
+                        {[
+                          ["Evaluation", "Monthly Performance Reviews"],
+                          ["Conversion", "Merit & Role Availability"],
+                          ["Focus", "Production Engineering & Design"],
+                        ].map(([k, v]) => (
+                          <div key={k} className="flex justify-between py-2.5">
+                            <span className="text-[#9FB0C3]">{k}</span>
+                            <span className="font-semibold text-white">{v}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="mt-6 rounded-xl border border-[#14283D] bg-[#0B1930] p-4 text-xs leading-6 text-[#C7D2DE]/85">
-                  High-performing interns are reviewed for long-term full-time onboarding
-                  upon completion of their three-month probation track.
+                  <div className="mt-6 rounded-xl border border-[#14283D] bg-[#0B1930] p-4 text-xs leading-6 text-[#C7D2DE]/85">
+                    High-performing interns are reviewed for long-term full-time onboarding
+                    upon completion of their three-month probation track.
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Chapter 02: Hiring Process + CTA — Obsidian Cinema */}
+        {/* Chapter 04: Hiring Process + CTA — Obsidian Cinema */}
         <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D] text-white">
           <AmbientCyanField />
           <div className="pts-container relative z-10">
             <SectionIndexRail
-              chapter="02"
+              chapter="04"
               label="Recruitment Workflow"
               theme="dark"
               rightLabel="4 Clear Stages"

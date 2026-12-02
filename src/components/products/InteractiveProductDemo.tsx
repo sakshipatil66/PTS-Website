@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Building2,
@@ -545,177 +546,200 @@ export default function InteractiveProductDemo({
                 )}
               </div>
 
-              {erpDept === "inventory" && (
-                <div className="pts-table-wrap mt-5 rounded-xl border border-[#14283D] bg-[#081322]">
-                  <table className="w-full min-w-[600px] text-left text-xs">
-                    <thead className="border-b border-[#14283D] bg-[#0E1E32] font-mono text-xs uppercase tracking-wider text-[#35E6FF]">
-                      <tr>
-                        <th className="px-4 py-3">SKU &amp; Item</th>
-                        <th className="px-4 py-3">Branch</th>
-                        <th className="px-4 py-3">On Hand / Min</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3 text-right">Replenishment</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#14283D]">
-                      {filteredInventory.map((item) => {
-                        const isLow = item.stock < item.threshold;
-                        return (
-                          <tr key={item.sku} className="hover:bg-[#14283D]/40">
-                            <td className="px-4 py-3.5 font-semibold text-white">
-                              <div>{item.item}</div>
-                              <div className="font-mono text-xs font-normal text-[#9FB0C3]">
-                                {item.sku}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3.5 text-[#C5D0DC]">{item.branch}</td>
-                            <td className="px-4 py-3.5 font-mono text-white tabular-nums">
-                              {item.stock} / {item.threshold}
-                            </td>
-                            <td className="px-4 py-3.5">
-                              {item.poRaised ? (
-                                <span className="inline-flex rounded-md border border-[#00D9FF]/45 bg-[#00D9FF]/15 px-2.5 py-1 font-mono text-xs font-semibold text-[#35E6FF]">
-                                  PO Drafted
-                                </span>
-                              ) : isLow ? (
-                                <span className="inline-flex rounded-md border border-amber-400/40 bg-amber-400/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300">
-                                  Below Threshold
-                                </span>
-                              ) : (
-                                <span className="inline-flex rounded-md border border-emerald-400/40 bg-emerald-400/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
-                                  Healthy Stock
-                                </span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3.5 text-right">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setErpInventory((prev) =>
-                                    prev.map((row) =>
-                                      row.sku === item.sku
-                                        ? { ...row, poRaised: !row.poRaised }
-                                        : row
+              <AnimatePresence mode="wait">
+                {erpDept === "inventory" && (
+                  <motion.div
+                    key="erp-inventory"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="pts-table-wrap mt-5 rounded-xl border border-[#14283D] bg-[#081322]"
+                  >
+                    <table className="w-full min-w-[600px] text-left text-xs">
+                      <thead className="border-b border-[#14283D] bg-[#0E1E32] font-mono text-xs uppercase tracking-wider text-[#35E6FF]">
+                        <tr>
+                          <th className="px-4 py-3">SKU &amp; Item</th>
+                          <th className="px-4 py-3">Branch</th>
+                          <th className="px-4 py-3">On Hand / Min</th>
+                          <th className="px-4 py-3">Status</th>
+                          <th className="px-4 py-3 text-right">Replenishment</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#14283D]">
+                        {filteredInventory.map((item) => {
+                          const isLow = item.stock < item.threshold;
+                          return (
+                            <tr key={item.sku} className="hover:bg-[#14283D]/40">
+                              <td className="px-4 py-3.5 font-semibold text-white">
+                                <div>{item.item}</div>
+                                <div className="font-mono text-xs font-normal text-[#9FB0C3]">
+                                  {item.sku}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3.5 text-[#C5D0DC]">{item.branch}</td>
+                              <td className="px-4 py-3.5 font-mono text-white tabular-nums">
+                                {item.stock} / {item.threshold}
+                              </td>
+                              <td className="px-4 py-3.5">
+                                {item.poRaised ? (
+                                  <span className="inline-flex rounded-md border border-[#00D9FF]/45 bg-[#00D9FF]/15 px-2.5 py-1 font-mono text-xs font-semibold text-[#35E6FF]">
+                                    PO Drafted
+                                  </span>
+                                ) : isLow ? (
+                                  <span className="inline-flex rounded-md border border-amber-400/40 bg-amber-400/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300">
+                                    Below Threshold
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex rounded-md border border-emerald-400/40 bg-emerald-400/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
+                                    Healthy Stock
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setErpInventory((prev) =>
+                                      prev.map((row) =>
+                                        row.sku === item.sku
+                                          ? { ...row, poRaised: !row.poRaised }
+                                          : row
+                                      )
                                     )
-                                  )
-                                }
-                                className="rounded-md border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
-                              >
-                                {item.poRaised ? "Clear PO Flag" : "Raise Reorder PO"}
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                                  }
+                                  className="rounded-md border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                                >
+                                  {item.poRaised ? "Clear PO Flag" : "Raise Reorder PO"}
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </motion.div>
+                )}
 
-              {erpDept === "procurement" && (
-                <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {filteredPos.map((po) => (
-                    <div
-                      key={po.id}
-                      className="flex flex-col justify-between rounded-xl border border-[#14283D] bg-[#081322] p-5"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs font-bold text-[#35E6FF]">
-                            {po.id}
-                          </span>
-                          <span className="font-mono text-xs text-[#9FB0C3]">
-                            {po.branch}
-                          </span>
+                {erpDept === "procurement" && (
+                  <motion.div
+                    key="erp-procurement"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2"
+                  >
+                    {filteredPos.map((po) => (
+                      <div
+                        key={po.id}
+                        className="flex flex-col justify-between rounded-xl border border-[#14283D] bg-[#081322] p-5"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-xs font-bold text-[#35E6FF]">
+                              {po.id}
+                            </span>
+                            <span className="font-mono text-xs text-[#9FB0C3]">
+                              {po.branch}
+                            </span>
+                          </div>
+                          <h3 className="mt-2 font-display text-base font-bold text-white">
+                            {po.vendor}
+                          </h3>
+                          <p className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
+                            {po.amountLabel}
+                          </p>
                         </div>
-                        <h3 className="mt-2 font-display text-base font-bold text-white">
-                          {po.vendor}
+                        <div className="mt-4 flex items-center justify-between border-t border-[#14283D] pt-4">
+                          <span
+                            className={`font-mono text-xs font-semibold ${
+                              po.approved ? "text-emerald-400" : "text-amber-300"
+                            }`}
+                          >
+                            {po.approved ? "Approved for Dispatch" : "Awaiting Sign-Off"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setErpPos((prev) =>
+                                prev.map((entry) =>
+                                  entry.id === po.id
+                                    ? { ...entry, approved: !entry.approved }
+                                    : entry
+                                )
+                              )
+                            }
+                            className="rounded-lg bg-[#00D9FF] px-3.5 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
+                          >
+                            {po.approved ? "Revert Status" : "Approve Batch"}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </motion.div>
+                )}
+
+                {erpDept === "finance" && (
+                  <motion.div
+                    key="erp-finance"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2"
+                  >
+                    <div className="rounded-xl border border-[#14283D] bg-[#081322] p-5">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                        Sample GST Reconciliation
+                      </p>
+                      <h3 className="mt-2 font-display text-lg font-bold text-white">
+                        Monthly Ledger Checkpoints
+                      </h3>
+                      <ul className="mt-4 space-y-2.5 text-xs text-[#C5D0DC]">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          <span>Purchase vouchers matched against branch GRN logs</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          <span>HSN summary prepared for GSTR-1 / GSTR-3B export</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-col justify-between rounded-xl border border-[#14283D] bg-[#081322] p-5">
+                      <div>
+                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                          Sample Payroll Run
+                        </p>
+                        <h3 className="mt-2 font-display text-lg font-bold text-white">
+                          Attendance &amp; Statutory Approval
                         </h3>
-                        <p className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
-                          {po.amountLabel}
+                        <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC]">
+                          Toggle payroll verification below to simulate department sign-off before payslip release.
                         </p>
                       </div>
                       <div className="mt-4 flex items-center justify-between border-t border-[#14283D] pt-4">
                         <span
                           className={`font-mono text-xs font-semibold ${
-                            po.approved ? "text-emerald-400" : "text-amber-300"
+                            payrollVerified ? "text-emerald-400" : "text-amber-300"
                           }`}
                         >
-                          {po.approved ? "Approved for Dispatch" : "Awaiting Sign-Off"}
+                          {payrollVerified ? "Cycle Approved" : "Pending Sign-Off"}
                         </span>
                         <button
                           type="button"
-                          onClick={() =>
-                            setErpPos((prev) =>
-                              prev.map((entry) =>
-                                entry.id === po.id
-                                  ? { ...entry, approved: !entry.approved }
-                                  : entry
-                              )
-                            )
-                          }
-                          className="rounded-lg bg-[#00D9FF] px-3.5 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
+                          onClick={() => setPayrollVerified((v) => !v)}
+                          className="rounded-lg bg-[#00D9FF] px-4 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
                         >
-                          {po.approved ? "Revert Status" : "Approve Batch"}
+                          {payrollVerified ? "Undo Approval" : "Verify Payroll Run"}
                         </button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-
-              {erpDept === "finance" && (
-                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-                  <div className="rounded-xl border border-[#14283D] bg-[#081322] p-5">
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
-                      Sample GST Reconciliation
-                    </p>
-                    <h3 className="mt-2 font-display text-lg font-bold text-white">
-                      Monthly Ledger Checkpoints
-                    </h3>
-                    <ul className="mt-4 space-y-2.5 text-xs text-[#C5D0DC]">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                        <span>Purchase vouchers matched against branch GRN logs</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                        <span>HSN summary prepared for GSTR-1 / GSTR-3B export</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="flex flex-col justify-between rounded-xl border border-[#14283D] bg-[#081322] p-5">
-                    <div>
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
-                        Sample Payroll Run
-                      </p>
-                      <h3 className="mt-2 font-display text-lg font-bold text-white">
-                        Attendance &amp; Statutory Approval
-                      </h3>
-                      <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC]">
-                        Toggle payroll verification below to simulate department sign-off before payslip release.
-                      </p>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-[#14283D] pt-4">
-                      <span
-                        className={`font-mono text-xs font-semibold ${
-                          payrollVerified ? "text-emerald-400" : "text-amber-300"
-                        }`}
-                      >
-                        {payrollVerified ? "Cycle Approved" : "Pending Sign-Off"}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setPayrollVerified((v) => !v)}
-                        className="rounded-lg bg-[#00D9FF] px-4 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
-                      >
-                        {payrollVerified ? "Undo Approval" : "Verify Payroll Run"}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
 

@@ -6,6 +6,7 @@ import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
   ImageReveal,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -188,18 +189,19 @@ const LeadGeneration = () => {
         </div>
       </section>
 
-      {/* ROI & Proven Outcomes — White */}
-      <section className="pts-section overflow-x-clip bg-white text-[#07111F]">
-        <div className="pts-container">
+      {/* ROI & Proven Outcomes — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Revenue Mechanics"
-            theme="light"
+            theme="dark"
             rightLabel="Booked Pipeline"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Revenue Mechanics"
             title="Convert Inquiries Into"
             editorialAccent="Booked Revenue."
@@ -211,14 +213,15 @@ const LeadGeneration = () => {
               const Icon = strategy.icon;
               return (
                 <StaggerItem key={strategy.title}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-7 transition hover:border-[#0077B6]">
-                    <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                  <article className="pts-glass-dark relative h-full p-7 transition hover:border-[#00D9FF]/50">
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
+                    <div className="grid h-12 w-12 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="pts-card-title mt-5 text-[#07111F]">
+                    <h3 className="pts-card-title mt-5 text-white">
                       {strategy.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2.5 text-sm leading-6 text-[#C7D2DE]">
                       {strategy.description}
                     </p>
                   </article>
@@ -234,13 +237,13 @@ const LeadGeneration = () => {
                 alt="Lead qualification and sales pipeline strategy"
                 aspectClassName="aspect-[16/10] w-full"
                 kenBurns
-                className="rounded-2xl border border-[#D5DEE8]"
+                className="rounded-2xl border border-[#1E3A5F]"
               />
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-6">
               <SectionHeader
-                theme="light"
+                theme="dark"
                 eyebrow="Pipeline Outcomes"
                 title="Built for Sales"
                 editorialAccent="Accountability."
@@ -250,66 +253,72 @@ const LeadGeneration = () => {
                 {results.map((result) => (
                   <div
                     key={result}
-                    className="flex items-start gap-3 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-sm text-[#07111F]"
+                    className="pts-glass-dark flex items-start gap-3 p-4 text-sm text-white"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                     <span>{result}</span>
                   </div>
                 ))}
               </div>
 
               <div className="mt-7">
-                <button
-                  type="button"
+                <MagneticButton
                   onClick={() => setBookingOpen(true)}
-                  className="pts-btn-primary min-h-[44px]"
+                  className="pts-btn-cyan min-h-[44px]"
                 >
                   <span>Start Generating Leads</span>
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </MagneticButton>
               </div>
             </RevealBlock>
           </div>
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Demand Engineering
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="Pipeline Audit"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Demand Engineering
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready for Predictable{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Daily Inquiries?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#475569]">
+              Speak with our growth strategists to audit your ad funnels, landing conversion rates, and CRM lead handoff.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready for Predictable{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Daily Inquiries?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#C7D2DE]">
-            Speak with our growth strategists to audit your ad funnels, landing conversion rates, and CRM lead handoff.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Get Free Lead Audit</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Contact Sales Desk
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-primary min-h-[44px]"
+              >
+                <span>Get Free Lead Audit</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/contact"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Contact Sales Desk
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

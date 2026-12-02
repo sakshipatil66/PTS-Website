@@ -5,6 +5,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -331,18 +332,19 @@ export default function Branding() {
         </div>
       </section>
 
-      {/* Design Process — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* Design Process — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Studio Workflow"
-            theme="light"
+            theme="dark"
             rightLabel="Four-Stage Design"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Studio Workflow"
             title="Four-Stage Design"
             editorialAccent="Discipline."
@@ -354,19 +356,20 @@ export default function Branding() {
               const Icon = step.icon;
               return (
                 <StaggerItem key={step.step}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
+                  <article className="pts-glass-dark relative h-full p-6 transition hover:border-[#00D9FF]/50">
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                     <div className="flex items-center justify-between">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#0077B6] tabular-nums">
+                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#00D9FF] tabular-nums">
                         STEP {step.step}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="mt-5 font-display text-lg font-bold text-white">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
                       {step.description}
                     </p>
                   </article>
@@ -377,19 +380,18 @@ export default function Branding() {
         </div>
       </section>
 
-      {/* Selected Collateral Showcase — Obsidian Cinema */}
-      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <div className="pts-container relative z-10">
+      {/* Selected Collateral Showcase — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
           <SectionIndexRail
             chapter="03"
             label="Selected Collateral"
-            theme="dark"
+            theme="light"
             rightLabel="Production Specimens"
           />
 
           <SectionHeader
-            theme="dark"
+            theme="light"
             eyebrow="Selected Collateral"
             title="Brand Specimens in"
             editorialAccent="Production."
@@ -400,11 +402,11 @@ export default function Branding() {
             {portfolioItems.map((item) => (
               <StaggerItem key={item.title}>
                 <SpotlightFrame
-                  theme="dark"
-                  className="group pts-glass-dark relative h-full overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#00D9FF]/70"
+                  theme="light"
+                  className="group pts-surface-light relative h-full overflow-hidden bg-white p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                 >
                   <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                  <div className="h-48 overflow-hidden border-b border-[#14283D] bg-[#040A13]">
+                  <div className="h-48 overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
                     <img
                       src={item.image}
                       alt={item.title}
@@ -415,10 +417,10 @@ export default function Branding() {
                     />
                   </div>
                   <div className="p-5">
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#00D9FF]">
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
                       {item.category}
                     </p>
-                    <h3 className="mt-1.5 font-display text-base font-bold text-white">
+                    <h3 className="mt-1.5 font-display text-base font-bold text-[#07111F]">
                       {item.title}
                     </h3>
                   </div>
@@ -432,40 +434,48 @@ export default function Branding() {
       {/* Bottom CTA — Obsidian Cinema */}
       <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
         <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Identity Refresh &amp; Launch
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="04"
+            label="Next Step"
+            theme="dark"
+            rightLabel="Creative Briefing"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+              <p className="pts-eyebrow text-[#00D9FF]">
+                Identity Refresh &amp; Launch
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-white">
+              Ready to Elevate Your{" "}
+              <span className="font-editorial font-normal italic text-[#35E6FF]">
+                Corporate Identity?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#C7D2DE]">
+              Book a creative briefing with our Pune brand studio to scope your logo system, stationery suite, and corporate profile.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Elevate Your{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Corporate Identity?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C5D0DC]">
-            Book a creative briefing with our Pune brand studio to scope your logo system, stationery suite, and corporate profile.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Start Branding Project</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/projects"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              View Portfolio Cases
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-cyan min-h-[44px]"
+              >
+                <span>Start Branding Project</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/projects"
+                className="pts-btn-secondary-dark min-h-[44px]"
+              >
+                View Portfolio Cases
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

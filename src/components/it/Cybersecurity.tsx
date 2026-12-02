@@ -290,18 +290,19 @@ export default function Cybersecurity() {
         </div>
       </section>
 
-      {/* Tooling & Compliance Standards — Pure White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* Tooling & Compliance Standards — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Auditing Stack"
-            theme="light"
+            theme="dark"
             rightLabel="Standard Frameworks"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Auditing Stack"
             title="Industry Tooling &"
             editorialAccent="Frameworks."
@@ -311,11 +312,11 @@ export default function Cybersecurity() {
           <StaggerGrid className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {securityTools.map((tool, index) => (
               <StaggerItem key={tool}>
-                <div className="pts-surface-light h-full bg-[#FAFBFD] p-5 transition hover:border-[#0077B6]">
-                  <p className="font-mono text-xs font-bold text-[#0077B6] tabular-nums">
+                <div className="pts-glass-dark relative h-full p-5 transition hover:border-[#00D9FF]/50">
+                  <p className="font-mono text-xs font-bold text-[#00D9FF] tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </p>
-                  <p className="mt-2 text-sm font-semibold text-[#07111F]">{tool}</p>
+                  <p className="mt-2 text-sm font-semibold text-white">{tool}</p>
                 </div>
               </StaggerItem>
             ))}
@@ -324,11 +325,11 @@ export default function Cybersecurity() {
           <StaggerGrid className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {standards.map((cert) => (
               <StaggerItem key={cert}>
-                <div className="pts-surface-light flex h-full items-center gap-3 bg-white p-5 transition hover:border-[#0077B6]">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#071525] text-[#35E6FF]">
+                <div className="pts-glass-dark flex h-full items-center gap-3 p-5 transition hover:border-[#00D9FF]/50">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                     <Award className="h-5 w-5" />
                   </div>
-                  <span className="text-sm font-bold text-[#07111F]">{cert}</span>
+                  <span className="text-sm font-bold text-white">{cert}</span>
                 </div>
               </StaggerItem>
             ))}
@@ -336,19 +337,18 @@ export default function Cybersecurity() {
         </div>
       </section>
 
-      {/* Case Studies — Obsidian Cinema */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <div className="pts-container relative z-10">
+      {/* Case Studies — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
           <SectionIndexRail
             chapter="03"
             label="Remediation Records"
-            theme="dark"
+            theme="light"
             rightLabel="Internal & Client Audits"
           />
 
           <SectionHeader
-            theme="dark"
+            theme="light"
             eyebrow="Remediation Records"
             title="Recent Application"
             editorialAccent="Security Audits."
@@ -359,40 +359,40 @@ export default function Cybersecurity() {
             {securityCaseStudies.map((study) => (
               <StaggerItem key={study.title}>
                 <SpotlightFrame
-                  theme="dark"
-                  className="pts-glass-dark relative h-full p-7 sm:p-9"
+                  theme="light"
+                  className="pts-surface-light relative h-full bg-white p-7 transition hover:-translate-y-1 hover:border-[#0077B6] sm:p-9"
                 >
                 <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-85" />
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#00D9FF]">
+                  <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
                     {study.client}
                   </span>
-                  <ShieldCheck className="h-5 w-5 text-[#35E6FF]" />
+                  <ShieldCheck className="h-5 w-5 text-[#0077B6]" />
                 </div>
-                <h3 className="pts-subsection-title mt-3 text-white">
+                <h3 className="pts-subsection-title mt-3 text-[#07111F]">
                   {study.title}
                 </h3>
 
-                <dl className="mt-6 space-y-4 border-t border-[#14283D] pt-5 text-sm">
+                <dl className="mt-6 space-y-4 border-t border-[#E2E8F0] pt-5 text-sm">
                   <div>
-                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]/80">
+                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#0077B6]">
                       Scope &amp; Tools
                     </dt>
-                    <dd className="mt-1 text-white">
-                      {study.scope} · <span className="text-[#35E6FF]">{study.tools}</span>
+                    <dd className="mt-1 text-[#07111F]">
+                      {study.scope} · <span className="font-medium text-[#0077B6]">{study.tools}</span>
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]/80">
+                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#0077B6]">
                       Key Findings
                     </dt>
-                    <dd className="mt-1 text-[#C7D2DE]">{study.findings}</dd>
+                    <dd className="mt-1 text-[#475569]">{study.findings}</dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]/80">
+                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#0077B6]">
                       Remediation Outcome
                     </dt>
-                    <dd className="mt-1 font-medium text-white">{study.outcome}</dd>
+                    <dd className="mt-1 font-medium text-[#07111F]">{study.outcome}</dd>
                   </div>
                 </dl>
                 </SpotlightFrame>
@@ -402,11 +402,19 @@ export default function Cybersecurity() {
         </div>
       </section>
 
-      {/* Audit Request Form — Ivory Editorial */}
-      <section id="request-audit" className="bg-ivory-editorial scroll-mt-24 overflow-x-clip pts-section text-[#07111F]">
-        <div className="pts-container max-w-[1140px]">
+      {/* Audit Request Form — Obsidian Cinema */}
+      <section id="request-audit" className="bg-obsidian-cinema pts-section relative scroll-mt-24 overflow-x-clip border-t border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10 max-w-[1140px]">
+          <SectionIndexRail
+            chapter="04"
+            label="Security Desk"
+            theme="dark"
+            rightLabel="Confidential NDA Scoping"
+          />
+
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <RevealBlock direction="left" className="relative overflow-hidden rounded-2xl border border-[#14283D] bg-[#071525] p-8 text-white lg:col-span-5">
+            <RevealBlock direction="left" className="pts-glass-dark relative overflow-hidden p-8 text-white lg:col-span-5">
               <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-85" />
               <div className="flex items-center gap-2.5 text-[#00D9FF]">
                 <Terminal className="h-5 w-5" />

@@ -48,13 +48,13 @@ export default function TeamSection() {
   return (
     <section
       id="founders"
-      className="bg-ivory-editorial pts-section relative overflow-x-clip border-t border-[#D5DEE8] text-[#07111F]"
+      className="bg-charcoal-atelier pts-section relative overflow-x-clip border-t border-[#1C2F4A] text-[#F7F9FC]"
     >
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="13"
+          chapter="14"
           label="Leadership & Engineering"
-          theme="light"
+          theme="dark"
           rightLabel="Boulevard Towers · Camp, Pune"
         />
 
@@ -63,11 +63,11 @@ export default function TeamSection() {
           title="Leadership &"
           editorialAccent="Delivery Team."
           description="The founders, project leads, software engineers, and growth specialists driving Pawar Technology Services in Camp, Pune."
-          theme="light"
+          theme="dark"
           rightSlot={
-            <Link to="/team" className="pts-btn-secondary-light text-sm">
+            <Link to="/team" className="pts-btn-secondary-dark text-sm">
               <span>Explore Full Team &amp; Culture</span>
-              <ArrowRight className="h-4 w-4 text-[#3478F6]" />
+              <ArrowRight className="h-4 w-4 text-[#35E6FF]" />
             </Link>
           }
         />
@@ -168,16 +168,16 @@ export default function TeamSection() {
                 }}
               >
                 <SpotlightFrame
-                  theme="light"
+                  theme="dark"
                   tilt
-                  className="pts-card-lift group relative h-full overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-sm transition-colors duration-200 hover:border-[#0077B6]"
+                  className="pts-card-lift pts-surface-charcoal group relative h-full overflow-hidden rounded-2xl border border-[#1E3A5F] transition-colors duration-200 hover:border-[#00D9FF]"
                 >
                   <ImageReveal
                     src={founder.image}
                     alt={`${founder.name} — ${founder.designation} at PTS`}
                     aspectClassName="h-[325px] w-full sm:h-[345px]"
                     objectPosition="portrait"
-                    overlayClassName="bg-[linear-gradient(180deg,transparent_58%,rgba(4,10,19,0.72)_100%)]"
+                    overlayClassName="bg-[linear-gradient(180deg,transparent_58%,rgba(4,10,19,0.78)_100%)]"
                   >
                     {founder.linkedin && (
                       <a
@@ -193,15 +193,15 @@ export default function TeamSection() {
                   </ImageReveal>
 
                   <div className="relative px-5 py-5 text-center sm:px-6">
-                    <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-[#07111F]">
+                    <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-[#F7F9FC]">
                       {founder.name}
                     </h3>
 
-                    <p className="mt-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                    <p className="mt-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                       {founder.designation}
                     </p>
 
-                    <div className="mx-auto mt-3 h-px w-12 bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]" />
+                    <div className="mx-auto mt-3 h-px w-12 bg-gradient-to-r from-[#00D9FF] via-[#35E6FF] to-[#3478F6]" />
                   </div>
                 </SpotlightFrame>
               </motion.article>
@@ -210,14 +210,14 @@ export default function TeamSection() {
         </div>
 
         {/* Verified Core Engineering & Delivery Team Strip */}
-        <RevealBlock className="mt-12 border-t border-[#D5DEE8] pt-10">
+        <RevealBlock className="mt-12 border-t border-[#1E3A5F] pt-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#0077B6]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#35E6FF]">
               Core Management &amp; Engineering Leads
             </p>
             <Link
               to="/team"
-              className="pts-link-underline text-xs font-semibold text-[#07111F] transition hover:text-[#3478F6]"
+              className="pts-link-underline text-xs font-semibold text-[#F7F9FC] transition hover:text-[#35E6FF]"
             >
               View Full Profiles →
             </Link>
@@ -226,8 +226,8 @@ export default function TeamSection() {
           <StaggerGrid className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {coreTeam.map((member) => (
               <StaggerItem key={member.id}>
-                <div className="group h-full overflow-hidden rounded-xl border border-[#D5DEE8] bg-white transition hover:-translate-y-0.5 hover:border-[#0077B6] hover:shadow-md">
-                  <div className="relative h-48 overflow-hidden bg-gradient-to-b from-[#EAEFF7] to-[#D4E0EE]">
+                <div className="pts-surface-charcoal group h-full overflow-hidden rounded-xl border border-[#1E3A5F] transition hover:-translate-y-0.5 hover:border-[#00D9FF]">
+                  <div className="relative h-48 overflow-hidden bg-gradient-to-b from-[#0F2036] to-[#060E1A]">
                     <img
                       src={member.image}
                       alt={`${member.name} — ${member.designation}`}
@@ -246,17 +246,17 @@ export default function TeamSection() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${member.name} LinkedIn`}
-                        className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-md bg-[#040A13]/85 text-[#35E6FF] transition hover:bg-[#3478F6] hover:text-white"
+                        className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-md border border-[#00D9FF]/45 bg-[#040A13]/90 text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
                       >
                         <Linkedin className="h-3.5 w-3.5" />
                       </a>
                     )}
                   </div>
                   <div className="p-3.5">
-                    <h4 className="truncate font-display text-sm font-bold text-[#07111F]">
+                    <h4 className="truncate font-display text-sm font-bold text-[#F7F9FC]">
                       {member.name}
                     </h4>
-                    <p className="mt-0.5 truncate text-xs font-medium text-[#3478F6]">
+                    <p className="mt-0.5 truncate text-xs font-medium text-[#35E6FF]">
                       {member.designation}
                     </p>
                   </div>

@@ -64,13 +64,13 @@ const AboutSection = () => {
   return (
     <section
       id="about"
-      className="bg-ivory-editorial pts-section relative overflow-x-clip border-t border-[#D5DEE8] text-[#07111F]"
+      className="bg-charcoal-atelier pts-section relative overflow-x-clip border-t border-[#1C2F4A] text-[#F7F9FC]"
     >
       <div className="pts-container">
         <SectionIndexRail
           chapter="02"
           label="About Pawar Technology Services"
-          theme="light"
+          theme="dark"
           rightLabel="Boulevard Towers · Camp, Pune"
         />
 
@@ -291,16 +291,16 @@ const AboutSection = () => {
           </motion.div>
 
           <RevealBlock direction="right" className="lg:col-span-6">
-            <h3 className="pts-subsection-title text-[#07111F]">
+            <h3 className="pts-subsection-title text-[#F7F9FC]">
               One Accountable Partner Across{" "}
-              <span className="font-editorial font-normal italic text-[#0077B6]">
+              <span className="font-editorial font-normal italic text-[#35E6FF]">
                 Strategy, Code &amp; Growth.
               </span>
             </h3>
 
-            <p className="pts-lead mt-4 text-[#475569]">
+            <p className="pts-lead mt-4 text-[#C5D0DC]">
               Headquartered at{" "}
-              <strong className="font-semibold text-[#07111F]">
+              <strong className="font-semibold text-[#FFFFFF]">
                 Boulevard Towers in Camp, Pune
               </strong>
               , Pawar Technology Services unites company incorporation,
@@ -309,27 +309,25 @@ const AboutSection = () => {
               operating partner.
             </p>
 
-            <div className="mt-7 border-y border-[#D5DEE8]">
-              <div className="grid grid-cols-1 gap-px bg-[#D5DEE8] sm:grid-cols-2">
-                {capabilities.map((cap, index) => {
+            <div className="mt-7 overflow-hidden rounded-xl border border-[#1E3A5F]">
+              <div className="grid grid-cols-1 gap-px bg-[#1E3A5F] sm:grid-cols-2">
+                {capabilities.map((cap) => {
                   const Icon = cap.icon;
                   return (
                     <button
                       key={cap.title}
                       type="button"
                       onClick={() => navigate("/about")}
-                      className={`group flex min-h-[44px] w-full items-start gap-3.5 bg-[#FFFFFF] py-5 text-left transition-colors hover:bg-[#FAFBFD] ${
-                        index % 2 === 0 ? "sm:pr-5" : "sm:pl-5"
-                      }`}
+                      className="group flex min-h-[44px] w-full items-start gap-3.5 bg-[#091220] p-5 text-left transition-colors hover:bg-[#0D1A2E]"
                     >
-                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] text-[#3478F6] transition-colors group-hover:border-[#07111F] group-hover:bg-[#07111F] group-hover:text-[#35E6FF]">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors group-hover:border-[#00D9FF] group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
                         <Icon className="h-4 w-4" strokeWidth={1.8} />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-display text-sm font-bold text-[#07111F] transition-colors group-hover:text-[#3478F6]">
+                        <p className="font-display text-sm font-bold text-[#F7F9FC] transition-colors group-hover:text-[#35E6FF]">
                           {cap.title}
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                        <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
                           {cap.description}
                         </p>
                       </div>
@@ -339,9 +337,9 @@ const AboutSection = () => {
               </div>
             </div>
 
-            <blockquote className="mt-7 rounded-2xl border border-[#D5DEE8] bg-[#FFFFFF] px-7 py-6 shadow-[0_12px_34px_rgba(7,17,31,0.05)]">
-              <div className="mb-3 h-[2px] w-14 bg-gradient-to-r from-[#00D9FF] to-[#3478F6]" />
-              <p className="font-editorial text-lg italic leading-relaxed text-[#07111F] sm:text-xl">
+            <blockquote className="pts-surface-charcoal mt-7 px-7 py-6">
+              <div className="mb-3 h-[2px] w-14 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+              <p className="font-editorial text-lg italic leading-relaxed text-[#F7F9FC] sm:text-xl">
                 &ldquo;Every line of code we write is aligned with your strategic
                 objectives, ensuring technology accelerates—not complicates—your
                 growth journey.&rdquo;
@@ -361,7 +359,7 @@ const AboutSection = () => {
             <SpotlightFrame
               theme="dark"
               tilt
-              className="bg-obsidian-cinema relative h-full overflow-hidden rounded-2xl border border-[#1E3A5F] p-8 text-[#F7F9FC] shadow-[0_24px_65px_rgba(4,10,19,0.22)] sm:p-10"
+              className="bg-obsidian-cinema relative h-full overflow-hidden rounded-2xl border border-[#1E3A5F] p-8 text-[#F7F9FC] shadow-[0_24px_65px_rgba(4,10,19,0.45)] sm:p-10"
             >
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan" />
               <ArchitecturalCorners theme="dark" />
@@ -389,35 +387,36 @@ const AboutSection = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
           >
             <SpotlightFrame
-              theme="light"
+              theme="dark"
               tilt
-              className="pts-surface-light relative h-full overflow-hidden p-8 text-[#07111F] sm:p-10"
+              className="pts-surface-charcoal relative h-full overflow-hidden p-8 text-[#F7F9FC] sm:p-10"
             >
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan opacity-75" />
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#3478F6]">
+                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#35E6FF]">
                   <Eye className="h-4 w-4" />
                   <span>Our Vision</span>
                 </span>
-                <span className="font-editorial text-2xl italic text-[#3478F6] tabular-nums">
+                <span className="font-editorial text-2xl italic text-[#35E6FF] tabular-nums">
                   02
                 </span>
               </div>
-              <h3 className="mt-6 font-display text-2xl font-bold leading-snug text-[#07111F] sm:text-[26px]">
+              <h3 className="mt-6 font-display text-2xl font-bold leading-snug text-[#F7F9FC] sm:text-[26px]">
                 To become a trusted partner for 360° business transformation.
               </h3>
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DEE8] pt-5">
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E3A5F] pt-5">
                 <button
                   type="button"
                   onClick={() => navigate("/team")}
-                  className="inline-flex items-center gap-2 text-xs font-bold text-[#07111F] transition-colors hover:text-[#3478F6]"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold text-[#F7F9FC] transition-colors hover:text-[#35E6FF]"
                 >
                   <span>Meet Our Leadership Team</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#3478F6]" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#35E6FF]" />
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate("/about")}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0077B6] hover:text-[#07111F]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-[#35E6FF] hover:text-white"
                 >
                   <span>Full Company Profile →</span>
                 </button>

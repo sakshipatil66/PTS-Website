@@ -44,7 +44,7 @@ const fadeInUp = {
     y: 0,
     transition: {
       duration: 0.5,
-      ease: [0.25, 0.46, 0.45, 0.94],
+      ease: [0.25, 0.46, 0.45, 0.94] as const,
     },
   },
 };
@@ -68,7 +68,7 @@ export default function GrowthPreview() {
   const pctVsMar = Math.round(((activeMonth.value - baseValue) / baseValue) * 100);
 
   return (
-    <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
+    <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
       <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-30" />
       <AmbientCyanField />
 

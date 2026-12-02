@@ -156,36 +156,10 @@ const BlogDetail = () => {
     }
   };
 
-  const sharePost = (platform: "whatsapp" | "facebook" | "native") => {
-    const url = window.location.href;
-    const title = post.title;
-
-    if (platform === "whatsapp") {
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-      return;
-    }
-
-    if (platform === "facebook") {
-      window.open(
-        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-      return;
-    }
-
-    if (navigator.share) {
-      navigator.share({ title, text: post.excerpt, url }).catch(() => {
-        copyShareUrl();
-      });
-    } else {
-      copyShareUrl();
-    }
-  };
+  const shareHref =
+    typeof window !== "undefined" ? window.location.href : `https://www.pawartechnologyservices.com/blog/${post.slug}`;
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${post.title} ${shareHref}`)}`;
+  const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareHref)}`;
 
   const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -397,22 +371,24 @@ const BlogDetail = () => {
                             Share Article
                           </p>
                           <div className="mt-2 flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() => sharePost("whatsapp")}
+                            <a
+                              href={whatsappShareUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               className="grid h-11 w-11 place-items-center rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                               aria-label="Share on WhatsApp"
                             >
                               <FaWhatsapp className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => sharePost("facebook")}
+                            </a>
+                            <a
+                              href={facebookShareUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               className="grid h-11 w-11 place-items-center rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                               aria-label="Share on Facebook"
                             >
                               <FaFacebook className="h-4 w-4" />
-                            </button>
+                            </a>
                             <button
                               type="button"
                               onClick={copyShareUrl}
@@ -490,6 +466,12 @@ const BlogDetail = () => {
 
                 {/* Discussion Section */}
                 <section className="rounded-2xl border border-[#D5DEE8] bg-white p-6 sm:p-8">
+                  <SectionIndexRail
+                    chapter="02"
+                    label="Reader Discussion"
+                    theme="light"
+                    rightLabel="Join the Thread"
+                  />
                   <div className="flex items-start gap-4">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                       <MessageCircle className="h-4 w-4" />

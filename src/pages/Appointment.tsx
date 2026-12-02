@@ -343,25 +343,32 @@ const Appointment = () => {
           }
         />
 
-        {/* Benefits Strip */}
-        <section className="pts-section-tight border-b border-[#D5DEE8] bg-white">
-          <div className="pts-container">
+        {/* Chapter 01: Benefits Strip — Charcoal Atelier */}
+        <section className="pts-section-tight bg-charcoal-atelier relative overflow-x-clip border-b border-[#14283D] text-[#F7F9FC]">
+          <AmbientCyanField />
+          <div className="pts-container relative z-10">
+            <SectionIndexRail
+              chapter="01"
+              label="Consultation Assurance"
+              theme="dark"
+              rightLabel="Zero-Obligation Discovery"
+            />
             <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {benefits.map((benefit) => {
                 const Icon = benefit.icon;
                 return (
                   <StaggerItem key={benefit.title} className="h-full">
                     <SpotlightFrame
-                      theme="light"
-                      className="h-full rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-5"
+                      theme="dark"
+                      className="pts-surface-charcoal h-full p-5"
                     >
-                      <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF]">
                         <Icon className="h-4 w-4" />
                       </span>
-                      <h3 className="mt-4 font-display text-base font-bold text-[#07111F]">
+                      <h3 className="mt-4 font-display text-base font-bold text-[#F7F9FC]">
                         {benefit.title}
                       </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
                         {benefit.description}
                       </p>
                     </SpotlightFrame>
@@ -372,7 +379,7 @@ const Appointment = () => {
           </div>
         </section>
 
-        {/* Chapter 01: Booking Form + Side Brief — Ivory Editorial */}
+        {/* Chapter 02: Booking Form + Side Brief — Ivory Editorial */}
         <section
           id="book-appointment"
           className="pts-section bg-ivory-editorial relative scroll-mt-24"
@@ -380,7 +387,7 @@ const Appointment = () => {
           <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
           <div className="pts-container relative z-10">
             <SectionIndexRail
-              chapter="01"
+              chapter="02"
               label="Schedule Strategy Session"
               theme="light"
               rightLabel="30-Minute IST Slots"
@@ -820,12 +827,12 @@ const Appointment = () => {
           </div>
         </section>
 
-        {/* Chapter 02: FAQs — Obsidian Cinema */}
+        {/* Chapter 03: FAQs — Obsidian Cinema */}
         <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D] text-white">
           <AmbientCyanField />
           <div className="pts-container relative z-10">
             <SectionIndexRail
-              chapter="02"
+              chapter="03"
               label="Consultation Guide"
               theme="dark"
               rightLabel="Frequently Asked Questions"

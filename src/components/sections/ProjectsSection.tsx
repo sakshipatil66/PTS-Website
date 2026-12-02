@@ -304,7 +304,7 @@ const ProjectsShowcase = () => {
       {/* Header */}
       <div className="pts-container relative z-20 pb-6 pt-16 sm:pb-8 sm:pt-20 lg:pb-10">
         <SectionIndexRail
-          chapter="11"
+          chapter="12"
           label="Selected Portfolio"
           theme="dark"
           rightLabel={`${projects.length} Flagship Launches`}

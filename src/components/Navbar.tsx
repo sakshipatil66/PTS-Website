@@ -219,10 +219,10 @@ const Navbar = () => {
             </Link>
 
             {/* Desktop Navigation — Single Crisp Row */}
-            <div className="hidden items-center gap-3 lg:flex lg:gap-4 xl:gap-6">
+            <div className="hidden items-center gap-3 lg:flex lg:gap-3.5 xl:gap-6">
               <Link
                 to="/"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                   isActive("/")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -239,7 +239,7 @@ const Navbar = () => {
 
               <Link
                 to="/about"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                   isActive("/about")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -272,7 +272,7 @@ const Navbar = () => {
                     setServicesOpen((prev) => !prev);
                     setProductsOpen(false);
                   }}
-                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                     servicesActive || servicesOpen
                       ? "text-[#FFFFFF]"
                       : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -416,7 +416,7 @@ const Navbar = () => {
                     setProductsOpen((prev) => !prev);
                     setServicesOpen(false);
                   }}
-                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                     productsActive || productsOpen
                       ? "text-[#FFFFFF]"
                       : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -490,7 +490,7 @@ const Navbar = () => {
 
               <Link
                 to="/industries"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                   isActive("/industries")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -507,7 +507,7 @@ const Navbar = () => {
 
               <Link
                 to="/case-studies"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                   isActive("/case-studies") || isActive("/projects")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -524,7 +524,7 @@ const Navbar = () => {
 
               <Link
                 to="/blog"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                   isActive("/blog")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -541,7 +541,7 @@ const Navbar = () => {
 
               <Link
                 to="/contact"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
                   isActive("/contact")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"

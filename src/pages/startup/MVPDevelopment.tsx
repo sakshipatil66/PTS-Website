@@ -166,13 +166,14 @@ const MVPDevelopment = () => {
         </div>
       </section>
 
-      {/* Strategic Benefits — Pure White */}
-      <section className="pts-section overflow-x-clip bg-white text-[#07111F]">
-        <div className="pts-container">
+      {/* Strategic Benefits — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Founder Advantages"
-            theme="light"
+            theme="dark"
             rightLabel="100% IP Ownership"
           />
 
@@ -183,13 +184,13 @@ const MVPDevelopment = () => {
                 alt="PTS startup engineering workspace"
                 aspectClassName="aspect-[16/10] w-full"
                 kenBurns
-                className="rounded-2xl border border-[#D5DEE8]"
+                className="rounded-2xl border border-[#1E3A5F] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
               />
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-6">
               <SectionHeader
-                theme="light"
+                theme="dark"
                 eyebrow="Founder Advantages"
                 title="Fast-Track From Concept to"
                 editorialAccent="Traction."
@@ -204,9 +205,9 @@ const MVPDevelopment = () => {
                 ].map((point) => (
                   <div
                     key={point}
-                    className="flex items-start gap-3 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-sm text-[#07111F]"
+                    className="pts-glass-dark flex items-start gap-3 p-4 text-sm text-[#F7F9FC]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                     <span>{point}</span>
                   </div>
                 ))}
@@ -222,10 +223,10 @@ const MVPDevelopment = () => {
                   return (
                     <div
                       key={pillar.title}
-                      className="pts-surface-light p-4 text-center transition hover:border-[#0077B6]"
+                      className="pts-glass-dark p-4 text-center transition hover:border-[#00D9FF]/70"
                     >
-                      <Icon className="mx-auto h-5 w-5 text-[#0077B6]" />
-                      <p className="mt-2 text-xs font-bold text-[#07111F]">{pillar.title}</p>
+                      <Icon className="mx-auto h-5 w-5 text-[#35E6FF]" />
+                      <p className="mt-2 text-xs font-bold text-white">{pillar.title}</p>
                     </div>
                   );
                 })}
@@ -235,19 +236,18 @@ const MVPDevelopment = () => {
         </div>
       </section>
 
-      {/* 8-Week Timeline — Obsidian Cinema */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
+      {/* 8-Week Timeline — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section relative overflow-x-clip text-[#07111F]">
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="03"
             label="Execution Cadence"
-            theme="dark"
+            theme="light"
             rightLabel="8-Week Sprint Blueprint"
           />
 
           <SectionHeader
-            theme="dark"
+            theme="light"
             align="center"
             eyebrow="Execution Cadence"
             title="8-Week MVP"
@@ -257,18 +257,18 @@ const MVPDevelopment = () => {
           <StaggerGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {timeline.map((phase) => (
               <StaggerItem key={phase.step}>
-                <div className="pts-glass-dark relative h-full overflow-hidden p-6 transition hover:border-[#00D9FF]/70">
-                  <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
+                <div className="pts-surface-light relative h-full overflow-hidden bg-white p-6 transition hover:border-[#0077B6]">
+                  <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
                   <div className="flex items-center justify-between">
-                    <span className="font-editorial text-2xl italic text-[#35E6FF] tabular-nums">
+                    <span className="font-editorial text-2xl italic text-[#0077B6] tabular-nums">
                       {phase.step}
                     </span>
-                    <span className="font-mono text-xs text-[#00D9FF]">{phase.week}</span>
+                    <span className="font-mono text-xs font-semibold text-[#0077B6]">{phase.week}</span>
                   </div>
-                  <h3 className="pts-card-title mt-4 text-white">
+                  <h3 className="pts-card-title mt-4 text-[#07111F]">
                     {phase.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">{phase.desc}</p>
+                  <p className="mt-2 text-sm leading-6 text-[#475569]">{phase.desc}</p>
                 </div>
               </StaggerItem>
             ))}

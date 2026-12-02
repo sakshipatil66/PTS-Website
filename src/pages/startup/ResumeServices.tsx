@@ -150,13 +150,15 @@ const ResumeServices = () => {
         </div>
       </section>
 
-      {/* Positioning Impact — White */}
-      <section className="pts-section overflow-x-clip bg-white text-[#07111F]">
-        <div className="pts-container">
+      {/* Positioning Impact — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Positioning Impact"
-            theme="light"
+            theme="dark"
+            rightLabel="ATS & Executive Signal"
           />
 
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
@@ -166,13 +168,13 @@ const ResumeServices = () => {
                 alt="Collaborative office career session"
                 aspectClassName="aspect-[16/10] w-full"
                 kenBurns
-                className="rounded-2xl border border-[#D5DEE8]"
+                className="rounded-2xl border border-[#1E3A5F] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
               />
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-6">
               <SectionHeader
-                theme="light"
+                theme="dark"
                 eyebrow="Why Structured Profiles Matter"
                 title="Stand Out in"
                 editorialAccent="Competitive Searches."
@@ -182,9 +184,9 @@ const ResumeServices = () => {
                 {outcomes.map((item) => (
                   <div
                     key={item}
-                    className="flex items-start gap-3 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-sm text-[#07111F]"
+                    className="pts-glass-dark flex items-start gap-3 p-4 text-sm text-[#F7F9FC]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -200,10 +202,10 @@ const ResumeServices = () => {
                   return (
                     <div
                       key={badge.label}
-                      className="pts-surface-light p-4 text-center transition hover:border-[#0077B6]"
+                      className="pts-glass-dark p-4 text-center transition hover:border-[#00D9FF]/70"
                     >
-                      <Icon className="mx-auto h-5 w-5 text-[#0077B6]" />
-                      <p className="mt-2 text-xs font-bold text-[#07111F]">{badge.label}</p>
+                      <Icon className="mx-auto h-5 w-5 text-[#35E6FF]" />
+                      <p className="mt-2 text-xs font-bold text-white">{badge.label}</p>
                     </div>
                   );
                 })}
@@ -213,37 +215,44 @@ const ResumeServices = () => {
         </div>
       </section>
 
-      {/* Obsidian Cinema CTA */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              1-on-1 Positioning Review
+      {/* Ivory Editorial Closing CTA */}
+      <section className="bg-ivory-editorial pts-section relative overflow-x-clip text-[#07111F]">
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="1-on-1 Profile Review"
+          />
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                1-on-1 Positioning Review
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready to Upgrade Your{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Professional Profile?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#475569]">
+              Book a consultation with our career positioning advisors to audit your current resume and LinkedIn footprint.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Upgrade Your{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Professional Profile?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#C7D2DE]">
-            Book a consultation with our career positioning advisors to audit your current resume and LinkedIn footprint.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Schedule Profile Consultation</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-cyan min-h-[44px]"
+              >
+                <span>Schedule Profile Consultation</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

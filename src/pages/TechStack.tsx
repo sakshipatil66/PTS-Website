@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
@@ -156,52 +157,59 @@ export default function TechStack() {
             })}
           </div>
 
-          <StaggerGrid
-            key={category}
-            className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-          >
-            {visibleItems.map((tech) => (
-              <StaggerItem key={tech.name} className="h-full">
-                <SpotlightFrame
-                  theme="light"
-                  className="pts-surface-light flex h-full flex-col justify-between p-6 transition hover:-translate-y-1 hover:border-[#0077B6]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#071525] font-mono text-xs font-bold text-[#35E6FF]">
-                          {tech.symbol}
-                        </span>
-                        <div>
-                          <h3 className="pts-card-title text-[#07111F]">
-                            {tech.name}
-                          </h3>
-                          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0077B6]">
-                            {tech.category}
-                          </p>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={category}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24 }}
+            >
+              <StaggerGrid className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {visibleItems.map((tech) => (
+                  <StaggerItem key={tech.name} className="h-full">
+                    <SpotlightFrame
+                      theme="light"
+                      className="pts-surface-light flex h-full flex-col justify-between p-6 transition hover:-translate-y-1 hover:border-[#0077B6]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#071525] font-mono text-xs font-bold text-[#35E6FF]">
+                              {tech.symbol}
+                            </span>
+                            <div>
+                              <h3 className="pts-card-title text-[#07111F]">
+                                {tech.name}
+                              </h3>
+                              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0077B6]">
+                                {tech.category}
+                              </p>
+                            </div>
+                          </div>
                         </div>
+
+                        <p className="mt-4 text-sm leading-6 text-[#475569]">
+                          {tech.purpose}
+                        </p>
                       </div>
-                    </div>
 
-                    <p className="mt-4 text-sm leading-6 text-[#475569]">
-                      {tech.purpose}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-4">
-                    {tech.usedFor.map((use) => (
-                      <span
-                        key={use}
-                        className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-2.5 py-1 font-mono text-xs font-medium text-[#07111F]"
-                      >
-                        {use}
-                      </span>
-                    ))}
-                  </div>
-                </SpotlightFrame>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
+                      <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-4">
+                        {tech.usedFor.map((use) => (
+                          <span
+                            key={use}
+                            className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-2.5 py-1 font-mono text-xs font-medium text-[#07111F]"
+                          >
+                            {use}
+                          </span>
+                        ))}
+                      </div>
+                    </SpotlightFrame>
+                  </StaggerItem>
+                ))}
+              </StaggerGrid>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 

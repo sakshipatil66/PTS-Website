@@ -176,11 +176,13 @@ const CATEGORIES: GalleryCategory[] = [
 interface EcosystemGallerySectionProps {
   theme?: "dark" | "light";
   id?: string;
+  chapter?: string;
 }
 
 export default function EcosystemGallerySection({
   theme = "light",
   id = "pts-ecosystem-gallery",
+  chapter = "15",
 }: EcosystemGallerySectionProps) {
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>("All");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -230,7 +232,7 @@ export default function EcosystemGallerySection({
       {isDark && <AmbientCyanField />}
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="15"
+          chapter={chapter}
           label="Visual Archive"
           theme={isDark ? "dark" : "light"}
           rightLabel="Studio · Walkthroughs · Launches"

@@ -138,6 +138,12 @@ export default function Testimonials() {
       <section className="pts-section-tight bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D] text-center text-white">
         <AmbientCyanField />
         <div className="pts-container relative z-10 max-w-3xl">
+          <SectionIndexRail
+            chapter="02"
+            label="Post-Launch Partnership"
+            theme="dark"
+            rightLabel="Engineering Support"
+          />
           <RevealBlock>
             <p className="pts-eyebrow text-[#00D9FF]">Long-Term Engineering Care</p>
             <h2 className="pts-subsection-title mt-3 text-white">

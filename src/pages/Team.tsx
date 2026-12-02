@@ -309,6 +309,12 @@ const Team = () => {
       {/* Authentic Pune Office Culture Gallery — Ivory Editorial */}
       <section className="bg-ivory-editorial pts-section text-[#07111F]">
         <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Pune Studio Culture"
+            theme="light"
+            rightLabel="Boulevard Towers · Camp"
+          />
           <SectionHeader
             eyebrow="Inside Boulevard Towers, Pune"
             title="Life & Collaboration"

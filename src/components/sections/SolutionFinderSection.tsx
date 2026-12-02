@@ -311,14 +311,14 @@ export default function SolutionFinderSection() {
   return (
     <section
       id="solution-finder"
-      className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
+      className="bg-charcoal-atelier pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
     >
       <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-25" />
       <AmbientCyanField />
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="16"
+          chapter="18"
           label="Interactive Architecture Advisor"
           theme="dark"
           rightLabel="Smart Business Solution Finder"

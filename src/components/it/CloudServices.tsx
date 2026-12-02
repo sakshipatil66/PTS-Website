@@ -5,6 +5,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -170,32 +171,33 @@ const CloudServices = () => {
         </div>
       </section>
 
-      {/* Cloud Governance — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* Cloud Governance — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Cloud Governance"
-            theme="light"
+            theme="dark"
             rightLabel="FinOps & Security"
           />
 
-          <RevealBlock className="pts-surface-light relative grid grid-cols-1 gap-10 bg-[#FAFBFD] p-8 sm:p-12 lg:grid-cols-2 lg:items-center">
+          <RevealBlock className="pts-glass-dark relative grid grid-cols-1 gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:items-center">
             <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
             <div>
               <div className="flex items-center gap-3">
-                <Globe className="h-5 w-5 text-[#0077B6]" />
-                <p className="pts-eyebrow text-[#0077B6]">
+                <Globe className="h-5 w-5 text-[#00D9FF]" />
+                <p className="pts-eyebrow text-[#00D9FF]">
                   Migration &amp; Optimization
                 </p>
               </div>
-              <h2 className="pts-subsection-title mt-3 text-[#07111F]">
+              <h2 className="pts-subsection-title mt-3 text-white">
                 Cut Idle Cloud Waste While Increasing{" "}
-                <span className="font-editorial font-normal italic text-[#0077B6]">
+                <span className="font-editorial font-normal italic text-[#35E6FF]">
                   Reliability
                 </span>
               </h2>
-              <p className="mt-3 text-sm leading-7 text-[#475569] sm:text-base">
+              <p className="mt-3 text-sm leading-7 text-[#C7D2DE] sm:text-base">
                 Our cloud engineers audit existing compute instances, storage lifecycle rules, and database utilization to eliminate unnecessary bills while hardening uptime.
               </p>
             </div>
@@ -209,9 +211,9 @@ const CloudServices = () => {
               ].map((point) => (
                 <div
                   key={point}
-                  className="flex items-center gap-3 rounded-xl border border-[#D5DEE8] bg-white px-5 py-3.5 text-sm font-medium text-[#07111F]"
+                  className="flex items-center gap-3 rounded-xl border border-[#1E3A5F] bg-[#071525] px-5 py-3.5 text-sm font-medium text-white"
                 >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0077B6]" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00D9FF]" />
                   <span>{point}</span>
                 </div>
               ))}
@@ -220,43 +222,50 @@ const CloudServices = () => {
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Cloud Readiness Review
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="Cloud Consultation"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Cloud Readiness Review
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Planning a Migration or{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                New Cloud Deployment?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#475569]">
+              Speak with our Pune cloud and security engineers to size your infrastructure properly from day one.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Planning a Migration or{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              New Cloud Deployment?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#C7D2DE]">
-            Speak with our Pune cloud and security engineers to size your infrastructure properly from day one.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Schedule Cloud Consultation</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Contact Engineering Desk
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-primary min-h-[44px]"
+              >
+                <span>Schedule Cloud Consultation</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/contact"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Contact Engineering Desk
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

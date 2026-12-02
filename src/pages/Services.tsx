@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
@@ -297,8 +298,16 @@ const Services = () => {
             }
           />
 
-          <div className="space-y-8">
-            {visibleServices.map((service, idx) => {
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedCategory}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24 }}
+              className="space-y-8"
+            >
+              {visibleServices.map((service, idx) => {
               const Icon = service.icon;
               return (
                 <RevealBlock key={service.title} delay={Math.min(idx * 0.05, 0.2)}>
@@ -377,7 +386,8 @@ const Services = () => {
                 </RevealBlock>
               );
             })}
-          </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 

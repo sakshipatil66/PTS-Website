@@ -391,10 +391,16 @@ const GrowthResults = () => {
           </div>
         </section>
 
-        {/* Bottom CTA on Obsidian Cinema */}
+        {/* Chapter 04: Bottom CTA on Obsidian Cinema */}
         <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
           <AmbientCyanField />
           <div className="pts-container relative z-10">
+            <SectionIndexRail
+              chapter="04"
+              label="Next Step"
+              theme="dark"
+              rightLabel="Measurable Demand Generation"
+            />
             <RevealBlock>
             <div className="pts-glass-dark grid gap-8 overflow-hidden rounded-2xl lg:grid-cols-[1fr_1fr] lg:items-center">
               <div className="p-7 sm:p-10">

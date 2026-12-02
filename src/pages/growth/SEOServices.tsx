@@ -187,18 +187,19 @@ const SEOServices = () => {
         </div>
       </section>
 
-      {/* Revenue Impact & Outcomes — White */}
-      <section className="pts-section overflow-x-clip bg-white text-[#07111F]">
-        <div className="pts-container">
+      {/* Revenue Impact & Outcomes — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Commercial ROI"
-            theme="light"
+            theme="dark"
             rightLabel="Organic Pipeline"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Commercial ROI"
             title="How Search Visibility Drives"
             editorialAccent="Profit."
@@ -210,14 +211,14 @@ const SEOServices = () => {
               const Icon = strategy.icon;
               return (
                 <StaggerItem key={strategy.title}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-7 transition hover:border-[#0077B6]">
-                    <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                  <article className="pts-glass-dark h-full p-7 transition hover:border-[#00D9FF]/70">
+                    <div className="grid h-12 w-12 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="pts-card-title mt-5 text-[#07111F]">
+                    <h3 className="pts-card-title mt-5 text-white">
                       {strategy.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2.5 text-sm leading-6 text-[#C7D2DE]">
                       {strategy.description}
                     </p>
                   </article>
@@ -229,7 +230,7 @@ const SEOServices = () => {
           <div className="mt-16 grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <RevealBlock direction="left" className="lg:col-span-6">
               <SectionHeader
-                theme="light"
+                theme="dark"
                 eyebrow="Measured Outcomes"
                 title="Built for Long-Term"
                 editorialAccent="Search Equity."
@@ -239,9 +240,9 @@ const SEOServices = () => {
                 {benefits.map((benefit) => (
                   <div
                     key={benefit}
-                    className="flex items-start gap-3 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-sm text-[#07111F]"
+                    className="pts-glass-dark flex items-start gap-3 p-4 text-sm text-[#F7F9FC]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                     <span>{benefit}</span>
                   </div>
                 ))}
@@ -251,7 +252,7 @@ const SEOServices = () => {
                 <button
                   type="button"
                   onClick={() => setBookingOpen(true)}
-                  className="pts-btn-primary min-h-[44px]"
+                  className="pts-btn-cyan min-h-[44px]"
                 >
                   <span>Start SEO Optimization</span>
                   <ArrowRight className="h-4 w-4" />
@@ -265,50 +266,57 @@ const SEOServices = () => {
                 alt="Search analytics and technical SEO engineering workspace"
                 aspectClassName="aspect-[16/10] w-full"
                 kenBurns
-                className="rounded-2xl border border-[#D5DEE8]"
+                className="rounded-2xl border border-[#1E3A5F] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
               />
             </RevealBlock>
           </div>
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Technical Audit &amp; Roadmap
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section relative overflow-x-clip text-[#07111F]">
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="Technical Audit"
+          />
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Technical Audit &amp; Roadmap
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready to Capture{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Page-One Demand?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#475569]">
+              Book an SEO consultation with our Pune growth team for a technical crawl review and keyword opportunity roadmap.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Capture{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Page-One Demand?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#C7D2DE]">
-            Book an SEO consultation with our Pune growth team for a technical crawl review and keyword opportunity roadmap.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Get Free SEO Audit</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Contact Growth Desk
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-cyan min-h-[44px]"
+              >
+                <span>Get Free SEO Audit</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <Link
+                to="/contact"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Contact Growth Desk
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

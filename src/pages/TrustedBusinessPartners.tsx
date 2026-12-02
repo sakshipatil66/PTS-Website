@@ -269,6 +269,30 @@ const TrustedBusinessPartners = () => {
             </StaggerGrid>
           </div>
         </section>
+
+        {/* Chapter 03: Partnership CTA — Ivory Editorial */}
+        <section className="pts-section-tight bg-ivory-editorial border-t border-[#D5DEE8] text-[#07111F]">
+          <div className="pts-container flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+              <p className="pts-eyebrow text-[#0077B6]">03 · Partner With PTS</p>
+              <h2 className="pts-subsection-title mt-1.5 text-[#07111F]">
+                Inspect Real Client Outcomes &amp; Case Dossiers
+              </h2>
+              <p className="mt-2 max-w-xl text-sm text-[#475569]">
+                Review technical deliverables, growth metrics, or schedule an advisory workshop with our Pune team.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/case-studies" className="pts-btn-cyan">
+                <span>View Case Studies</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/industries" className="pts-btn-secondary-light">
+                Explore Industries
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </Layout>
   );

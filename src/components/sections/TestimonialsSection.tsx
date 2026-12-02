@@ -141,7 +141,7 @@ const TestimonialsSection = () => {
       opacity: 1,
       transition: {
         duration: 0.4,
-        ease: [0.22, 1, 0.36, 1],
+        ease: [0.22, 1, 0.36, 1] as const,
       },
     },
     exit: (dir: number) => ({
@@ -149,7 +149,7 @@ const TestimonialsSection = () => {
       opacity: 0,
       transition: {
         duration: 0.25,
-        ease: [0.22, 1, 0.36, 1],
+        ease: [0.22, 1, 0.36, 1] as const,
       },
     }),
   };
@@ -161,7 +161,7 @@ const TestimonialsSection = () => {
     >
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="12"
+          chapter="13"
           label="Client Proof"
           theme="light"
           rightLabel="Client Testimonials"

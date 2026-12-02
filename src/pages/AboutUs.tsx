@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
@@ -10,12 +10,14 @@ import EcosystemGallerySection from "@/components/sections/EcosystemGallerySecti
 import {
   AmbientCyanField,
   ImageReveal,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
   SpotlightFrame,
   StaggerGrid,
   StaggerItem,
+  TextReveal,
 } from "@/components/common/MotionPrimitives";
 import BookingModal from "@/components/BookingModal";
 import {
@@ -249,12 +251,14 @@ const AboutUs = () => {
                 </p>
               </div>
 
-              <h1 className="pts-page-title mt-4 text-[#F7F9FC]">
-                We Don&apos;t Just Build Software.{" "}
-                <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
-                  We Build Business.
-                </span>
-              </h1>
+              <TextReveal>
+                <h1 className="pts-page-title mt-4 text-[#F7F9FC]">
+                  We Don&apos;t Just Build Software.{" "}
+                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
+                    We Build Business.
+                  </span>
+                </h1>
+              </TextReveal>
 
               <p className="pts-lead mt-5 text-[#E2E8F0]">
                 At Pawar Technology Services, we transform ideas into scalable
@@ -263,14 +267,16 @@ const AboutUs = () => {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => setBookingOpen(true)}
-                  className="pts-btn-cyan"
-                >
-                  <span>Schedule Consultation</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                <MagneticButton>
+                  <button
+                    type="button"
+                    onClick={() => setBookingOpen(true)}
+                    className="pts-btn-cyan"
+                  >
+                    <span>Schedule Consultation</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </MagneticButton>
                 <a
                   href="#verified-leadership"
                   className="pts-btn-secondary-dark"
@@ -572,16 +578,21 @@ const AboutUs = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <motion.div
+            layout
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <AnimatePresence mode="popLayout">
             {visibleTeam.map((member, idx) => (
               <motion.article
+                layout
                 key={member.id}
                 initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
                 transition={{
-                  duration: 0.45,
-                  delay: Math.min(idx * 0.05, 0.25),
+                  duration: 0.35,
+                  delay: Math.min(idx * 0.04, 0.2),
                 }}
               >
                 <SpotlightFrame
@@ -637,24 +648,27 @@ const AboutUs = () => {
                 </SpotlightFrame>
               </motion.article>
             ))}
-          </div>
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
-      {/* 5. Core Values & Capabilities */}
-      <section className="pts-section border-t border-[#D5DEE8] bg-[#FFFFFF] text-[#07111F]">
-        <div className="pts-container">
+      {/* 5. Core Values & Capabilities — Charcoal Atelier (Alternates cleanly after Ivory) */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
+        <AmbientCyanField />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="04"
             label="Practice Pillars"
-            theme="light"
+            theme="dark"
+            rightLabel="Startup Launchpad & Enterprise Scale"
           />
 
           <SectionHeader
             eyebrow="How We Serve Clients"
             title="Built for Launch &"
             editorialAccent="Enterprise Scale."
-            theme="light"
+            theme="dark"
           />
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -663,25 +677,25 @@ const AboutUs = () => {
               return (
                 <SpotlightFrame
                   key={group.title}
-                  theme="light"
-                  className="pts-surface-light p-6 sm:p-8"
+                  theme="dark"
+                  className="pts-surface-charcoal p-6 sm:p-8"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                    <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#00D9FF]/40 bg-[#040A13] text-[#35E6FF]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="font-display text-xl font-bold text-[#07111F]">
+                    <h3 className="font-display text-xl font-bold text-[#F7F9FC]">
                       {group.title}
                     </h3>
                   </div>
 
-                  <ul className="mt-6 space-y-3 border-t border-[#E2E8F0] pt-5">
+                  <ul className="mt-6 space-y-3 border-t border-[#1C3452] pt-5">
                     {group.items.map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-3 text-sm font-medium text-[#475569]"
+                        className="flex items-center gap-3 text-sm font-medium text-[#C7D2DE]"
                       >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0077B6]" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00D9FF]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -692,7 +706,7 @@ const AboutUs = () => {
           </div>
 
           <div className="mt-14">
-            <h3 className="pts-subsection-title text-[#07111F]">
+            <h3 className="pts-subsection-title text-[#F7F9FC]">
               Six Principles Driving Every Project
             </h3>
             <StaggerGrid className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -700,19 +714,17 @@ const AboutUs = () => {
                 const Icon = val.icon;
                 return (
                   <StaggerItem key={val.title}>
-                  <div
-                    className="h-full rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-6 transition hover:-translate-y-1 hover:border-[#0077B6] hover:bg-white hover:shadow-[0_14px_38px_rgba(7,17,31,0.07)]"
-                  >
-                    <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#D5DEE8] bg-white text-[#0077B6]">
-                      <Icon className="h-5 w-5" />
+                    <div className="pts-surface-charcoal h-full p-6 transition hover:-translate-y-1 hover:border-[#00D9FF]/60">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#040A13] text-[#00D9FF]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <h4 className="pts-card-title mt-4 text-[#F7F9FC]">
+                        {val.title}
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-[#C5D0DC]">
+                        {val.description}
+                      </p>
                     </div>
-                    <h4 className="pts-card-title mt-4 text-[#07111F]">
-                      {val.title}
-                    </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                      {val.description}
-                    </p>
-                  </div>
                   </StaggerItem>
                 );
               })}
@@ -722,12 +734,18 @@ const AboutUs = () => {
       </section>
 
       {/* 6. Inside the PTS Ecosystem — Culture, Product Walkthroughs & Project Gallery */}
-      <EcosystemGallerySection theme="light" id="about-ecosystem-gallery" />
+      <EcosystemGallerySection theme="light" chapter="05" id="about-ecosystem-gallery" />
 
       {/* 7. Performance Analytics — Obsidian Cinema */}
       <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
         <AmbientCyanField />
         <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="06"
+            label="Delivery Snapshot"
+            theme="dark"
+            rightLabel="Practice Allocation & Velocity"
+          />
           <SectionHeader
             eyebrow="Practice Breakdown"
             title="Delivery Snapshot Across"

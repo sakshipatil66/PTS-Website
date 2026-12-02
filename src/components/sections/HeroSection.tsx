@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CountUp from "react-countup";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Code2,
@@ -105,12 +105,12 @@ const HERO_SLIDES: HeroSlide[] = [
     primaryCta: {
       label: "Explore Cloud & DevOps",
       action: "link",
-      target: "/technology/cloud-services",
+      target: "/it/cloud",
     },
     secondaryCta: {
       label: "Technology Solutions",
       action: "link",
-      target: "/technology/software-development",
+      target: "/business/software-development",
     },
     videoDesktopSrc: HERO_VIDEO.cloudDesktopSrc,
     videoMobileSrc: HERO_VIDEO.cloudMobileSrc,
@@ -246,6 +246,15 @@ const HeroSection = () => {
       mqMotion.removeEventListener("change", updatePrefs);
     };
   }, []);
+
+  useEffect(() => {
+    if (facadeSweepDone || prefersReducedMotion) return;
+    const guardTimer = window.setTimeout(() => {
+      hasPlayedFacadeSweep = true;
+      setFacadeSweepDone(true);
+    }, 1900);
+    return () => window.clearTimeout(guardTimer);
+  }, [facadeSweepDone, prefersReducedMotion]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -385,7 +394,7 @@ const HeroSection = () => {
             goToNext();
           }
         }}
-        className="relative flex min-h-[440px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[475px] lg:min-h-[505px]"
+        className="relative flex min-h-[540px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[590px] lg:min-h-[calc(100svh-12px)] lg:max-h-[820px]"
       >
         {/* Full-Bleed Multi-Slide Stage + Subtle Architectural Texture */}
         <div
@@ -417,41 +426,49 @@ const HeroSection = () => {
         {/* Main Hero Content Container: Left Copy + Right 3D Architectural / Tech Stage */}
         <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-5 pt-[82px] sm:pb-6 sm:pt-24 lg:pb-6 lg:pt-24">
           <div className="grid flex-1 grid-cols-1 items-center gap-3 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-2">
-            {/* LEFT COLUMN: Headline, Description, CTAs & Minimal Slide Tabs */}
+            {/* LEFT COLUMN: Headline, Description, CTAs & Synchronized Slide Progress Tabs */}
             <div className="flex flex-col justify-center lg:min-h-[454px] xl:min-h-[454px]">
-              <div
-                key={currentSlide.id}
-                className={`${
-                  prefersReducedMotion ? "" : "pts-hero-copy-enter"
-                } max-w-[600px]`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
-                    {currentSlide.eyebrow}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide.id}
+                  initial={
+                    prefersReducedMotion ? false : { opacity: 0, y: 10 }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={
+                    prefersReducedMotion ? undefined : { opacity: 0, y: -6 }
+                  }
+                  transition={{ duration: 0.3, ease: EASE_PTS }}
+                  className="max-w-[600px]"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
+                      {currentSlide.eyebrow}
+                    </p>
+                  </div>
+
+                  <h1 className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5">
+                    {currentSlide.titleMain}{" "}
+                    <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
+                      {currentSlide.titleAccent}
+                    </span>
+                  </h1>
+
+                  <p className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5">
+                    {currentSlide.description}
                   </p>
-                </div>
 
-                <h1 className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5">
-                  {currentSlide.titleMain}{" "}
-                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
-                    {currentSlide.titleAccent}
-                  </span>
-                </h1>
+                  <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
+                    {renderCta(currentSlide.primaryCta, "primary")}
+                    {renderCta(currentSlide.secondaryCta, "secondary")}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
 
-                <p className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5">
-                  {currentSlide.description}
-                </p>
-
-                <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
-                  {renderCta(currentSlide.primaryCta, "primary")}
-                  {renderCta(currentSlide.secondaryCta, "secondary")}
-                </div>
-              </div>
-
-              {/* Minimal Slide Progress Indicators */}
+              {/* Synchronized 2.5s Slide Progress Indicators */}
               <div
-                className="mt-2.5 flex items-center gap-1 sm:mt-3.5"
+                className="mt-2.5 flex items-center gap-1.5 sm:mt-3.5"
                 role="tablist"
                 aria-label="Hero slide indicators"
               >
@@ -465,15 +482,24 @@ const HeroSection = () => {
                       aria-selected={isActive}
                       aria-label={`Show slide ${idx + 1}: ${slide.titleMain}`}
                       onClick={() => goToSlide(idx)}
-                      className="flex min-h-[44px] items-center px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                      className="flex min-h-[44px] items-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                     >
                       <span
-                        className={`block h-1.5 rounded-full transition-all duration-300 ${
+                        className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${
                           isActive
-                            ? "w-8 bg-[#00D9FF]"
-                            : "w-2.5 bg-white/35 hover:bg-white/65"
+                            ? "w-14 bg-white/25"
+                            : "w-3 bg-white/35 hover:bg-white/65"
                         }`}
-                      />
+                      >
+                        {isActive && (
+                          <span
+                            key={`${activeSlide}-${interactionTick}`}
+                            className={`absolute inset-0 rounded-full bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] ${
+                              prefersReducedMotion ? "" : "pts-hero-progress"
+                            }`}
+                          />
+                        )}
+                      </span>
                     </button>
                   );
                 })}
@@ -549,7 +575,9 @@ const HeroSection = () => {
                           setFacadeSweepDone(true);
                         }}
                         className={`pts-facade-sign-sheen ${
-                          !facadeSweepDone ? "pts-facade-sign-sheen-active" : ""
+                          facadeSweepDone
+                            ? "opacity-0"
+                            : "pts-facade-sign-sheen-active"
                         } pointer-events-none absolute inset-0 block font-display uppercase leading-[1.2]`}
                       >
                         <span className="inline text-[1.75rem] font-extrabold tracking-[0.26em] sm:text-[2.1rem] lg:text-[2.45rem] xl:text-[2.75rem]">

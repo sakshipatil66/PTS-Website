@@ -167,20 +167,21 @@ const BusinessPlanning = () => {
         </div>
       </section>
 
-      {/* Strategic Value — White */}
-      <section className="pts-section overflow-x-clip bg-white text-[#07111F]">
-        <div className="pts-container">
+      {/* Strategic Value — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Commercial Clarity"
-            theme="light"
+            theme="dark"
             rightLabel="Investor Readiness"
           />
 
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <RevealBlock direction="left" className="lg:col-span-6">
               <SectionHeader
-                theme="light"
+                theme="dark"
                 eyebrow="Commercial Clarity"
                 title="Designed for Profit &"
                 editorialAccent="Investor Readiness."
@@ -190,9 +191,9 @@ const BusinessPlanning = () => {
                 {outcomes.map((item) => (
                   <div
                     key={item}
-                    className="flex items-start gap-3 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-sm text-[#07111F]"
+                    className="pts-glass-dark flex items-start gap-3 p-4 text-sm text-[#F7F9FC]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -205,7 +206,7 @@ const BusinessPlanning = () => {
                 alt="Conference table for startup strategy planning"
                 aspectClassName="aspect-[16/10] w-full"
                 kenBurns
-                className="rounded-2xl border border-[#D5DEE8]"
+                className="rounded-2xl border border-[#1E3A5F] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
               />
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -218,11 +219,11 @@ const BusinessPlanning = () => {
                   return (
                     <div
                       key={card.title}
-                      className="pts-surface-light p-4 transition hover:border-[#0077B6]"
+                      className="pts-glass-dark p-4 transition hover:border-[#00D9FF]/70"
                     >
-                      <Icon className="h-5 w-5 text-[#0077B6]" />
-                      <h3 className="mt-2.5 text-sm font-bold text-[#07111F]">{card.title}</h3>
-                      <p className="mt-1 text-xs text-[#475569]">{card.desc}</p>
+                      <Icon className="h-5 w-5 text-[#35E6FF]" />
+                      <h3 className="mt-2.5 text-sm font-bold text-white">{card.title}</h3>
+                      <p className="mt-1 text-xs text-[#C7D2DE]">{card.desc}</p>
                     </div>
                   );
                 })}
@@ -232,43 +233,50 @@ const BusinessPlanning = () => {
         </div>
       </section>
 
-      {/* Obsidian Cinema CTA */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Founder Workshop
+      {/* Ivory Editorial Closing CTA */}
+      <section className="bg-ivory-editorial pts-section relative overflow-x-clip text-[#07111F]">
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="Founder Workshop"
+          />
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Founder Workshop
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready to Structure Your{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Launch Plan?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#475569]">
+              Book a session with our Pune startup advisors to map financials, product milestones, and incorporation steps.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Structure Your{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Launch Plan?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 max-w-2xl text-[#C7D2DE]">
-            Book a session with our Pune startup advisors to map financials, product milestones, and incorporation steps.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Book Business Plan Session</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Request Custom Proposal
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-cyan min-h-[44px]"
+              >
+                <span>Book Business Plan Session</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <Link
+                to="/contact"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Request Custom Proposal
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

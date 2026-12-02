@@ -147,7 +147,7 @@ export default function GrowthJourneySection() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="10B"
+          chapter="11"
           label="Venture Lifecycle"
           theme="light"
           rightLabel="7 Stages · Zero to Scale"

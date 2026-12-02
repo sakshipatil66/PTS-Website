@@ -1,10 +1,15 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppButton from "./WhatsAppButton";
 import PTSGuideWidget from "./PTSGuideWidget";
 import AmbientCursor from "./AmbientCursor";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface LayoutProps {
   children: ReactNode;
@@ -12,12 +17,20 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   const prefersReduced = useReducedMotion();
+  const { pathname } = useLocation();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
     damping: 32,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen bg-[#040A13] text-[#F7F9FC] antialiased">
@@ -39,9 +52,22 @@ const Layout = ({ children }: LayoutProps) => {
 
       <Navbar />
 
-      <main id="main-content" className="relative">
+      <motion.main
+        id="main-content"
+        key={pathname}
+        initial={prefersReduced ? false : { opacity: 0.01, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: prefersReduced ? 0 : 0.32,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        onAnimationComplete={() => {
+          ScrollTrigger.refresh();
+        }}
+        className="relative"
+      >
         {children}
-      </main>
+      </motion.main>
 
       <Footer />
       <PTSGuideWidget />

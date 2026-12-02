@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  CinematicMask,
   MagneticButton,
   RevealBlock,
   SectionIndexRail,
@@ -94,13 +96,14 @@ const CaseStudies = () => {
           }
         />
 
-        {/* Chapter 01: Stats Band on Ivory Editorial */}
-        <section className="pts-section-tight border-b border-[#D5DEE8] bg-white">
-          <div className="pts-container">
+        {/* Chapter 01: Stats Band on Charcoal Atelier */}
+        <section className="bg-charcoal-atelier pts-section-tight relative overflow-x-clip border-b border-[#14283D] text-[#F7F9FC]">
+          <AmbientCyanField />
+          <div className="pts-container relative z-10">
             <SectionIndexRail
               chapter="01"
               label="Delivery Track Record"
-              theme="light"
+              theme="dark"
               rightLabel="Project Outcomes & Deliverables"
             />
             <StaggerGrid className="grid grid-cols-2 gap-5 md:grid-cols-4">
@@ -109,16 +112,16 @@ const CaseStudies = () => {
                 return (
                   <StaggerItem key={stat.label} className="h-full">
                     <SpotlightFrame
-                      theme="light"
-                      className="h-full rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-6 text-center shadow-[0_8px_24px_rgba(7,21,37,0.03)]"
+                      theme="dark"
+                      className="pts-surface-charcoal h-full p-6 text-center"
                     >
-                      <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                      <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF]">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <div className="font-display text-3xl font-bold text-[#07111F] tabular-nums sm:text-4xl">
+                      <div className="font-display text-3xl font-bold text-[#F7F9FC] tabular-nums sm:text-4xl">
                         {stat.number}
                       </div>
-                      <div className="mt-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#475569]">
+                      <div className="mt-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C5D0DC]">
                         {stat.label}
                       </div>
                     </SpotlightFrame>
@@ -160,7 +163,15 @@ const CaseStudies = () => {
               ))}
             </div>
 
-            <div className="space-y-10">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeFilter}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24 }}
+                className="space-y-10"
+              >
               {filteredCaseStudies.map((study, index) => (
                 <RevealBlock key={study.id} delay={0.04}>
                   <SpotlightFrame
@@ -256,7 +267,7 @@ const CaseStudies = () => {
                           <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                             06 · Project Visuals
                           </p>
-                          <div className="mb-5 aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#1E3A5F] bg-[#071525]">
+                          <CinematicMask className="mb-5 aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#1E3A5F] bg-[#071525]">
                             <img
                               src={study.image}
                               alt={`${study.client} project preview`}
@@ -265,7 +276,7 @@ const CaseStudies = () => {
                               referrerPolicy="no-referrer"
                               className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
                             />
-                          </div>
+                          </CinematicMask>
 
                           <div className="mb-5 rounded-lg border border-[#14283D] bg-[#0B1930] px-4 py-3.5">
                             <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
@@ -332,7 +343,8 @@ const CaseStudies = () => {
                   </SpotlightFrame>
                 </RevealBlock>
               ))}
-            </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </section>
 

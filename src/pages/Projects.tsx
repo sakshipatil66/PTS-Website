@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
@@ -144,6 +145,14 @@ const Projects = () => {
             </div>
           </div>
 
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeFilter}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24 }}
+            >
           {/* Featured Spotlight */}
           <RevealBlock>
             <SpotlightFrame
@@ -351,6 +360,8 @@ const Projects = () => {
               </div>
             )}
           </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 

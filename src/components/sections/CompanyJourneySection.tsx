@@ -52,14 +52,14 @@ export default function CompanyJourneySection() {
   return (
     <section
       id="company-journey"
-      className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
+      className="bg-midnight-atelier pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
     >
       <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-25" />
       <AmbientCyanField />
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="14"
+          chapter="16"
           label="Company Evolution"
           theme="dark"
           rightLabel="2024 Incorporation to Present"

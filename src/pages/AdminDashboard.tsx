@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import { AmbientCyanField, RevealBlock } from "@/components/common/MotionPrimitives";
@@ -85,6 +86,7 @@ const TYPE_OPTIONS = [
 ];
 
 export default function AdminDashboard() {
+  const prefersReduced = useReducedMotion();
   // Token kept strictly in React state memory — never persisted to Web Storage
   const [token, setToken] = useState<string | null>(null);
   const [bootstrap, setBootstrap] = useState<{
@@ -603,6 +605,14 @@ export default function AdminDashboard() {
                 })}
               </div>
 
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: prefersReduced ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+                >
               {/* OVERVIEW TAB */}
               {activeTab === "overview" && overview && (
                 <div className="space-y-6">
@@ -1424,6 +1434,8 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
             </RevealBlock>
           )}
         </div>

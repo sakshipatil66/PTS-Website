@@ -69,14 +69,14 @@ const GrowthCaseStudy = () => {
           }
         />
 
-        {/* Chapter 01: Challenge & Approach — Ivory Editorial */}
-        <section className="pts-section bg-ivory-editorial relative border-b border-[#D5DEE8]">
-          <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
+        {/* Chapter 01: Challenge & Approach — Charcoal Atelier */}
+        <section className="pts-section bg-charcoal-atelier relative overflow-x-clip border-b border-[#14283D] text-[#F7F9FC]">
+          <AmbientCyanField />
           <div className="pts-container relative z-10">
             <SectionIndexRail
               chapter="01"
               label="Diagnostic & Acquisition Mandate"
-              theme="light"
+              theme="dark"
               rightLabel={story.industry}
             />
             <StaggerGrid className="grid gap-6 md:grid-cols-2">
@@ -98,19 +98,19 @@ const GrowthCaseStudy = () => {
                 return (
                   <StaggerItem key={item.label} className="h-full">
                     <SpotlightFrame
-                      theme="light"
-                      className="h-full rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_10px_28px_rgba(7,21,37,0.04)] sm:p-9"
+                      theme="dark"
+                      className="pts-surface-charcoal h-full p-7 sm:p-9"
                     >
-                      <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                      <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </span>
-                      <p className="pts-eyebrow mt-5 text-[#0077B6]">
+                      <p className="pts-eyebrow mt-5 text-[#00D9FF]">
                         {item.label}
                       </p>
-                      <h2 className="pts-subsection-title mt-2 text-[#07111F]">
+                      <h2 className="pts-subsection-title mt-2 text-[#F7F9FC]">
                         {item.title}
                       </h2>
-                      <p className="mt-3 text-sm leading-7 text-[#475569]">
+                      <p className="mt-3 text-sm leading-7 text-[#C5D0DC]">
                         {item.body}
                       </p>
                     </SpotlightFrame>

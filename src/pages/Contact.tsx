@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
@@ -324,12 +325,28 @@ const Contact = () => {
             <div className="grid gap-8 lg:grid-cols-[1.12fr_0.88fr]">
               {/* Left Column: Enquiry Form OR Interactive Estimator */}
               <RevealBlock direction="left">
+                <AnimatePresence mode="wait">
                 {activeTab === "estimator" ? (
-                  <ProjectCostEstimator
-                    variant="light"
-                    onApplyToEnquiry={handleApplyEstimate}
-                  />
+                  <motion.div
+                    key="estimator"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                  >
+                    <ProjectCostEstimator
+                      variant="light"
+                      onApplyToEnquiry={handleApplyEstimate}
+                    />
+                  </motion.div>
                 ) : (
+                  <motion.div
+                    key="enquiry"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                  >
                   <SpotlightFrame
                     theme="light"
                     className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)]"
@@ -604,7 +621,9 @@ const Contact = () => {
                       </form>
                     </div>
                   </SpotlightFrame>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </RevealBlock>
 
               {/* Direct Channels */}
@@ -730,13 +749,14 @@ const Contact = () => {
           </div>
         </section>
 
-        {/* Chapter 02: Map & Office Section */}
-        <section className="pts-section bg-white">
-          <div className="pts-container">
+        {/* Chapter 02: Map & Office Section — Charcoal Atelier */}
+        <section className="pts-section bg-charcoal-atelier relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
+          <AmbientCyanField />
+          <div className="pts-container relative z-10">
             <SectionIndexRail
               chapter="02"
               label="Pune Headquarters"
-              theme="light"
+              theme="dark"
               rightLabel="Camp, Pune 411001"
             />
             <SectionHeader
@@ -744,16 +764,16 @@ const Contact = () => {
               title="Visit Our"
               editorialAccent="Office."
               description="Located at Boulevard Towers in Camp, Pune — easily accessible for client workshops and project kickoffs."
-              theme="light"
+              theme="dark"
               rightSlot={
                 <a
                   href="https://maps.app.goo.gl/ZVvNZZYkSjCVRXkq9"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pts-btn-secondary-light"
+                  className="pts-btn-secondary-dark"
                 >
                   <span>Open in Google Maps</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className="h-4 w-4 text-[#35E6FF]" />
                 </a>
               }
             />

@@ -6,6 +6,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -338,18 +339,19 @@ export default function CompanyRegistration() {
         </div>
       </section>
 
-      {/* 5-Step Process — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* 5-Step Process — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Incorporation Roadmap"
-            theme="light"
+            theme="dark"
             rightLabel="Auditable Filing"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Incorporation Roadmap"
             title="Simple Five-Step"
             editorialAccent="Registration."
@@ -361,20 +363,21 @@ export default function CompanyRegistration() {
               const Icon = step.icon;
               return (
                 <StaggerItem key={step.step}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
+                  <article className="pts-glass-dark relative h-full p-6 transition hover:border-[#00D9FF]/50">
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                     <div className="flex items-center justify-between">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#0077B6] tabular-nums">
+                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#00D9FF] tabular-nums">
                         STEP {step.step}
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="mt-5 font-display text-lg font-bold text-white">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
                       {step.description}
                     </p>
                   </article>
@@ -385,43 +388,50 @@ export default function CompanyRegistration() {
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Incorporation Support
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="Incorporation Desk"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Incorporation Support
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready to Register{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Your Company?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#475569]">
+              Share your founder details and preferred entity type—our Pune incorporation specialists will prepare your document checklist immediately.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Register{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Your Company?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C7D2DE]">
-            Share your founder details and preferred entity type—our Pune incorporation specialists will prepare your document checklist immediately.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Start Your Registration</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/business/branding"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Next: Corporate Branding
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setIsModalOpen(true)}
+                className="pts-btn-primary min-h-[44px]"
+              >
+                <span>Start Your Registration</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/business/branding"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Next: Corporate Branding
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       {/* Registration Enquiry Modal */}

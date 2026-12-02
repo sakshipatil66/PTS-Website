@@ -5,6 +5,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -314,18 +315,19 @@ export default function SoftwareDevelopment() {
         </div>
       </section>
 
-      {/* Technology Stack — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* Technology Stack — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Technology Stack"
-            theme="light"
+            theme="dark"
             rightLabel="Cloud & API Layer"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Technology Stack"
             title="Modern Architecture."
             editorialAccent="Long-Term Stability."
@@ -335,14 +337,14 @@ export default function SoftwareDevelopment() {
           <StaggerGrid className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {technologies.map((tech) => (
               <StaggerItem key={tech.name}>
-                <div className="pts-surface-light h-full bg-[#FAFBFD] p-5 text-center transition hover:border-[#0077B6]">
-                  <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-[#040A13] font-mono text-xs font-bold text-[#35E6FF]">
+                <div className="pts-glass-dark relative h-full p-5 text-center transition hover:border-[#00D9FF]/50">
+                  <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] font-mono text-xs font-bold text-[#35E6FF]">
                     {tech.symbol}
                   </div>
-                  <p className="mt-3 font-display text-sm font-bold text-[#07111F]">
+                  <p className="mt-3 font-display text-sm font-bold text-white">
                     {tech.name}
                   </p>
-                  <p className="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-[#0077B6]">
+                  <p className="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-[#00D9FF]">
                     {tech.category}
                   </p>
                 </div>
@@ -421,40 +423,48 @@ export default function SoftwareDevelopment() {
       {/* Bottom CTA — Obsidian Cinema */}
       <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
         <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Custom Software Advisory
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="04"
+            label="Next Step"
+            theme="dark"
+            rightLabel="Custom Architecture"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+              <p className="pts-eyebrow text-[#00D9FF]">
+                Custom Software Advisory
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-white">
+              Ready for Software Built Around{" "}
+              <span className="font-editorial font-normal italic text-[#35E6FF]">
+                Your Workflows?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#C7D2DE]">
+              Share where spreadsheets or disconnected tools are slowing down your teams—our engineers will propose a clean system architecture.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready for Software Built Around{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Your Workflows?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C5D0DC]">
-            Share where spreadsheets or disconnected tools are slowing down your teams—our engineers will propose a clean system architecture.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Start Software Consultation</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/projects"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Explore Case Studies
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-cyan min-h-[44px]"
+              >
+                <span>Start Software Consultation</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/projects"
+                className="pts-btn-secondary-dark min-h-[44px]"
+              >
+                Explore Case Studies
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

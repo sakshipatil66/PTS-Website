@@ -302,18 +302,25 @@ interface MagneticButtonProps {
   children: ReactNode;
   className?: string;
   strength?: number;
+  onClick?: React.MouseEventHandler<HTMLElement>;
+  type?: "button" | "submit" | "reset";
+  "aria-label"?: string;
 }
 
 /**
  * Subtle magnetic pointer-follow wrapper for executive CTAs.
+ * Renders a native accessible <button> when onClick is provided, or a <div> wrapper around Links/buttons.
  * Uses direct DOM transforms via ref and disables automatically on coarse pointers or reduced motion.
  */
 export function MagneticButton({
   children,
   className = "inline-block",
   strength = 0.24,
+  onClick,
+  type = "button",
+  "aria-label": ariaLabel,
 }: MagneticButtonProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<HTMLElement | null>(null);
   const enabledRef = useRef(false);
 
   useEffect(() => {
@@ -323,7 +330,7 @@ export function MagneticButton({
     enabledRef.current = finePointer && !reduced;
   }, []);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const el = ref.current;
     if (!enabledRef.current || !el) return;
     const rect = el.getBoundingClientRect();
@@ -342,9 +349,25 @@ export function MagneticButton({
     el.style.transform = "translate3d(0px, 0px, 0)";
   };
 
+  if (onClick) {
+    return (
+      <button
+        ref={ref as React.RefObject<HTMLButtonElement>}
+        type={type}
+        aria-label={ariaLabel}
+        onClick={onClick}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        className={className}
+      >
+        {children}
+      </button>
+    );
+  }
+
   return (
     <div
-      ref={ref}
+      ref={ref as React.RefObject<HTMLDivElement>}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={className}
@@ -492,19 +515,37 @@ export function StaggerGrid({
   children,
   className = "",
   stagger = 0.06,
+  role,
+  "aria-label": ariaLabel,
+  onKeyDown,
 }: {
   children: ReactNode;
   className?: string;
   stagger?: number;
+  role?: string;
+  "aria-label"?: string;
+  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
 }) {
   const prefersReduced = useReducedMotion();
 
   if (prefersReduced) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div
+        role={role}
+        aria-label={ariaLabel}
+        onKeyDown={onKeyDown}
+        className={className}
+      >
+        {children}
+      </div>
+    );
   }
 
   return (
     <motion.div
+      role={role}
+      aria-label={ariaLabel}
+      onKeyDown={onKeyDown}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: "some" }}
@@ -554,11 +595,19 @@ export function StaggerItem({
 }
 
 /**
- * GPU-lightweight subtle cyan ambient field for dark flagship showcase sections.
- * Automatically simplifies on mobile and hides animation under prefers-reduced-motion.
+ * GPU-lightweight subtle cyan ambient field + floating architectural rings for dark flagship sections.
+ * Automatically simplifies on mobile and pauses animation under prefers-reduced-motion.
  */
-export function AmbientCyanField({ className = "" }: { className?: string }) {
+export function AmbientCyanField({
+  className = "",
+  intensity = "normal",
+}: {
+  className?: string;
+  intensity?: "normal" | "subtle";
+}) {
   const prefersReduced = useReducedMotion();
+  const primaryGlow = intensity === "subtle" ? "bg-[#00D9FF]/5" : "bg-[#00D9FF]/8";
+  const secondaryGlow = intensity === "subtle" ? "bg-[#3478F6]/6" : "bg-[#3478F6]/10";
 
   return (
     <div
@@ -566,19 +615,151 @@ export function AmbientCyanField({ className = "" }: { className?: string }) {
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
       <div
-        className={`absolute -left-24 top-12 h-72 w-72 rounded-full bg-[#00D9FF]/8 blur-[120px] ${
+        className={`absolute -left-24 top-12 h-72 w-72 rounded-full ${primaryGlow} blur-[120px] ${
           prefersReduced ? "" : "pts-float-slow"
         }`}
       />
       <div
-        className={`hidden sm:block absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-[#3478F6]/10 blur-[140px] ${
+        className={`hidden sm:block absolute -right-24 bottom-10 h-80 w-80 rounded-full ${secondaryGlow} blur-[140px] ${
           prefersReduced ? "" : "pts-float-slow"
         }`}
       />
+      <FloatingTechElements />
       {!prefersReduced && (
         <span className="pts-hairline-sweep absolute inset-x-0 top-0 h-px w-1/2 bg-gradient-to-r from-transparent via-[#00D9FF]/60 to-transparent" />
       )}
     </div>
+  );
+}
+
+/**
+ * Understated floating technology HUD geometry (orbital arcs & drafting nodes)
+ * tailored for desktop/tablet without obscuring readable copy or interactive controls.
+ */
+export function FloatingTechElements({
+  theme = "dark",
+  className = "",
+}: {
+  theme?: "dark" | "light";
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const strokeMain =
+    theme === "dark" ? "rgba(0, 217, 255, 0.16)" : "rgba(0, 119, 182, 0.11)";
+  const strokeAccent =
+    theme === "dark" ? "rgba(53, 230, 255, 0.24)" : "rgba(52, 120, 246, 0.14)";
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+    >
+      <svg
+        viewBox="0 0 260 260"
+        className={`hidden md:block absolute -right-14 top-10 h-56 w-56 opacity-70 ${
+          prefersReduced ? "" : "pts-orbit-slow"
+        }`}
+        fill="none"
+      >
+        <circle
+          cx="130"
+          cy="130"
+          r="102"
+          stroke={strokeMain}
+          strokeWidth="1"
+          strokeDasharray="6 10"
+        />
+        <circle
+          cx="130"
+          cy="130"
+          r="68"
+          stroke={strokeAccent}
+          strokeWidth="0.85"
+          strokeDasharray="24 14"
+        />
+        <circle cx="232" cy="130" r="2.5" fill={strokeAccent} />
+      </svg>
+
+      <div
+        className={`hidden lg:block absolute bottom-16 left-8 h-3 w-3 rotate-45 border ${
+          theme === "dark" ? "border-[#00D9FF]/30" : "border-[#0077B6]/20"
+        } ${prefersReduced ? "" : "pts-float-slow"}`}
+      />
+    </div>
+  );
+}
+
+/**
+ * Smooth text reveal mask for headlines, taglines, and chapter kickers.
+ */
+export function TextReveal({
+  children,
+  className = "",
+  delay = 0,
+  duration = 0.55,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  duration?: number;
+}) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <motion.div
+        initial={{ y: "100%", opacity: 0.15 }}
+        whileInView={{ y: "0%", opacity: 1 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration, delay, ease: EASE_PTS }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Cinematic curtain mask container for high-resolution photography, mockups, and dashboards.
+ */
+export function CinematicMask({
+  children,
+  className = "",
+  direction = "up",
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  direction?: "up" | "left" | "right";
+  delay?: number;
+}) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const initialClip =
+    direction === "left"
+      ? "inset(0% 100% 0% 0%)"
+      : direction === "right"
+      ? "inset(0% 0% 0% 100%)"
+      : "inset(12% 0% 0% 0%)";
+
+  return (
+    <motion.div
+      initial={{ clipPath: initialClip, opacity: 0.82 }}
+      whileInView={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.68, delay, ease: EASE_PTS }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 

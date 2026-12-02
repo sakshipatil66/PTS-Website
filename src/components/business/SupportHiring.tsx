@@ -5,6 +5,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -301,18 +302,19 @@ export default function SupportHiring() {
         </div>
       </section>
 
-      {/* 5-Step Workflow & Advantages — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* 5-Step Workflow & Advantages — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Recruitment Journey"
-            theme="light"
+            theme="dark"
             rightLabel="Five-Step Cadence"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Recruitment Journey"
             title="Five-Step"
             editorialAccent="Hiring Cadence."
@@ -324,19 +326,20 @@ export default function SupportHiring() {
               const Icon = step.icon;
               return (
                 <StaggerItem key={step.step}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
+                  <article className="pts-glass-dark relative h-full p-6 transition hover:border-[#00D9FF]/50">
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                     <div className="flex items-center justify-between">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#0077B6] tabular-nums">
+                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#00D9FF] tabular-nums">
                         STEP {step.step}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="mt-5 font-display text-lg font-bold text-white">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
                       {step.description}
                     </p>
                   </article>
@@ -347,7 +350,7 @@ export default function SupportHiring() {
 
           <div className="mt-20">
             <SectionHeader
-              theme="light"
+              theme="dark"
               eyebrow="Commercial Model"
               title="Hiring Built Around"
               editorialAccent="Measured Results."
@@ -358,14 +361,14 @@ export default function SupportHiring() {
                 const Icon = item.icon;
                 return (
                   <StaggerItem key={item.title}>
-                    <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
+                    <article className="pts-glass-dark relative h-full p-6 transition hover:border-[#00D9FF]/50">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <h3 className="mt-4 font-display text-lg font-bold text-[#07111F]">
+                      <h3 className="mt-4 font-display text-lg font-bold text-white">
                         {item.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-6 text-[#475569]">
+                      <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
                         {item.description}
                       </p>
                     </article>
@@ -377,43 +380,50 @@ export default function SupportHiring() {
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Scale Your Team
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="5% CTC Model"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Scale Your Team
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready to Fill Critical Roles{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Faster?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#475569]">
+              Share your open job descriptions and target joining timeline—pay only 5% CTC when your chosen candidate joins.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Fill Critical Roles{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Faster?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C5D0DC]">
-            Share your open job descriptions and target joining timeline—pay only 5% CTC when your chosen candidate joins.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Submit Hiring Brief</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/services/hr-service"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Explore HR Advisory
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-primary min-h-[44px]"
+              >
+                <span>Submit Hiring Brief</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/services/hr-service"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Explore HR Advisory
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

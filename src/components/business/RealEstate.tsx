@@ -6,6 +6,7 @@ import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
   ImageReveal,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -383,18 +384,19 @@ export default function RealEstate() {
         </div>
       </section>
 
-      {/* Process & Advantages — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* Process & Advantages — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Execution Roadmap"
-            theme="light"
+            theme="dark"
             rightLabel="Closing Discipline"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Execution Roadmap"
             title="Five-Step"
             editorialAccent="Closing Discipline."
@@ -405,19 +407,20 @@ export default function RealEstate() {
               const Icon = step.icon;
               return (
                 <StaggerItem key={step.step}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
+                  <article className="pts-glass-dark relative h-full p-6 transition hover:border-[#00D9FF]/50">
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                     <div className="flex items-center justify-between">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#0077B6] tabular-nums">
+                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#00D9FF] tabular-nums">
                         STEP {step.step}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="mt-5 font-display text-lg font-bold text-white">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
                       {step.description}
                     </p>
                   </article>
@@ -431,14 +434,14 @@ export default function RealEstate() {
               const Icon = item.icon;
               return (
                 <StaggerItem key={item.title}>
-                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
-                    <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                  <article className="pts-glass-dark relative h-full p-6 transition hover:border-[#00D9FF]/50">
+                    <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="mt-4 font-display text-lg font-bold text-white">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                    <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
                       {item.description}
                     </p>
                   </article>
@@ -535,18 +538,19 @@ export default function RealEstate() {
         </div>
       </section>
 
-      {/* Advisory Packages — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* Advisory Packages — Obsidian Cinema Dark */}
+      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="04"
             label="Advisory Retainers"
-            theme="light"
+            theme="dark"
             rightLabel="Support Scopes"
           />
 
           <SectionHeader
-            theme="light"
+            theme="dark"
             eyebrow="Advisory Retainers"
             title="Select the Right"
             editorialAccent="Support Scope."
@@ -558,19 +562,13 @@ export default function RealEstate() {
                 <article
                   className={`relative flex h-full flex-col overflow-hidden rounded-2xl border p-7 ${
                     plan.popular
-                      ? "border-[#00D9FF] bg-[#071525] text-white shadow-[0_24px_60px_rgba(7,21,37,0.34)]"
-                      : "border-[#D5DEE8] bg-[#FAFBFD] text-[#07111F]"
+                      ? "border-[#00D9FF] bg-[#040A13]/95 text-white shadow-[0_24px_60px_rgba(0,217,255,0.14)]"
+                      : "pts-glass-dark text-white"
                   }`}
                 >
-                  {plan.popular && (
-                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-90" />
-                  )}
+                  <div className={`pts-hairline-cyan absolute inset-x-0 top-0 h-px ${plan.popular ? "opacity-95" : "opacity-60"}`} />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p
-                      className={`font-mono text-xs font-bold uppercase tracking-[0.16em] ${
-                        plan.popular ? "text-[#00D9FF]" : "text-[#0077B6]"
-                      }`}
-                    >
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#00D9FF]">
                       {plan.bestFor}
                     </p>
                     {plan.popular && (
@@ -580,30 +578,18 @@ export default function RealEstate() {
                     )}
                   </div>
 
-                  <h3 className="pts-subsection-title mt-3">{plan.name}</h3>
-                  <p className={`mt-3 font-mono text-3xl font-extrabold tabular-nums ${plan.popular ? "text-[#35E6FF]" : "text-[#07111F]"}`}>
+                  <h3 className="pts-subsection-title mt-3 text-white">{plan.name}</h3>
+                  <p className="mt-3 font-mono text-3xl font-extrabold text-[#35E6FF] tabular-nums">
                     {plan.price}
                   </p>
-                  <p
-                    className={`mt-3 text-sm leading-6 ${
-                      plan.popular ? "text-[#C7D2DE]" : "text-[#475569]"
-                    }`}
-                  >
+                  <p className="mt-3 text-sm leading-6 text-[#C7D2DE]">
                     {plan.description}
                   </p>
 
-                  <div
-                    className={`mt-6 flex-1 space-y-2.5 border-t pt-5 ${
-                      plan.popular ? "border-[#14283D]" : "border-[#D5DEE8]"
-                    }`}
-                  >
+                  <div className="mt-6 flex-1 space-y-2.5 border-t border-[#14283D] pt-5">
                     {plan.features.map((feature) => (
-                      <div key={feature} className="flex items-start gap-2.5 text-sm">
-                        <CheckCircle2
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${
-                            plan.popular ? "text-[#00D9FF]" : "text-[#0077B6]"
-                          }`}
-                        />
+                      <div key={feature} className="flex items-start gap-2.5 text-sm text-white">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                         <span>{feature}</span>
                       </div>
                     ))}
@@ -613,7 +599,7 @@ export default function RealEstate() {
                     type="button"
                     onClick={() => setBookingOpen(true)}
                     className={`mt-7 min-h-[44px] w-full ${
-                      plan.popular ? "pts-btn-cyan" : "pts-btn-primary"
+                      plan.popular ? "pts-btn-cyan" : "pts-btn-secondary-dark"
                     }`}
                   >
                     <span>Select {plan.name}</span>
@@ -626,43 +612,50 @@ export default function RealEstate() {
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Expansion Desk
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="05"
+            label="Next Step"
+            theme="light"
+            rightLabel="Expansion Desk"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Expansion Desk
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Planning Your Next Office or{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Capital Facility?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#475569]">
+              Speak with our Pune commercial expansion team to review workspace options and lending structures together.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Planning Your Next Office or{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Capital Facility?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C7D2DE]">
-            Speak with our Pune commercial expansion team to review workspace options and lending structures together.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Book Consultation</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <a
-              href="tel:+919096649556"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Call +91 90966 49556
-            </a>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-primary min-h-[44px]"
+              >
+                <span>Book Consultation</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <a
+                href="tel:+919096649556"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Call +91 90966 49556
+              </a>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

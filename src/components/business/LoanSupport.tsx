@@ -6,6 +6,7 @@ import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
   ImageReveal,
+  MagneticButton,
   RevealBlock,
   SectionHeader,
   SectionIndexRail,
@@ -176,20 +177,21 @@ export default function LoanSupport() {
         </div>
       </section>
 
-      {/* Underwriting Readiness & Partner Banks — White */}
-      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* Underwriting Readiness & Partner Banks — Charcoal Atelier Dark */}
+      <section className="bg-charcoal-atelier pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Underwriting Hygiene"
-            theme="light"
+            theme="dark"
             rightLabel="Partner Bank Desk"
           />
 
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <RevealBlock direction="left" className="lg:col-span-6">
               <SectionHeader
-                theme="light"
+                theme="dark"
                 eyebrow="Underwriting Hygiene"
                 title="Clean File"
                 editorialAccent="Preparation."
@@ -200,9 +202,9 @@ export default function LoanSupport() {
                 {checklist.map((item) => (
                   <div
                     key={item}
-                    className="flex items-start gap-3 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-sm text-[#07111F]"
+                    className="pts-glass-dark flex items-start gap-3 p-4 text-sm text-white"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -211,7 +213,7 @@ export default function LoanSupport() {
               <StaggerGrid className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {partners.map((partner) => (
                   <StaggerItem key={partner}>
-                    <div className="flex h-full items-center justify-center rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-3 text-center text-xs font-bold text-[#07111F] transition hover:border-[#0077B6]">
+                    <div className="pts-glass-dark flex h-full items-center justify-center px-3 py-3 text-center text-xs font-bold text-white transition hover:border-[#00D9FF]/50">
                       {partner}
                     </div>
                   </StaggerItem>
@@ -224,25 +226,25 @@ export default function LoanSupport() {
                 src={MEDIA_PHOTOS.services.loans}
                 alt="Financial documentation review and loan advisory"
                 aspectClassName="aspect-[16/10] w-full"
-                className="rounded-2xl border border-[#D5DEE8]"
+                className="rounded-2xl border border-[#1E3A5F]"
                 kenBurns
               />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="pts-surface-light bg-[#FAFBFD] p-5 transition hover:border-[#0077B6]">
-                  <FileCheck2 className="h-5 w-5 text-[#0077B6]" />
-                  <h3 className="mt-3 text-sm font-bold text-[#07111F]">
+                <div className="pts-glass-dark p-5 transition hover:border-[#00D9FF]/50">
+                  <FileCheck2 className="h-5 w-5 text-[#00D9FF]" />
+                  <h3 className="mt-3 text-sm font-bold text-white">
                     Pre-Sanction Scrutiny
                   </h3>
-                  <p className="mt-1 text-xs leading-5 text-[#475569]">
+                  <p className="mt-1 text-xs leading-5 text-[#C7D2DE]">
                     Flag ratio or GST mismatches internally before formal bank login.
                   </p>
                 </div>
-                <div className="pts-surface-light bg-[#FAFBFD] p-5 transition hover:border-[#0077B6]">
-                  <ShieldCheck className="h-5 w-5 text-[#0077B6]" />
-                  <h3 className="mt-3 text-sm font-bold text-[#07111F]">
+                <div className="pts-glass-dark p-5 transition hover:border-[#00D9FF]/50">
+                  <ShieldCheck className="h-5 w-5 text-[#00D9FF]" />
+                  <h3 className="mt-3 text-sm font-bold text-white">
                     Confidential Handling
                   </h3>
-                  <p className="mt-1 text-xs leading-5 text-[#475569]">
+                  <p className="mt-1 text-xs leading-5 text-[#C7D2DE]">
                     Controlled financial record sharing strictly with authorized desks.
                   </p>
                 </div>
@@ -252,43 +254,50 @@ export default function LoanSupport() {
         </div>
       </section>
 
-      {/* Bottom CTA — Obsidian Cinema */}
-      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Credit Consultation
+      {/* Bottom CTA — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="Credit Consultation"
+          />
+
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Credit Consultation
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Need Clarity on{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                Business Borrowing?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#475569]">
+              Speak with our Pune finance desk to review turnover eligibility, documentation requirements, and optimal lender options.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Need Clarity on{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              Business Borrowing?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C7D2DE]">
-            Speak with our Pune finance desk to review turnover eligibility, documentation requirements, and optimal lender options.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Schedule Loan Consultation</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Contact Finance Desk
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-primary min-h-[44px]"
+              >
+                <span>Schedule Loan Consultation</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+              <Link
+                to="/contact"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Contact Finance Desk
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

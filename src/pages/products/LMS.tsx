@@ -403,41 +403,54 @@ const LMS = () => {
         </div>
       </section>
 
-      {/* Bottom Action Banner */}
-      <section className="pts-section-tight overflow-x-clip bg-white">
-        <RevealBlock className="pts-container text-center">
-          <h2 className="pts-subsection-title text-[#07111F]">
-            Ready to Launch Your{" "}
-            <span className="font-editorial italic font-normal text-[#0077B6]">
-              Training Platform?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-3 text-[#475569]">
-            Speak directly with our Pune product architects to map custom roles, mobile access, and content migration.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setDemoOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              Request LMS Demo
-            </button>
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-secondary-light min-h-[44px]"
-            >
-              Book Consultation
-            </button>
-            <Link
-              to="/products"
-              className="inline-flex min-h-[44px] items-center rounded-[10px] px-4 py-3 text-sm font-semibold text-[#14283D] hover:text-[#07111F]"
-            >
-              All Products
-            </Link>
-          </div>
-        </RevealBlock>
+      {/* Chapter 04: Bottom Action Banner — Obsidian Cinema */}
+      <section className="pts-section-tight bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="04"
+            label="Next Step"
+            theme="dark"
+            rightLabel="Institutional Rollout"
+          />
+          <RevealBlock className="mx-auto max-w-3xl text-center">
+            <p className="pts-eyebrow text-[#00D9FF]">Custom Institutional Rollout</p>
+            <h2 className="pts-subsection-title mt-3 text-white">
+              Ready to Launch Your{" "}
+              <span className="font-editorial italic font-normal text-[#35E6FF]">
+                Training Platform?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-3 text-[#C7D2DE]">
+              Speak directly with our Pune product architects to map custom roles, mobile access, and content migration.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3.5">
+              <MagneticButton>
+                <button
+                  type="button"
+                  onClick={() => setDemoOpen(true)}
+                  className="pts-btn-cyan min-h-[44px]"
+                >
+                  <span>Request LMS Demo</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </MagneticButton>
+              <button
+                type="button"
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-secondary-dark min-h-[44px]"
+              >
+                Book Consultation
+              </button>
+              <Link
+                to="/products"
+                className="inline-flex min-h-[44px] items-center rounded-[10px] px-4 py-3 text-sm font-semibold text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"
+              >
+                All Products
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <RequestDemoModal

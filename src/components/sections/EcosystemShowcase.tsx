@@ -183,7 +183,7 @@ export default function EcosystemShowcase() {
   return (
     <section
       id="ecosystem-3d"
-      className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
+      className="bg-midnight-atelier pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
     >
       <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-35" />
       <AmbientCyanField />

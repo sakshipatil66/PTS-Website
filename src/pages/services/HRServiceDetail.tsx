@@ -181,13 +181,14 @@ const HRServiceDetail = () => {
         </div>
       </section>
 
-      {/* Strategic Value & Outcomes — Pure White */}
-      <section className="pts-section overflow-x-clip bg-white text-[#07111F]">
-        <div className="pts-container">
+      {/* Strategic Value & Outcomes — Charcoal Atelier Dark */}
+      <section className="pts-section bg-charcoal-atelier relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
             label="Operational Impact"
-            theme="light"
+            theme="dark"
             rightLabel="Governance & Retention"
           />
 
@@ -198,13 +199,13 @@ const HRServiceDetail = () => {
                 alt="Pawar Technology Services collaborative office team"
                 aspectClassName="aspect-[16/11] w-full"
                 kenBurns
-                className="rounded-2xl border border-[#D5DEE8] shadow-[0_16px_42px_rgba(7,17,31,0.08)]"
+                className="rounded-2xl border border-[#1E3A5F] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
               />
             </RevealBlock>
 
             <RevealBlock direction="right" className="lg:col-span-6">
               <SectionHeader
-                theme="light"
+                theme="dark"
                 eyebrow="Operational Impact"
                 title="Built Around"
                 editorialAccent="Accountable Teams."
@@ -215,9 +216,9 @@ const HRServiceDetail = () => {
                 {outcomes.map((outcome) => (
                   <div
                     key={outcome}
-                    className="flex items-start gap-2.5 rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-4 text-sm text-[#07111F]"
+                    className="pts-glass-dark flex items-start gap-2.5 p-4 text-sm text-[#F7F9FC]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                     <span>{outcome}</span>
                   </div>
                 ))}
@@ -234,10 +235,10 @@ const HRServiceDetail = () => {
                   return (
                     <div
                       key={badge.label}
-                      className="pts-surface-light p-3.5 text-center transition hover:border-[#0077B6]"
+                      className="pts-glass-dark p-3.5 text-center transition hover:border-[#00D9FF]/70"
                     >
-                      <Icon className="mx-auto h-5 w-5 text-[#0077B6]" />
-                      <p className="mt-2 text-xs font-semibold text-[#07111F]">{badge.label}</p>
+                      <Icon className="mx-auto h-5 w-5 text-[#35E6FF]" />
+                      <p className="mt-2 text-xs font-semibold text-white">{badge.label}</p>
                     </div>
                   );
                 })}
@@ -247,43 +248,50 @@ const HRServiceDetail = () => {
         </div>
       </section>
 
-      {/* Obsidian Cinema CTA */}
-      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-white">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-            <p className="pts-eyebrow text-[#00D9FF]">
-              Partner With PTS People Operations
+      {/* Ivory Editorial Closing CTA */}
+      <section className="bg-ivory-editorial pts-section relative overflow-x-clip text-[#07111F]">
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="03"
+            label="Next Step"
+            theme="light"
+            rightLabel="People Advisory"
+          />
+          <RevealBlock className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#0077B6] to-[#00D9FF]" />
+              <p className="pts-eyebrow text-[#0077B6]">
+                Partner With PTS People Operations
+              </p>
+              <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#0077B6]" />
+            </div>
+            <h2 className="pts-section-title mt-3 text-[#07111F]">
+              Ready to Strengthen Your{" "}
+              <span className="font-editorial font-normal italic text-[#0077B6]">
+                HR Foundation?
+              </span>
+            </h2>
+            <p className="pts-lead mx-auto mt-4 text-[#475569]">
+              Book a consultation with our Pune advisory desk to review recruitment goals, documentation kits, and onboarding timelines.
             </p>
-            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
-          </div>
-          <h2 className="pts-section-title mt-3 text-white">
-            Ready to Strengthen Your{" "}
-            <span className="font-editorial font-normal italic text-[#35E6FF]">
-              HR Foundation?
-            </span>
-          </h2>
-          <p className="pts-lead mx-auto mt-4 text-[#C7D2DE]">
-            Book a consultation with our Pune advisory desk to review recruitment goals, documentation kits, and onboarding timelines.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setBookingOpen(true)}
-              className="pts-btn-cyan min-h-[44px]"
-            >
-              <span>Book HR Consultation</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="pts-btn-secondary-dark min-h-[44px]"
-            >
-              Contact Advisory Desk
-            </Link>
-          </div>
-        </RevealBlock>
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => setBookingOpen(true)}
+                className="pts-btn-cyan min-h-[44px]"
+              >
+                <span>Book HR Consultation</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <Link
+                to="/contact"
+                className="pts-btn-secondary-light min-h-[44px]"
+              >
+                Contact Advisory Desk
+              </Link>
+            </div>
+          </RevealBlock>
+        </div>
       </section>
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />

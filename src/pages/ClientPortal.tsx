@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import { AmbientCyanField, RevealBlock } from "@/components/common/MotionPrimitives";
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 
 export default function ClientPortal() {
+  const prefersReduced = useReducedMotion();
   // Token kept strictly in React state memory — never persisted to Web Storage
   const [token, setToken] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<PortalDashboardData | null>(null);
@@ -364,7 +366,16 @@ export default function ClientPortal() {
                 </div>
               ) : null}
 
-              {activeTab === "projects" && dashboard && (
+              <AnimatePresence mode="wait">
+                {dashboard && (
+                  <motion.div
+                    key={activeTab}
+                    initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  >
+              {activeTab === "projects" && (
                 <div className="space-y-6">
                   {dashboard.projects.length === 0 ? (
                     <div className="pts-glass-dark p-8 text-center">
@@ -670,7 +681,7 @@ export default function ClientPortal() {
                 </div>
               )}
 
-              {activeTab === "notifications" && dashboard && (
+              {activeTab === "notifications" && (
                 <div className="pts-glass-dark p-6">
                   <h2 className="font-display text-lg font-bold text-[#F7F9FC]">
                     Workspace Notifications
@@ -698,6 +709,9 @@ export default function ClientPortal() {
                   )}
                 </div>
               )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </div>
