@@ -1,0 +1,864 @@
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import Layout from "@/components/Layout";
+import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
+import {
+  AmbientCyanField,
+  MagneticButton,
+  RevealBlock,
+  SectionHeader,
+  SectionIndexRail,
+  SpotlightFrame,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/common/MotionPrimitives";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  ArrowRight,
+  CalendarDays,
+  CalendarIcon,
+  Clock,
+  Headphones,
+  Mail,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  Target,
+  Users,
+} from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+import { getWhatsAppUrl } from "@/components/WhatsAppButton";
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  submitLead,
+} from "@/lib/submissions";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+
+const Appointment = () => {
+  const [searchParams] = useSearchParams();
+  const [date, setDate] = useState<Date>();
+  const [selectedTime, setSelectedTime] = useState("");
+
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    company: "",
+    service: "",
+    department: "",
+    message: "",
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitFeedback, setSubmitFeedback] = useState<{
+    type: "saved" | "fallback" | "error";
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
+    const serviceParam = searchParams.get("service");
+    const budgetParam = searchParams.get("budget");
+    if (!serviceParam && !budgetParam) return;
+    setFormData((prev) => ({
+      ...prev,
+      service: prev.service || serviceParam || "",
+      message:
+        prev.message ||
+        (budgetParam ? `Indicative budget tier: ${budgetParam}.` : ""),
+    }));
+  }, [searchParams]);
+
+  const services = [
+    "Website & App Development",
+    "Software Solutions",
+    "Company Registration",
+    "Corporate Branding",
+    "Digital Marketing",
+    "Hiring Support",
+    "Real Estate & Loan Assistance",
+  ];
+
+  const departments = [
+    "Sales",
+    "Development",
+    "Marketing",
+    "Business Support",
+    "Recruitment",
+    "Support",
+    "General Inquiry",
+  ];
+
+  const timeSlots = [
+    "9:30 AM",
+    "10:00 AM",
+    "10:30 AM",
+    "11:00 AM",
+    "11:30 AM",
+    "12:00 PM",
+    "12:30 PM",
+    "2:00 PM",
+    "2:30 PM",
+    "3:00 PM",
+    "3:30 PM",
+    "4:00 PM",
+    "4:30 PM",
+    "5:00 PM",
+    "5:30 PM",
+    "6:00 PM",
+  ];
+
+  const benefits = [
+    {
+      title: "Free 30-Minute Consultation",
+      description:
+        "Discuss your requirement with our team before making any commitment.",
+      icon: Clock,
+    },
+    {
+      title: "Expert Guidance",
+      description:
+        "Get practical recommendations based on your business goal and service need.",
+      icon: Users,
+    },
+    {
+      title: "Clear Next Steps",
+      description:
+        "Understand the recommended approach, timeline, and execution plan.",
+      icon: Target,
+    },
+    {
+      title: "No Obligation",
+      description:
+        "The first consultation is focused on clarity, not pressure.",
+      icon: ShieldCheck,
+    },
+  ];
+
+  const expectationItems = [
+    {
+      icon: Clock,
+      title: "30-Minute Consultation",
+      description:
+        "A focused discussion about your requirement, current challenges, and expected outcome.",
+    },
+    {
+      icon: Users,
+      title: "Relevant Team Expert",
+      description:
+        "We connect you with the right specialist based on the service pillar you select.",
+    },
+    {
+      icon: Target,
+      title: "Recommended Next Step",
+      description:
+        "You leave with a clearer direction, suggested approach, and follow-up plan.",
+    },
+  ];
+
+  const faqs = [
+    {
+      question: "Is the consultation really free?",
+      answer:
+        "Yes. The initial consultation is free and is intended to understand your requirement and recommend the right next step.",
+    },
+    {
+      question: "Can I book for any PTS service?",
+      answer:
+        "Yes. The booking form covers every PTS pillar including engineering, software products, marketing, branding, hiring, registration, and expansion support.",
+    },
+    {
+      question: "Can the meeting be online?",
+      answer:
+        "Yes. Consultations can be conducted remotely via video call or in person at our Boulevard Towers office in Camp, Pune.",
+    },
+    {
+      question: "What happens after I book?",
+      answer:
+        "Your selected service, preferred date, time, and project brief are reviewed so the appropriate team member confirms with you promptly.",
+    },
+  ];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const email = formData.email.trim();
+    const phone = formData.phone.trim();
+
+    if (!firstName || !lastName) {
+      setSubmitFeedback({
+        type: "error",
+        text: "Please enter both your first and last name.",
+      });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setSubmitFeedback({
+        type: "error",
+        text: "Please enter a valid email address.",
+      });
+      return;
+    }
+    if (!phone) {
+      setSubmitFeedback({
+        type: "error",
+        text: "Please provide a phone number so our team can reach you.",
+      });
+      return;
+    }
+    if (!formData.service) {
+      setSubmitFeedback({
+        type: "error",
+        text: "Please choose a service interest for your consultation.",
+      });
+      return;
+    }
+    if (!date || !selectedTime) {
+      setSubmitFeedback({
+        type: "error",
+        text: "Please pick both a preferred date and time slot.",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitFeedback(null);
+
+    const formattedDate = `${format(date, "PPP")} at ${selectedTime}`;
+
+    try {
+      const result = await submitLead({
+        type: "appointment",
+        name: `${firstName} ${lastName}`,
+        email,
+        phone,
+        company: formData.company.trim(),
+        service: formData.service,
+        preferredDate: formattedDate,
+        message: formData.message.trim(),
+        source: "appointment_page",
+        meta: {
+          department: formData.department || "General Inquiry",
+          timeSlot: selectedTime,
+        },
+      });
+
+      if (result.saved) {
+        setSubmitFeedback({
+          type: "saved",
+          text: `Consultation request received for ${formattedDate}. Our team will follow up at ${email}.`,
+        });
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          phone: "",
+          company: "",
+          service: "",
+          department: "",
+          message: "",
+        });
+        setDate(undefined);
+        setSelectedTime("");
+      } else {
+        setSubmitFeedback({
+          type: "fallback",
+          text:
+            result.error ||
+            "Online scheduling is temporarily unavailable. Please confirm your slot directly via Email or WhatsApp below.",
+        });
+      }
+    } catch (error) {
+      console.error("Appointment submission error:", error);
+      setSubmitFeedback({
+        type: "fallback",
+        text: "Could not save your appointment online. Please confirm via Email or WhatsApp below.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const fieldClass = "pts-input-light mt-2";
+
+  return (
+    <Layout>
+      <SeoHead
+        title="Book a Free Consultation | Pawar Technology Services (PTS)"
+        description="Schedule a free 30-minute consultation with Pawar Technology Services in Pune for CRM, ERP, billing software, web development, branding, or business consulting."
+        path="/appointment"
+      />
+      <div className="min-h-screen overflow-x-clip bg-[#FAFBFD] text-[#07111F]">
+        <SubpageHero
+          eyebrow="Free Business Consultation"
+          title="Book a Free"
+          accentTitle="Consultation."
+          description="Tell us what you are building, modernizing, or scaling. We will connect you with the right specialist at PTS and map out the clearest next step."
+          image={MEDIA_PHOTOS.about.brightOffice}
+          imageAlt="Schedule a strategy session with Pawar Technology Services"
+          variant="cinematic"
+          breadcrumbs={[
+            { label: "Home", to: "/" },
+            { label: "Book Consultation" },
+          ]}
+          actions={
+            <>
+              <MagneticButton>
+                <a href="#book-appointment" className="pts-btn-cyan">
+                  <span>Schedule Appointment</span>
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </MagneticButton>
+              <a href="tel:+919096649556" className="pts-btn-secondary-dark">
+                <Phone className="h-4 w-4 text-[#35E6FF]" />
+                <span>Talk to Our Team</span>
+              </a>
+            </>
+          }
+        />
+
+        {/* Benefits Strip */}
+        <section className="pts-section-tight border-b border-[#D5DEE8] bg-white">
+          <div className="pts-container">
+            <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {benefits.map((benefit) => {
+                const Icon = benefit.icon;
+                return (
+                  <StaggerItem key={benefit.title} className="h-full">
+                    <SpotlightFrame
+                      theme="light"
+                      className="h-full rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-5"
+                    >
+                      <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <h3 className="mt-4 font-display text-base font-bold text-[#07111F]">
+                        {benefit.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                        {benefit.description}
+                      </p>
+                    </SpotlightFrame>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerGrid>
+          </div>
+        </section>
+
+        {/* Chapter 01: Booking Form + Side Brief — Ivory Editorial */}
+        <section
+          id="book-appointment"
+          className="pts-section bg-ivory-editorial relative scroll-mt-24"
+        >
+          <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
+          <div className="pts-container relative z-10">
+            <SectionIndexRail
+              chapter="01"
+              label="Schedule Strategy Session"
+              theme="light"
+              rightLabel="30-Minute IST Slots"
+            />
+            <SectionHeader
+              eyebrow="Schedule Session"
+              title="Choose a Time That"
+              editorialAccent="Works for You."
+              description="Select the service area, share brief context, and pick your preferred date and IST slot."
+              theme="light"
+            />
+
+            <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+              {/* Form Card */}
+              <RevealBlock direction="left">
+              <SpotlightFrame
+                theme="light"
+                className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)]"
+              >
+                <div className="pts-hairline-cyan h-[2px] w-full" />
+                <div className="p-6 sm:p-8">
+                  <div className="mb-6 flex items-start justify-between gap-4 border-b border-[#E6ECF3] pb-5">
+                    <div>
+                      <p className="pts-eyebrow text-[#0077B6]">
+                        Appointment Details
+                      </p>
+                      <h3 className="pts-subsection-title mt-1 text-[#07111F]">
+                        Book Your Consultation
+                      </h3>
+                    </div>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                      <CalendarDays className="h-4 w-4" />
+                    </span>
+                  </div>
+
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <Label
+                          htmlFor="firstName"
+                          className="text-xs font-semibold text-[#07111F]"
+                        >
+                          First Name *
+                        </Label>
+                        <Input
+                          id="firstName"
+                          value={formData.firstName}
+                          onChange={(e) =>
+                            setFormData({ ...formData, firstName: e.target.value })
+                          }
+                          className={fieldClass}
+                          placeholder="First name"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label
+                          htmlFor="lastName"
+                          className="text-xs font-semibold text-[#07111F]"
+                        >
+                          Last Name *
+                        </Label>
+                        <Input
+                          id="lastName"
+                          value={formData.lastName}
+                          onChange={(e) =>
+                            setFormData({ ...formData, lastName: e.target.value })
+                          }
+                          className={fieldClass}
+                          placeholder="Last name"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <Label
+                          htmlFor="email"
+                          className="text-xs font-semibold text-[#07111F]"
+                        >
+                          Email Address *
+                        </Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          value={formData.email}
+                          onChange={(e) =>
+                            setFormData({ ...formData, email: e.target.value })
+                          }
+                          className={fieldClass}
+                          placeholder="you@company.com"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label
+                          htmlFor="phone"
+                          className="text-xs font-semibold text-[#07111F]"
+                        >
+                          Phone Number *
+                        </Label>
+                        <Input
+                          id="phone"
+                          value={formData.phone}
+                          onChange={(e) =>
+                            setFormData({ ...formData, phone: e.target.value })
+                          }
+                          className={fieldClass}
+                          placeholder="+91 00000 00000"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label
+                        htmlFor="company"
+                        className="text-xs font-semibold text-[#07111F]"
+                      >
+                        Company Name
+                      </Label>
+                      <Input
+                        id="company"
+                        value={formData.company}
+                        onChange={(e) =>
+                          setFormData({ ...formData, company: e.target.value })
+                        }
+                        className={fieldClass}
+                        placeholder="Company name (optional)"
+                      />
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <Label className="text-xs font-semibold text-[#07111F]">
+                          Service Interest *
+                        </Label>
+                        <Select
+                          value={formData.service}
+                          onValueChange={(value) =>
+                            setFormData({ ...formData, service: value })
+                          }
+                        >
+                          <SelectTrigger className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0">
+                            <SelectValue placeholder="Select service" />
+                          </SelectTrigger>
+                          <SelectContent className="border-[#D5DEE8] bg-white text-[#07111F]">
+                            {services.map((service) => (
+                              <SelectItem
+                                key={service}
+                                value={service}
+                                className="text-xs"
+                              >
+                                {service}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label className="text-xs font-semibold text-[#07111F]">
+                          Department
+                        </Label>
+                        <Select
+                          value={formData.department}
+                          onValueChange={(value) =>
+                            setFormData({ ...formData, department: value })
+                          }
+                        >
+                          <SelectTrigger className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0">
+                            <SelectValue placeholder="Choose department" />
+                          </SelectTrigger>
+                          <SelectContent className="border-[#D5DEE8] bg-white text-[#07111F]">
+                            {departments.map((dept) => (
+                              <SelectItem key={dept} value={dept} className="text-xs">
+                                {dept}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <Label className="text-xs font-semibold text-[#07111F]">
+                          Preferred Date *
+                        </Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className={cn(
+                                "mt-2 h-11 w-full justify-start rounded-lg border-[#D5DEE8] bg-white px-3.5 text-left text-sm font-normal text-[#07111F] hover:bg-[#FAFBFD]",
+                                !date && "text-[#475569]/75"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4 text-[#0077B6]" />
+                              {date ? format(date, "PPP") : <span>Pick a date</span>}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto border-[#D5DEE8] bg-white p-0">
+                            <Calendar
+                              mode="single"
+                              selected={date}
+                              onSelect={setDate}
+                              disabled={(day) => {
+                                const today = new Date();
+                                today.setHours(0, 0, 0, 0);
+                                return day < today || day.getDay() === 0;
+                              }}
+                              initialFocus
+                              className="bg-white text-[#07111F]"
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+
+                      <div>
+                        <Label className="text-xs font-semibold text-[#07111F]">
+                          Preferred Time (IST) *
+                        </Label>
+                        <Select
+                          value={selectedTime}
+                          onValueChange={setSelectedTime}
+                        >
+                          <SelectTrigger className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0">
+                            <SelectValue placeholder="Select time" />
+                          </SelectTrigger>
+                          <SelectContent className="border-[#D5DEE8] bg-white text-[#07111F]">
+                            <div className="max-h-60 overflow-y-auto p-1">
+                              {timeSlots.map((time) => (
+                                <SelectItem key={time} value={time} className="text-xs">
+                                  {time}
+                                </SelectItem>
+                              ))}
+                            </div>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label
+                        htmlFor="message"
+                        className="text-xs font-semibold text-[#07111F]"
+                      >
+                        Project / Requirement Details
+                      </Label>
+                      <Textarea
+                        id="message"
+                        value={formData.message}
+                        onChange={(e) =>
+                          setFormData({ ...formData, message: e.target.value })
+                        }
+                        rows={4}
+                        className="mt-2 resize-none rounded-lg border border-[#D5DEE8] bg-white px-3.5 py-3 text-sm text-[#07111F] shadow-none outline-none placeholder:text-[#475569]/75 focus:border-[#0077B6] focus:ring-0 focus-visible:ring-0"
+                        placeholder="Tell us what you would like to discuss..."
+                      />
+                    </div>
+
+                    {submitFeedback && (
+                      <div
+                        className={`rounded-xl border p-4 text-xs leading-relaxed ${
+                          submitFeedback.type === "saved"
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                            : submitFeedback.type === "fallback"
+                            ? "border-[#0077B6]/60 bg-[#FAFBFD] text-[#07111F]"
+                            : "border-red-300 bg-red-50 text-red-900"
+                        }`}
+                      >
+                        <p>{submitFeedback.text}</p>
+                        {submitFeedback.type === "fallback" && (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <a
+                              href={buildMailtoUrl(
+                                `[PTS Consultation] ${formData.service}`,
+                                `Name: ${formData.firstName} ${formData.lastName}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nService: ${formData.service}\nDate: ${
+                                  date ? format(date, "PPP") : ""
+                                }\nTime: ${selectedTime}\n\n${formData.message}`
+                              )}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#071525] px-3 py-1.5 font-semibold text-white"
+                            >
+                              <Mail className="h-3.5 w-3.5" />
+                              <span>Send via Email</span>
+                            </a>
+                            <a
+                              href={buildWhatsAppUrl(
+                                `Hello PTS Team, I want to book a ${formData.service} consultation on ${
+                                  date ? format(date, "PPP") : ""
+                                } at ${selectedTime}. Name: ${formData.firstName} ${formData.lastName}`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400 bg-emerald-100 px-3 py-1.5 font-semibold text-emerald-950"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              <span>Confirm via WhatsApp</span>
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="pts-btn-cyan group w-full justify-center disabled:opacity-50"
+                    >
+                      <span>
+                        {isSubmitting ? "Submitting..." : "Book Appointment"}
+                      </span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </button>
+
+                    <p className="text-center text-xs text-[#64748B]">
+                      Our team reviews your selected service, date, and time before confirming.
+                    </p>
+                  </form>
+                </div>
+              </SpotlightFrame>
+              </RevealBlock>
+
+              {/* Right Column: Expectations + Direct Contact + Office Hours */}
+              <RevealBlock direction="right" className="space-y-5">
+                <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                    What to Expect
+                  </p>
+                  <h3 className="mt-1 font-display text-xl font-bold text-[#07111F]">
+                    A Focused First Conversation
+                  </h3>
+                  <div className="mt-5 space-y-3">
+                    {expectationItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <div
+                          key={item.title}
+                          className="flex gap-3 rounded-xl border border-[#E6ECF3] bg-[#FAFBFD] p-4"
+                        >
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <h4 className="text-sm font-bold text-[#07111F]">
+                              {item.title}
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                              {item.description}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="bg-obsidian-cinema overflow-hidden rounded-2xl border border-[#1E3A5F] text-white">
+                  <div className="pts-hairline-cyan h-[2px] w-full" />
+                  <div className="p-6">
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                      Need Immediate Assistance?
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-bold text-white">
+                      Talk to Us Directly
+                    </h3>
+                    <p className="mt-2 text-xs leading-6 text-[#C7D2DE]">
+                      For urgent requirements, reach our team directly via WhatsApp, phone, or email.
+                    </p>
+
+                    <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                      <a
+                        href={getWhatsAppUrl(
+                          "Hello Pawar Technology Services, I would like to book a consultation."
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pts-btn-cyan !min-h-[44px] !px-3 !text-xs justify-center"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        <span>WhatsApp</span>
+                      </a>
+                      <a
+                        href="tel:+919096649556"
+                        className="pts-btn-secondary-dark !min-h-[44px] !px-3 !text-xs justify-center"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[#35E6FF]" />
+                        <span>Call Now</span>
+                      </a>
+                    </div>
+
+                    <a
+                      href="mailto:Pawartechnologyservices@gmail.com"
+                      className="pts-btn-secondary-dark mt-2.5 !min-h-[44px] w-full !px-3 !text-xs justify-center"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-[#35E6FF]" />
+                      <span className="truncate">
+                        Pawartechnologyservices@gmail.com
+                      </span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                        Office Hours
+                      </p>
+                      <h3 className="mt-1 font-display text-lg font-bold text-[#07111F]">
+                        Indian Standard Time (IST)
+                      </h3>
+                    </div>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                      <Headphones className="h-4 w-4" />
+                    </span>
+                  </div>
+
+                  <div className="mt-4 space-y-2.5 text-xs">
+                    <div className="flex justify-between border-b border-[#E6ECF3] pb-2.5">
+                      <span className="text-[#475569]">Monday – Saturday</span>
+                      <span className="font-semibold text-[#07111F] tabular-nums">
+                        9:30 AM – 6:30 PM
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#475569]">Sunday</span>
+                      <span className="text-[#64748B]">Closed</span>
+                    </div>
+                  </div>
+                </div>
+              </RevealBlock>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapter 02: FAQs — Obsidian Cinema */}
+        <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D] text-white">
+          <AmbientCyanField />
+          <div className="pts-container relative z-10">
+            <SectionIndexRail
+              chapter="02"
+              label="Consultation Guide"
+              theme="dark"
+              rightLabel="Frequently Asked Questions"
+            />
+            <SectionHeader
+              eyebrow="Quick Answers"
+              title="Frequently Asked"
+              editorialAccent="Questions."
+              theme="dark"
+            />
+
+            <StaggerGrid className="grid gap-4 lg:grid-cols-2">
+              {faqs.map((faq, index) => (
+                <StaggerItem key={faq.question} className="h-full">
+                  <article className="pts-glass-dark h-full rounded-2xl p-6">
+                    <p className="font-mono text-xs font-bold text-[#35E6FF] tabular-nums">
+                      {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="pts-card-title mt-2 text-white">
+                      {faq.question}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#C7D2DE]">
+                      {faq.answer}
+                    </p>
+                  </article>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+          </div>
+        </section>
+      </div>
+    </Layout>
+  );
+};
+
+export default Appointment;

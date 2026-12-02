@@ -1,0 +1,462 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  ArrowUp,
+  CheckCircle2,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from "lucide-react";
+import { submitNewsletter } from "@/lib/submissions";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import {
+  AmbientCyanField,
+  ArchitecturalCorners,
+  RevealBlock,
+} from "./common/MotionPrimitives";
+import img from "/image/logo.png";
+
+const Footer = () => {
+  const [email, setEmail] = useState("");
+  const [subscribing, setSubscribing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const companyLinks = [
+    { label: "About PTS", to: "/about" },
+    { label: "Leadership & Team", to: "/team" },
+    { label: "Technology Stack", to: "/tech-stack" },
+    { label: "Case Studies", to: "/case-studies" },
+    { label: "Client Testimonials", to: "/testimonials" },
+    { label: "Client Portal", to: "/portal" },
+    { label: "Careers", to: "/careers" },
+  ];
+
+  const serviceLinks = [
+    { label: "Business Consulting", to: "/services" },
+    { label: "Company Registration", to: "/business/company-registration" },
+    { label: "Branding & Design", to: "/business/branding" },
+    { label: "Website Development", to: "/business/website-development" },
+    { label: "Software Solutions", to: "/business/software-development" },
+    { label: "Digital Marketing", to: "/business/digital-marketing" },
+    { label: "Recruitment & Hiring", to: "/business/support-hiring" },
+    { label: "Cloud & Cybersecurity", to: "/it/cloud" },
+  ];
+
+  const productLinks = [
+    { label: "CRM Platform", to: "/products/crm" },
+    { label: "Enterprise ERP", to: "/products/erp" },
+    { label: "Billing & Invoicing (BIS)", to: "/products/billing" },
+    { label: "LMS Platform", to: "/products/lms" },
+    { label: "All Products & Launchpad", to: "/products" },
+  ];
+
+  const industryLinks = [
+    { label: "All Industries Hub", to: "/industries" },
+    { label: "Real Estate", to: "/business/real-estate" },
+    { label: "Healthcare", to: "/business/website-development" },
+    { label: "Education", to: "/products/lms" },
+    { label: "E-commerce", to: "/products/billing" },
+    { label: "Manufacturing", to: "/products/erp" },
+    { label: "Finance", to: "/business/company-registration" },
+    { label: "Hospitality & Media", to: "/business/digital-marketing" },
+  ];
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (subscribing) return;
+
+    const trimmed = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmed)) {
+      setStatusMessage({
+        type: "error",
+        text: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    setSubscribing(true);
+    setStatusMessage(null);
+
+    try {
+      const result = await submitNewsletter(trimmed, "footer");
+      if (result.saved) {
+        setEmail("");
+        setStatusMessage({
+          type: "success",
+          text: result.alreadySubscribed
+            ? "You are already subscribed to PTS Executive Dispatch."
+            : "Subscribed! Thank you for joining PTS updates.",
+        });
+      } else {
+        setStatusMessage({
+          type: "error",
+          text:
+            result.error ||
+            "Unable to subscribe right now. Please email Pawartechnologyservices@gmail.com.",
+        });
+      }
+    } catch (err) {
+      console.error("Newsletter subscription error:", err);
+      setStatusMessage({
+        type: "error",
+        text: "Unable to subscribe right now. Please email Pawartechnologyservices@gmail.com.",
+      });
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
+  return (
+    <footer className="relative overflow-x-clip border-t border-[#14283D] bg-[#040A13] text-[#F7F9FC]">
+      <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-35" />
+      <AmbientCyanField />
+
+      <div className="relative z-10 h-px w-full pts-hairline-cyan opacity-80" />
+
+      <div className="pts-container relative z-10 py-14 lg:py-20">
+        {/* Monumental Architectural Header Band */}
+        <RevealBlock className="mb-14 grid grid-cols-1 gap-8 border-b border-[#14283D] pb-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+          <div>
+            <p className="pts-eyebrow text-[#00D9FF]">
+              Pawar Technology Services · Pune Global Headquarters
+            </p>
+            <h2 className="pts-editorial-display mt-3 text-[#FFFFFF]">
+              Building Tomorrow.{" "}
+              <span className="font-editorial italic font-normal text-[#35E6FF]">
+                Transforming Business Today.
+              </span>
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+            <Link to="/appointment" className="pts-btn-secondary-dark text-xs">
+              Book Consultation
+            </Link>
+            <Link to="/contact" className="pts-btn-cyan group text-xs">
+              <span>Initiate Partnership</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </RevealBlock>
+
+        {/* Main Corporate Directory Grid */}
+        <RevealBlock delay={0.08} className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.28fr_0.72fr_0.72fr_0.72fr_0.72fr_1.18fr] lg:gap-7">
+          {/* Brand & Coordinates Column */}
+          <div>
+            <img
+              src={img}
+              alt="Pawar Technology Services"
+              loading="lazy"
+              decoding="async"
+              className="pts-img-crisp h-[54px] w-[196px] object-contain object-left"
+              referrerPolicy="no-referrer"
+            />
+
+            <p className="mt-4 max-w-[320px] text-sm leading-6 text-[#C7D2DE]">
+              Your 360° business and technology partner in Pune — delivering incorporation, branding, custom engineering, CRM/ERP suites, and growth advisory.
+            </p>
+
+            <div className="mt-5 space-y-2 border-t border-[#14283D] pt-4 text-xs text-[#C7D2DE]">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#00D9FF]">
+                18.5196° N · 73.8787° E · Camp, Pune
+              </p>
+              <p className="leading-5">
+                Office No. A1002, Boulevard Towers, Sadhu Vaswani Chowk, Camp,
+                Pune, Maharashtra 411001, India.
+              </p>
+              <p>
+                <a
+                  href="tel:+919096649556"
+                  className="font-mono text-[#FFFFFF] transition-colors hover:text-[#35E6FF] tabular-nums"
+                >
+                  +91 9096649556
+                </a>
+              </p>
+              <p>
+                <a
+                  href="mailto:Pawartechnologyservices@gmail.com"
+                  className="break-all text-[#FFFFFF] transition-colors hover:text-[#35E6FF]"
+                >
+                  Pawartechnologyservices@gmail.com
+                </a>
+              </p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <a
+                href="mailto:Pawartechnologyservices@gmail.com"
+                aria-label="Email Pawar Technology Services"
+                title="Email"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+
+              <a
+                href="tel:+919096649556"
+                aria-label="Call Pawar Technology Services"
+                title="Phone"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              >
+                <Phone className="h-4 w-4" />
+              </a>
+
+              <a
+                href="https://maps.app.goo.gl/ZVvNZZYkSjCVRXkq9"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PTS Pune Office on Google Maps"
+                title="Google Maps"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              >
+                <MapPin className="h-4 w-4" />
+              </a>
+
+              <a
+                href="https://in.linkedin.com/company/pawar-technology-services"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PTS LinkedIn"
+                title="LinkedIn"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              >
+                <Linkedin className="h-4 w-4" />
+              </a>
+
+              <a
+                href="https://www.instagram.com/pawartechnologyservices/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PTS Instagram"
+                title="Instagram"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              >
+                <Instagram className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Services Navigation */}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <span className="h-px w-4 bg-[#00D9FF]" />
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                Services
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {serviceLinks.map((service) => (
+                <Link
+                  key={service.label}
+                  to={service.to}
+                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                >
+                  {service.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Products Navigation */}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <span className="h-px w-4 bg-[#00D9FF]" />
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                Products
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {productLinks.map((product) => (
+                <Link
+                  key={product.label}
+                  to={product.to}
+                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                >
+                  {product.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Industries Navigation */}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <span className="h-px w-4 bg-[#00D9FF]" />
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                Industries
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {industryLinks.map((ind) => (
+                <Link
+                  key={ind.label}
+                  to={ind.to}
+                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                >
+                  {ind.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Company Links */}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <span className="h-px w-4 bg-[#00D9FF]" />
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                Company
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {companyLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Newsletter Atelier Card */}
+          <div>
+            <div className="pts-glass-dark relative overflow-hidden p-5 shadow-[0_22px_54px_rgba(4,10,19,0.75)]">
+              <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-px opacity-85" />
+              <ArchitecturalCorners theme="dark" />
+              <div className="flex items-center gap-2.5">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/45 bg-[#040A13]">
+                  <Send className="h-3.5 w-3.5 text-[#35E6FF]" />
+                </div>
+
+                <div>
+                  <h3 className="font-display text-sm font-bold text-[#FFFFFF]">
+                    Executive Dispatch
+                  </h3>
+                  <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#94A3B8]">
+                    Quarterly Notes
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-3 text-xs leading-5 text-[#C7D2DE]">
+                Software releases, case notes, and transformation guidance from our Pune studio.
+              </p>
+
+              <form onSubmit={handleSubscribe} className="mt-4">
+                <div className="rounded-xl border border-[#1C3452] bg-[#040A13] p-1.5">
+                  <div className="flex flex-col gap-2">
+                    <Input
+                      type="email"
+                      aria-label="Email address for PTS newsletter"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      required
+                      className="h-11 border-0 bg-transparent px-3 text-sm text-[#FFFFFF] shadow-none placeholder:text-[#94A3B8] focus-visible:ring-0 sm:text-xs"
+                    />
+
+                    <Button
+                      type="submit"
+                      disabled={subscribing}
+                      className="group h-11 w-full rounded-lg bg-[#00D9FF] px-4 text-xs font-bold text-[#071525] hover:bg-[#35E6FF] whitespace-nowrap"
+                    >
+                      {subscribing ? "Joining..." : "Subscribe"}
+                      <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </Button>
+                  </div>
+                </div>
+              </form>
+
+              {statusMessage ? (
+                <p
+                  role="status"
+                  className={`mt-2.5 flex items-start gap-1.5 text-xs ${
+                    statusMessage.type === "success"
+                      ? "text-[#35E6FF]"
+                      : "text-[#C7D2DE]"
+                  }`}
+                >
+                  {statusMessage.type === "success" && (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D9FF]" />
+                  )}
+                  <span>{statusMessage.text}</span>
+                </p>
+              ) : (
+                <p className="mt-2.5 text-xs leading-5 text-[#94A3B8]">
+                  Concise dispatches only. Unsubscribe anytime.
+                </p>
+              )}
+            </div>
+          </div>
+        </RevealBlock>
+
+        {/* Bottom Copyright & Legal Links */}
+        <div className="mt-14 border-t border-[#14283D] pt-7">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="text-center text-xs text-[#94A3B8] md:text-left">
+              © {new Date().getFullYear()} Pawar Technology Services. All rights reserved.
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-5">
+              <Link
+                to="/privacy"
+                className="text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"
+              >
+                Privacy Policy
+              </Link>
+
+              <span className="text-[#00D9FF]/60" aria-hidden="true">
+                ·
+              </span>
+
+              <Link
+                to="/terms"
+                className="text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"
+              >
+                Terms &amp; Conditions
+              </Link>
+
+              <span className="text-[#00D9FF]/60" aria-hidden="true">
+                ·
+              </span>
+
+              <Link
+                to="/admin"
+                className="text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"
+              >
+                Admin Console
+              </Link>
+
+              <button
+                type="button"
+                onClick={scrollToTop}
+                aria-label="Back to top"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1C3452] bg-[#071525] px-4 py-2 text-xs font-medium text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              >
+                <span>Top</span>
+                <ArrowUp className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

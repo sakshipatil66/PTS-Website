@@ -1,0 +1,174 @@
+import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
+import SeoHead from "@/components/common/SeoHead";
+import {
+  AmbientCyanField,
+  ImageReveal,
+  RevealBlock,
+  SectionIndexRail,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/common/MotionPrimitives";
+import { Card, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
+import { CheckCircle, TrendingUp, Globe, Target, BarChart3, Mail, PenTool } from "lucide-react";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+
+const DigitalMarketing = () => {
+  const services = [
+    {
+      icon: Globe,
+      title: "Social Media Marketing",
+      description: "Build your brand presence across all major social platforms"
+    },
+    {
+      icon: Target,
+      title: "PPC Advertising",
+      description: "Targeted ads that drive qualified traffic and conversions"
+    },
+    {
+      icon: TrendingUp,
+      title: "SEO Optimization",
+      description: "Improve search rankings and organic visibility"
+    },
+    {
+      icon: BarChart3,
+      title: "Analytics & Reporting",
+      description: "Data-driven insights to optimize your marketing ROI"
+    },
+    {
+      icon: Mail,
+      title: "Email Marketing",
+      description: "Nurture leads and build lasting relationships with automated campaigns"
+    },
+    {
+      icon: PenTool,
+      title: "Content Strategy",
+      description: "Create compelling content that attracts and engages your target audience"
+    }
+  ];
+
+  const benefits = [
+    "Increase brand awareness by 300%",
+    "Generate 5x more qualified leads",
+    "Improve conversion rates by 150%",
+    "Build lasting customer relationships",
+    "Gain competitive market advantage"
+  ];
+
+  return (
+    <Layout>
+      <SeoHead
+        title="Startup Digital Marketing | Pawar Technology Services"
+        description="Full-funnel digital marketing, SEO, PPC, and content strategy built for early-stage and scaling startups."
+        path="/products/startup/digital-marketing"
+      />
+      {/* Hero Section */}
+      <section className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-16 pt-28 sm:pb-20 sm:pt-32">
+        <AmbientCyanField intensity="subtle" />
+        <RevealBlock className="pts-container relative z-10 text-center">
+          <p className="pts-eyebrow mb-4 text-[#00D9FF]">
+            Startup Growth Program
+          </p>
+          <h1 className="pts-page-title mb-6 text-[#F7F9FC]">
+            Digital <span className="font-editorial font-normal italic text-[#35E6FF]">Marketing</span>
+          </h1>
+          <p className="pts-lead mx-auto text-[#C7D2DE]">
+            Transform your startup with comprehensive digital marketing strategies that drive growth,
+            build brand awareness, and convert prospects into loyal customers.
+          </p>
+        </RevealBlock>
+      </section>
+
+      {/* Services Grid */}
+      <section className="pts-section relative overflow-x-clip bg-[#071525]">
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="01"
+            label="Growth Channels"
+            theme="dark"
+            rightLabel="6 Startup Levers"
+          />
+          <RevealBlock className="mb-12 text-center sm:mb-16">
+            <h2 className="pts-section-title mb-4 text-[#F7F9FC]">Our Digital Marketing Services</h2>
+            <p className="pts-lead mx-auto text-[#C7D2DE]">
+              Comprehensive digital solutions tailored for startups
+            </p>
+          </RevealBlock>
+
+          <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            {services.map((service, index) => (
+              <StaggerItem key={index}>
+                <Card className="pts-glass-dark h-full border-[#1E3A5F] bg-[#040A13]/90 transition-colors hover:border-[#00D9FF]/60">
+                  <CardHeader>
+                    <service.icon className="mb-4 h-9 w-9 text-[#00D9FF]" />
+                    <CardTitle className="pts-card-title text-[#F7F9FC]">{service.title}</CardTitle>
+                    <CardDescription className="text-sm text-[#C7D2DE]">{service.description}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Benefits Section */}
+      <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D]">
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="02"
+            label="Measured Impact"
+            theme="dark"
+            rightLabel="Conversion Growth"
+          />
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12">
+            <RevealBlock direction="left">
+              <h2 className="pts-section-title mb-6 text-[#F7F9FC]">Why Choose Our Digital Marketing?</h2>
+              <div className="space-y-4">
+                {benefits.map((benefit, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 shrink-0 text-[#00D9FF]" />
+                    <span className="text-[#C7D2DE]">{benefit}</span>
+                  </div>
+                ))}
+              </div>
+              <Link
+                to="/appointment"
+                className="pts-btn-cyan mt-8 min-h-[44px]"
+              >
+                Start Your Campaign
+              </Link>
+            </RevealBlock>
+            <RevealBlock direction="right">
+              <ImageReveal
+                src={MEDIA_PHOTOS.services.digitalMarketing}
+                alt="PTS Digital Marketing Analytics and Campaign Studio"
+                aspectClassName="aspect-[16/10] w-full"
+                kenBurns
+                className="rounded-xl border border-[#1E3A5F] bg-[#0B1930]"
+              />
+            </RevealBlock>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="pts-section relative overflow-x-clip border-t border-[#14283D] bg-[#071525]">
+        <AmbientCyanField intensity="subtle" />
+        <RevealBlock className="pts-container relative z-10 text-center">
+          <h2 className="pts-section-title mb-4 text-[#F7F9FC]">Ready to Transform Your Marketing?</h2>
+          <p className="pts-lead mx-auto mb-8 text-[#C7D2DE]">
+            Let&apos;s create a digital marketing strategy that drives real results for your startup.
+          </p>
+          <Link
+            to="/appointment"
+            className="pts-btn-cyan min-h-[44px]"
+          >
+            Get Free Marketing Audit
+          </Link>
+        </RevealBlock>
+      </section>
+    </Layout>
+  );
+};
+
+export default DigitalMarketing;

@@ -1,0 +1,420 @@
+export type LeadStatus =
+  | "new"
+  | "contacted"
+  | "qualified"
+  | "proposal"
+  | "won"
+  | "archived";
+
+export type LeadPriority = "low" | "medium" | "high";
+
+export interface LeadNoteEntry {
+  id: string;
+  author: string;
+  channel: "note" | "email" | "call" | "whatsapp" | "meeting";
+  content: string;
+  createdAt: string;
+}
+
+export interface LeadAiAnalysis {
+  suggestedPriority: LeadPriority;
+  categorySummary: string;
+  recommendedServices: string[];
+  suggestedReply: string;
+  analyzedAt: string;
+}
+
+export interface AdminLeadRecord {
+  id: string;
+  type: "contact" | "demo" | "booking" | "appointment" | "solution_finder" | "career";
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  service: string;
+  budgetRange: string;
+  preferredDate: string;
+  message: string;
+  source: string;
+  receivedAt: string;
+  updatedAt: string;
+  status: LeadStatus;
+  priority: LeadPriority;
+  assignee: string;
+  followUpDate: string;
+  internalNotes: string;
+  commLog: LeadNoteEntry[];
+  aiAnalysis?: LeadAiAnalysis;
+}
+
+export interface AdminSubscriberRecord {
+  id: string;
+  email: string;
+  source: string;
+  subscribedAt: string;
+}
+
+export interface AdminClientRecord {
+  id: string;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  dueDate: string;
+  status: "planned" | "in_progress" | "completed";
+}
+
+export interface ProjectDocument {
+  id: string;
+  title: string;
+  type: "proposal" | "architecture" | "invoice" | "deliverable";
+  url: string;
+  addedAt: string;
+}
+
+export interface AdminProjectRecord {
+  id: string;
+  clientId: string;
+  title: string;
+  serviceCategory: string;
+  status: "onboarding" | "in_progress" | "review" | "completed";
+  progress: number;
+  leadName: string;
+  startDate: string;
+  targetDate: string;
+  summary: string;
+  milestones: ProjectMilestone[];
+  documents: ProjectDocument[];
+  updatedAt: string;
+}
+
+export interface AdminTicketRecord {
+  id: string;
+  clientId: string;
+  projectId: string;
+  subject: string;
+  priority: "normal" | "high" | "urgent";
+  status: "open" | "in_progress" | "resolved";
+  createdAt: string;
+  updatedAt: string;
+  messages: Array<{
+    id: string;
+    senderRole: "client" | "pts_team";
+    senderName: string;
+    message: string;
+    createdAt: string;
+  }>;
+}
+
+export interface AuditRecord {
+  id: string;
+  timestamp: string;
+  actorRole: "public" | "admin" | "client";
+  actorLabel: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  detail: string;
+}
+
+export interface AdminOverviewData {
+  aiConfigured: boolean;
+  metrics: {
+    totalLeads: number;
+    newLeads: number;
+    activePipeline: number;
+    wonDeals: number;
+    totalSubscribers: number;
+    totalClients: number;
+    activeProjects: number;
+    openTickets: number;
+  };
+  statusCounts: Record<string, number>;
+  typeCounts: Record<string, number>;
+  trend: Array<{ date: string; label: string; leads: number; subscribers: number }>;
+  recentAudit: AuditRecord[];
+}
+
+async function adminFetch<T>(
+  url: string,
+  token: string,
+  init: RequestInit = {}
+): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const response = await fetch(url, { ...init, headers });
+  const data = (await response.json().catch(() => ({}))) as T & {
+    ok?: boolean;
+    error?: string;
+  };
+  if (!response.ok || (data as { ok?: boolean }).ok === false) {
+    throw new Error(
+      (data as { error?: string }).error || `Request failed (${response.status})`
+    );
+  }
+  return data;
+}
+
+export async function getAdminBootstrapStatus(): Promise<{
+  envConfigured: boolean;
+  claimed: boolean;
+  requiresSetup: boolean;
+}> {
+  const res = await fetch("/api/admin/bootstrap-status");
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || "Unable to inspect admin status.");
+  }
+  return data;
+}
+
+export async function claimAdminWorkspace(passcode: string): Promise<{
+  token: string;
+  expiresAt: string;
+}> {
+  const res = await fetch("/api/admin/claim", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ passcode }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || "Failed to initialize admin access.");
+  }
+  return data;
+}
+
+export async function loginAdmin(passcode: string): Promise<{
+  token: string;
+  expiresAt: string;
+}> {
+  const res = await fetch("/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ passcode }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || "Invalid passcode.");
+  }
+  return data;
+}
+
+export async function logoutAdmin(token: string): Promise<void> {
+  await adminFetch("/api/admin/logout", token, { method: "POST" }).catch(() => {});
+}
+
+export async function fetchAdminOverview(token: string): Promise<AdminOverviewData> {
+  return adminFetch<AdminOverviewData>("/api/admin/overview", token);
+}
+
+export async function fetchAdminLeads(
+  token: string,
+  params?: { status?: string; type?: string; search?: string }
+): Promise<AdminLeadRecord[]> {
+  const query = new URLSearchParams();
+  if (params?.status) query.set("status", params.status);
+  if (params?.type) query.set("type", params.type);
+  if (params?.search) query.set("search", params.search);
+  const qs = query.toString();
+  const res = await adminFetch<{ leads: AdminLeadRecord[] }>(
+    `/api/admin/leads${qs ? `?${qs}` : ""}`,
+    token
+  );
+  return res.leads;
+}
+
+export async function updateAdminLead(
+  token: string,
+  leadId: string,
+  patch: Partial<{
+    status: LeadStatus;
+    priority: LeadPriority;
+    assignee: string;
+    followUpDate: string;
+    internalNotes: string;
+  }>
+): Promise<AdminLeadRecord> {
+  const res = await adminFetch<{ lead: AdminLeadRecord }>(
+    `/api/admin/leads/${leadId}`,
+    token,
+    {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }
+  );
+  return res.lead;
+}
+
+export async function addAdminLeadNote(
+  token: string,
+  leadId: string,
+  channel: LeadNoteEntry["channel"],
+  content: string
+): Promise<AdminLeadRecord> {
+  const res = await adminFetch<{ lead: AdminLeadRecord }>(
+    `/api/admin/leads/${leadId}/notes`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({ channel, content }),
+    }
+  );
+  return res.lead;
+}
+
+export async function deleteAdminLead(token: string, leadId: string): Promise<void> {
+  await adminFetch(`/api/admin/leads/${leadId}`, token, { method: "DELETE" });
+}
+
+export async function analyzeLeadWithAi(
+  token: string,
+  leadId: string
+): Promise<{ analysis: LeadAiAnalysis; lead: AdminLeadRecord }> {
+  return adminFetch(`/api/ai/analyze-lead`, token, {
+    method: "POST",
+    body: JSON.stringify({ leadId }),
+  });
+}
+
+export async function fetchAdminSubscribers(
+  token: string
+): Promise<AdminSubscriberRecord[]> {
+  const res = await adminFetch<{ subscribers: AdminSubscriberRecord[] }>(
+    "/api/admin/newsletter",
+    token
+  );
+  return res.subscribers;
+}
+
+export async function deleteAdminSubscriber(
+  token: string,
+  subscriberId: string
+): Promise<void> {
+  await adminFetch(`/api/admin/newsletter/${subscriberId}`, token, {
+    method: "DELETE",
+  });
+}
+
+export async function fetchAdminAudit(token: string): Promise<AuditRecord[]> {
+  const res = await adminFetch<{ logs: AuditRecord[] }>("/api/admin/audit", token);
+  return res.logs;
+}
+
+export async function fetchAdminPortalWorkspace(token: string): Promise<{
+  clients: AdminClientRecord[];
+  projects: AdminProjectRecord[];
+  tickets: AdminTicketRecord[];
+}> {
+  return adminFetch("/api/admin/projects", token);
+}
+
+export async function createPortalClient(
+  token: string,
+  input: {
+    name: string;
+    company: string;
+    email: string;
+    phone?: string;
+    accessCode?: string;
+  }
+): Promise<{ client: AdminClientRecord; temporaryAccessCode: string }> {
+  return adminFetch("/api/admin/clients", token, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function createPortalProject(
+  token: string,
+  input: {
+    clientId: string;
+    title: string;
+    serviceCategory: string;
+    status: AdminProjectRecord["status"];
+    progress: number;
+    leadName: string;
+    targetDate: string;
+    summary: string;
+    milestones?: Array<{
+      title: string;
+      dueDate: string;
+      status: "planned" | "in_progress" | "completed";
+    }>;
+  }
+): Promise<AdminProjectRecord> {
+  const res = await adminFetch<{ project: AdminProjectRecord }>(
+    "/api/admin/projects",
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  );
+  return res.project;
+}
+
+export async function updatePortalProject(
+  token: string,
+  projectId: string,
+  patch: Record<string, unknown>
+): Promise<AdminProjectRecord> {
+  const res = await adminFetch<{ project: AdminProjectRecord }>(
+    `/api/admin/projects/${projectId}`,
+    token,
+    {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }
+  );
+  return res.project;
+}
+
+export async function replyPortalTicketAsAdmin(
+  token: string,
+  ticketId: string,
+  message: string,
+  status?: AdminTicketRecord["status"]
+): Promise<AdminTicketRecord> {
+  const res = await adminFetch<{ ticket: AdminTicketRecord }>(
+    `/api/admin/tickets/${ticketId}/reply`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({ message, status }),
+    }
+  );
+  return res.ticket;
+}
+
+export async function downloadProtectedCsv(
+  url: string,
+  token: string,
+  filename: string
+): Promise<void> {
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    throw new Error("Unable to export CSV right now.");
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(objectUrl);
+}

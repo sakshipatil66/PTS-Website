@@ -1,0 +1,173 @@
+export const HERO_VIDEO = {
+  desktopSrc: "/media/videos/hero-engineering-desktop.mp4",
+  mobileSrc: "/media/videos/hero-engineering-mobile.mp4",
+  poster: "/media/photos/hero/hero-engineering-poster.jpg",
+  caption:
+    "Pawar Technology Services — Engineering, Business Consulting & Enterprise Platforms",
+  collaborationSrc: "/media/videos/hero-collaboration-desktop.mp4",
+  collaborationPoster: "/media/photos/hero/hero-collaboration-poster.jpg",
+} as const;
+
+export const PRODUCT_WALKTHROUGH_VIDEOS = {
+  crm: {
+    src: "/assets/pts/videos/crm-walkthrough.mp4",
+    poster: "/media/photos/products/software-code.jpg",
+    label: "PTS CRM Platform Walkthrough",
+  },
+  erp: {
+    src: "/assets/pts/videos/erp-walkthrough.mp4",
+    poster: "/image/ERP.png",
+    label: "PTS Enterprise ERP Walkthrough",
+  },
+  bs: {
+    src: "/assets/pts/videos/billing-walkthrough.mp4",
+    poster: "/image/Billing.jpg",
+    label: "PTS Billing & Invoice System (BIS) Walkthrough",
+  },
+} as const;
+
+export const MEDIA_PHOTOS = {
+  about: {
+    brightOffice: "/media/photos/about/bright-conference.jpg",
+    ptsCultureOne: "/assets/pts/company/pts-engineering-desk-1.jpg",
+    ptsCultureTwo: "/assets/pts/company/pts-engineering-desk-2.jpg",
+    ptsCultureThree: "/assets/pts/branding/pts-brand-banner.png",
+    ptsTeamGroup: "/assets/pts/company/pts-team-group.jpg",
+  },
+  cinematic: {
+    conceptualNetwork: "/media/generated/pts-network-environment.jpg",
+    conceptualTower: "/media/generated/pts-tower-hero.jpg",
+  },
+  office: {
+    careersHub: "/media/photos/office/coworking-collaboration.jpg",
+    contactBriefing: "/media/photos/office/meeting-executive.jpg",
+    ctaTower: "/media/photos/office/twilight-tower.jpg",
+    whyPtsWorkspace: "/media/photos/office/desktop-workstation.jpg",
+  },
+  portfolio: {
+    banner: "/media/photos/portfolio/typing-engineer.jpg",
+    boardroom: "/media/photos/about/conference-glass.jpg",
+    brandingLogo: "/image/branding/portfolio-logo-design.jpg",
+    brandingProfile: "/image/branding/portfolio-company-profile.jpg",
+    engineerTesting: "/media/photos/portfolio/hardware-tech.jpg",
+    jewelskart: "/image/jewelskart.png",
+    vistabellaRealty: "/image/brand/Vistabella Realty.png",
+    zarinova: "/image/brand/Z.png",
+  },
+  products: {
+    billingPreview: "/image/Billing.jpg",
+    erpPreview: "/image/ERP.png",
+    lmsPreview: "/image/LMS.jpg",
+    mobilePlatform: "/media/photos/products/mobile-platform.jpg",
+    startupStudio: "/media/photos/products/open-desks.jpg",
+    suiteBanner: "/media/photos/products/software-code.jpg",
+  },
+  services: {
+    branding: "/image/branding.png",
+    cloud: "/media/photos/services/cloud-datacenter.jpg",
+    consulting: "/media/photos/services/business-consulting.jpg",
+    cybersecurity: "/media/photos/services/cybersecurity-ops.jpg",
+    devops: "/media/photos/office/server-infrastructure.jpg",
+    digitalMarketing: "/media/photos/services/data-analytics.jpg",
+    hiring: "/media/photos/services/hiring-interview.jpg",
+    leadGen: "/image/lead-gen-hero-bw.jpg",
+    loans: "/media/photos/services/business-consulting.jpg",
+    realEstate: "/media/photos/about/corporate-hq.jpg",
+    registration: "/media/photos/services/company-registration.jpg",
+    softwareDev: "/media/photos/services/coding-workstation.jpg",
+    uiuxDesign: "/media/photos/services/uiux-design.jpg",
+    websiteDev: "/media/photos/services/web-engineering.jpg",
+  },
+} as const;
+
+export interface VerifiedTeamMember {
+  id: string;
+  name: string;
+  designation: string;
+  department:
+    | "Directors"
+    | "Management"
+    | "Web & Software"
+    | "Digital Marketing";
+  image: string;
+  bio: string;
+  linkedin?: string;
+  isCutout?: boolean;
+}
+
+export const VERIFIED_PTS_TEAM: VerifiedTeamMember[] = [
+  {
+    id: "rahul-pawar",
+    name: "Rahul Pawar",
+    designation: "Founder & Managing Director",
+    department: "Directors",
+    image: "/assets/pts/team/rahul-pawar.jpg",
+    bio: "Leads business architecture, strategic consulting, and client delivery oversight across software, web engineering, and 360-degree business transformation in Pune.",
+    linkedin: "https://www.linkedin.com/company/pawar-technology-services/",
+    isCutout: false,
+  },
+  {
+    id: "chetan-pawar",
+    name: "Chetan Pawar",
+    designation: "Capital Partner",
+    department: "Directors",
+    image: "/assets/pts/team/chetan-pawar.jpg",
+    bio: "Oversees strategic capital alignment, partner alliances, commercial advisory, and operational expansion for PTS business verticals.",
+    linkedin: "https://www.linkedin.com/company/pawar-technology-services/",
+    isCutout: false,
+  },
+  {
+    id: "dhanashree-parale",
+    name: "Dhanashree Parale",
+    designation: "Project & Operations Manager",
+    department: "Management",
+    image: "/assets/pts/team/dhanashree-parale.png",
+    bio: "Coordinates cross-functional delivery sprints, client milestones, and quality handoffs between engineering, design, and advisory teams.",
+    isCutout: true,
+  },
+  {
+    id: "samina-begum",
+    name: "Samina Begum",
+    designation: "HR & Talent Lead",
+    department: "Management",
+    image: "/assets/pts/team/samina-begum.jpg",
+    bio: "Manages talent acquisition, hiring advisory workflows, onboarding operations, and partner recruitment pipelines.",
+    isCutout: false,
+  },
+  {
+    id: "faizan-sheikh",
+    name: "Faizan Sheikh",
+    designation: "Senior Full-Stack Developer",
+    department: "Web & Software",
+    image: "/assets/pts/team/faizan-sheikh.png",
+    bio: "Architects scalable React, Node.js, and database-driven web platforms, custom CRM/ERP modules, and production APIs.",
+    isCutout: true,
+  },
+  {
+    id: "kunal-pawar",
+    name: "Kunal Pawar",
+    designation: "Software & Systems Engineer",
+    department: "Web & Software",
+    image: "/assets/pts/team/kunal-pawar.png",
+    bio: "Builds custom business software integrations, GST billing automation workflows, and backend reliability tooling.",
+    isCutout: true,
+  },
+  {
+    id: "swapnil-gunake",
+    name: "Swapnil Gunake",
+    designation: "Frontend & UI Developer",
+    department: "Web & Software",
+    image: "/assets/pts/team/swapnil-gunake.png",
+    bio: "Crafts responsive web interfaces, interactive brand showcases, and conversion-focused frontend experiences.",
+    isCutout: true,
+  },
+  {
+    id: "tushar-goswami",
+    name: "Tushar Goswami",
+    designation: "Digital Marketing Lead",
+    department: "Digital Marketing",
+    image: "/assets/pts/team/tushar-goswami.jpg",
+    bio: "Drives search visibility, Google & Meta performance campaigns, analytics attribution, and lead pipeline growth.",
+    isCutout: false,
+  },
+];

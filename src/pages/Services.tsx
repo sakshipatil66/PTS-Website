@@ -1,0 +1,495 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
+import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
+import {
+  AmbientCyanField,
+  ImageReveal,
+  RevealBlock,
+  SectionHeader,
+  SectionIndexRail,
+  SpotlightFrame,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/common/MotionPrimitives";
+import BookingModal from "@/components/BookingModal";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  CheckCircle2,
+  Cloud,
+  Code2,
+  FileCheck2,
+  Landmark,
+  Megaphone,
+  Palette,
+  ShieldCheck,
+  Terminal,
+  Users,
+} from "lucide-react";
+
+const ALL_SERVICES = [
+  {
+    category: "Engineering",
+    badge: "Web & Mobile",
+    title: "Website & App Development",
+    description:
+      "High-performance business websites, web portals, React & Next.js apps, and mobile solutions built for speed and usability.",
+    features: [
+      "Responsive Website Development",
+      "React & Next.js Web Apps",
+      "Mobile App Development",
+      "API & Payment Integrations",
+      "Technical SEO Foundation",
+      "Ongoing Maintenance & Support",
+    ],
+    image: MEDIA_PHOTOS.services.websiteDev,
+    href: "/business/website-development",
+    icon: Code2,
+  },
+  {
+    category: "Engineering",
+    badge: "Custom Software",
+    title: "Software Solutions",
+    description:
+      "Custom CRM pipelines, ERP systems, GST-ready billing platforms, and internal workflow automation engineered for scale.",
+    features: [
+      "CRM & Pipeline Management",
+      "ERP & Inventory Systems",
+      "Automated Billing & GST",
+      "Custom Internal Tools",
+      "Role-Based Access Controls",
+      "Team Training & Onboarding",
+    ],
+    image: MEDIA_PHOTOS.services.softwareDev,
+    href: "/business/software-development",
+    icon: BriefcaseBusiness,
+  },
+  {
+    category: "Growth & Brand",
+    badge: "Brand Identity",
+    title: "Corporate Branding",
+    description:
+      "Cohesive visual identities covering logo architecture, company profiles, stationery kits, and cohesive customer touchpoints.",
+    features: [
+      "Custom Logo Design",
+      "Company Profile Decks",
+      "Business & Visiting Cards",
+      "Letterheads & Invoice Templates",
+      "Employee ID Card Kits",
+      "Visual Brand Guidelines",
+    ],
+    image: MEDIA_PHOTOS.services.branding,
+    href: "/business/branding",
+    icon: Palette,
+  },
+  {
+    category: "Growth & Brand",
+    badge: "Growth Marketing",
+    title: "Digital Marketing",
+    description:
+      "Full-funnel organic SEO, Meta & Google performance campaigns, social content management, and qualified lead reporting.",
+    features: [
+      "Technical & Local SEO",
+      "Google Business Profile Growth",
+      "Meta & Google Paid Ads",
+      "Social Media Management",
+      "Conversion Rate Audits",
+      "Monthly Lead Attribution",
+    ],
+    image: MEDIA_PHOTOS.services.digitalMarketing,
+    href: "/business/digital-marketing",
+    icon: Megaphone,
+  },
+  {
+    category: "Business Setup",
+    badge: "Incorporation",
+    title: "Company Registration",
+    description:
+      "Structured entity formation and documentation assistance for Private Limited, LLP, and Sole Proprietorship launches.",
+    features: [
+      "Private Limited Incorporation",
+      "LLP Setup & Agreements",
+      "Sole Proprietorship Registration",
+      "Compliance Documentation Prep",
+      "Application Filing Assistance",
+      "Startup Advisory Checklist",
+    ],
+    image: MEDIA_PHOTOS.services.registration,
+    href: "/business/company-registration",
+    icon: FileCheck2,
+  },
+  {
+    category: "Business Setup",
+    badge: "Talent & HR",
+    title: "Hiring Support",
+    description:
+      "Structured technical and business recruitment from role scoping and candidate sourcing to coordinated interviews and onboarding.",
+    features: [
+      "Role & JD Definition",
+      "Targeted Candidate Sourcing",
+      "Technical Resume Screening",
+      "Interview Coordination",
+      "Offer & Onboarding Support",
+      "90-Day Replacement Assurance",
+    ],
+    image: MEDIA_PHOTOS.services.hiring,
+    href: "/business/support-hiring",
+    icon: Users,
+  },
+  {
+    category: "Business Setup",
+    badge: "Commercial Expansion",
+    title: "Real Estate & Loan Assistance",
+    description:
+      "Commercial office sourcing in Pune & beyond paired with business loan eligibility review and bank facilitation support.",
+    features: [
+      "Commercial Office Search",
+      "Workspace Lease Negotiation",
+      "Loan Eligibility Assessment",
+      "Banking & NBFC Referrals",
+      "Financial Documentation Prep",
+      "Expansion Planning",
+    ],
+    image: MEDIA_PHOTOS.services.realEstate,
+    href: "/business/real-estate",
+    icon: Landmark,
+  },
+];
+
+const IT_PRACTICES = [
+  {
+    title: "Cloud Infrastructure",
+    description:
+      "Architecture design, AWS/GCP migrations, high-availability scaling, and automated backups.",
+    href: "/it/cloud",
+    icon: Cloud,
+    image: MEDIA_PHOTOS.services.cloud,
+  },
+  {
+    title: "DevOps & CI/CD",
+    description:
+      "Automated release pipelines, container orchestration, infrastructure-as-code, and observability.",
+    href: "/it/devops",
+    icon: Terminal,
+    image: MEDIA_PHOTOS.services.devops,
+  },
+  {
+    title: "Cybersecurity & QA",
+    description:
+      "OWASP vulnerability audits, penetration testing, API hardening, and compliance readiness.",
+    href: "/it/cybersecurity",
+    icon: ShieldCheck,
+    image: MEDIA_PHOTOS.services.cybersecurity,
+  },
+];
+
+const DELIVERY_PROCESS = [
+  {
+    step: "01",
+    title: "Discover & Scope",
+    description:
+      "We align on business objectives, operational constraints, user journeys, and target timelines.",
+  },
+  {
+    step: "02",
+    title: "Architect & Design",
+    description:
+      "Clear information architecture, interactive prototypes, and technical blueprints signed off before build.",
+  },
+  {
+    step: "03",
+    title: "Engineer & Verify",
+    description:
+      "Focused iterative sprints with weekly demos, security reviews, and responsive device testing.",
+  },
+  {
+    step: "04",
+    title: "Launch & Scale",
+    description:
+      "Production rollout, analytics tracking, team onboarding, and continuous post-launch optimization.",
+  },
+];
+
+const Services = () => {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [bookingOpen, setBookingOpen] = useState(false);
+
+  const categories = ["All", "Engineering", "Growth & Brand", "Business Setup"];
+  const visibleServices =
+    selectedCategory === "All"
+      ? ALL_SERVICES
+      : ALL_SERVICES.filter((s) => s.category === selectedCategory);
+
+  return (
+    <Layout>
+      <SeoHead
+        title="Services | Pawar Technology Services (PTS)"
+        description="Explore PTS 360-degree services: website & mobile development, custom CRM/ERP software, branding, digital marketing, company registration, hiring support, and IT infrastructure."
+        path="/services"
+      />
+
+      <SubpageHero
+        variant="cinematic"
+        eyebrow="360° Capabilities"
+        title="Technology & Business Services"
+        accentTitle="Built for Real Growth."
+        description="Every technical, creative, and operational capability connected inside one accountable team — eliminating handoff delays between software engineers, designers, marketers, and advisors."
+        image={MEDIA_PHOTOS.services.consulting}
+        imageAlt="Pawar Technology Services project strategy consulting"
+        breadcrumbs={[{ label: "Home", to: "/" }, { label: "Services" }]}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
+              className="pts-btn-cyan"
+            >
+              <span>Discuss Your Requirement</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <a href="#service-directory" className="pts-btn-secondary-dark">
+              Browse All Services
+            </a>
+          </>
+        }
+      />
+
+      {/* Interactive Service Directory — Ivory Editorial */}
+      <section
+        id="service-directory"
+        className="bg-ivory-editorial pts-section scroll-mt-24 text-[#07111F]"
+      >
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="01"
+            label="Practice Directory"
+            theme="light"
+            rightLabel="7 Core Disciplines"
+          />
+
+          <SectionHeader
+            eyebrow="Service Directory"
+            title="Everything Your Business"
+            editorialAccent="Needs Under One Roof."
+            description="Filter by practice area or explore each detailed capability directly."
+            theme="light"
+            rightSlot={
+              <div className="flex flex-wrap gap-2">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={selectedCategory === cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`min-h-[44px] rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                      selectedCategory === cat
+                        ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-sm"
+                        : "border-[#D5DEE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            }
+          />
+
+          <div className="space-y-8">
+            {visibleServices.map((service, idx) => {
+              const Icon = service.icon;
+              return (
+                <RevealBlock key={service.title} delay={Math.min(idx * 0.05, 0.2)}>
+                <SpotlightFrame
+                  theme="light"
+                  className="grid overflow-hidden rounded-3xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-[0_12px_40px_rgba(7,17,31,0.05)] transition hover:border-[#0077B6] lg:grid-cols-12"
+                >
+                  <div
+                    className={`lg:col-span-5 ${
+                      idx % 2 === 1 ? "lg:order-2" : ""
+                    }`}
+                  >
+                    <ImageReveal
+                      src={service.image}
+                      alt={service.title}
+                      aspectClassName="h-full min-h-[260px] sm:min-h-[320px] w-full"
+                    />
+                  </div>
+
+                  <div
+                    className={`flex flex-col justify-between p-6 sm:p-9 lg:col-span-7 ${
+                      idx % 2 === 1 ? "lg:order-1" : ""
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
+                            {service.badge}
+                          </span>
+                        </div>
+                        <span className="font-editorial text-2xl italic text-[#0077B6]/55 tabular-nums">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+
+                      <h3 className="pts-subsection-title mt-5 text-[#07111F]">
+                        {service.title}
+                      </h3>
+
+                      <p className="mt-3 text-sm leading-7 text-[#475569] sm:text-base">
+                        {service.description}
+                      </p>
+
+                      <div className="mt-6 grid grid-cols-1 gap-2.5 border-t border-[#E2E8F0] pt-5 sm:grid-cols-2">
+                        {service.features.map((feat) => (
+                          <div
+                            key={feat}
+                            className="flex items-center gap-2.5 text-sm text-[#07111F]"
+                          >
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3478F6]" />
+                            <span>{feat}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-8 flex flex-wrap gap-3">
+                      <Link to={service.href} className="pts-btn-primary text-sm">
+                        <span>Explore {service.title}</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setBookingOpen(true)}
+                        className="pts-btn-secondary-light text-sm"
+                      >
+                        Request Consultation
+                      </button>
+                    </div>
+                  </div>
+                </SpotlightFrame>
+                </RevealBlock>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Specialized IT Practices — Obsidian Cinema */}
+      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
+        <AmbientCyanField />
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="02"
+            label="Infrastructure & Security"
+            theme="dark"
+            rightLabel="Cloud · DevOps · OWASP"
+          />
+
+          <SectionHeader
+            eyebrow="IT & Infrastructure"
+            title="Cloud, DevOps &"
+            editorialAccent="Application Security."
+            description="Dedicated engineering practices keeping mission-critical applications fast, audited, and resilient."
+            theme="dark"
+          />
+
+          <StaggerGrid className="grid gap-6 md:grid-cols-3">
+            {IT_PRACTICES.map((it) => {
+              const Icon = it.icon;
+              return (
+                <StaggerItem key={it.title}>
+                <Link
+                  to={it.href}
+                  className="pts-glass-dark group block h-full overflow-hidden transition hover:-translate-y-1 hover:border-[#00D9FF]/70"
+                >
+                  <ImageReveal
+                    src={it.image}
+                    alt={it.title}
+                    aspectClassName="aspect-[16/10] w-full"
+                    className="border-b border-[#14283D]"
+                  />
+                  <div className="p-6">
+                    <div className="grid h-10 w-10 place-items-center rounded-xl border border-[#00D9FF]/35 bg-[#071525] text-[#00D9FF]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="pts-card-title mt-4 text-white transition-colors group-hover:text-[#35E6FF]">
+                      {it.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#C7D2DE]">
+                      {it.description}
+                    </p>
+                  </div>
+                </Link>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* 4-Step Execution Model — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="03"
+            label="Engagement Protocol"
+            theme="light"
+          />
+
+          <SectionHeader
+            eyebrow="Our Engagement Model"
+            title="Four Structured Phases"
+            editorialAccent="From Brief to Launch."
+            theme="light"
+            rightSlot={
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setBookingOpen(true)}
+                  className="pts-btn-cyan text-sm"
+                >
+                  <span>Schedule Consultation</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <Link to="/contact" className="pts-btn-secondary-light text-sm">
+                  Estimate Project Scope
+                </Link>
+              </div>
+            }
+          />
+
+          <StaggerGrid className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {DELIVERY_PROCESS.map((phase) => (
+              <StaggerItem key={phase.step}>
+              <div
+                className="pts-surface-light h-full p-6 transition hover:border-[#0077B6]"
+              >
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#071525] font-editorial text-base italic text-[#35E6FF] tabular-nums">
+                  {phase.step}
+                </span>
+                <h3 className="pts-card-title mt-5 text-[#07111F]">
+                  {phase.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+                  {phase.description}
+                </p>
+              </div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
+    </Layout>
+  );
+};
+
+export default Services;

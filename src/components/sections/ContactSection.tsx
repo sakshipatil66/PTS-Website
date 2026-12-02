@@ -1,0 +1,621 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  MessageCircle,
+  Linkedin,
+  Instagram,
+  ArrowUpRight,
+  Calculator,
+  FileText,
+} from "lucide-react";
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  submitLead,
+} from "@/lib/submissions";
+import { getWhatsAppUrl } from "@/components/WhatsAppButton";
+import ProjectCostEstimator, {
+  EstimatorPayload,
+} from "@/components/ProjectCostEstimator";
+import CinematicVideoBackdrop from "@/components/common/CinematicVideoBackdrop";
+import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
+import {
+  ArchitecturalCorners,
+  SectionHeader,
+  SectionIndexRail,
+} from "@/components/common/MotionPrimitives";
+
+const SERVICE_OPTIONS = [
+  "Website Development",
+  "Software Development",
+  "UI/UX Design",
+  "Digital Marketing",
+  "Branding Solutions",
+  "Company Registration",
+  "Hiring Support",
+  "Technology Consulting",
+  "CRM / ERP / Billing Product",
+  "Real Estate & Loan Support",
+];
+
+const BUDGET_OPTIONS = [
+  "Flexible / Discuss on Call",
+  "₹20,000 – ₹50,000",
+  "₹50,000 – ₹1,20,000",
+  "₹1,20,000 – ₹2,50,000",
+  "₹2,50,000+",
+];
+
+export default function ContactSection() {
+  const [activeTab, setActiveTab] = useState<"enquiry" | "estimator">("enquiry");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+    service: "Website Development",
+    budgetRange: "Flexible / Discuss on Call",
+    preferredDate: "",
+    message: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitState, setSubmitState] = useState<"idle" | "saved" | "fallback">(
+    "idle"
+  );
+
+  const handleApplyEstimator = (payload: EstimatorPayload) => {
+    setFormData((prev) => ({
+      ...prev,
+      service: SERVICE_OPTIONS.includes(payload.service)
+        ? payload.service
+        : prev.service,
+      budgetRange: payload.budgetRange,
+      message: payload.summary,
+    }));
+    setSubmitState("idle");
+    setActiveTab("enquiry");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName) {
+      setErrorMsg("Please enter your full name.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (!trimmedMessage) {
+      setErrorMsg("Please share brief details about your project.");
+      return;
+    }
+
+    setErrorMsg(null);
+    setIsSubmitting(true);
+
+    try {
+      const result = await submitLead({
+        type: "contact",
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: formData.phone.trim(),
+        company: formData.company.trim(),
+        service: formData.service,
+        budgetRange: formData.budgetRange,
+        preferredDate: formData.preferredDate,
+        message: trimmedMessage,
+        source: "homepage_contact_section",
+      });
+
+      if (result.saved) {
+        setSubmitState("saved");
+      } else {
+        setSubmitState("fallback");
+      }
+    } catch (err) {
+      console.error("Failed to submit contact form:", err);
+      setSubmitState("fallback");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const directMailto = buildMailtoUrl(
+    `[PTS Enquiry] ${formData.service}`,
+    `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCompany: ${formData.company}\nService: ${formData.service}\nBudget Range: ${formData.budgetRange}\nPreferred Date: ${formData.preferredDate || "Flexible"}\n\nProject Details:\n${formData.message}`
+  );
+
+  const inputClass = "pts-input-light";
+
+  return (
+    <section
+      id="contact-section"
+      className="bg-ivory-editorial pts-section relative overflow-x-clip border-t border-[#D5DEE8] text-[#07111F]"
+    >
+      <div className="pts-container relative z-10">
+        <SectionIndexRail
+          chapter="19"
+          label="Executive Desk & Brief"
+          theme="light"
+          rightLabel="Camp, Pune · IST Consultation"
+        />
+
+        <SectionHeader
+          eyebrow="Start a Conversation"
+          title="Let's Build"
+          editorialAccent="Together."
+          description="Share your requirements directly or configure an indicative project scope with our Pune engineering and business team."
+          theme="light"
+          rightSlot={
+            <div
+              role="tablist"
+              aria-label="Contact workflow mode"
+              className="inline-flex w-fit rounded-xl border border-[#D5DEE8] bg-[#FFFFFF] p-1 shadow-sm"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "enquiry"}
+                onClick={() => setActiveTab("enquiry")}
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                  activeTab === "enquiry"
+                    ? "bg-[#040A13] text-[#35E6FF]"
+                    : "text-[#475569] hover:text-[#07111F]"
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Project Enquiry</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "estimator"}
+                onClick={() => setActiveTab("estimator")}
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                  activeTab === "estimator"
+                    ? "bg-[#040A13] text-[#35E6FF]"
+                    : "text-[#475569] hover:text-[#07111F]"
+                }`}
+              >
+                <Calculator className="h-3.5 w-3.5" />
+                <span>Scope Estimator</span>
+              </button>
+            </div>
+          }
+        />
+
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          {/* Left: Verified Pune Office & Direct Channels (Obsidian Cinema Card) */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.45 }}
+            className="space-y-5 lg:col-span-5"
+          >
+            <div className="pts-glass-dark pts-stage-shell relative space-y-6 overflow-hidden p-6 text-[#F7F9FC] sm:p-7">
+              <ArchitecturalCorners theme="dark" />
+              <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 z-20 h-[1.5px]" />
+
+              <CinematicVideoBackdrop
+                desktopSrc={HERO_VIDEO.desktopSrc}
+                mobileSrc={HERO_VIDEO.mobileSrc}
+                poster={MEDIA_PHOTOS.office.ctaTower}
+                posterAlt="Boulevard Towers Pune corporate advisory desk"
+                overlayStyle="linear-gradient(155deg, rgba(4,10,19,0.90) 0%, rgba(7,17,31,0.85) 55%, rgba(11,25,43,0.80) 100%)"
+              />
+              <div className="relative z-10 flex items-start gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <MapPin className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                    Pune Headquarters
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[#C5D0DC]">
+                    Office No. A1002, Boulevard Towers,
+                    <br />
+                    Sadhu Vaswani Chowk, Camp,
+                    <br />
+                    Pune, Maharashtra 411001, India
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative z-10 flex items-start gap-4 border-t border-[#14283D] pt-5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <Phone className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                    Phone &amp; WhatsApp
+                  </h3>
+                  <a
+                    href="tel:+919096649556"
+                    className="font-mono text-sm text-[#35E6FF] transition-colors hover:text-[#00D9FF] tabular-nums"
+                  >
+                    +91 9096649556
+                  </a>
+                </div>
+              </div>
+
+              <div className="relative z-10 flex items-start gap-4 border-t border-[#14283D] pt-5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <Mail className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                    Email
+                  </h3>
+                  <a
+                    href="mailto:Pawartechnologyservices@gmail.com"
+                    className="break-all text-sm text-[#C5D0DC] transition-colors hover:text-[#35E6FF]"
+                  >
+                    Pawartechnologyservices@gmail.com
+                  </a>
+                </div>
+              </div>
+
+              <div className="relative z-10 flex items-start gap-4 border-t border-[#14283D] pt-5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                    Working Hours
+                  </h3>
+                  <p className="text-sm text-[#C5D0DC]">
+                    Mon – Sat: 9:30 AM – 6:30 PM IST
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Verified Official Links */}
+            <div className="pts-surface-light flex flex-wrap items-center justify-between gap-3 p-5">
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#0077B6]">
+                Official Channels
+              </span>
+              <div className="flex items-center gap-3">
+                <a
+                  href="https://in.linkedin.com/company/pawar-technology-services"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="PTS LinkedIn"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3.5 py-2 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                >
+                  <Linkedin className="h-3.5 w-3.5 text-[#3478F6]" />
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="h-3 w-3 text-[#0077B6]" />
+                </a>
+                <a
+                  href="https://www.instagram.com/pawartechnologyservices/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="PTS Instagram"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3.5 py-2 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                >
+                  <Instagram className="h-3.5 w-3.5 text-[#3478F6]" />
+                  <span>Instagram</span>
+                  <ArrowUpRight className="h-3 w-3 text-[#0077B6]" />
+                </a>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right: Interactive Enquiry Form OR Scope Estimator */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="pts-surface-light relative overflow-hidden p-6 sm:p-8 lg:col-span-7 lg:p-9"
+          >
+            <ArchitecturalCorners theme="light" />
+            <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
+
+            {activeTab === "estimator" ? (
+              <ProjectCostEstimator
+                variant="light"
+                onApplyToEnquiry={handleApplyEstimator}
+              />
+            ) : submitState !== "idle" ? (
+              <div className="space-y-5 py-6">
+                <div
+                  className={`rounded-lg border p-5 ${
+                    submitState === "saved"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+                      : "border-amber-200 bg-amber-50 text-amber-950"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    {submitState === "saved" ? (
+                      <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
+                    )}
+                    <div>
+                      <h3 className="mb-1 font-display text-lg font-bold text-[#07111F]">
+                        {submitState === "saved"
+                          ? "Enquiry Received"
+                          : "Send Directly to Our Team"}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-[#475569]">
+                        {submitState === "saved"
+                          ? `Thank you, ${formData.name}. Your ${formData.service} enquiry has been recorded and our team will contact you at ${formData.email}.`
+                          : "Live online database storage is currently unavailable. Use Email or WhatsApp below with your details pre-filled so we respond immediately."}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <a
+                    href={directMailto}
+                    className="pts-btn-primary text-sm"
+                  >
+                    <Mail className="h-4 w-4" />
+                    <span>Send via Email</span>
+                  </a>
+                  <a
+                    href={buildWhatsAppUrl(
+                      `Hello PTS Team, my name is ${formData.name} (${formData.email}). I am enquiring about ${formData.service} (${formData.budgetRange}): ${formData.message}`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pts-btn-secondary-light text-sm"
+                  >
+                    <MessageCircle className="h-4 w-4 text-emerald-600" />
+                    <span>Chat on WhatsApp</span>
+                  </a>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitState("idle");
+                    setFormData({
+                      name: "",
+                      email: "",
+                      phone: "",
+                      company: "",
+                      service: "Website Development",
+                      budgetRange: "Flexible / Discuss on Call",
+                      preferredDate: "",
+                      message: "",
+                    });
+                  }}
+                  className="pts-btn-secondary-light text-sm"
+                >
+                  Send Another Enquiry
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {errorMsg && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="home-contact-name"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Full Name *
+                    </label>
+                    <input
+                      id="home-contact-name"
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      placeholder="Your full name"
+                      className={inputClass}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="home-contact-email"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Work Email *
+                    </label>
+                    <input
+                      id="home-contact-email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
+                      placeholder="you@company.com"
+                      className={inputClass}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="home-contact-phone"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      id="home-contact-phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) =>
+                        setFormData({ ...formData, phone: e.target.value })
+                      }
+                      placeholder="+91 90966 49556"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="home-contact-company"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Company / Organization
+                    </label>
+                    <input
+                      id="home-contact-company"
+                      type="text"
+                      value={formData.company}
+                      onChange={(e) =>
+                        setFormData({ ...formData, company: e.target.value })
+                      }
+                      placeholder="Company name"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div>
+                    <label
+                      htmlFor="home-contact-service"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Service Interested In
+                    </label>
+                    <select
+                      id="home-contact-service"
+                      value={formData.service}
+                      onChange={(e) =>
+                        setFormData({ ...formData, service: e.target.value })
+                      }
+                      className={inputClass}
+                    >
+                      {SERVICE_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="home-contact-budget"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Indicative Budget
+                    </label>
+                    <select
+                      id="home-contact-budget"
+                      value={formData.budgetRange}
+                      onChange={(e) =>
+                        setFormData({ ...formData, budgetRange: e.target.value })
+                      }
+                      className={inputClass}
+                    >
+                      {!BUDGET_OPTIONS.includes(formData.budgetRange) && (
+                        <option value={formData.budgetRange}>
+                          {formData.budgetRange}
+                        </option>
+                      )}
+                      {BUDGET_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="home-contact-date"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Preferred Date (Optional)
+                    </label>
+                    <input
+                      id="home-contact-date"
+                      type="date"
+                      value={formData.preferredDate}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          preferredDate: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="home-contact-message"
+                    className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                  >
+                    Project Requirements *
+                  </label>
+                  <textarea
+                    id="home-contact-message"
+                    rows={4}
+                    value={formData.message}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
+                    placeholder="Tell us about your website, software, product, or business requirement..."
+                    className={inputClass}
+                    required
+                  />
+                </div>
+
+                <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="pts-btn-cyan disabled:opacity-50"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>
+                      {isSubmitting ? "Submitting..." : "Send Project Enquiry"}
+                    </span>
+                  </button>
+
+                  <a
+                    href={getWhatsAppUrl(
+                      "Hello Pawar Technology Services, I would like to discuss a business or technology project."
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pts-btn-secondary-light"
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#0077B6]" />
+                    <span>Quick WhatsApp</span>
+                  </a>
+                </div>
+              </form>
+            )}
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}

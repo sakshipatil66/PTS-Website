@@ -1,0 +1,559 @@
+import { useState, FormEvent } from "react";
+import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
+import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
+import {
+  AmbientCyanField,
+  RevealBlock,
+  SectionHeader,
+  SectionIndexRail,
+  SpotlightFrame,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/common/MotionPrimitives";
+import BookingModal from "@/components/BookingModal";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import { submitLead } from "@/lib/submissions";
+import toast from "react-hot-toast";
+import {
+  Activity,
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Cloud,
+  Code2,
+  FileSearch,
+  Globe,
+  Lock,
+  Mail,
+  Send,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Terminal,
+  Users,
+} from "lucide-react";
+
+const securityServices = [
+  {
+    icon: FileSearch,
+    title: "Vulnerability Assessment",
+    description:
+      "Comprehensive scanning across applications, endpoints, and infrastructure to identify exposures before attackers do.",
+  },
+  {
+    icon: ShieldAlert,
+    title: "Penetration Testing",
+    description:
+      "Manual and simulated attack engagements testing authentication flows, business logic, APIs, and ERP portals.",
+  },
+  {
+    icon: Code2,
+    title: "Web & App Security Audit",
+    description:
+      "Thorough inspection of source code, authorization checks, third-party packages, and production telemetry.",
+  },
+  {
+    icon: Shield,
+    title: "Firewall & Edge Hardening",
+    description:
+      "WAF policy tuning, rate limiting, CORS tightening, and strict network segmentation controls.",
+  },
+  {
+    icon: Lock,
+    title: "Data Encryption & Backups",
+    description:
+      "Transport and at-rest encryption architecture paired with immutable, tested recovery snapshots.",
+  },
+  {
+    icon: Cloud,
+    title: "Secure Cloud & VPS Hosting",
+    description:
+      "AWS, GCP, Firebase, and Linux VPS hardening checklists covering IAM, SSH, and secret isolation.",
+  },
+  {
+    icon: Globe,
+    title: "API & Session Integrity",
+    description:
+      "JWT lifecycle review, CSRF protection, SQLi/XSS sanitization, and role-based permission validation.",
+  },
+  {
+    icon: Activity,
+    title: "Ransomware Readiness",
+    description:
+      "Endpoint isolation playbooks and verified restoration workflows minimizing operational downtime.",
+  },
+  {
+    icon: Users,
+    title: "Team Security Training",
+    description:
+      "Practical phishing awareness and secure coding habits tailored for developers and staff.",
+  },
+];
+
+const securityCaseStudies = [
+  {
+    title: "Billing ERP Security Testing",
+    client: "PTS Billing",
+    scope: "Frontend & backend source code audit, API endpoint rate-limit & key review",
+    tools: "OWASP ZAP, Postman",
+    findings: "Identified 4 critical gaps including missing API rate limiting and exposed configuration endpoints",
+    outcome: "Implemented token-scoped auth, request throttling, and encrypted API transport — security rating improved from C to A+.",
+  },
+  {
+    title: "CRM Platform Security Audit",
+    client: "PTS CRM",
+    scope: "Session hijacking resistance, login brute-force prevention, XSS/SQLi verification",
+    tools: "Burp Suite, OWASP ZAP, Chrome DevTools",
+    findings: "Detected 2 XSS sanitization edge cases and 1 unparameterized query path",
+    outcome: "Sanitized input pipelines, added request verification & JWT rotation — achieved 90% risk surface reduction.",
+  },
+];
+
+const securityTools = [
+  "OWASP ZAP & Burp Suite",
+  "Nmap & Network Diagnostics",
+  "Nessus & Nikto Auditing",
+  "Wireshark Packet Analysis",
+  "TLS 1.3 & Certificate Audits",
+  "Linux Hardening Toolchains",
+  "2FA, SSO & JWT Verification",
+  "Container & CI/CD Scanning",
+];
+
+const standards = [
+  "OWASP Top 10 Principles",
+  "ISO/IEC 27001 Alignment",
+  "GDPR Privacy Readiness",
+  "NIST Security Framework",
+];
+
+export default function Cybersecurity() {
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    company: "",
+    websiteUrl: "",
+    serviceType: "Vulnerability Assessment",
+  });
+
+  const handleAuditSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!formData.name.trim() || !formData.email.trim()) {
+      toast.error("Please enter your name and email address.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await submitLead({
+        type: "contact",
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        company: formData.company.trim(),
+        service: `Cybersecurity Audit — ${formData.serviceType}`,
+        message: formData.websiteUrl.trim()
+          ? `Target URL: ${formData.websiteUrl.trim()}`
+          : "Security audit request",
+        source: "cybersecurity_audit",
+        meta: {
+          serviceType: formData.serviceType,
+          websiteUrl: formData.websiteUrl.trim(),
+        },
+      });
+      if (!result.saved) {
+        toast.error(
+          result.error || "Could not send automatically. Email Pawartechnologyservices@gmail.com."
+        );
+        return;
+      }
+      setSubmitted(true);
+      toast.success("Security audit request submitted. Our team will respond shortly.");
+      setFormData({
+        name: "",
+        email: "",
+        company: "",
+        websiteUrl: "",
+        serviceType: "Vulnerability Assessment",
+      });
+    } catch (error) {
+      console.error("Failed to save security audit request:", error);
+      toast.error("Could not send automatically. Email Pawartechnologyservices@gmail.com.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Layout>
+      <SeoHead
+        title="Cybersecurity & VAPT Audits | Pawar Technology Services"
+        description="Vulnerability assessments, penetration testing, OWASP security audits, and cloud hardening by Pawar Technology Services in Pune."
+        path="/it/cybersecurity"
+      />
+
+      <SubpageHero
+        variant="split"
+        eyebrow="IT Security & Compliance"
+        title="Protect Critical"
+        accentTitle="Systems & Data."
+        description="End-to-end cybersecurity assessments, penetration testing, OWASP source audits, and production hardening for web portals, mobile backends, and ERP software."
+        image={MEDIA_PHOTOS.services.cybersecurity}
+        imageAlt="Cybersecurity operations and system vulnerability monitoring"
+        breadcrumbs={[
+          { label: "Home", to: "/" },
+          { label: "Services", to: "/services" },
+          { label: "Cybersecurity" },
+        ]}
+        actions={
+          <>
+            <a
+              href="#request-audit"
+              className="pts-btn-cyan"
+            >
+              <span>Request Security Audit</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
+              className="pts-btn-secondary-dark"
+            >
+              Book Advisory Call
+            </button>
+          </>
+        }
+        rightSlot={
+          <div className="grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
+            <div>
+              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">OWASP</p>
+              <p className="text-xs text-[#C7D2DE]">Top 10 Audited</p>
+            </div>
+            <div>
+              <p className="font-mono text-lg font-bold text-white tabular-nums">A+</p>
+              <p className="text-xs text-[#35E6FF]">Hardening Target</p>
+            </div>
+            <div>
+              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">NDA</p>
+              <p className="text-xs text-[#C7D2DE]">Confidential Scoping</p>
+            </div>
+          </div>
+        }
+      />
+
+      {/* Services Grid — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="01"
+            label="Security Capabilities"
+            theme="light"
+            rightLabel="VAPT & Hardening"
+          />
+
+          <SectionHeader
+            theme="light"
+            eyebrow="Security Capabilities"
+            title="Proactive Defense Across"
+            editorialAccent="Code & Infrastructure."
+            description="Every engagement delivers actionable remediation steps rather than generic automated scanner PDFs."
+          />
+
+          <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {securityServices.map((service) => {
+              const Icon = service.icon;
+              return (
+                <StaggerItem key={service.title}>
+                  <SpotlightFrame
+                    theme="light"
+                    className="pts-surface-light relative h-full p-7 transition hover:-translate-y-1 hover:border-[#0077B6]"
+                  >
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
+                    <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="pts-card-title mt-5 text-[#07111F]">
+                      {service.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-6 text-[#475569]">
+                      {service.description}
+                    </p>
+                  </SpotlightFrame>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Tooling & Compliance Standards — Pure White */}
+      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="02"
+            label="Auditing Stack"
+            theme="light"
+            rightLabel="Standard Frameworks"
+          />
+
+          <SectionHeader
+            theme="light"
+            eyebrow="Auditing Stack"
+            title="Industry Tooling &"
+            editorialAccent="Frameworks."
+            description="Industry-standard security suites aligned with recognized regulatory baselines."
+          />
+
+          <StaggerGrid className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {securityTools.map((tool, index) => (
+              <StaggerItem key={tool}>
+                <div className="pts-surface-light h-full bg-[#FAFBFD] p-5 transition hover:border-[#0077B6]">
+                  <p className="font-mono text-xs font-bold text-[#0077B6] tabular-nums">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-[#07111F]">{tool}</p>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+
+          <StaggerGrid className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {standards.map((cert) => (
+              <StaggerItem key={cert}>
+                <div className="pts-surface-light flex h-full items-center gap-3 bg-white p-5 transition hover:border-[#0077B6]">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#071525] text-[#35E6FF]">
+                    <Award className="h-5 w-5" />
+                  </div>
+                  <span className="text-sm font-bold text-[#07111F]">{cert}</span>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Case Studies — Obsidian Cinema */}
+      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-y border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="03"
+            label="Remediation Records"
+            theme="dark"
+            rightLabel="Internal & Client Audits"
+          />
+
+          <SectionHeader
+            theme="dark"
+            eyebrow="Remediation Records"
+            title="Recent Application"
+            editorialAccent="Security Audits."
+            description="Illustrative findings and hardening results from our internal product and client engagements."
+          />
+
+          <StaggerGrid className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            {securityCaseStudies.map((study) => (
+              <StaggerItem key={study.title}>
+                <SpotlightFrame
+                  theme="dark"
+                  className="pts-glass-dark relative h-full p-7 sm:p-9"
+                >
+                <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-85" />
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#00D9FF]">
+                    {study.client}
+                  </span>
+                  <ShieldCheck className="h-5 w-5 text-[#35E6FF]" />
+                </div>
+                <h3 className="pts-subsection-title mt-3 text-white">
+                  {study.title}
+                </h3>
+
+                <dl className="mt-6 space-y-4 border-t border-[#14283D] pt-5 text-sm">
+                  <div>
+                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]/80">
+                      Scope &amp; Tools
+                    </dt>
+                    <dd className="mt-1 text-white">
+                      {study.scope} · <span className="text-[#35E6FF]">{study.tools}</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]/80">
+                      Key Findings
+                    </dt>
+                    <dd className="mt-1 text-[#C7D2DE]">{study.findings}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]/80">
+                      Remediation Outcome
+                    </dt>
+                    <dd className="mt-1 font-medium text-white">{study.outcome}</dd>
+                  </div>
+                </dl>
+                </SpotlightFrame>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Audit Request Form — Ivory Editorial */}
+      <section id="request-audit" className="bg-ivory-editorial scroll-mt-24 overflow-x-clip pts-section text-[#07111F]">
+        <div className="pts-container max-w-[1140px]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <RevealBlock direction="left" className="relative overflow-hidden rounded-2xl border border-[#14283D] bg-[#071525] p-8 text-white lg:col-span-5">
+              <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-85" />
+              <div className="flex items-center gap-2.5 text-[#00D9FF]">
+                <Terminal className="h-5 w-5" />
+                <span className="pts-eyebrow">
+                  Security Desk
+                </span>
+              </div>
+              <h2 className="pts-subsection-title mt-4 text-white">
+                Request a Production{" "}
+                <span className="font-editorial font-normal italic text-[#35E6FF]">
+                  Security Audit
+                </span>
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-[#C7D2DE]">
+                Share your application URL and assessment goals. Our Pune security team conducts an initial scoping review under strict NDA terms.
+              </p>
+
+              <div className="mt-8 space-y-4 border-t border-[#14283D] pt-6 text-sm">
+                <a
+                  href="mailto:Pawartechnologyservices@gmail.com"
+                  className="flex items-center gap-3 text-white transition hover:text-[#35E6FF]"
+                >
+                  <Mail className="h-4 w-4 text-[#00D9FF]" />
+                  <span>Pawartechnologyservices@gmail.com</span>
+                </a>
+                <Link
+                  to="/projects"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#35E6FF] hover:underline"
+                >
+                  <span>Browse Audited Security Case Entries</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </RevealBlock>
+
+            <RevealBlock direction="right" className="pts-surface-light relative bg-white p-8 lg:col-span-7">
+              <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
+              {submitted ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#071525] text-[#35E6FF]">
+                    <CheckCircle2 className="h-7 w-7" />
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-bold text-[#07111F]">
+                    Audit Request Received
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm text-[#475569]">
+                    Our security engineering desk has logged your inquiry and will reply with a scoping checklist within one business day.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="pts-btn-primary mt-6"
+                  >
+                    Submit Another Request
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleAuditSubmit} className="space-y-5">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="Your full name"
+                        className="pts-input-light"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                        Work Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="you@company.com"
+                        className="pts-input-light"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                        Company
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.company}
+                        onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                        placeholder="Company name"
+                        className="pts-input-light"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                        Target Website / Portal URL
+                      </label>
+                      <input
+                        type="url"
+                        value={formData.websiteUrl}
+                        onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
+                        placeholder="https://example.com"
+                        className="pts-input-light"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      Assessment Scope
+                    </label>
+                    <select
+                      value={formData.serviceType}
+                      onChange={(e) => setFormData({ ...formData, serviceType: e.target.value })}
+                      className="pts-input-light"
+                    >
+                      <option>Vulnerability Assessment</option>
+                      <option>Penetration Testing</option>
+                      <option>Web &amp; App Security Audit</option>
+                      <option>Firewall &amp; Cloud Hardening</option>
+                      <option>Full Compliance Review</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="pts-btn-cyan w-full disabled:opacity-60"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>{submitting ? "Submitting Request..." : "Submit Security Audit Request"}</span>
+                  </button>
+                </form>
+              )}
+            </RevealBlock>
+          </div>
+        </div>
+      </section>
+
+      <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
+    </Layout>
+  );
+}

@@ -1,0 +1,474 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
+import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
+import {
+  AmbientCyanField,
+  RevealBlock,
+  SectionHeader,
+  SectionIndexRail,
+  SpotlightFrame,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/common/MotionPrimitives";
+import BookingModal from "@/components/BookingModal";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Brush,
+  CheckCircle2,
+  FileText,
+  IdCard,
+  Layers3,
+  Palette,
+  Target,
+} from "lucide-react";
+
+const brandingServices = [
+  {
+    title: "Logo Design & Mark Systems",
+    category: "Brand Identity",
+    icon: Palette,
+    image: "/image/branding/portfolio-logo-design.jpg",
+    description:
+      "Distinctive logo marks built for instant recall across digital products, signage, and executive collateral.",
+    features: [
+      "3 distinct initial creative concepts",
+      "Vector source files (SVG, AI, EPS, PDF)",
+      "Light, dark, and monochrome variants",
+      "Typography and color ratio specifications",
+    ],
+  },
+  {
+    title: "Company Profile Decks",
+    category: "Corporate Design",
+    icon: FileText,
+    image: "/image/branding/portfolio-company-profile.jpg",
+    description:
+      "Persuasive 8–12 page corporate profiles articulating leadership, capabilities, and project credentials.",
+    features: [
+      "Print-ready and interactive digital PDF",
+      "Structured capability narrative copy",
+      "Custom infographics and layout hierarchy",
+      "Sales pitch and tender submission formats",
+    ],
+  },
+  {
+    title: "Executive Visiting Cards",
+    category: "Print Collateral",
+    icon: IdCard,
+    image: "/image/branding/portfolio-visiting-card.jpg",
+    description:
+      "Refined visiting cards balancing tactile paper specs, crisp typography, and QR contact integration.",
+    features: [
+      "Double-sided print-ready CMYK files",
+      "Spot UV, foil, and matte finish prep",
+      "Bleed and trim tolerance verified",
+      "Digital vCard QR code variant",
+    ],
+  },
+  {
+    title: "Official Letterheads",
+    category: "Business Stationery",
+    icon: FileText,
+    image: "/image/branding/portfolio-letterhead.jpg",
+    description:
+      "Cohesive letterhead templates for official proposals, contracts, and executive correspondence.",
+    features: [
+      "A4 and US Letter specifications",
+      "Editable Word & Google Docs masters",
+      "Matching envelope and folder layouts",
+      "Exact brand palette calibration",
+    ],
+  },
+  {
+    title: "Branded Invoice Formats",
+    category: "Finance Documents",
+    icon: Layers3,
+    image: "/image/branding/service-invoice.jpg",
+    description:
+      "Clean GST-compliant billing and quotation layouts designed for clarity and financial trust.",
+    features: [
+      "Excel, Word, and PDF master templates",
+      "Tax and GST breakdown alignment",
+      "Automated line-item formula support",
+      "Branded header and payment blocks",
+    ],
+  },
+  {
+    title: "Corporate Identity Cards",
+    category: "Employee Identity",
+    icon: IdCard,
+    image: "/image/branding/portfolio-id-card.png",
+    description:
+      "Uniform employee badge and lanyard identity systems tailored for corporate offices and site teams.",
+    features: [
+      "Standard CR80 portrait/landscape specs",
+      "QR/barcode & access badge layouts",
+      "Editable photo and designation masters",
+      "Front and reverse safety/ID data",
+    ],
+  },
+];
+
+const processSteps = [
+  {
+    step: "01",
+    title: "Discovery & Positioning",
+    description:
+      "Audit audience expectations, sector benchmarks, and the trust signals your brand must project.",
+    icon: Target,
+  },
+  {
+    step: "02",
+    title: "Visual Territory",
+    description:
+      "Establish palette harmony, typographic voice, and conceptual mark directions.",
+    icon: Brush,
+  },
+  {
+    step: "03",
+    title: "System Refinement",
+    description:
+      "Stress-test marks and stationery across digital viewports, mobile headers, and print proofs.",
+    icon: Palette,
+  },
+  {
+    step: "04",
+    title: "Asset Handover",
+    description:
+      "Deliver organized vector masters, editable templates, and press-ready files ready for production.",
+    icon: BadgeCheck,
+  },
+];
+
+const portfolioItems = [
+  {
+    title: "Logo Identity Suite",
+    category: "Brand Mark",
+    image: "/image/branding/portfolio-logo-design.jpg",
+  },
+  {
+    title: "Corporate Profile",
+    category: "Editorial Print",
+    image: "/image/branding/portfolio-company-profile.jpg",
+  },
+  {
+    title: "Executive Business Card",
+    category: "Stationery",
+    image: "/image/branding/portfolio-visiting-card.jpg",
+  },
+  {
+    title: "Official Letterhead",
+    category: "Correspondence",
+    image: "/image/branding/portfolio-letterhead.jpg",
+  },
+  {
+    title: "GST Invoice System",
+    category: "Finance Template",
+    image: "/image/branding/service-invoice.jpg",
+  },
+  {
+    title: "Staff Identity Badge",
+    category: "Corporate ID",
+    image: "/image/branding/portfolio-id-card.png",
+  },
+  {
+    title: "Customer Loyalty Card",
+    category: "Retail Collateral",
+    image: "/image/branding/portfolio-loyalty-card.jpg",
+  },
+];
+
+export default function Branding() {
+  const [bookingOpen, setBookingOpen] = useState(false);
+
+  return (
+    <Layout>
+      <SeoHead
+        title="Corporate Branding & Identity | Pawar Technology Services"
+        description="Logo design, company profiles, visiting cards, letterheads, invoice templates, and complete corporate identity systems by Pawar Technology Services."
+        path="/business/branding"
+      />
+
+      <SubpageHero
+        variant="split"
+        eyebrow="Corporate Identity Studio"
+        title="Corporate"
+        accentTitle="Branding."
+        description="Build unmistakable visual recognition and institutional credibility across digital interfaces, pitch decks, and printed business collateral."
+        image={MEDIA_PHOTOS.services.branding}
+        imageAlt="Brand identity architecture and visual design workshop"
+        breadcrumbs={[
+          { label: "Home", to: "/" },
+          { label: "Services", to: "/services" },
+          { label: "Corporate Branding" },
+        ]}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
+              className="pts-btn-cyan"
+            >
+              <span>Start Branding Brief</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <a
+              href="#branding-services"
+              className="pts-btn-secondary-dark"
+            >
+              Explore Deliverables
+            </a>
+          </>
+        }
+        rightSlot={
+          <div className="grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
+            <div>
+              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">6 Suites</p>
+              <p className="text-xs text-[#C5D0DC]">Digital &amp; Print</p>
+            </div>
+            <div>
+              <p className="font-mono text-lg font-bold text-white tabular-nums">100%</p>
+              <p className="text-xs text-[#35E6FF]">Vector Source Files</p>
+            </div>
+            <div>
+              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">Press</p>
+              <p className="text-xs text-[#C5D0DC]">CMYK &amp; Digital Ready</p>
+            </div>
+          </div>
+        }
+      />
+
+      {/* Core Branding Services — Ivory Editorial */}
+      <section
+        id="branding-services"
+        className="scroll-mt-24 bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]"
+      >
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="01"
+            label="Brand Building Suite"
+            theme="light"
+            rightLabel="Identity & Stationery"
+          />
+
+          <SectionHeader
+            theme="light"
+            eyebrow="Brand Building Suite"
+            title="Cohesive Visual"
+            editorialAccent="Identity Systems."
+            description="Every deliverable is engineered to keep customer-facing documents, proposals, and online touchpoints unmistakable."
+          />
+
+          <StaggerGrid className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {brandingServices.map((service) => {
+              const Icon = service.icon;
+              return (
+                <StaggerItem key={service.title}>
+                  <SpotlightFrame
+                    theme="light"
+                    className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
+                  >
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
+                    <div className="h-52 overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
+                      <img
+                        src={service.image}
+                        alt={service.title}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </div>
+
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="flex items-center gap-3">
+                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
+                          {service.category}
+                        </span>
+                      </div>
+
+                      <h3 className="pts-card-title mt-4 text-[#07111F]">
+                        {service.title}
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-6 text-[#475569]">
+                        {service.description}
+                      </p>
+
+                      <div className="mt-5 flex-1 space-y-2 border-t border-[#D5DEE8] pt-4">
+                        {service.features.map((feature) => (
+                          <div
+                            key={feature}
+                            className="flex items-start gap-2 text-xs leading-5 text-[#07111F]"
+                          >
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0077B6]" />
+                            <span>{feature}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setBookingOpen(true)}
+                        className="pts-btn-primary mt-6 min-h-[44px] w-full"
+                      >
+                        <span>Request Branding Scope</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </SpotlightFrame>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Design Process — White */}
+      <section className="overflow-x-clip bg-white pts-section text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="02"
+            label="Studio Workflow"
+            theme="light"
+            rightLabel="Four-Stage Design"
+          />
+
+          <SectionHeader
+            theme="light"
+            eyebrow="Studio Workflow"
+            title="Four-Stage Design"
+            editorialAccent="Discipline."
+            description="Structured reviews eliminate guesswork and ensure every asset scales seamlessly from favicon to exhibition banner."
+          />
+
+          <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {processSteps.map((step) => {
+              const Icon = step.icon;
+              return (
+                <StaggerItem key={step.step}>
+                  <article className="pts-surface-light h-full bg-[#FAFBFD] p-6 transition hover:border-[#0077B6]">
+                    <div className="flex items-center justify-between">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#040A13] text-[#35E6FF]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#0077B6] tabular-nums">
+                        STEP {step.step}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 font-display text-lg font-bold text-[#07111F]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                      {step.description}
+                    </p>
+                  </article>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Selected Collateral Showcase — Obsidian Cinema */}
+      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="03"
+            label="Selected Collateral"
+            theme="dark"
+            rightLabel="Production Specimens"
+          />
+
+          <SectionHeader
+            theme="dark"
+            eyebrow="Selected Collateral"
+            title="Brand Specimens in"
+            editorialAccent="Production."
+            description="Sample stationery, corporate documents, and identity packs crafted for growth-stage and established businesses."
+          />
+
+          <StaggerGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {portfolioItems.map((item) => (
+              <StaggerItem key={item.title}>
+                <SpotlightFrame
+                  theme="dark"
+                  className="group pts-glass-dark relative h-full overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#00D9FF]/70"
+                >
+                  <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
+                  <div className="h-48 overflow-hidden border-b border-[#14283D] bg-[#040A13]">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="p-5">
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#00D9FF]">
+                      {item.category}
+                    </p>
+                    <h3 className="mt-1.5 font-display text-base font-bold text-white">
+                      {item.title}
+                    </h3>
+                  </div>
+                </SpotlightFrame>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Bottom CTA — Obsidian Cinema */}
+      <section className="relative bg-obsidian-cinema pts-section overflow-x-clip border-t border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
+        <RevealBlock className="pts-container relative z-10 max-w-4xl text-center">
+          <div className="mx-auto mb-4 flex items-center justify-center gap-3">
+            <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+            <p className="pts-eyebrow text-[#00D9FF]">
+              Identity Refresh &amp; Launch
+            </p>
+            <span className="h-px w-8 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF]" />
+          </div>
+          <h2 className="pts-section-title mt-3 text-white">
+            Ready to Elevate Your{" "}
+            <span className="font-editorial font-normal italic text-[#35E6FF]">
+              Corporate Identity?
+            </span>
+          </h2>
+          <p className="pts-lead mx-auto mt-4 text-[#C5D0DC]">
+            Book a creative briefing with our Pune brand studio to scope your logo system, stationery suite, and corporate profile.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
+              className="pts-btn-cyan min-h-[44px]"
+            >
+              <span>Start Branding Project</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <Link
+              to="/projects"
+              className="pts-btn-secondary-dark min-h-[44px]"
+            >
+              View Portfolio Cases
+            </Link>
+          </div>
+        </RevealBlock>
+      </section>
+
+      <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
+    </Layout>
+  );
+}

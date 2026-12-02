@@ -1,0 +1,293 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
+import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
+import {
+  AmbientCyanField,
+  ImageReveal,
+  RevealBlock,
+  SectionHeader,
+  SectionIndexRail,
+  SpotlightFrame,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/common/MotionPrimitives";
+import BookingModal from "@/components/BookingModal";
+import { INDUSTRY_VERTICALS } from "@/data/industriesData";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import { ArrowRight, Building2, CheckCircle2, Layers } from "lucide-react";
+
+export default function Industries() {
+  const [selectedId, setSelectedId] = useState<string>(
+    INDUSTRY_VERTICALS[0].id
+  );
+  const [bookingOpen, setBookingOpen] = useState(false);
+
+  const active =
+    INDUSTRY_VERTICALS.find((item) => item.id === selectedId) ||
+    INDUSTRY_VERTICALS[0];
+
+  return (
+    <Layout>
+      <SeoHead
+        title="Industries We Serve | Pawar Technology Services"
+        description="Industry-tailored websites, custom software, CRM, ERP, billing automation, and business consulting across Real Estate, Retail, Healthcare, Manufacturing, Education, Finance & Hospitality."
+        path="/industries"
+      />
+
+      <SubpageHero
+        variant="split"
+        eyebrow="Industry Verticals"
+        title="Domain-Engineered Solutions"
+        accentTitle="For Growing Sectors."
+        description="Every sector carries distinct operational bottlenecks, compliance steps, and buyer expectations. PTS adapts custom software, branding, and consulting to match your industry workflow."
+        image={MEDIA_PHOTOS.office.careersHub}
+        imageAlt="Pawar Technology Services serving clients across multiple industries"
+        breadcrumbs={[{ label: "Home", to: "/" }, { label: "Industries" }]}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
+              className="pts-btn-cyan"
+            >
+              <span>Discuss Your Industry Brief</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <Link to="/case-studies" className="pts-btn-secondary-dark">
+              View Case Studies
+            </Link>
+          </>
+        }
+        rightSlot={
+          <div>
+            <p className="pts-eyebrow text-[#00D9FF]">Focused Practice</p>
+            <p className="mt-1 font-display text-lg font-bold text-[#F7F9FC]">
+              8 Industry Verticals Under One Partner
+            </p>
+            <p className="mt-2 text-xs leading-6 text-[#C7D2DE]">
+              Integrating legal incorporation, corporate identity, web &amp;
+              mobile engineering, CRM/ERP workflows, and digital acquisition into
+              a unified roadmap.
+            </p>
+          </div>
+        }
+      />
+
+      {/* Interactive Sector Explorer — Ivory Editorial */}
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+        <div className="pts-container">
+          <SectionIndexRail
+            chapter="01"
+            label="Interactive Sector Explorer"
+            theme="light"
+            rightLabel="8 Vertical Blueprints"
+          />
+
+          <SectionHeader
+            theme="light"
+            eyebrow="Sector Architecture"
+            title="Select Your Industry"
+            editorialAccent="Blueprint."
+            description="Inspect common operational hurdles, how PTS solves them, and the technology & product stack we deploy."
+          />
+
+          {/* Industry Selector Buttons */}
+          <RevealBlock delay={0.05}>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+              {INDUSTRY_VERTICALS.map((ind) => {
+                const isSelected = ind.id === active.id;
+                return (
+                  <button
+                    key={ind.id}
+                    type="button"
+                    onClick={() => setSelectedId(ind.id)}
+                    className={`flex min-h-[78px] flex-col items-start justify-between rounded-xl border p-3.5 text-left transition-all ${
+                      isSelected
+                        ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-[0_12px_28px_rgba(7,21,37,0.2)]"
+                        : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6]"
+                    }`}
+                  >
+                    <Building2
+                      className={`h-4 w-4 ${
+                        isSelected ? "text-[#00D9FF]" : "text-[#0077B6]"
+                      }`}
+                    />
+                    <span className="mt-3 text-xs font-bold leading-4">
+                      {ind.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </RevealBlock>
+
+          {/* Active Sector Detail Panel */}
+          <RevealBlock delay={0.1}>
+            <SpotlightFrame
+              theme="light"
+              className="pts-surface-light mt-8 overflow-hidden"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr]">
+                <div className="relative min-h-[280px] border-b border-[#D5DEE8] bg-[#071525] lg:border-b-0 lg:border-r">
+                  <ImageReveal
+                    key={active.id}
+                    src={active.image}
+                    alt={active.name}
+                    aspectClassName="h-full min-h-[280px]"
+                    objectPosition="center"
+                    kenBurns
+                    overlayClassName="bg-gradient-to-t from-[#071525] via-[#071525]/45 to-transparent"
+                  >
+                    <div className="absolute bottom-6 left-6 right-6 z-10 text-[#F7F9FC]">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF]">
+                        {active.tagline}
+                      </p>
+                      <h3 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
+                        {active.name}
+                      </h3>
+                      {active.caseStudyClient && (
+                        <p className="mt-2 text-xs text-[#C7D2DE]">
+                          PTS Experience:{" "}
+                          <strong className="text-[#35E6FF]">
+                            {active.caseStudyClient}
+                          </strong>
+                        </p>
+                      )}
+                    </div>
+                  </ImageReveal>
+                </div>
+
+              <div className="p-6 sm:p-8 lg:p-10">
+                <p className="text-sm leading-7 text-[#475569] sm:text-base">
+                  {active.summary}
+                </p>
+
+                <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <div className="rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] p-5">
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
+                      Sector Challenges
+                    </p>
+                    <ul className="mt-3 space-y-2.5 text-xs leading-5 text-[#07111F] sm:text-sm">
+                      {active.challenges.map((c) => (
+                        <li key={c} className="flex items-start gap-2.5">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#0077B6]" />
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-[#0077B6]/35 bg-[#FAFBFD] p-5">
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
+                      PTS Engineering &amp; Delivery
+                    </p>
+                    <ul className="mt-3 space-y-2.5 text-xs leading-5 text-[#07111F] sm:text-sm">
+                      {active.solutions.map((s) => (
+                        <li key={s} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                          <span>{s}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-5">
+                  <span className="mr-2 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#64748B]">
+                    <Layers className="h-3.5 w-3.5 text-[#0077B6]" />
+                    Stack:
+                  </span>
+                  {active.ptsStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-2.5 py-1 font-mono text-xs font-semibold text-[#07111F]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link
+                    to={active.primaryServiceRoute}
+                    className="pts-btn-cyan !min-h-[44px] text-xs"
+                  >
+                    <span>{active.primaryServiceLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    to={active.secondaryRoute}
+                    className="pts-btn-secondary-light !min-h-[44px] text-xs"
+                  >
+                    <span>{active.secondaryLabel}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setBookingOpen(true)}
+                    className="pts-btn-primary !min-h-[44px] text-xs"
+                  >
+                    Schedule Discovery Call
+                  </button>
+                </div>
+              </div>
+            </div>
+          </SpotlightFrame>
+          </RevealBlock>
+        </div>
+      </section>
+
+      {/* All Industries Matrix Grid — Obsidian Cinema */}
+      <section className="bg-obsidian-cinema pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]">
+        <AmbientCyanField />
+        <div className="pts-container relative z-10">
+          <SectionIndexRail
+            chapter="02"
+            label="Complete Sector Directory"
+            theme="dark"
+          />
+
+          <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {INDUSTRY_VERTICALS.map((ind) => (
+              <StaggerItem key={ind.id} className="h-full">
+                <article className="pts-glass-dark flex h-full flex-col justify-between p-6 transition hover:-translate-y-1 hover:border-[#00D9FF]/70">
+                  <div>
+                    <h3 className="pts-card-title text-[#F7F9FC]">{ind.name}</h3>
+                    <p className="mt-1 font-mono text-xs font-medium text-[#00D9FF]">
+                      {ind.tagline}
+                    </p>
+                    <p className="mt-3 text-sm leading-6 text-[#C7D2DE]">
+                      {ind.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-[#14283D] pt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedId(ind.id);
+                        window.scrollTo({ top: 360, behavior: "smooth" });
+                      }}
+                      className="inline-flex min-h-[44px] items-center text-xs font-bold text-[#35E6FF] transition hover:text-[#00D9FF]"
+                    >
+                      Inspect Blueprint →
+                    </button>
+                    <Link
+                      to={ind.primaryServiceRoute}
+                      className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#35E6FF] hover:underline"
+                    >
+                      Service Page
+                    </Link>
+                  </div>
+                </article>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
+    </Layout>
+  );
+}

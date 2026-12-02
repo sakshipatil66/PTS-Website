@@ -1,0 +1,384 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
+import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
+import {
+  AmbientCyanField,
+  MagneticButton,
+  RevealBlock,
+  SectionIndexRail,
+  SpotlightFrame,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/common/MotionPrimitives";
+import BookingModal from "@/components/BookingModal";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import { VERIFIED_CASE_STUDIES } from "@/data/caseStudiesData";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Code2,
+  Layers,
+  Rocket,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+
+const CaseStudies = () => {
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingService, setBookingService] = useState("");
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const stats = [
+    { number: "50+", label: "Projects Delivered", icon: Rocket },
+    { number: "30+", label: "Client Brands", icon: Users },
+    { number: "8", label: "Core Disciplines", icon: Layers },
+    { number: "100%", label: "Quality & Support", icon: ShieldCheck },
+  ];
+
+  const filters = [
+    "All",
+    "Website Development",
+    "E-Commerce",
+    "Branding",
+    "Real Estate & Interiors",
+    "Events",
+    "Hospitality",
+    "Fashion",
+  ];
+
+  const filteredCaseStudies =
+    activeFilter === "All"
+      ? VERIFIED_CASE_STUDIES
+      : VERIFIED_CASE_STUDIES.filter((study) =>
+          study.tags.includes(activeFilter)
+        );
+
+  return (
+    <Layout>
+      <SeoHead
+        title="Case Studies | Pawar Technology Services (PTS)"
+        description="Detailed 9-part client case studies from Pawar Technology Services across e-commerce, real estate, hospitality, interiors, and enterprise digital solutions."
+        path="/case-studies"
+      />
+
+      <div className="min-h-screen overflow-x-clip bg-[#FAFBFD] text-[#07111F]">
+        <SubpageHero
+          eyebrow="Client Case Dossiers"
+          title="Detailed Client"
+          accentTitle="Case Studies."
+          description="Explore every stage of our client engagements — from client context and business challenge through PTS strategy, technical stack, project outcomes, and related capabilities."
+          image={MEDIA_PHOTOS.portfolio.boardroom}
+          imageAlt="Pawar Technology Services client engagements"
+          variant="cinematic"
+          breadcrumbs={[{ label: "Home", to: "/" }, { label: "Case Studies" }]}
+          actions={
+            <>
+              <MagneticButton>
+                <a href="#case-study-list" className="pts-btn-cyan">
+                  <span>Explore Case Dossiers</span>
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </MagneticButton>
+              <Link to="/growth-results" className="pts-btn-secondary-dark">
+                <span>View Growth Results</span>
+                <ArrowUpRight className="h-4 w-4 text-[#35E6FF]" />
+              </Link>
+            </>
+          }
+        />
+
+        {/* Chapter 01: Stats Band on Ivory Editorial */}
+        <section className="pts-section-tight border-b border-[#D5DEE8] bg-white">
+          <div className="pts-container">
+            <SectionIndexRail
+              chapter="01"
+              label="Delivery Track Record"
+              theme="light"
+              rightLabel="Project Outcomes & Deliverables"
+            />
+            <StaggerGrid className="grid grid-cols-2 gap-5 md:grid-cols-4">
+              {stats.map((stat) => {
+                const Icon = stat.icon;
+                return (
+                  <StaggerItem key={stat.label} className="h-full">
+                    <SpotlightFrame
+                      theme="light"
+                      className="h-full rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-6 text-center shadow-[0_8px_24px_rgba(7,21,37,0.03)]"
+                    >
+                      <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div className="font-display text-3xl font-bold text-[#07111F] tabular-nums sm:text-4xl">
+                        {stat.number}
+                      </div>
+                      <div className="mt-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#475569]">
+                        {stat.label}
+                      </div>
+                    </SpotlightFrame>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerGrid>
+          </div>
+        </section>
+
+        {/* Chapter 02: Filter + 9-Part Case Study Dossiers */}
+        <section
+          id="case-study-list"
+          className="pts-section bg-ivory-editorial relative scroll-mt-24"
+        >
+          <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
+          <div className="pts-container relative z-10">
+            <SectionIndexRail
+              chapter="02"
+              label="9-Part Client Dossiers"
+              theme="light"
+              rightLabel={`${filteredCaseStudies.length} Dossiers Shown`}
+            />
+
+            <div className="mb-10 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-6">
+              {filters.map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setActiveFilter(filter)}
+                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                    filter === activeFilter
+                      ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
+                      : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                  }`}
+                >
+                  {filter}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-10">
+              {filteredCaseStudies.map((study, index) => (
+                <RevealBlock key={study.id} delay={0.04}>
+                  <SpotlightFrame
+                    theme="light"
+                    className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(7,21,37,0.06)]"
+                  >
+                  <div className="pts-hairline-cyan h-[2px] w-full" />
+                  <article className="grid grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-[1.15fr_0.85fr]">
+                    {/* Left: Client Introduction, Challenge, Strategy, Solution, Tech Stack */}
+                    <div className="flex flex-col justify-between space-y-6">
+                      <div>
+                        <p className="pts-eyebrow text-[#0077B6] tabular-nums">
+                          {String(index + 1).padStart(2, "0")} · {study.industry}
+                        </p>
+
+                        <h2 className="pts-subsection-title mt-2 text-[#07111F]">
+                          {study.title}
+                        </h2>
+                        <p className="mt-1 text-sm font-semibold text-[#0077B6]">
+                          Client: {study.client}
+                        </p>
+
+                        <div className="mt-6 space-y-5">
+                          <div>
+                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                              01 · Client Introduction
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-7 text-[#475569]">
+                              {study.clientIntroduction}
+                            </p>
+                          </div>
+
+                          <div>
+                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                              02 · Business Challenge
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-7 text-[#475569]">
+                              {study.challenge}
+                            </p>
+                          </div>
+
+                          <div>
+                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                              03 · PTS Strategy
+                            </h3>
+                            <ul className="mt-2 space-y-2">
+                              {study.strategy.map((item) => (
+                                <li
+                                  key={item}
+                                  className="flex items-start gap-2.5 text-sm text-[#07111F]"
+                                >
+                                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0077B6]" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div>
+                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                              04 · Solution Implemented
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-7 text-[#475569]">
+                              {study.solutionImplemented}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-[#E6ECF3] pt-5">
+                        <div className="mb-2.5 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#14283D]">
+                          <Code2 className="h-3.5 w-3.5 text-[#0077B6]" />
+                          <span>05 · Technology Used</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {study.technologyUsed.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1 font-mono text-xs font-semibold text-[#07111F]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Obsidian Dossier Card */}
+                    <div className="bg-obsidian-cinema flex flex-col justify-between overflow-hidden rounded-xl border border-[#1E3A5F] text-white">
+                      <div className="pts-hairline-cyan h-[2px] w-full" />
+                      <div className="flex flex-1 flex-col justify-between p-6">
+                        <div>
+                          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                            06 · Project Visuals
+                          </p>
+                          <div className="mb-5 aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#1E3A5F] bg-[#071525]">
+                            <img
+                              src={study.image}
+                              alt={`${study.client} project preview`}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                            />
+                          </div>
+
+                          <div className="mb-5 rounded-lg border border-[#14283D] bg-[#0B1930] px-4 py-3.5">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                              07 · Key Outcomes
+                            </p>
+                            <p className="mt-1 text-sm font-medium text-white">
+                              {study.outcome}
+                            </p>
+                            {study.testimonial && (
+                              <blockquote className="mt-3 border-t border-[#14283D] pt-3 font-editorial text-sm italic leading-relaxed text-[#35E6FF]/90">
+                                &ldquo;{study.testimonial}&rdquo;
+                              </blockquote>
+                            )}
+                          </div>
+
+                          <p className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                            08 · Related PTS Services
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {study.relatedServices.map((srv) => (
+                              <Link
+                                key={srv.href}
+                                to={srv.href}
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#14283D] bg-[#0B1930] px-3 py-2 text-xs font-medium text-[#E2E8F0] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                              >
+                                <span>{srv.label}</span>
+                                <ArrowUpRight className="h-3.5 w-3.5 text-[#00D9FF]" />
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="mt-6 border-t border-[#14283D] pt-4">
+                          <p className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#C7D2DE]">
+                            09 · Consultation CTA
+                          </p>
+                          <div className="flex flex-wrap gap-3">
+                            {study.liveUrl && (
+                              <a
+                                href={study.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="pts-btn-cyan !min-h-[44px] !px-4 !text-xs"
+                              >
+                                <span>Visit Live Site</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBookingService(study.recommendedBookingService);
+                                setBookingOpen(true);
+                              }}
+                              className="pts-btn-secondary-dark !min-h-[44px] !px-4 !text-xs"
+                            >
+                              <span>Book Similar Consultation</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                  </SpotlightFrame>
+                </RevealBlock>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom CTA on Obsidian Cinema */}
+        <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D] text-white">
+          <AmbientCyanField />
+          <div className="pts-container relative z-10 text-center">
+            <RevealBlock>
+              <p className="pts-eyebrow text-[#00D9FF]">Start A Partnership</p>
+              <h2 className="pts-section-title mx-auto mt-3 max-w-3xl text-white">
+                Ready to Build Your{" "}
+                <span className="font-editorial italic font-normal text-[#35E6FF]">
+                  Success Story?
+                </span>
+              </h2>
+              <p className="pts-lead mx-auto mt-3 max-w-2xl text-[#C7D2DE]">
+                Let&apos;s discuss how Pawar Technology Services can architect, brand,
+                and scale your digital presence.
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-4">
+                <MagneticButton>
+                  <button
+                    type="button"
+                    onClick={() => setBookingOpen(true)}
+                    className="pts-btn-cyan"
+                  >
+                    <span>Book Free Consultation</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </MagneticButton>
+                <Link to="/projects" className="pts-btn-secondary-dark">
+                  Explore Full Portfolio
+                </Link>
+              </div>
+            </RevealBlock>
+          </div>
+        </section>
+
+        <BookingModal
+          isOpen={bookingOpen}
+          onClose={() => setBookingOpen(false)}
+          defaultService={bookingService}
+        />
+      </div>
+    </Layout>
+  );
+};
+
+export default CaseStudies;
