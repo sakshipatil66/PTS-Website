@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
@@ -42,16 +42,42 @@ import {
 } from "@/lib/submissions";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 
+const PROJECT_TYPE_OPTIONS = [
+  "Website & E-Commerce Development",
+  "Custom Software / CRM / ERP / Billing",
+  "Corporate Branding & Identity",
+  "Digital Marketing & SEO",
+  "Company Registration & Startup Setup",
+  "Cloud, DevOps & Cybersecurity",
+  "Recruitment & Hiring Support",
+  "Real Estate & Loan Assistance",
+  "General / Multi-Service Enquiry",
+];
+
+const TIMELINE_OPTIONS = [
+  "Flexible / Discovery First",
+  "Immediate (2–4 Weeks)",
+  "1–3 Months",
+  "3–6 Months",
+];
+
 const Contact = () => {
+  const { hash } = useLocation();
   const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"enquiry" | "estimator">("enquiry");
+  const [activeTab, setActiveTab] = useState<"enquiry" | "estimator">(() =>
+    hash === "#estimator" || searchParams.get("tab") === "estimator"
+      ? "estimator"
+      : "enquiry"
+  );
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
     company: "",
+    projectType: PROJECT_TYPE_OPTIONS[0],
     budget: "",
+    timeline: TIMELINE_OPTIONS[0],
     preferredDate: "",
     subject: "",
     message: "",
@@ -62,6 +88,8 @@ const Contact = () => {
     status: "saved" | "fallback";
     name: string;
     email: string;
+    projectType: string;
+    timeline: string;
     subject: string;
     budget: string;
     message: string;
@@ -72,18 +100,40 @@ const Contact = () => {
   }, []);
 
   useEffect(() => {
+    if (hash === "#estimator" || searchParams.get("tab") === "estimator") {
+      setActiveTab("estimator");
+      const timer = window.setTimeout(() => {
+        document
+          .getElementById("contact-hub-tabs")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 180);
+      return () => window.clearTimeout(timer);
+    }
+  }, [hash, searchParams]);
+
+  useEffect(() => {
     const productParam = searchParams.get("product");
     const serviceParam = searchParams.get("service");
     const budgetParam = searchParams.get("budget");
+    const timelineParam = searchParams.get("timeline");
+    const scopeParam = searchParams.get("scope");
     const topic = productParam || serviceParam;
-    if (!topic && !budgetParam) return;
+    if (!topic && !budgetParam && !timelineParam && !scopeParam) return;
 
     setFormData((prev) => ({
       ...prev,
+      projectType:
+        topic && PROJECT_TYPE_OPTIONS.some((opt) => opt.toLowerCase().includes(topic.toLowerCase()))
+          ? PROJECT_TYPE_OPTIONS.find((opt) =>
+              opt.toLowerCase().includes(topic.toLowerCase())
+            ) || prev.projectType
+          : prev.projectType,
       subject: prev.subject || (topic ? `${topic} Enquiry` : ""),
       budget: prev.budget || budgetParam || "",
+      timeline: prev.timeline === TIMELINE_OPTIONS[0] && timelineParam ? timelineParam : prev.timeline,
       message:
         prev.message ||
+        scopeParam ||
         (topic
           ? `Hello PTS team, we would like to discuss ${topic}${budgetParam ? ` (indicative budget: ${budgetParam})` : ""}.`
           : ""),
@@ -120,8 +170,13 @@ const Contact = () => {
   const handleApplyEstimate = (payload: EstimatorPayload) => {
     setFormData((prev) => ({
       ...prev,
+      projectType:
+        PROJECT_TYPE_OPTIONS.find((opt) =>
+          opt.toLowerCase().includes(payload.service.toLowerCase())
+        ) || prev.projectType,
       subject: `${payload.service} — Scope Estimate`,
       budget: payload.budgetRange,
+      timeline: payload.timeline || prev.timeline,
       message: payload.summary,
     }));
     setActiveTab("enquiry");
@@ -183,17 +238,23 @@ const Contact = () => {
         email,
         phone,
         company: formData.company.trim(),
-        service: subject,
+        service: `${formData.projectType} — ${subject}`,
         budgetRange: formData.budget.trim() || "To be discussed",
         preferredDate: formData.preferredDate,
         message,
         source: "contact_page",
+        meta: {
+          projectType: formData.projectType,
+          timeline: formData.timeline,
+        },
       });
 
       setSubmittedRecord({
         status: result.saved ? "saved" : "fallback",
         name: fullName,
         email,
+        projectType: formData.projectType,
+        timeline: formData.timeline,
         subject,
         budget: formData.budget.trim() || "To be discussed",
         message,
@@ -218,7 +279,9 @@ const Contact = () => {
         email: "",
         phone: "",
         company: "",
+        projectType: PROJECT_TYPE_OPTIONS[0],
         budget: "",
+        timeline: TIMELINE_OPTIONS[0],
         preferredDate: "",
         subject: "",
         message: "",
@@ -293,7 +356,10 @@ const Contact = () => {
               description="Send a structured project brief or use the interactive scope estimator to model indicative ranges before submitting."
               theme="light"
               rightSlot={
-                <div className="inline-flex rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm">
+                <div
+                  id="contact-hub-tabs"
+                  className="inline-flex scroll-mt-28 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
+                >
                   <button
                     type="button"
                     onClick={() => setActiveTab("enquiry")}
@@ -407,33 +473,33 @@ const Contact = () => {
                                   ? `Thank you, ${submittedRecord.name}. Your brief for "${submittedRecord.subject}" is logged and we will reply to ${submittedRecord.email}.`
                                   : "Online storage is temporarily unreachable. Send your prefilled brief instantly via Email or WhatsApp."}
                               </p>
-                              <div className="mt-3 flex flex-wrap gap-2.5">
-                                <a
-                                  href={buildMailtoUrl(
-                                    `[PTS Enquiry] ${submittedRecord.subject}`,
-                                    `Name: ${submittedRecord.name}\nEmail: ${submittedRecord.email}\nBudget: ${submittedRecord.budget}\n\n${submittedRecord.message}`
-                                  )}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#071525] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0077B6]"
-                                >
-                                  <Mail className="h-3.5 w-3.5" />
-                                  <span>Copy via Email</span>
-                                </a>
-                                <a
-                                  href={buildWhatsAppUrl(
-                                    `Hello PTS Team, my name is ${submittedRecord.name} (${submittedRecord.email}). Enquiry: ${submittedRecord.subject} — ${submittedRecord.message}`
-                                  )}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600/30 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                                >
-                                  <MessageCircle className="h-3.5 w-3.5" />
-                                  <span>WhatsApp Desk</span>
-                                </a>
+                                <div className="mt-3 flex flex-wrap gap-2.5">
+                                  <a
+                                    href={buildMailtoUrl(
+                                      `[PTS Enquiry] ${submittedRecord.projectType} — ${submittedRecord.subject}`,
+                                      `Name: ${submittedRecord.name}\nEmail: ${submittedRecord.email}\nProject Type: ${submittedRecord.projectType}\nExpected Timeline: ${submittedRecord.timeline}\nBudget: ${submittedRecord.budget}\n\n${submittedRecord.message}`
+                                    )}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#071525] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0077B6]"
+                                  >
+                                    <Mail className="h-3.5 w-3.5" />
+                                    <span>Copy via Email</span>
+                                  </a>
+                                  <a
+                                    href={buildWhatsAppUrl(
+                                      `Hello PTS Team, my name is ${submittedRecord.name} (${submittedRecord.email}). Project Type: ${submittedRecord.projectType} | Timeline: ${submittedRecord.timeline}. Subject: ${submittedRecord.subject} — ${submittedRecord.message}`
+                                    )}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600/30 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                                  >
+                                    <MessageCircle className="h-3.5 w-3.5" />
+                                    <span>WhatsApp Desk</span>
+                                  </a>
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
                       <form className="space-y-5" onSubmit={handleSubmit}>
                         <div className="grid gap-4 sm:grid-cols-2">
@@ -552,6 +618,56 @@ const Contact = () => {
                               <option value="₹1,50,000 – ₹3,50,000" />
                               <option value="₹3,50,000+" />
                             </datalist>
+                          </div>
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div>
+                            <Label
+                              htmlFor="projectType"
+                              className="text-xs font-semibold text-[#07111F]"
+                            >
+                              Project Type *
+                            </Label>
+                            <select
+                              id="projectType"
+                              className={fieldClass}
+                              value={formData.projectType}
+                              onChange={handleInputChange}
+                              required
+                            >
+                              {PROJECT_TYPE_OPTIONS.map((option) => (
+                                <option key={option} value={option}>
+                                  {option}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div>
+                            <Label
+                              htmlFor="timeline"
+                              className="text-xs font-semibold text-[#07111F]"
+                            >
+                              Expected Timeline
+                            </Label>
+                            <select
+                              id="timeline"
+                              className={fieldClass}
+                              value={formData.timeline}
+                              onChange={handleInputChange}
+                            >
+                              {!TIMELINE_OPTIONS.includes(formData.timeline) && (
+                                <option value={formData.timeline}>
+                                  {formData.timeline}
+                                </option>
+                              )}
+                              {TIMELINE_OPTIONS.map((option) => (
+                                <option key={option} value={option}>
+                                  {option}
+                                </option>
+                              ))}
+                            </select>
                           </div>
                         </div>
 

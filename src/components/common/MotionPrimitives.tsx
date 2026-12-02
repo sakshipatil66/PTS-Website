@@ -879,10 +879,10 @@ export function SectionHeader({
       className={`mb-10 flex flex-col gap-5 sm:mb-14 ${
         isCenter
           ? "items-center text-center"
-          : "md:flex-row md:items-end md:justify-between"
+          : "lg:flex-row lg:items-end lg:justify-between"
       }`}
     >
-      <div className={isCenter ? "max-w-3xl" : "max-w-2xl"}>
+      <div className={isCenter ? "max-w-3xl" : "min-w-0 max-w-2xl lg:flex-1"}>
         <div
           className={`flex items-center gap-3 ${
             isCenter ? "justify-center" : ""

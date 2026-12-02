@@ -53,6 +53,13 @@ const BUDGET_OPTIONS = [
   "₹2,50,000+",
 ];
 
+const TIMELINE_OPTIONS = [
+  "Flexible / Discovery First",
+  "Immediate (2–4 Weeks)",
+  "1–3 Months",
+  "3–6 Months",
+];
+
 export default function ContactSection() {
   const [activeTab, setActiveTab] = useState<"enquiry" | "estimator">("enquiry");
   const [formData, setFormData] = useState({
@@ -62,6 +69,7 @@ export default function ContactSection() {
     company: "",
     service: "Website Development",
     budgetRange: "Flexible / Discuss on Call",
+    timeline: TIMELINE_OPTIONS[0],
     preferredDate: "",
     message: "",
   });
@@ -78,6 +86,7 @@ export default function ContactSection() {
         ? payload.service
         : prev.service,
       budgetRange: payload.budgetRange,
+      timeline: payload.timeline || prev.timeline,
       message: payload.summary,
     }));
     setSubmitState("idle");
@@ -120,6 +129,9 @@ export default function ContactSection() {
         preferredDate: formData.preferredDate,
         message: trimmedMessage,
         source: "homepage_contact_section",
+        meta: {
+          timeline: formData.timeline,
+        },
       });
 
       if (result.saved) {
@@ -137,7 +149,7 @@ export default function ContactSection() {
 
   const directMailto = buildMailtoUrl(
     `[PTS Enquiry] ${formData.service}`,
-    `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCompany: ${formData.company}\nService: ${formData.service}\nBudget Range: ${formData.budgetRange}\nPreferred Date: ${formData.preferredDate || "Flexible"}\n\nProject Details:\n${formData.message}`
+    `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCompany: ${formData.company}\nService: ${formData.service}\nExpected Timeline: ${formData.timeline}\nBudget Range: ${formData.budgetRange}\nPreferred Date: ${formData.preferredDate || "Flexible"}\n\nProject Details:\n${formData.message}`
   );
 
   const inputClass = "pts-input-light";
@@ -396,6 +408,7 @@ export default function ContactSection() {
                       company: "",
                       service: "Website Development",
                       budgetRange: "Flexible / Discuss on Call",
+                      timeline: TIMELINE_OPTIONS[0],
                       preferredDate: "",
                       message: "",
                     });
@@ -493,7 +506,7 @@ export default function ContactSection() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-contact-service"
@@ -538,6 +551,34 @@ export default function ContactSection() {
                         </option>
                       )}
                       {BUDGET_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="home-contact-timeline"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
+                      Expected Timeline
+                    </label>
+                    <select
+                      id="home-contact-timeline"
+                      value={formData.timeline}
+                      onChange={(e) =>
+                        setFormData({ ...formData, timeline: e.target.value })
+                      }
+                      className={inputClass}
+                    >
+                      {!TIMELINE_OPTIONS.includes(formData.timeline) && (
+                        <option value={formData.timeline}>
+                          {formData.timeline}
+                        </option>
+                      )}
+                      {TIMELINE_OPTIONS.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
@@ -29,13 +29,26 @@ import {
 } from "lucide-react";
 
 const CaseStudies = () => {
+  const { hash } = useLocation();
   const [activeFilter, setActiveFilter] = useState("All");
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingService, setBookingService] = useState("");
 
   useEffect(() => {
+    if (hash) {
+      const targetId = hash.replace(/^#/, "");
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        window.scrollTo(0, 0);
+      }, 220);
+      return () => window.clearTimeout(timer);
+    }
     window.scrollTo(0, 0);
-  }, []);
+  }, [hash]);
 
   const stats = [
     { number: "50+", label: "Projects Delivered", icon: Rocket },
@@ -173,7 +186,7 @@ const CaseStudies = () => {
                 className="space-y-10"
               >
               {filteredCaseStudies.map((study, index) => (
-                <RevealBlock key={study.id} delay={0.04}>
+                <div key={study.id} id={study.id} className="scroll-mt-28">
                   <SpotlightFrame
                     theme="light"
                     className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(7,21,37,0.06)]"
@@ -341,7 +354,7 @@ const CaseStudies = () => {
                     </div>
                   </article>
                   </SpotlightFrame>
-                </RevealBlock>
+                </div>
               ))}
               </motion.div>
             </AnimatePresence>

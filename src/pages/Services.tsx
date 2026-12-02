@@ -46,6 +46,9 @@ const ALL_SERVICES = [
       "Technical SEO Foundation",
       "Ongoing Maintenance & Support",
     ],
+    tools: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Node.js", "REST APIs"],
+    outcome:
+      "Fast-loading, mobile-ready digital storefronts engineered to convert incoming visitor traffic into qualified enquiries.",
     image: MEDIA_PHOTOS.services.websiteDev,
     href: "/business/website-development",
     icon: Code2,
@@ -64,6 +67,9 @@ const ALL_SERVICES = [
       "Role-Based Access Controls",
       "Team Training & Onboarding",
     ],
+    tools: ["TypeScript", "Express.js", "PostgreSQL", "PTS CRM/ERP", "GST Modules", "RBAC"],
+    outcome:
+      "Replace disconnected spreadsheets with auditable internal portals, automated billing workflows, and centralized reporting.",
     image: MEDIA_PHOTOS.services.softwareDev,
     href: "/business/software-development",
     icon: BriefcaseBusiness,
@@ -82,6 +88,9 @@ const ALL_SERVICES = [
       "Employee ID Card Kits",
       "Visual Brand Guidelines",
     ],
+    tools: ["Figma", "Adobe Illustrator", "Identity Systems", "Print Collateral", "Pitch Decks"],
+    outcome:
+      "Present an unmistakable, unified corporate identity across client proposals, office signage, social channels, and web properties.",
     image: MEDIA_PHOTOS.services.branding,
     href: "/business/branding",
     icon: Palette,
@@ -100,6 +109,9 @@ const ALL_SERVICES = [
       "Conversion Rate Audits",
       "Monthly Lead Attribution",
     ],
+    tools: ["Google Search Console", "Google Ads", "Meta Ads Manager", "GA4", "Schema.org SEO"],
+    outcome:
+      "Build consistent local and organic visibility paired with transparent acquisition reporting connected straight to sales intake.",
     image: MEDIA_PHOTOS.services.digitalMarketing,
     href: "/business/digital-marketing",
     icon: Megaphone,
@@ -118,6 +130,9 @@ const ALL_SERVICES = [
       "Application Filing Assistance",
       "Startup Advisory Checklist",
     ],
+    tools: ["MCA Filing Prep", "DSC / DIN Guidance", "MOA & AOA Structuring", "MSME & GST Checklist"],
+    outcome:
+      "Launch a compliant Indian business entity with organized documentation, founding agreements, and clear post-incorporation steps.",
     image: MEDIA_PHOTOS.services.registration,
     href: "/business/company-registration",
     icon: FileCheck2,
@@ -136,6 +151,9 @@ const ALL_SERVICES = [
       "Offer & Onboarding Support",
       "90-Day Replacement Assurance",
     ],
+    tools: ["JD Scoping", "Structured Screening", "Technical Vetting", "Interview Scheduling"],
+    outcome:
+      "Reduce leadership hiring overhead by receiving pre-screened candidates matched to your team's technical and operational requirements.",
     image: MEDIA_PHOTOS.services.hiring,
     href: "/business/support-hiring",
     icon: Users,
@@ -154,6 +172,9 @@ const ALL_SERVICES = [
       "Financial Documentation Prep",
       "Expansion Planning",
     ],
+    tools: ["Pune Commercial Network", "Lease Advisory", "Document Readiness", "Banking Referrals"],
+    outcome:
+      "Secure operational office space and organized banking referrals without delaying company growth or staffing milestones.",
     image: MEDIA_PHOTOS.services.realEstate,
     href: "/business/real-estate",
     icon: Landmark,
@@ -366,6 +387,25 @@ const Services = () => {
                           </div>
                         ))}
                       </div>
+
+                      <div className="mt-5 grid grid-cols-1 gap-4 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:grid-cols-2">
+                        <div>
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                            Business Outcome
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                            {service.outcome}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                            Technologies &amp; Tools
+                          </p>
+                          <p className="mt-1 font-mono text-xs leading-relaxed text-[#07111F]">
+                            {service.tools.join(" · ")}
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="mt-8 flex flex-wrap gap-3">
@@ -373,12 +413,18 @@ const Services = () => {
                         <span>Explore {service.title}</span>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
+                      <Link
+                        to={`/contact?service=${encodeURIComponent(service.title)}`}
+                        className="pts-btn-secondary-light text-sm"
+                      >
+                        Request Service Quote
+                      </Link>
                       <button
                         type="button"
                         onClick={() => setBookingOpen(true)}
                         className="pts-btn-secondary-light text-sm"
                       >
-                        Request Consultation
+                        Book Consultation
                       </button>
                     </div>
                   </div>

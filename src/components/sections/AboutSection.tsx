@@ -310,7 +310,7 @@ const AboutSection = () => {
             </p>
 
             <div className="mt-7 overflow-hidden rounded-xl border border-[#1E3A5F]">
-              <div className="grid grid-cols-1 gap-px bg-[#1E3A5F] sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-px bg-[#1E3A5F] sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {capabilities.map((cap) => {
                   const Icon = cap.icon;
                   return (

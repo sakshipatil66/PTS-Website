@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight, Calculator, Check, MessageCircle } from "lucide-react";
 import { getWhatsAppUrl } from "./WhatsAppButton";
 
@@ -91,14 +92,21 @@ const SCOPE_CATEGORIES: ScopeOption[] = [
   },
 ];
 
+const COMPLEXITY_TIERS = [
+  { id: "essential", label: "Essential", hint: "Lean core build", multiplier: 1 },
+  { id: "standard", label: "Standard", hint: "Custom UX & QA", multiplier: 1.25 },
+  { id: "enterprise", label: "Enterprise", hint: "Multi-role & APIs", multiplier: 1.55 },
+];
+
 const TIMELINES = [
-  { id: "standard", label: "Standard Pace", multiplier: 1 },
-  { id: "accelerated", label: "Priority Delivery", multiplier: 1.18 },
+  { id: "standard", label: "Standard Pace (4–8 wks)", multiplier: 1 },
+  { id: "accelerated", label: "Priority Delivery (2–4 wks)", multiplier: 1.18 },
 ];
 
 export interface EstimatorPayload {
   service: string;
   budgetRange: string;
+  timeline?: string;
   summary: string;
 }
 
@@ -117,6 +125,7 @@ export default function ProjectCostEstimator({
 }: ProjectCostEstimatorProps) {
   const [categoryId, setCategoryId] = useState<string>("website");
   const [selectedModules, setSelectedModules] = useState<string[]>(["uiux", "seo"]);
+  const [complexityId, setComplexityId] = useState<string>("standard");
   const [timelineId, setTimelineId] = useState<string>("standard");
 
   const activeCategory =
@@ -136,6 +145,8 @@ export default function ProjectCostEstimator({
 
   const estimate = useMemo(() => {
     const timeline = TIMELINES.find((t) => t.id === timelineId) ?? TIMELINES[0];
+    const complexity =
+      COMPLEXITY_TIERS.find((c) => c.id === complexityId) ?? COMPLEXITY_TIERS[0];
     let min = activeCategory.baseInr;
     let max = activeCategory.maxInr;
     const pickedLabels: string[] = [];
@@ -148,30 +159,32 @@ export default function ProjectCostEstimator({
       }
     }
 
-    min *= timeline.multiplier;
-    max *= timeline.multiplier;
+    min *= complexity.multiplier * timeline.multiplier;
+    max *= complexity.multiplier * timeline.multiplier;
 
     return {
       min,
       max,
       rangeLabel: `${formatINR(min)} – ${formatINR(max)}`,
+      complexityLabel: complexity.label,
       timelineLabel: timeline.label,
       pickedLabels,
     };
-  }, [activeCategory, selectedModules, timelineId]);
+  }, [activeCategory, complexityId, selectedModules, timelineId]);
 
   const isDark = variant === "dark";
 
+  const summaryText = `Scope Estimate (${activeCategory.label} · ${estimate.complexityLabel} · ${estimate.timelineLabel}):\nIncluded modules: ${
+    estimate.pickedLabels.length > 0 ? estimate.pickedLabels.join(", ") : "Core baseline scope"
+  }\nIndicative range: ${estimate.rangeLabel}`;
+
   const handleApply = () => {
     if (!onApplyToEnquiry) return;
-    const modText =
-      estimate.pickedLabels.length > 0
-        ? estimate.pickedLabels.join(", ")
-        : "Core baseline scope";
     onApplyToEnquiry({
       service: activeCategory.serviceMap,
       budgetRange: estimate.rangeLabel,
-      summary: `Scope Estimate (${activeCategory.label} · ${estimate.timelineLabel}):\nIncluded modules: ${modText}\nIndicative range: ${estimate.rangeLabel}`,
+      timeline: estimate.timelineLabel,
+      summary: summaryText,
     });
   };
 
@@ -187,13 +200,7 @@ export default function ProjectCostEstimator({
       <div className="p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-4">
           <div className="flex items-center gap-3">
-            <span
-              className={`grid h-10 w-10 place-items-center rounded-lg border ${
-                isDark
-                  ? "border-[#1E3A5F] bg-[#071525] text-[#35E6FF]"
-                  : "border-[#1E3A5F] bg-[#071525] text-[#35E6FF]"
-              }`}
-            >
+            <span className="grid h-10 w-10 place-items-center rounded-lg border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
               <Calculator className="h-5 w-5" />
             </span>
             <div>
@@ -202,7 +209,7 @@ export default function ProjectCostEstimator({
                   isDark ? "text-[#00D9FF]" : "text-[#0077B6]"
                 }`}
               >
-                Interactive Scope Planner
+                Configurable Scope Planner
               </p>
               <h3 className="font-display text-lg font-bold">
                 Indicative Project Estimate
@@ -214,18 +221,18 @@ export default function ProjectCostEstimator({
               isDark ? "text-[#C7D2DE]" : "text-[#475569]"
             }`}
           >
-            Est. {activeCategory.weeks}
+            Baseline: {activeCategory.weeks}
           </span>
         </div>
 
-        {/* Category Selection */}
+        {/* 1. Category Selection */}
         <div className="mb-5">
           <p
             className={`mb-2.5 text-xs font-semibold ${
               isDark ? "text-[#C7D2DE]" : "text-[#07111F]"
             }`}
           >
-            1. Select Primary Practice
+            1. Select Project Type
           </p>
           <div className="flex flex-wrap gap-2">
             {SCOPE_CATEGORIES.map((cat) => {
@@ -234,8 +241,9 @@ export default function ProjectCostEstimator({
                 <button
                   key={cat.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => handleCategoryChange(cat.id)}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  className={`min-h-[42px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
                       ? isDark
                         ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
@@ -252,14 +260,14 @@ export default function ProjectCostEstimator({
           </div>
         </div>
 
-        {/* Modules */}
+        {/* 2. Modules */}
         <div className="mb-5">
           <p
             className={`mb-2.5 text-xs font-semibold ${
               isDark ? "text-[#C7D2DE]" : "text-[#07111F]"
             }`}
           >
-            2. Add Modules &amp; Deliverables
+            2. Required Features &amp; Deliverables
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {activeCategory.modules.map((mod) => {
@@ -268,8 +276,9 @@ export default function ProjectCostEstimator({
                 <button
                   key={mod.id}
                   type="button"
+                  aria-pressed={checked}
                   onClick={() => toggleModule(mod.id)}
-                  className={`flex items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors ${
+                  className={`flex min-h-[44px] items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors ${
                     checked
                       ? isDark
                         ? "border-[#00D9FF]/75 bg-[#14283D] text-[#FFFFFF]"
@@ -299,24 +308,71 @@ export default function ProjectCostEstimator({
           </div>
         </div>
 
-        {/* Delivery Pace */}
+        {/* 3. Complexity Tier */}
+        <div className="mb-5">
+          <p
+            className={`mb-2.5 text-xs font-semibold ${
+              isDark ? "text-[#C7D2DE]" : "text-[#07111F]"
+            }`}
+          >
+            3. Scope Complexity
+          </p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {COMPLEXITY_TIERS.map((tier) => {
+              const active = tier.id === complexityId;
+              return (
+                <button
+                  key={tier.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setComplexityId(tier.id)}
+                  className={`min-h-[48px] rounded-lg border px-3 py-2 text-left transition-colors ${
+                    active
+                      ? isDark
+                        ? "border-[#00D9FF] bg-[#14283D] text-[#35E6FF]"
+                        : "border-[#071525] bg-[#071525] text-[#35E6FF]"
+                      : isDark
+                      ? "border-[#14283D] bg-[#0B1930] text-[#C7D2DE]"
+                      : "border-[#D5DEE8] bg-[#FAFBFD] text-[#475569]"
+                  }`}
+                >
+                  <span className="block text-xs font-bold">{tier.label}</span>
+                  <span
+                    className={`block text-[11px] ${
+                      active
+                        ? "text-[#C7D2DE]"
+                        : isDark
+                        ? "text-[#94A3B8]"
+                        : "text-[#64748B]"
+                    }`}
+                  >
+                    {tier.hint}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4. Delivery Pace */}
         <div className="mb-6">
           <p
             className={`mb-2.5 text-xs font-semibold ${
               isDark ? "text-[#C7D2DE]" : "text-[#07111F]"
             }`}
           >
-            3. Delivery Window
+            4. Target Timeline
           </p>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {TIMELINES.map((tl) => {
               const active = tl.id === timelineId;
               return (
                 <button
                   key={tl.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setTimelineId(tl.id)}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
                       ? isDark
                         ? "border-[#00D9FF] bg-[#14283D] text-[#35E6FF]"
@@ -346,35 +402,72 @@ export default function ProjectCostEstimator({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {onApplyToEnquiry && (
+              {onApplyToEnquiry ? (
                 <button
                   type="button"
                   onClick={handleApply}
-                  className="pts-btn-cyan !min-h-[40px] !px-4 !text-xs"
+                  className="pts-btn-cyan !min-h-[42px] !px-4 !text-xs"
                 >
-                  <span>Prefill Enquiry</span>
+                  <span>Apply to Enquiry Form</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
+              ) : (
+                <Link
+                  to={`/contact?service=${encodeURIComponent(
+                    activeCategory.serviceMap
+                  )}&budget=${encodeURIComponent(
+                    estimate.rangeLabel
+                  )}&timeline=${encodeURIComponent(
+                    estimate.timelineLabel
+                  )}&scope=${encodeURIComponent(summaryText)}`}
+                  className="pts-btn-cyan !min-h-[42px] !px-4 !text-xs"
+                >
+                  <span>Submit With Estimate</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               )}
               <a
                 href={getWhatsAppUrl(
-                  `Hello PTS, I used your Scope Estimator for ${activeCategory.label} (${estimate.rangeLabel}). Included: ${
+                  `Hello PTS, I configured an estimate for ${activeCategory.label} (${estimate.complexityLabel}, ${estimate.timelineLabel}): ${estimate.rangeLabel}. Modules: ${
                     estimate.pickedLabels.join(", ") || "Baseline"
-                  }. I'd like to discuss a detailed proposal.`
+                  }.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pts-btn-secondary-dark !min-h-[40px] !px-4 !text-xs"
+                className="pts-btn-secondary-dark !min-h-[42px] !px-4 !text-xs"
               >
                 <MessageCircle className="h-3.5 w-3.5 text-[#35E6FF]" />
-                <span>Discuss on WhatsApp</span>
+                <span>WhatsApp Desk</span>
               </a>
             </div>
           </div>
 
+          {/* Selected Requirements Summary */}
+          <div className="mt-4 rounded-lg border border-[#14283D] bg-[#040A13]/85 p-3.5 text-xs">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+              Selected Requirements Summary
+            </p>
+            <p className="mt-1.5 text-[#F7F9FC]">
+              <span className="text-[#94A3B8]">Practice:</span> {activeCategory.label}{" "}
+              <span className="mx-1.5 text-[#1E3A5F]">·</span>
+              <span className="text-[#94A3B8]">Complexity:</span>{" "}
+              {estimate.complexityLabel}
+              <span className="mx-1.5 text-[#1E3A5F]">·</span>
+              <span className="text-[#94A3B8]">Timeline:</span>{" "}
+              {estimate.timelineLabel}
+            </p>
+            <p className="mt-1 text-[#C5D0DC]">
+              <span className="text-[#94A3B8]">Modules:</span>{" "}
+              {estimate.pickedLabels.length > 0
+                ? estimate.pickedLabels.join(", ")
+                : "Core baseline deliverables"}
+            </p>
+          </div>
+
           <p className="mt-3 border-t border-[#14283D] pt-3 text-xs leading-relaxed text-[#C5D0DC]">
-            Indicative estimate only for initial budgeting; confirmed fixed-price
-            proposals follow a technical discovery session. GST extra where applicable.
+            Indicative planning estimate modeled from configurable PTS scope tiers
+            only—not an official quotation or fixed contract. Final pricing is
+            confirmed after a technical discovery call. GST extra where applicable.
           </p>
         </div>
       </div>

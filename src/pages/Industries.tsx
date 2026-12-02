@@ -158,9 +158,18 @@ export default function Industries() {
                         {active.caseStudyClient && (
                           <p className="mt-2 text-xs text-[#C7D2DE]">
                             PTS Experience:{" "}
-                            <strong className="text-[#35E6FF]">
-                              {active.caseStudyClient}
-                            </strong>
+                            {active.caseStudyRoute ? (
+                              <Link
+                                to={active.caseStudyRoute}
+                                className="font-bold text-[#35E6FF] underline decoration-[#00D9FF]/60 underline-offset-4 hover:text-white"
+                              >
+                                {active.caseStudyClient}
+                              </Link>
+                            ) : (
+                              <strong className="text-[#35E6FF]">
+                                {active.caseStudyClient}
+                              </strong>
+                            )}
                           </p>
                         )}
                       </div>
@@ -231,6 +240,14 @@ export default function Industries() {
                     >
                       <span>{active.secondaryLabel}</span>
                     </Link>
+                    {active.caseStudyRoute && (
+                      <Link
+                        to={active.caseStudyRoute}
+                        className="pts-btn-secondary-light !min-h-[44px] text-xs"
+                      >
+                        <span>Inspect Related Case Study</span>
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={() => setBookingOpen(true)}

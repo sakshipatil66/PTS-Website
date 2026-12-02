@@ -510,52 +510,54 @@
     }
   }
 
-  /* Unified Form Inputs */
-  .pts-input-light {
-    width: 100%;
-    min-height: 44px;
-    border-radius: var(--pts-radius-control);
-    border: 1px solid #C5D0DC;
-    background-color: #FAFBFD;
-    padding: 0.625rem 0.95rem;
-    font-size: 0.875rem;
-    color: #07111F;
-    transition: border-color 180ms var(--pts-ease), background-color 180ms var(--pts-ease);
-  }
-  .pts-input-light::placeholder {
-    color: rgba(71, 85, 105, 0.72);
-  }
-  .pts-input-light:focus {
-    border-color: #3478F6;
-    background-color: #FFFFFF;
-    outline: none;
-  }
-
-  .pts-input-dark {
-    width: 100%;
-    min-height: 44px;
-    border-radius: var(--pts-radius-control);
-    border: 1px solid #1C3452;
-    background-color: #040A13;
-    padding: 0.625rem 0.95rem;
-    font-size: 0.875rem;
-    color: #F7F9FC;
-    transition: border-color 180ms var(--pts-ease);
-  }
-  .pts-input-dark::placeholder {
-    color: #64748B;
-  }
-  .pts-input-dark:focus {
-    border-color: #00D9FF;
-    outline: none;
-  }
-
   /* Responsive Table Wrapper */
   .pts-table-wrap {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
+}
+
+/* Unified Form Inputs (unlayered so bg-background/border-input utilities on <Input /> never override surface polarity) */
+.pts-input-light {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--pts-radius-control);
+  border: 1px solid #C5D0DC;
+  background-color: #FAFBFD;
+  padding: 0.625rem 0.95rem;
+  font-size: 0.875rem;
+  color: #07111F;
+  color-scheme: light;
+  transition: border-color 180ms var(--pts-ease), background-color 180ms var(--pts-ease);
+}
+.pts-input-light::placeholder {
+  color: rgba(71, 85, 105, 0.72);
+}
+.pts-input-light:focus {
+  border-color: #3478F6;
+  background-color: #FFFFFF;
+  outline: none;
+}
+
+.pts-input-dark {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--pts-radius-control);
+  border: 1px solid #1C3452;
+  background-color: #040A13;
+  padding: 0.625rem 0.95rem;
+  font-size: 0.875rem;
+  color: #F7F9FC;
+  color-scheme: dark;
+  transition: border-color 180ms var(--pts-ease);
+}
+.pts-input-dark::placeholder {
+  color: #64748B;
+}
+.pts-input-dark:focus {
+  border-color: #00D9FF;
+  outline: none;
 }
 
 .tabular-nums {

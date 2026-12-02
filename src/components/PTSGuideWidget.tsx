@@ -98,7 +98,7 @@ export default function PTSGuideWidget() {
   const handleNavigate = (to: string) => {
     setOpen(false);
     if (to.includes("#estimator")) {
-      navigate("/contact");
+      navigate("/contact#estimator");
       window.setTimeout(() => {
         const el = document.getElementById("contact-hub-tabs");
         el?.scrollIntoView({ behavior: "smooth" });

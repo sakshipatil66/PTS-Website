@@ -36,10 +36,23 @@ import {
   Users,
 } from "lucide-react";
 
+import { AnimatePresence, motion } from "framer-motion";
+
+const PRODUCT_FILTERS = [
+  "All Platforms",
+  "Sales & Pipeline",
+  "Operations & ERP",
+  "Billing & Finance",
+  "EdTech & Training",
+] as const;
+
+type ProductFilter = (typeof PRODUCT_FILTERS)[number];
+
 const Products = () => {
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [demoProduct, setDemoProduct] = useState("");
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<ProductFilter>("All Platforms");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -223,6 +236,18 @@ const Products = () => {
     },
   ];
 
+  const filterMap: Record<string, ProductFilter> = {
+    CRM: "Sales & Pipeline",
+    ERP: "Operations & ERP",
+    BIS: "Billing & Finance",
+    LMS: "EdTech & Training",
+  };
+
+  const visibleProducts =
+    activeFilter === "All Platforms"
+      ? products
+      : products.filter((product) => filterMap[product.shortName] === activeFilter);
+
   return (
     <Layout>
       <SeoHead
@@ -291,10 +316,37 @@ const Products = () => {
             title="Modular Business"
             editorialAccent="Systems"
             description="Each suite deploys independently or integrates cleanly with your website lead forms, accounting, and cloud infrastructure."
+            rightSlot={
+              <div className="flex flex-wrap gap-2">
+                {PRODUCT_FILTERS.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={activeFilter === cat}
+                    onClick={() => setActiveFilter(cat)}
+                    className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                      activeFilter === cat
+                        ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-sm"
+                        : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            }
           />
 
-          <div className="space-y-10">
-            {products.map((product, index) => {
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={activeFilter}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-10"
+          >
+            {visibleProducts.map((product, index) => {
               const Icon = product.icon;
               return (
                 <RevealBlock key={product.shortName} delay={Math.min(index * 0.05, 0.18)}>
@@ -371,6 +423,12 @@ const Products = () => {
                           >
                             Request Demo
                           </button>
+                          <Link
+                            to={`/contact?product=${encodeURIComponent(product.title)}`}
+                            className="pts-btn-secondary-light text-sm"
+                          >
+                            Enquire
+                          </Link>
                         </div>
                       </div>
                     </div>
@@ -414,7 +472,8 @@ const Products = () => {
                 </RevealBlock>
               );
             })}
-          </div>
+          </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 

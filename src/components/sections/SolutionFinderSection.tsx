@@ -57,6 +57,13 @@ const SERVICE_SELECTIONS = [
   "Cloud & Cybersecurity",
 ];
 
+const TIMELINE_OPTIONS = [
+  "Flexible / Advisory First",
+  "Immediate (2–4 Weeks)",
+  "1–3 Months",
+  "3–6 Months",
+];
+
 const BUDGET_RANGES = [
   "Prefer to discuss during consultation",
   "Under ₹50,000",
@@ -79,6 +86,7 @@ export default function SolutionFinderSection() {
   const [selectedServices, setSelectedServices] = useState<string[]>([
     "Website Development",
   ]);
+  const [timeline, setTimeline] = useState(TIMELINE_OPTIONS[0]);
   const [budget, setBudget] = useState(BUDGET_RANGES[0]);
 
   const [contactName, setContactName] = useState("");
@@ -240,6 +248,7 @@ export default function SolutionFinderSection() {
     setStage(BUSINESS_STAGES[0]);
     setChallenge(MAIN_CHALLENGES[0]);
     setSelectedServices(["Website Development"]);
+    setTimeline(TIMELINE_OPTIONS[0]);
     setBudget(BUDGET_RANGES[0]);
     setSubmitState("idle");
     setErrorMsg(null);
@@ -248,7 +257,7 @@ export default function SolutionFinderSection() {
   const primaryService =
     selectedServices[0] || recommendations[0]?.title || "Website Development";
 
-  const summaryText = `Business Type: ${businessType}\nStage: ${stage}\nChallenge: ${challenge}\nServices: ${selectedServices.join(
+  const summaryText = `Business Type: ${businessType}\nStage: ${stage}\nChallenge: ${challenge}\nExpected Timeline: ${timeline}\nServices: ${selectedServices.join(
     ", "
   )}\nIndicative Budget: ${budget}\nRecommended Tracks: ${recommendations
     .map((r) => r.title)
@@ -286,6 +295,7 @@ export default function SolutionFinderSection() {
           businessType,
           stage,
           challenge,
+          timeline,
           recommendedTitles: recommendations.map((r) => r.title).join(" | "),
         },
       });
@@ -458,26 +468,49 @@ export default function SolutionFinderSection() {
               </div>
             </div>
 
-            {/* 5. Optional Budget Range */}
-            <div className="border-t border-[#14283D] pt-6">
-              <label
-                htmlFor="finder-budget"
-                className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
-              >
-                05 · Indicative Investment Range (Optional)
-              </label>
-              <select
-                id="finder-budget"
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-                className="pts-input-dark"
-              >
-                {BUDGET_RANGES.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
+            {/* 5 & 6. Expected Timeline + Indicative Budget Range */}
+            <div className="grid grid-cols-1 gap-4 border-t border-[#14283D] pt-6 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="finder-timeline"
+                  className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
+                >
+                  05 · Expected Timeline
+                </label>
+                <select
+                  id="finder-timeline"
+                  value={timeline}
+                  onChange={(e) => setTimeline(e.target.value)}
+                  className="pts-input-dark"
+                >
+                  {TIMELINE_OPTIONS.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="finder-budget"
+                  className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
+                >
+                  06 · Investment Range (Optional)
+                </label>
+                <select
+                  id="finder-budget"
+                  value={budget}
+                  onChange={(e) => setBudget(e.target.value)}
+                  className="pts-input-dark"
+                >
+                  {BUDGET_RANGES.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </RevealBlock>
 
@@ -497,7 +530,7 @@ export default function SolutionFinderSection() {
                 </div>
                 <div>
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                    Recommended PTS Architecture
+                    Rule-Based PTS Recommendation
                   </p>
                   <h3 className="font-display text-xl font-bold text-white">
                     Tailored Services &amp; Software
@@ -505,7 +538,32 @@ export default function SolutionFinderSection() {
                 </div>
               </div>
 
-              <div className="mt-5 space-y-3">
+              {/* Selected Requirements Summary */}
+              <div className="mt-4 rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3.5 text-xs">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                  Configured Requirements Summary
+                </p>
+                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[#C5D0DC]">
+                  <div>
+                    <dt className="text-[11px] text-[#94A3B8]">Profile</dt>
+                    <dd className="truncate font-semibold text-white">{businessType}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#94A3B8]">Stage</dt>
+                    <dd className="truncate font-semibold text-white">{stage}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#94A3B8]">Timeline</dt>
+                    <dd className="truncate font-semibold text-white">{timeline}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#94A3B8]">Budget</dt>
+                    <dd className="truncate font-semibold text-white">{budget}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="mt-4 space-y-3">
                 {recommendations.map((rec) => (
                   <Link
                     key={rec.href}
@@ -529,9 +587,9 @@ export default function SolutionFinderSection() {
               </div>
 
               <p className="mt-4 rounded-lg border border-[#14283D] bg-[#040A13]/75 px-3.5 py-2.5 text-xs leading-relaxed text-[#C5D0DC]">
-                Disclaimer: Recommendations above are indicative planning
-                suggestions only and do not constitute a binding quotation or
-                contractual schedule.
+                Advisory Note: Recommendations above use deterministic capability
+                matching against verified PTS services and products for initial
+                planning only—not a binding quotation.
               </p>
             </div>
 
@@ -662,7 +720,7 @@ export default function SolutionFinderSection() {
                     <Link
                       to={`/contact?service=${encodeURIComponent(
                         primaryService
-                      )}&budget=${encodeURIComponent(budget)}`}
+                      )}&budget=${encodeURIComponent(budget)}&timeline=${encodeURIComponent(timeline)}`}
                       className="pts-btn-secondary-dark text-xs"
                     >
                       <span>Enquire</span>

@@ -151,6 +151,61 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.pawartechnologyservices.com/products/startup/business-planning</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/products/startup/mvp-development</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/products/startup/market-research</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/products/startup/resume-services</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/products/growth/seo-services</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/products/growth/social-media</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/products/growth/content-strategy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/products/growth/lead-generation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/business/loan-support</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/business/lead-sales-generation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pawartechnologyservices.com/services/hr-service</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.pawartechnologyservices.com/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>

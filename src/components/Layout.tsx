@@ -1,6 +1,7 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { ArrowUp } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./Navbar";
@@ -19,6 +20,7 @@ const Layout = ({ children }: LayoutProps) => {
   const prefersReduced = useReducedMotion();
   const { pathname } = useLocation();
   const { scrollYProgress } = useScroll();
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
     damping: 32,
@@ -31,6 +33,22 @@ const Layout = ({ children }: LayoutProps) => {
     }, 180);
     return () => window.clearTimeout(timer);
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 520);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
+  };
 
   return (
     <div className="min-h-screen bg-[#040A13] text-[#F7F9FC] antialiased">
@@ -70,6 +88,24 @@ const Layout = ({ children }: LayoutProps) => {
       </motion.main>
 
       <Footer />
+
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: 10 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-4 left-3.5 z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/45 bg-[#071525]/92 text-[#35E6FF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:bottom-7 sm:left-7"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       <PTSGuideWidget />
       <WhatsAppButton />
     </div>

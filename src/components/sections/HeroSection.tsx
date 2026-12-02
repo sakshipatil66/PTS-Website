@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CountUp from "react-countup";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
+  ChevronDown,
   Code2,
   ShieldCheck,
   TrendingUp,
@@ -429,43 +430,36 @@ const HeroSection = () => {
           <div className="grid flex-1 grid-cols-1 items-center gap-3 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-2">
             {/* LEFT COLUMN: Headline, Description, CTAs & Synchronized Slide Progress Tabs */}
             <div className="flex flex-col justify-center lg:min-h-[410px] xl:min-h-[454px]">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentSlide.id}
-                  initial={
-                    prefersReducedMotion ? false : { opacity: 0, y: 10 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={
-                    prefersReducedMotion ? undefined : { opacity: 0, y: -6 }
-                  }
-                  transition={{ duration: 0.3, ease: EASE_PTS }}
-                  className="max-w-[600px]"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
-                      {currentSlide.eyebrow}
-                    </p>
-                  </div>
-
-                  <h1 className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5">
-                    {currentSlide.titleMain}{" "}
-                    <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
-                      {currentSlide.titleAccent}
-                    </span>
-                  </h1>
-
-                  <p className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5">
-                    {currentSlide.description}
+              <motion.div
+                key={currentSlide.id}
+                initial={prefersReducedMotion ? false : { opacity: 0.25, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: EASE_PTS }}
+                className="max-w-[600px]"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
+                    {currentSlide.eyebrow}
                   </p>
+                </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
-                    {renderCta(currentSlide.primaryCta, "primary")}
-                    {renderCta(currentSlide.secondaryCta, "secondary")}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+                <h1 className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5">
+                  {currentSlide.titleMain}{" "}
+                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
+                    {currentSlide.titleAccent}
+                  </span>
+                </h1>
+
+                <p className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5">
+                  {currentSlide.description}
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
+                  {renderCta(currentSlide.primaryCta, "primary")}
+                  {renderCta(currentSlide.secondaryCta, "secondary")}
+                </div>
+              </motion.div>
 
               {/* Synchronized 2.5s Slide Progress Indicators */}
               <div
@@ -598,7 +592,7 @@ const HeroSection = () => {
             </div>
           </div>
 
-          {/* Key PTS Milestones Strip */}
+          {/* Key PTS Milestones Strip + Subtle Scroll Indicator */}
           <div className="mt-1">
             <div className="pts-glass-dark relative grid grid-cols-2 overflow-hidden lg:grid-cols-4">
               <span
@@ -639,6 +633,22 @@ const HeroSection = () => {
                   </div>
                 );
               })}
+            </div>
+
+            <div className="mt-2.5 flex justify-center">
+              <button
+                type="button"
+                onClick={() => scrollToSection("trusted-client-brands")}
+                aria-label="Scroll down to explore PTS"
+                className="group inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[#1E3A5F]/80 bg-[#071525]/80 px-3.5 py-1 text-xs font-medium text-[#C7D2DE] transition-colors hover:border-[#00D9FF]/70 hover:text-[#35E6FF]"
+              >
+                <span className="font-mono uppercase tracking-[0.14em]">Scroll to Explore</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-[#35E6FF] ${
+                    prefersReducedMotion ? "" : "animate-bounce"
+                  }`}
+                />
+              </button>
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ export interface IndustryVertical {
   tagline: string;
   image: string;
   caseStudyClient?: string;
+  caseStudyRoute?: string;
   summary: string;
   challenges: string[];
   solutions: string[];
@@ -21,6 +22,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     tagline: "Property Portals · CRM · Lead Engines",
     image: "/media/photos/about/corporate-hq.jpg",
     caseStudyClient: "Vistabella Realty & Delight Properties",
+    caseStudyRoute: "/case-studies#delight-properties",
     summary:
       "End-to-end digital infrastructure for developers, brokers, and interior firms — uniting high-converting project showcases, WhatsApp/CRM lead routing, and real estate advisory.",
     challenges: [
@@ -45,6 +47,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     tagline: "Storefronts · Catalogs · Billing",
     image: "/image/jewelskart.png",
     caseStudyClient: "Jewelskart India & Al Buraak Fashion",
+    caseStudyRoute: "/case-studies#jewelskart",
     summary:
       "Conversion-focused digital storefronts, mobile shopping experiences, inventory synchronization, and GST-compliant invoicing built for modern retail brands.",
     challenges: [
@@ -69,6 +72,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     tagline: "Experiences · Reservations · Brand",
     image: "/image/brand/Baba Reeba Club.png",
     caseStudyClient: "Baba Reeba Club & Zarinova",
+    caseStudyRoute: "/case-studies#zarinova",
     summary:
       "Atmospheric digital flagships, event production showcases, direct table/event booking workflows, and social demand generation for hospitality and entertainment brands.",
     challenges: [
@@ -92,6 +96,8 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     name: "Manufacturing",
     tagline: "ERP · Procurement · Inventory",
     image: "/image/ERP.png",
+    caseStudyClient: "PTS Enterprise ERP & Billing QA",
+    caseStudyRoute: "/case-studies#pts-billing-system-audit",
     summary:
       "Operational software modernization for industrial and manufacturing firms — connecting procurement orders, multi-warehouse inventory, dispatch, and GST billing.",
     challenges: [
@@ -115,6 +121,8 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     name: "Healthcare",
     tagline: "Patient Portals · Security · Scheduling",
     image: "/media/photos/services/cybersecurity-ops.jpg",
+    caseStudyClient: "PTS Security & OWASP Audit Benchmark",
+    caseStudyRoute: "/case-studies#pts-crm-security-qa",
     summary:
       "Secure appointment platforms, clinic websites, staff training systems, and privacy-conscious data workflows designed for clinics and health networks.",
     challenges: [
@@ -185,6 +193,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     tagline: "Lookbooks · Identity · D2C Growth",
     image: "/image/brand/Alburaak Fashion.png",
     caseStudyClient: "Al Buraak Fashion & Kirtinail Studio",
+    caseStudyRoute: "/case-studies#al-buraak-fashion",
     summary:
       "Editorial brand identity systems, studio booking apps, lookbook websites, and social commerce growth built for apparel and lifestyle labels.",
     challenges: [

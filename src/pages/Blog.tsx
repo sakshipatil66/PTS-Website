@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
@@ -16,10 +16,11 @@ import {
 } from "@/components/common/MotionPrimitives";
 import { Link } from "react-router-dom";
 import { blogPosts } from "@/data/blogData";
-import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Search, X } from "lucide-react";
 
 const Blog = () => {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -30,10 +31,28 @@ const Blog = () => {
     ...Array.from(new Set(blogPosts.map((post) => post.category))),
   ];
 
-  const visiblePosts =
-    activeCategory === "All"
-      ? blogPosts
-      : blogPosts.filter((post) => post.category === activeCategory);
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+
+  const visiblePosts = useMemo(() => {
+    return blogPosts.filter((post) => {
+      const matchesCategory =
+        activeCategory === "All" || post.category === activeCategory;
+      if (!matchesCategory) return false;
+      if (!trimmedQuery) return true;
+      return (
+        post.title.toLowerCase().includes(trimmedQuery) ||
+        post.excerpt.toLowerCase().includes(trimmedQuery) ||
+        post.category.toLowerCase().includes(trimmedQuery) ||
+        post.author.toLowerCase().includes(trimmedQuery) ||
+        post.tags.some((t) => t.toLowerCase().includes(trimmedQuery))
+      );
+    });
+  }, [activeCategory, trimmedQuery]);
+
+  const showFeaturedSpotlight =
+    activeCategory === "All" && !trimmedQuery && visiblePosts.length > 1;
+  const featuredPost = showFeaturedSpotlight ? visiblePosts[0] : null;
+  const gridPosts = featuredPost ? visiblePosts.slice(1) : visiblePosts;
 
   return (
     <Layout>
@@ -72,38 +91,151 @@ const Blog = () => {
               theme="light"
             />
 
-            {/* Interactive Category Filter */}
-            <div className="mb-10 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-6">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
-                    activeCategory === cat
-                      ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
-                      : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+            {/* Interactive Search & Category Filter */}
+            <div className="mb-10 flex flex-col gap-4 border-b border-[#D5DEE8] pb-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap gap-2">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={activeCategory === cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                      activeCategory === cat
+                        ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
+                        : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full lg:max-w-xs">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0077B6]" />
+                <input
+                  type="search"
+                  aria-label="Search insights articles"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search articles, topics, authors..."
+                  className="pts-input-light pl-10 pr-9"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#64748B] hover:text-[#07111F]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
+
+            {featuredPost && (
+              <RevealBlock className="mb-10">
+                <SpotlightFrame
+                  theme="light"
+                  className="overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(7,21,37,0.06)]"
+                >
+                  <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
+                  <article className="grid grid-cols-1 lg:grid-cols-12">
+                    <CinematicMask className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E6ECF3] bg-[#071525] lg:col-span-6 lg:aspect-auto lg:min-h-[340px] lg:border-b-0 lg:border-r">
+                      <Link to={`/blog/${featuredPost.slug}`} className="block h-full w-full">
+                        <img
+                          src={featuredPost.image}
+                          alt={featuredPost.title}
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                        />
+                      </Link>
+                    </CinematicMask>
+                    <div className="flex flex-col justify-between p-7 sm:p-9 lg:col-span-6">
+                      <div>
+                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                          Featured Insight · {featuredPost.category}
+                          <span className="mx-2 text-[#D5DEE8]">·</span>
+                          <span className="font-sans normal-case tracking-normal text-[#475569]">
+                            {featuredPost.readTime}
+                          </span>
+                        </p>
+                        <h3 className="pts-subsection-title mt-3 text-[#07111F]">
+                          <Link
+                            to={`/blog/${featuredPost.slug}`}
+                            className="transition-colors hover:text-[#0077B6]"
+                          >
+                            {featuredPost.title}
+                          </Link>
+                        </h3>
+                        <p className="mt-3 text-sm leading-7 text-[#475569] sm:text-base">
+                          {featuredPost.excerpt}
+                        </p>
+                        <p className="mt-4 font-mono text-xs text-[#64748B]">
+                          {featuredPost.tags.slice(0, 4).join(" / ")}
+                        </p>
+                      </div>
+
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E6ECF3] pt-5">
+                        <div>
+                          <p className="text-xs font-semibold text-[#07111F]">
+                            {featuredPost.author}
+                          </p>
+                          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-[#475569]">
+                            <CalendarDays className="h-3.5 w-3.5 text-[#0077B6]" />
+                            {featuredPost.date}
+                          </p>
+                        </div>
+                        <Link
+                          to={`/blog/${featuredPost.slug}`}
+                          className="pts-btn-primary text-xs"
+                        >
+                          <span>Read Featured Article</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </SpotlightFrame>
+              </RevealBlock>
+            )}
 
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeCategory}
+                key={`${activeCategory}-${trimmedQuery}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.24 }}
               >
+                {gridPosts.length === 0 ? (
+                  <div className="rounded-2xl border border-[#D5DEE8] bg-white p-10 text-center">
+                    <p className="font-display text-lg font-bold text-[#07111F]">
+                      No articles match &ldquo;{searchQuery.trim() || activeCategory}&rdquo;
+                    </p>
+                    <p className="mt-2 text-sm text-[#475569]">
+                      Try another keyword or clear your active filters to view all published insights.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory("All");
+                        setSearchQuery("");
+                      }}
+                      className="pts-btn-secondary-light mt-5 text-xs"
+                    >
+                      Reset Filters
+                    </button>
+                  </div>
+                ) : (
                 <StaggerGrid className="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
-                  {visiblePosts.map((post, index) => (
+                  {gridPosts.map((post, index) => (
                     <StaggerItem
                       key={post.id}
                       className={`h-full ${
-                        visiblePosts.length > 2 && index >= visiblePosts.length - 2
+                        gridPosts.length > 2 && index >= gridPosts.length - 2 && gridPosts.length % 3 === 2
                           ? "lg:col-span-3"
                           : "lg:col-span-2"
                       }`}
@@ -171,6 +303,7 @@ const Blog = () => {
                     </StaggerItem>
                   ))}
                 </StaggerGrid>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
