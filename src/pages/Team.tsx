@@ -156,12 +156,12 @@ const Team = () => {
               <SpotlightFrame
                 key={founder.id}
                 theme="light"
-                className="group grid overflow-hidden rounded-3xl border border-[#D5DEE8] bg-white shadow-[0_14px_40px_rgba(7,17,31,0.06)] transition hover:border-[#0077B6] sm:grid-cols-[0.85fr_1.15fr]"
+                className="group grid grid-cols-1 overflow-hidden rounded-3xl border border-[#D5DEE8] bg-white shadow-[0_14px_40px_rgba(7,17,31,0.06)] transition hover:border-[#0077B6] sm:grid-cols-[0.85fr_1.15fr]"
               >
                 <ImageReveal
                   src={founder.image}
                   alt={`${founder.name} — ${founder.designation} at Pawar Technology Services`}
-                  aspectClassName="min-h-[320px] h-full w-full"
+                  aspectClassName="h-72 w-full sm:h-full sm:min-h-[340px]"
                   objectPosition="portrait"
                 />
 

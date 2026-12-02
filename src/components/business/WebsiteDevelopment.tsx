@@ -144,8 +144,8 @@ export default function WebsiteDevelopment() {
 
       <SubpageHero
         variant="split"
-        eyebrow="Web &amp; Mobile Engineering"
-        title="Website &amp; App"
+        eyebrow="Web & Mobile Engineering"
+        title="Website & App"
         accentTitle="Development."
         description="From high-converting corporate websites to scalable full-stack portals and mobile applications, we engineer digital products built to grow with your business."
         image={MEDIA_PHOTOS.services.websiteDev}

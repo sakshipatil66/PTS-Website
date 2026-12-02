@@ -178,7 +178,7 @@ const CaseStudies = () => {
                     theme="light"
                     className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(7,21,37,0.06)]"
                   >
-                  <div className="pts-hairline-cyan h-[2px] w-full" />
+                  <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <article className="grid grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-[1.15fr_0.85fr]">
                     {/* Left: Client Introduction, Challenge, Strategy, Solution, Tech Stack */}
                     <div className="flex flex-col justify-between space-y-6">

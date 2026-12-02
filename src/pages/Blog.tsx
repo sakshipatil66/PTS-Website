@@ -112,7 +112,7 @@ const Blog = () => {
                         theme="light"
                         className="group flex h-full flex-col rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_8px_24px_rgba(7,21,37,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6]/70 hover:shadow-[0_18px_40px_rgba(7,21,37,0.08)]"
                       >
-                        <div className="pts-hairline-cyan h-[2px] w-full" />
+                        <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                         <CinematicMask className="relative block h-56 overflow-hidden border-b border-[#E6ECF3] bg-[#071525]">
                           <Link to={`/blog/${post.slug}`} className="block h-full w-full">
                             <img

@@ -329,7 +329,7 @@ const GrowthResults = () => {
                     theme="light"
                     className="group h-full rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_12px_32px_rgba(7,21,37,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6]/70"
                   >
-                  <div className="pts-hairline-cyan h-[2px] w-full" />
+                  <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <Link
                     to={`/growth-results/${story.slug}`}
                     className="flex h-full flex-col justify-between p-6 sm:p-8"

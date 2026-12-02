@@ -277,7 +277,7 @@ export function SpotlightFrame({
       ref={frameRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group relative overflow-hidden ${className}`}
+      className={`group relative isolate overflow-hidden ${className}`}
     >
       <span
         aria-hidden="true"
@@ -289,11 +289,11 @@ export function SpotlightFrame({
         ref={glowRef}
         aria-hidden="true"
         style={{ opacity: 0 }}
-        className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-0 -z-10 transition-opacity duration-300 ${
           theme === "dark" ? "pts-spotlight-dark" : "pts-spotlight-light"
         }`}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      {children}
     </div>
   );
 }

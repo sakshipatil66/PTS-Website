@@ -219,7 +219,7 @@ const Navbar = () => {
             </Link>
 
             {/* Desktop Navigation — Single Crisp Row */}
-            <div className="hidden items-center gap-3 lg:flex lg:gap-3.5 xl:gap-6">
+            <div className="hidden items-center gap-2.5 lg:flex lg:gap-3 xl:gap-6">
               <Link
                 to="/"
                 className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
@@ -297,7 +297,7 @@ const Navbar = () => {
                       exit={{ opacity: 0, y: 6, scale: 0.985 }}
                       transition={{ duration: 0.16 }}
                       role="menu"
-                      className="absolute -left-24 top-[calc(100%-2px)] w-[min(780px,calc(100vw-2rem))] pt-3 xl:left-1/2 xl:-translate-x-1/3"
+                      className="absolute -left-32 top-[calc(100%-2px)] w-[min(780px,calc(100vw-2rem))] pt-3 xl:left-1/2 xl:-translate-x-1/3"
                     >
                       <div className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] p-4 shadow-[0_28px_84px_rgba(4,10,19,0.92)]">
                         <div className="pts-hairline-cyan pointer-events-none absolute inset-x-6 top-0 h-px opacity-85" />
@@ -561,13 +561,13 @@ const Navbar = () => {
             <div className="hidden items-center gap-2 lg:flex">
               <Link
                 to="/portal"
-                className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-[#1E3A5F] bg-[#071525] px-3.5 text-xs font-semibold text-[#C7D2DE] transition hover:border-[#00D9FF]/75 hover:text-[#35E6FF] whitespace-nowrap"
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-[#1E3A5F] bg-[#071525] px-3 text-xs font-semibold text-[#C7D2DE] transition hover:border-[#00D9FF]/75 hover:text-[#35E6FF] whitespace-nowrap xl:px-3.5"
               >
                 Client Portal
               </Link>
               <Link
                 to="/contact"
-                className="group inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] px-4 text-xs font-bold text-[#071525] shadow-[0_8px_24px_rgba(0,217,255,0.28)] transition hover:from-[#FFFFFF] hover:to-[#35E6FF] whitespace-nowrap"
+                className="group inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] px-3.5 text-xs font-bold text-[#071525] shadow-[0_8px_24px_rgba(0,217,255,0.28)] transition hover:from-[#FFFFFF] hover:to-[#35E6FF] whitespace-nowrap xl:px-4"
               >
                 <span>Let&apos;s Talk</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

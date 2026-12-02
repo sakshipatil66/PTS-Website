@@ -241,8 +241,8 @@ export default function LeadSalesGeneration() {
 
       <SubpageHero
         variant="split"
-        eyebrow="Revenue &amp; Outbound Engineering"
-        title="Sales &amp; Lead"
+        eyebrow="Revenue & Outbound Engineering"
+        title="Sales & Lead"
         accentTitle="Generation."
         description="Architect predictable outbound and inbound revenue systems combining predictive lead scoring, ABM playbooks, and CRM conversion tracking."
         image={MEDIA_PHOTOS.services.leadGen}
@@ -411,7 +411,7 @@ export default function LeadSalesGeneration() {
           <div className="mt-20">
             <SectionHeader
               theme="dark"
-              eyebrow="CRM &amp; Data Ecosystem"
+              eyebrow="CRM & Data Ecosystem"
               title="Integrated Sales"
               editorialAccent="Tooling."
             />

@@ -395,7 +395,7 @@ const HeroSection = () => {
             goToNext();
           }
         }}
-        className="relative flex min-h-[540px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[590px] lg:min-h-[calc(100svh-12px)] lg:max-h-[820px]"
+        className="relative flex min-h-[540px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[590px] lg:min-h-[calc(100svh-12px)] lg:max-h-[860px]"
       >
         {/* Full-Bleed Multi-Slide Stage + Subtle Architectural Texture */}
         <div
@@ -428,7 +428,7 @@ const HeroSection = () => {
         <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-5 pt-[82px] sm:pb-6 sm:pt-24 lg:pb-6 lg:pt-24">
           <div className="grid flex-1 grid-cols-1 items-center gap-3 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-2">
             {/* LEFT COLUMN: Headline, Description, CTAs & Synchronized Slide Progress Tabs */}
-            <div className="flex flex-col justify-center lg:min-h-[454px] xl:min-h-[454px]">
+            <div className="flex flex-col justify-center lg:min-h-[410px] xl:min-h-[454px]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentSlide.id}

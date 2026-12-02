@@ -95,7 +95,7 @@ const SocialMediaGrowth = () => {
       <SeoHead
         title="Social Media Growth | Pawar Technology Services"
         description="Multi-platform social media strategy, LinkedIn B2B branding, Instagram creative direction, and engagement optimization by Pawar Technology Services."
-        path="/products/growth/social-media-growth"
+        path="/products/growth/social-media"
       />
 
       <SubpageHero

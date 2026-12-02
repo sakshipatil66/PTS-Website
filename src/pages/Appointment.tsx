@@ -407,7 +407,7 @@ const Appointment = () => {
                 theme="light"
                 className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)]"
               >
-                <div className="pts-hairline-cyan h-[2px] w-full" />
+                <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                 <div className="p-6 sm:p-8">
                   <div className="mb-6 flex items-start justify-between gap-4 border-b border-[#E6ECF3] pb-5">
                     <div>

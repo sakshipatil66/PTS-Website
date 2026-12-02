@@ -127,7 +127,7 @@ const CaseStudiesSection = () => {
               tilt
               className="pts-card-lift group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-sm transition-colors duration-200 hover:border-[#0077B6]"
             >
-              <div className="flex h-full flex-col justify-between">
+              <div className="flex h-full flex-1 flex-col justify-between">
                 <div>
                   <div className="relative h-52 overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
                     <img

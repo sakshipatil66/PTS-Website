@@ -169,7 +169,7 @@ const ProjectDetail = () => {
                   theme="light"
                   className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)]"
                 >
-                  <div className="pts-hairline-cyan h-[2px] w-full" />
+                  <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <ImageReveal
                     src={project.image}
                     alt={project.title}

@@ -154,7 +154,7 @@ const Footer = () => {
         </RevealBlock>
 
         {/* Main Corporate Directory Grid */}
-        <RevealBlock delay={0.08} className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.28fr_0.72fr_0.72fr_0.72fr_0.72fr_1.18fr] lg:gap-7">
+        <RevealBlock delay={0.08} className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.28fr_0.72fr_0.72fr_0.72fr_0.72fr_1.18fr] xl:gap-7">
           {/* Brand & Coordinates Column */}
           <div>
             <img
@@ -407,8 +407,8 @@ const Footer = () => {
         </RevealBlock>
 
         {/* Bottom Copyright & Legal Links */}
-        <div className="mt-14 border-t border-[#14283D] pb-16 pt-7 sm:pb-8 md:pb-2">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:pr-52">
+        <div className="mt-14 border-t border-[#14283D] pb-20 pt-7 sm:pb-20 md:pb-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:pr-56 lg:pr-60">
             <div className="text-center text-xs text-[#94A3B8] md:text-left">
               © {new Date().getFullYear()} Pawar Technology Services. All rights reserved.
             </div>

@@ -253,8 +253,8 @@ export default function RealEstate() {
 
       <SubpageHero
         variant="split"
-        eyebrow="Commercial Expansion &amp; Finance"
-        title="Real Estate &amp;"
+        eyebrow="Commercial Expansion & Finance"
+        title="Real Estate &"
         accentTitle="Loan Assistance."
         description="Secure the right commercial workspace and structured business financing with single-desk coordination from shortlisting to final closure."
         image={MEDIA_PHOTOS.services.realEstate}

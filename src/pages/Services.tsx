@@ -313,7 +313,7 @@ const Services = () => {
                 <RevealBlock key={service.title} delay={Math.min(idx * 0.05, 0.2)}>
                 <SpotlightFrame
                   theme="light"
-                  className="grid overflow-hidden rounded-3xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-[0_12px_40px_rgba(7,17,31,0.05)] transition hover:border-[#0077B6] lg:grid-cols-12"
+                  className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-[0_12px_40px_rgba(7,17,31,0.05)] transition hover:border-[#0077B6] lg:grid-cols-12"
                 >
                   <div
                     className={`lg:col-span-5 ${
@@ -323,7 +323,7 @@ const Services = () => {
                     <ImageReveal
                       src={service.image}
                       alt={service.title}
-                      aspectClassName="h-full min-h-[260px] sm:min-h-[320px] w-full"
+                      aspectClassName="aspect-[16/10] w-full lg:aspect-auto lg:h-full lg:min-h-[360px]"
                     />
                   </div>
 
@@ -414,10 +414,10 @@ const Services = () => {
             {IT_PRACTICES.map((it) => {
               const Icon = it.icon;
               return (
-                <StaggerItem key={it.title}>
+                <StaggerItem key={it.title} className="h-full">
                 <Link
                   to={it.href}
-                  className="pts-glass-dark group block h-full overflow-hidden transition hover:-translate-y-1 hover:border-[#00D9FF]/70"
+                  className="pts-glass-dark group flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:border-[#00D9FF]/70"
                 >
                   <ImageReveal
                     src={it.image}

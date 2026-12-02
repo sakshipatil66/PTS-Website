@@ -138,7 +138,7 @@ const CTASection = () => {
                 transition={{ duration: 0.6, ease: "easeOut" }}
                 className="relative flex min-h-[340px] flex-col items-center justify-center lg:min-h-[420px]"
               >
-                <div className="pts-stage-shell relative grid h-[280px] w-[280px] place-items-center rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] sm:h-[320px] sm:w-[320px]">
+                <div className="pts-stage-shell relative grid h-[236px] w-[236px] place-items-center rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] min-[380px]:h-[280px] min-[380px]:w-[280px] sm:h-[320px] sm:w-[320px]">
                   <ArchitecturalCorners theme="dark" />
                   <div className="absolute inset-4 rounded-xl border border-[#00D9FF]/30" />
                   <div className="absolute inset-8 rounded-lg border border-[#1E3A5F]" />

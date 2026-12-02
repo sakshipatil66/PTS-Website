@@ -351,7 +351,7 @@ const BlogDetail = () => {
                     theme="light"
                     className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)]"
                   >
-                    <div className="pts-hairline-cyan h-[2px] w-full" />
+                    <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                     <article className="p-6 sm:p-10">
                       <div className="pts-prose mx-auto max-w-3xl">
                         {renderArticleContent(post.content)}

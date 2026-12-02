@@ -234,7 +234,7 @@ const Products = () => {
       <SubpageHero
         variant="split"
         eyebrow="PTS Software Suite"
-        title="CRM, ERP &amp; Billing Systems Built to"
+        title="CRM, ERP & Billing Systems Built to"
         accentTitle="Scale Operations"
         description="Customizable CRM, ERP, Billing & Invoice (BIS), and LMS software engineered by our Pune product team to replace fragmented spreadsheets with measurable control."
         image={MEDIA_PHOTOS.products.suiteBanner}
@@ -302,7 +302,7 @@ const Products = () => {
                   theme="light"
                   className="rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(4,10,19,0.06)] transition-all hover:border-[#0077B6]/60"
                 >
-                  <div className="pts-hairline-cyan pts-hairline-sweep h-[2px] w-full" />
+                  <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <article className="grid grid-cols-1 lg:grid-cols-12">
                     <div
                       className={`flex flex-col justify-between p-7 sm:p-10 lg:col-span-6 lg:p-12 ${

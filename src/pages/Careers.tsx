@@ -907,7 +907,7 @@ const Careers = () => {
                     theme="dark"
                     className="pts-surface-charcoal rounded-2xl shadow-[0_18px_46px_rgba(4,10,19,0.5)]"
                   >
-                  <div className="pts-hairline-cyan h-[2px] w-full" />
+                  <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <article className="p-6 sm:p-8">
                     <div className="grid gap-8 lg:grid-cols-[1fr_290px]">
                       <div>

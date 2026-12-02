@@ -236,7 +236,7 @@ export default function DigitalMarketing() {
 
       <SubpageHero
         variant="split"
-        eyebrow="Performance &amp; Brand Growth"
+        eyebrow="Performance & Brand Growth"
         title="Digital Marketing"
         accentTitle="That Scales."
         description="Data-driven SEO, paid acquisition, social storytelling, and conversion analytics engineered to grow qualified pipeline and revenue."

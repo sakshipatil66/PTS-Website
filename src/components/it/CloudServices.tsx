@@ -74,7 +74,7 @@ const CloudServices = () => {
       <SeoHead
         title="Cloud Infrastructure Services | Pawar Technology Services"
         description="Cloud architecture, zero-downtime migrations, high availability scaling, and managed cloud security by Pawar Technology Services in Pune."
-        path="/it/cloud-services"
+        path="/it/cloud"
       />
 
       <SubpageHero

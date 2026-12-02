@@ -80,7 +80,7 @@ export default function Testimonials() {
                   theme="light"
                   className="flex h-full flex-col justify-between rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)] transition-all hover:border-[#0077B6]/60"
                 >
-                  <div className="pts-hairline-cyan h-[2px] w-full" />
+                  <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <article className="flex flex-1 flex-col justify-between p-7">
                     <div>
                       <div className="flex items-center justify-between gap-3">

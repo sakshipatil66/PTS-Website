@@ -159,7 +159,7 @@ const Projects = () => {
               theme="light"
               className="mt-10 rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_18px_48px_rgba(7,21,37,0.06)]"
             >
-              <div className="pts-hairline-cyan h-[2px] w-full" />
+              <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
               <article className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
                 <ImageReveal
                   src={featuredProject.image}
