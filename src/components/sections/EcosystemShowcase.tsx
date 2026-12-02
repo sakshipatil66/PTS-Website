@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import EcosystemScene3D, { EcosystemNode } from "../three/EcosystemScene3D";
+import SectionErrorBoundary from "../common/SectionErrorBoundary";
 import {
   AmbientCyanField,
   ArchitecturalCorners,
@@ -218,11 +219,34 @@ export default function EcosystemShowcase() {
 
         <RevealBlock delay={0.08} className="pts-stage-shell relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13]/65 p-1.5 shadow-[0_28px_72px_rgba(4,10,19,0.7)]">
           <ArchitecturalCorners theme="dark" />
-          <EcosystemScene3D
-            nodes={ECOSYSTEM_NODES}
-            activeId={cameraFocusId}
-            onSelectNode={handleSelectNode}
-          />
+          <SectionErrorBoundary
+            name="EcosystemScene3D"
+            fallback={
+              <div className="grid grid-cols-2 gap-2.5 p-5 sm:grid-cols-4">
+                {ECOSYSTEM_NODES.map((node) => (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => handleSelectNode(node.id)}
+                    className={`rounded-lg border px-3.5 py-3 text-left text-xs font-semibold transition-colors ${
+                      selectedId === node.id
+                        ? "border-[#00D9FF] bg-[#0B1930] text-white"
+                        : "border-[#14283D] bg-[#071525] text-[#C5D0DC]"
+                    }`}
+                  >
+                    <span className="block font-mono text-[#35E6FF]">{node.number}</span>
+                    <span className="mt-0.5 block">{node.shortLabel}</span>
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            <EcosystemScene3D
+              nodes={ECOSYSTEM_NODES}
+              activeId={cameraFocusId}
+              onSelectNode={handleSelectNode}
+            />
+          </SectionErrorBoundary>
         </RevealBlock>
 
         {/* Selected Hub Inspector Dossier */}

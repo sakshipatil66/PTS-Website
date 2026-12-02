@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 
 import ScrollToTop from "@/components/ScrollToTop";
+import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
 
 // Pages
 import Index from "./pages/Index";
@@ -84,6 +85,25 @@ const App = () => {
           <Toaster />
           <Sonner />
 
+          <SectionErrorBoundary
+            name="AppRouter"
+            fallback={
+              <div className="flex min-h-screen flex-col items-center justify-center bg-[#040A13] px-6 text-center text-[#F7F9FC]">
+                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#00D9FF]">
+                  Pawar Technology Services
+                </p>
+                <h1 className="mt-3 font-display text-2xl font-bold">
+                  Unable to load this view
+                </h1>
+                <a
+                  href="/"
+                  className="mt-5 inline-flex items-center rounded-lg bg-[#00D9FF] px-5 py-2.5 text-sm font-bold text-[#071525]"
+                >
+                  Reload Homepage
+                </a>
+              </div>
+            }
+          >
           <Routes>
             {/* HOME */}
             <Route path="/" element={<Index />} />
@@ -166,6 +186,7 @@ const App = () => {
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </SectionErrorBoundary>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>

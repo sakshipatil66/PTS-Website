@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import HeroBuilding3DStage from "../three/HeroBuilding3DStage";
+import SectionErrorBoundary from "../common/SectionErrorBoundary";
 
 export interface HeroVideoSlideMedia {
   id: string;
@@ -137,13 +138,15 @@ export default function HeroVideoStage({
             />
 
             {idx === 0 && (
-              <HeroBuilding3DStage
-                desktopImage={slide.poster}
-                mobileImage={slide.mobilePoster ?? slide.poster}
-                isActive={isActive}
-                isMobile={isMobile}
-                prefersReducedMotion={prefersReducedMotion}
-              />
+              <SectionErrorBoundary name="HeroBuilding3DStage" fallback={null}>
+                <HeroBuilding3DStage
+                  desktopImage={slide.poster}
+                  mobileImage={slide.mobilePoster ?? slide.poster}
+                  isActive={isActive}
+                  isMobile={isMobile}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
+              </SectionErrorBoundary>
             )}
 
             {hasVideo && !prefersReducedMotion && !hasFailed && (

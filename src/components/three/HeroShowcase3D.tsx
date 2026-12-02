@@ -935,7 +935,11 @@ export default function HeroShowcase3D({
         camera.updateProjectionMatrix();
         renderer.setSize(nextWidth, nextHeight, false);
         if (activeSlideRef.current > 0) {
-          renderer.render(scene, camera);
+          try {
+            renderer.render(scene, camera);
+          } catch {
+            setWebglSupported(false);
+          }
         }
       });
     });

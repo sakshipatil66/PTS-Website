@@ -702,7 +702,11 @@ export default function TechArchitecture3D({
         camera.aspect = nw / nh;
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh, false);
-        renderer.render(scene, camera);
+        try {
+          renderer.render(scene, camera);
+        } catch {
+          setWebglSupported(false);
+        }
       });
     });
     ro.observe(container);

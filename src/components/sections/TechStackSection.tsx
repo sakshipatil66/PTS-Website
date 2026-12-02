@@ -20,6 +20,7 @@ import {
   SpotlightFrame,
 } from "@/components/common/MotionPrimitives";
 import TechArchitecture3D, { TechArchMode } from "@/components/three/TechArchitecture3D";
+import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
 
 type CategoryId = "frontend" | "backend" | "spatial" | "systems";
 
@@ -250,17 +251,33 @@ export default function TechStackSection() {
             </div>
 
             <div className="relative min-h-[340px] border-t border-[#14283D] bg-[#040A13] sm:min-h-[380px] lg:col-span-6 lg:border-l lg:border-t-0">
-              <TechArchitecture3D
-                compact
-                mode={
-                  (({
-                    frontend: "software",
-                    backend: "cloud",
-                    spatial: "enterprise",
-                    systems: "security",
-                  })[activeId] as TechArchMode) ?? "enterprise"
+              <SectionErrorBoundary
+                name="TechArchitecture3D"
+                fallback={
+                  <div className="flex h-full min-h-[340px] items-center justify-center p-6 text-center">
+                    <div>
+                      <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#00D9FF]">
+                        Full-Stack Blueprint
+                      </p>
+                      <p className="mt-2 font-display text-lg font-bold text-white">
+                        {active.label} Architecture
+                      </p>
+                    </div>
+                  </div>
                 }
-              />
+              >
+                <TechArchitecture3D
+                  compact
+                  mode={
+                    (({
+                      frontend: "software",
+                      backend: "cloud",
+                      spatial: "enterprise",
+                      systems: "security",
+                    })[activeId] as TechArchMode) ?? "enterprise"
+                  }
+                />
+              </SectionErrorBoundary>
               <ArchitecturalCorners theme="dark" />
             </div>
           </div>

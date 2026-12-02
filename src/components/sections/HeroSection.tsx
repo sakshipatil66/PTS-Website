@@ -13,6 +13,7 @@ import BookingModal from "../BookingModal";
 import { MagneticButton } from "../common/MotionPrimitives";
 import HeroVideoStage, { HeroVideoSlideMedia } from "./HeroVideoStage";
 import HeroShowcase3D from "../three/HeroShowcase3D";
+import SectionErrorBoundary from "../common/SectionErrorBoundary";
 import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
 
 const AUTOPLAY_INTERVAL_MS = 2500;
@@ -510,13 +511,15 @@ const HeroSection = () => {
             <div className="relative h-[220px] w-full sm:h-[260px] lg:h-[385px] xl:h-[405px]">
               <div
                 aria-hidden={activeSlide === 0}
-                className={`absolute inset-0 transition-opacity duration-300 ${
+                className={`absolute inset-0 ${
                   activeSlide === 0
                     ? "pointer-events-none opacity-0"
-                    : "opacity-100"
+                    : "opacity-100 transition-opacity duration-300"
                 }`}
               >
-                <HeroShowcase3D activeSlide={activeSlide} />
+                <SectionErrorBoundary name="HeroShowcase3D" fallback={null}>
+                  <HeroShowcase3D activeSlide={activeSlide} />
+                </SectionErrorBoundary>
               </div>
 
               {activeSlide === 0 && (
@@ -738,7 +741,7 @@ const HeroSection = () => {
                         src={brand.src}
                         alt={brand.name}
                         draggable={false}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="pts-img-crisp h-full w-full object-contain opacity-90 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
@@ -767,7 +770,7 @@ const HeroSection = () => {
                         src={brand.src}
                         alt=""
                         draggable={false}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="pts-img-crisp h-full w-full object-contain opacity-90 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"

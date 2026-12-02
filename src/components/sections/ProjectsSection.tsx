@@ -10,7 +10,6 @@ import {
   useTransform,
 } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import jewelskart from "../../assets/jewelskart.png";
 import {
   AmbientCyanField,
   ArchitecturalCorners,
@@ -21,7 +20,7 @@ import {
 const projects = [
   {
     id: "15",
-    image: jewelskart,
+    image: "/image/jewelskart.png",
     name: "Jewelskart India",
     category: "E-Commerce Platform",
     stack: "React · Node.js · OWASP Audited",
@@ -213,7 +212,7 @@ const ProjectPanel = ({
               src={project.image}
               alt=""
               aria-hidden="true"
-              loading="lazy"
+              loading={index === 0 ? "eager" : "lazy"}
               decoding="async"
               referrerPolicy="no-referrer"
               className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-20 blur-2xl"
@@ -222,7 +221,7 @@ const ProjectPanel = ({
             <img
               src={project.image}
               alt={`${project.name} live platform preview`}
-              loading="lazy"
+              loading={index === 0 ? "eager" : "lazy"}
               decoding="async"
               referrerPolicy="no-referrer"
               className="pts-img-crisp relative z-10 block h-full max-h-[clamp(150px,30svh,300px)] max-w-full rounded-lg object-contain object-center drop-shadow-[0_18px_40px_rgba(4,10,19,0.75)]"
@@ -388,7 +387,7 @@ const ProjectsShowcase = () => {
                   src={currentMobileProject.image}
                   alt=""
                   aria-hidden="true"
-                  loading="lazy"
+                  loading={mobileIdx === 0 ? "eager" : "lazy"}
                   decoding="async"
                   referrerPolicy="no-referrer"
                   className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-20 blur-2xl"
@@ -397,7 +396,7 @@ const ProjectsShowcase = () => {
                 <img
                   src={currentMobileProject.image}
                   alt={`${currentMobileProject.name} platform preview`}
-                  loading="lazy"
+                  loading={mobileIdx === 0 ? "eager" : "lazy"}
                   decoding="async"
                   referrerPolicy="no-referrer"
                   className="pts-img-crisp relative z-10 h-full w-full object-contain object-center drop-shadow-[0_14px_30px_rgba(4,10,19,0.7)]"
