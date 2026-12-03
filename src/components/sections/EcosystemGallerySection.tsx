@@ -292,7 +292,7 @@ export default function EcosystemGallerySection({
         {/* Compact Curated Visual Grid (6 items default, toggle to 12) */}
         <div
           ref={gridRef}
-          className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {visibleItems.map((item, idx) => (
@@ -314,7 +314,7 @@ export default function EcosystemGallerySection({
                     : "border-[#D5DEE8] bg-white hover:border-[#0077B6] hover:shadow-[0_16px_38px_rgba(7,17,31,0.12)]"
                 }`}
               >
-                <div className="relative h-36 w-full overflow-hidden bg-[#040A13] sm:h-40">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#040A13]">
                   {item.type === "video" ? (
                     <>
                       <img
@@ -323,11 +323,15 @@ export default function EcosystemGallerySection({
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-700 group-hover:scale-[1.03] ${
+                          item.id === "pts-crm-video"
+                            ? "object-cover object-center"
+                            : "object-contain bg-[#040A13] p-2"
+                        }`}
                       />
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#040A13]/40 transition-colors group-hover:bg-[#040A13]/20">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/80 bg-[#040A13]/90 text-[#35E6FF] shadow-xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
-                          <Play className="ml-0.5 h-5 w-5" />
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#040A13]/35 transition-colors group-hover:bg-[#040A13]/15">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/80 bg-[#040A13]/90 text-[#35E6FF] shadow-xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
+                          <Play className="ml-0.5 h-4 w-4" />
                         </span>
                       </div>
                     </>
@@ -338,52 +342,55 @@ export default function EcosystemGallerySection({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className={`pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${
-                        item.objectPosition === "top"
-                          ? "object-top"
-                          : item.objectPosition === "portrait"
-                          ? "object-[50%_20%]"
-                          : "object-center"
+                      className={`pts-img-crisp h-full w-full transition-transform duration-700 group-hover:scale-[1.03] ${
+                        item.category === "Client Work" ||
+                        item.id === "pts-brand-banner" ||
+                        item.id === "pts-team-group" ||
+                        item.id === "pts-desk-1" ||
+                        item.id === "pts-desk-2"
+                          ? "object-contain bg-[#040A13] p-2"
+                          : "object-cover object-center"
                       }`}
                     />
                   )}
 
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/80 via-transparent to-transparent" />
-
-                  <div className="absolute left-3 right-3 top-2.5 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#040A13]/90 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-[#35E6FF]">
-                      {item.type === "video" ? (
-                        <Film className="h-3 w-3 text-[#00D9FF]" />
-                      ) : (
-                        <ImageIcon className="h-3 w-3 text-[#00D9FF]" />
-                      )}
-                      <span>{item.authenticityNote}</span>
-                    </span>
-
-                    <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#1E3A5F] bg-[#040A13]/90 text-[#35E6FF] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                      <Expand className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
+                  <span className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-md border border-[#1E3A5F] bg-[#040A13]/90 text-[#35E6FF] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                    <Expand className="h-3.5 w-3.5" />
+                  </span>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
+                <div className="flex flex-1 flex-col justify-between p-3">
                   <div>
-                    <p
-                      className={`font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
-                        isDark ? "text-[#00D9FF]" : "text-[#0077B6]"
-                      }`}
-                    >
-                      {item.category}
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p
+                        className={`font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                          isDark ? "text-[#00D9FF]" : "text-[#0077B6]"
+                        }`}
+                      >
+                        {item.category}
+                      </p>
+                      <span
+                        className={`inline-flex items-center gap-1 font-mono text-[10px] font-medium ${
+                          isDark ? "text-[#94A3B8]" : "text-[#64748B]"
+                        }`}
+                      >
+                        {item.type === "video" ? (
+                          <Film className="h-3 w-3 text-[#00D9FF]" />
+                        ) : (
+                          <ImageIcon className="h-3 w-3 text-[#0077B6]" />
+                        )}
+                        <span>{item.authenticityNote}</span>
+                      </span>
+                    </div>
                     <h3
-                      className={`mt-0.5 line-clamp-1 font-display text-sm font-bold leading-snug ${
+                      className={`mt-1 line-clamp-1 font-display text-sm font-bold leading-snug ${
                         isDark ? "text-[#F7F9FC]" : "text-[#07111F]"
                       }`}
                     >
                       {item.title}
                     </h3>
                     <p
-                      className={`mt-0.5 line-clamp-2 text-xs leading-snug ${
+                      className={`mt-0.5 line-clamp-1 text-xs leading-snug ${
                         isDark ? "text-[#C5D0DC]" : "text-[#475569]"
                       }`}
                     >
@@ -398,7 +405,7 @@ export default function EcosystemGallerySection({
 
         {/* Toggle all 12 archive items on demand */}
         {activeCategory === "All" && filteredItems.length > 6 && (
-          <div className="mt-4 flex justify-center">
+          <div className="mt-3 flex justify-center">
             <button
               type="button"
               onClick={() => setShowAllMedia((prev) => !prev)}

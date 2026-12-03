@@ -116,7 +116,7 @@ const ProjectsShowcase = () => {
         />
 
         {/* Compact Header + Project Navigation Controls */}
-        <RevealBlock className="mb-5 flex flex-col gap-3.5 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Ideas{" "}
@@ -124,17 +124,17 @@ const ProjectsShowcase = () => {
                 Brought to Life.
               </span>
             </h2>
-            <p className="pts-lead mt-1.5 text-[#C5D0DC]">
+            <p className="pts-lead mt-1 text-[#C5D0DC]">
               Explore live digital platforms engineered for clients across commerce, interiors, hospitality, and events.
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={handlePrev}
               aria-label="Previous featured project"
-              className="grid h-10 w-10 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -142,7 +142,7 @@ const ProjectsShowcase = () => {
               type="button"
               onClick={handleNext}
               aria-label="Next featured project"
-              className="grid h-10 w-10 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#0B1930]"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#0B1930]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -166,7 +166,7 @@ const ProjectsShowcase = () => {
               handlePrev();
             }
           }}
-          className="no-scrollbar mb-4 flex gap-2 overflow-x-auto rounded-xl border border-[#14283D] bg-[#040A13]/90 p-1.5"
+          className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto rounded-xl border border-[#14283D] bg-[#040A13]/90 p-1"
         >
           {projects.map((project, idx) => {
             const isSelected = idx === activeIdx;
@@ -177,7 +177,7 @@ const ProjectsShowcase = () => {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => selectProject(idx)}
-                className={`relative flex min-h-[42px] flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative flex min-h-[36px] flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   isSelected
                     ? "text-[#071525]"
                     : "text-[#C5D0DC] hover:bg-[#0B192B]/80 hover:text-white"
@@ -249,11 +249,11 @@ const ProjectsShowcase = () => {
                   initial={
                     prefersReduced
                       ? false
-                      : { clipPath: "inset(0% 10% 0% 0%)", scale: 1.05 }
+                      : { clipPath: "inset(0% 12% 0% 0%)", scale: 1.06 }
                   }
                   animate={{ clipPath: "inset(0% 0% 0% 0%)", scale: 1 }}
-                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="group relative flex h-[240px] w-full items-center justify-center overflow-hidden p-4 sm:h-[320px] lg:h-[370px] lg:p-6"
+                  transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
+                  className="group relative flex h-[235px] w-full items-center justify-center overflow-hidden p-4 sm:h-[295px] lg:h-[335px] lg:p-5"
                 >
                   <img
                     src={current.image}
@@ -277,40 +277,40 @@ const ProjectsShowcase = () => {
               </div>
 
               {/* Right Narrative, Stack & Outcome Details */}
-              <div className="flex flex-col justify-between p-5 sm:p-7 lg:col-span-5 lg:p-8">
+              <div className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-5 lg:p-6">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                       {current.category}
                     </span>
-                    <span className="h-px w-6 bg-[#00D9FF]/40" />
+                    <span className="h-px w-5 bg-[#00D9FF]/40" />
                     <span className="font-mono text-xs text-[#C5D0DC]">
                       {current.stack}
                     </span>
                   </div>
 
-                  <h3 className="mt-2.5 font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-[#F7F9FC] sm:text-3xl">
+                  <h3 className="mt-2 font-display text-xl font-bold leading-tight tracking-[-0.02em] text-[#F7F9FC] sm:text-2xl">
                     {current.name}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-relaxed text-[#C5D0DC]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
                     {current.tagline}
                   </p>
 
-                  <div className="mt-5 rounded-xl border border-[#14283D] bg-[#040A13]/90 p-4">
+                  <div className="mt-3.5 rounded-xl border border-[#14283D] bg-[#040A13]/90 p-3.5">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                       Delivered Impact
                     </p>
-                    <p className="mt-1.5 text-sm font-medium leading-relaxed text-[#F7F9FC]">
+                    <p className="mt-1 text-xs font-medium leading-relaxed text-[#F7F9FC] sm:text-sm">
                       {current.outcome}
                     </p>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap gap-1.5">
                     {current.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-[#1E3A5F] bg-[#040A13] px-2.5 py-1 font-mono text-[11px] text-[#35E6FF]"
+                        className="rounded-md border border-[#1E3A5F] bg-[#040A13] px-2.5 py-0.5 font-mono text-[11px] text-[#35E6FF]"
                       >
                         {tag}
                       </span>
@@ -318,7 +318,7 @@ const ProjectsShowcase = () => {
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#14283D] pt-5">
+                <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-[#14283D] pt-3.5">
                   <a
                     href={current.link}
                     target="_blank"

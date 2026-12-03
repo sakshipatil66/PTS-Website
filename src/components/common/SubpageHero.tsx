@@ -19,6 +19,7 @@ interface SubpageHeroProps {
   description: string;
   image: string;
   imageAlt: string;
+  imageFit?: "cover" | "contain";
   breadcrumbs?: BreadcrumbItem[];
   actions?: ReactNode;
   rightSlot?: ReactNode;
@@ -37,6 +38,7 @@ export default function SubpageHero({
   description,
   image,
   imageAlt,
+  imageFit = "cover",
   breadcrumbs,
   actions,
   rightSlot,
@@ -117,7 +119,11 @@ export default function SubpageHero({
         alt={imageAlt}
         loading="eager"
         decoding="async"
-        className={`pts-img-crisp h-full w-full object-cover object-center ${opacityClass}`}
+        className={`pts-img-crisp h-full w-full ${
+          imageFit === "contain"
+            ? "object-contain object-center p-2.5 sm:p-3"
+            : "object-cover object-center"
+        } ${opacityClass}`}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
       />
@@ -182,7 +188,9 @@ export default function SubpageHero({
                   ) : (
                     <>
                       {renderHeroImage()}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/65 via-transparent to-[#040A13]/20" />
+                      {imageFit !== "contain" && (
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/65 via-transparent to-[#040A13]/20" />
+                      )}
                     </>
                   )}
                   <ArchitecturalCorners theme="dark" />
@@ -249,7 +257,9 @@ export default function SubpageHero({
                   ) : (
                     <>
                       {renderHeroImage()}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/60 via-transparent to-transparent" />
+                      {imageFit !== "contain" && (
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/60 via-transparent to-transparent" />
+                      )}
                     </>
                   )}
                   <ArchitecturalCorners theme="dark" />

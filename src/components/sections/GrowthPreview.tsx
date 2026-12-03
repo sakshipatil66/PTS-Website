@@ -71,7 +71,7 @@ export default function GrowthPreview() {
           rightLabel="Acquisition & Revenue Analytics"
         />
 
-        <RevealBlock className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Growth We&apos;ve{" "}
@@ -80,7 +80,7 @@ export default function GrowthPreview() {
               </span>
             </h2>
 
-            <p className="pts-lead mt-2 text-[#C5D0DC]">
+            <p className="pts-lead mt-1.5 text-[#C5D0DC]">
               See how PTS turns search and paid acquisition into structured, trackable pipeline conversions.
             </p>
           </div>
@@ -92,7 +92,7 @@ export default function GrowthPreview() {
         </RevealBlock>
 
         {/* Top 4 KPI Tiles with Live Count-Up */}
-        <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="mb-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {stats.map((item, idx) => (
             <motion.article
               key={item.label}
@@ -105,10 +105,10 @@ export default function GrowthPreview() {
               <SpotlightFrame
                 theme="dark"
                 tilt
-                className="pts-glass-dark relative h-full overflow-hidden p-4 transition-all duration-300 hover:border-[#00D9FF]/60"
+                className="pts-glass-dark relative h-full overflow-hidden p-3.5 transition-all duration-300 hover:border-[#00D9FF]/60"
               >
                 <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" />
-                <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C5D0DC]">
                     {item.tag}
                   </span>
@@ -118,25 +118,25 @@ export default function GrowthPreview() {
                   </span>
                 </div>
 
-                <h3 className="font-display text-2xl font-bold leading-none tracking-[-0.025em] text-[#F7F9FC] sm:text-3xl tabular-nums">
+                <h3 className="font-display text-2xl font-bold leading-none tracking-[-0.025em] text-[#F7F9FC] sm:text-[28px] tabular-nums">
                   <AnimatedCounterValue value={item.value} />
                 </h3>
 
-                <p className="mt-1.5 text-xs text-[#C5D0DC]">{item.label}</p>
+                <p className="mt-1 text-xs text-[#C5D0DC]">{item.label}</p>
               </SpotlightFrame>
             </motion.article>
           ))}
         </div>
 
         {/* Analytics Split View */}
-        <div className="grid gap-5 lg:grid-cols-[1.55fr_0.85fr]">
+        <div className="grid gap-4 lg:grid-cols-[1.55fr_0.85fr]">
           <RevealBlock
             direction="left"
-            className="pts-glass-dark relative overflow-hidden p-5 sm:p-6"
+            className="pts-glass-dark relative overflow-hidden p-4 sm:p-5"
           >
             <ArchitecturalCorners theme="dark" />
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-px opacity-80" />
-            <div className="flex flex-col justify-between gap-3 border-b border-[#14283D] pb-3.5 sm:flex-row sm:items-center">
+            <div className="flex flex-col justify-between gap-2.5 border-b border-[#14283D] pb-2.5 sm:flex-row sm:items-center">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                   Lead Performance
@@ -152,7 +152,7 @@ export default function GrowthPreview() {
               </div>
             </div>
 
-            <div className="relative mt-5 flex h-[175px] items-end gap-2.5 sm:gap-5">
+            <div className="relative mt-3.5 flex h-[145px] items-end gap-2.5 sm:gap-5">
               <div className="pointer-events-none absolute inset-0 flex flex-col justify-between pb-6">
                 {[1, 2, 3, 4, 5].map((line) => (
                   <div
@@ -218,7 +218,7 @@ export default function GrowthPreview() {
               })}
             </div>
 
-            <div className="mt-4 grid gap-2.5 border-t border-[#14283D] pt-3.5 sm:grid-cols-3">
+            <div className="mt-3 grid gap-2.5 border-t border-[#14283D] pt-3 sm:grid-cols-3">
               {[
                 ["535", "Peak Monthly Leads"],
                 ["+123%", "6-Month Trajectory"],
@@ -226,7 +226,7 @@ export default function GrowthPreview() {
               ].map(([value, label]) => (
                 <div
                   key={label}
-                  className="rounded-xl border border-[#14283D] bg-[#040A13]/90 px-3.5 py-2.5"
+                  className="rounded-xl border border-[#14283D] bg-[#040A13]/90 px-3 py-2"
                 >
                   <p className="font-mono text-sm font-bold text-[#35E6FF] tabular-nums sm:text-base">
                     <AnimatedCounterValue value={value} />
@@ -240,7 +240,7 @@ export default function GrowthPreview() {
           <RevealBlock
             direction="right"
             delay={0.08}
-            className="pts-glass-dark relative flex flex-col justify-between overflow-hidden p-5 sm:p-6"
+            className="pts-glass-dark relative flex flex-col justify-between overflow-hidden p-4 sm:p-5"
           >
             <ArchitecturalCorners theme="dark" />
             <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-px opacity-80" />
@@ -255,15 +255,15 @@ export default function GrowthPreview() {
                   </h3>
                 </div>
 
-                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]">
+                <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]">
                   <BarChart3 className="h-4 w-4 text-[#35E6FF]" strokeWidth={1.8} />
                 </span>
               </div>
 
-              <div className="mt-4 space-y-3.5">
+              <div className="mt-3 space-y-2.5">
                 {sourceData.map((source, index) => (
                   <div key={source.name}>
-                    <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <div className="mb-1 flex items-center justify-between gap-3">
                       <span className="text-xs text-[#F7F9FC]/90">
                         {source.name}
                       </span>
@@ -293,8 +293,8 @@ export default function GrowthPreview() {
               </div>
             </div>
 
-            <div className="mt-4">
-              <div className="rounded-xl border border-[#14283D] bg-[#040A13]/90 p-3.5">
+            <div className="mt-3">
+              <div className="rounded-xl border border-[#14283D] bg-[#040A13]/90 p-3">
                 <div className="flex items-start gap-2.5">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-[#00D9FF]/35 bg-[#07111F]">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#35E6FF]" />
@@ -311,7 +311,7 @@ export default function GrowthPreview() {
                 </div>
               </div>
 
-              <Link to="/growth-results" className="pts-btn-cyan group mt-3.5 w-full text-xs">
+              <Link to="/growth-results" className="pts-btn-cyan group mt-2.5 w-full text-xs">
                 <span>View Complete Dashboard</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>

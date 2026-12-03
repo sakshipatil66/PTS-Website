@@ -212,7 +212,7 @@ export default function PTSGuideWidget() {
 
   return (
     <div
-      className={`fixed bottom-[70px] right-3.5 z-40 flex-col items-end sm:bottom-24 sm:right-7 ${
+      className={`fixed bottom-[64px] right-4 z-40 flex-col items-end sm:bottom-[68px] sm:right-6 ${
         open || showWidgetTrigger ? "flex" : "hidden"
       }`}
     >

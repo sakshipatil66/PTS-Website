@@ -11,6 +11,7 @@ import {
 
 import ScrollToTop from "@/components/ScrollToTop";
 import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
+import EntranceSplash from "@/components/common/EntranceSplash";
 
 // Pages
 import Index from "./pages/Index";
@@ -82,6 +83,7 @@ const App = () => {
       <TooltipProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <EntranceSplash />
           <Toaster />
           <Sonner />
 

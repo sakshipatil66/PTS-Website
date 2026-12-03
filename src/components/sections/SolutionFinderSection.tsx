@@ -389,18 +389,18 @@ export default function SolutionFinderSection() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
           {/* Left: 2-Step Guided Assessment Wizard */}
           <RevealBlock
             direction="left"
-            className="pts-glass-dark relative flex flex-col justify-between overflow-hidden p-4 sm:p-5 lg:col-span-7"
+            className="pts-glass-dark relative flex flex-col justify-between overflow-hidden p-3.5 sm:p-4 lg:col-span-7"
           >
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" />
             <ArchitecturalCorners theme="dark" />
 
             <div>
               {/* Wizard Step Toggle Header */}
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#14283D] pb-2.5">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#14283D] pb-2">
                 <div className="flex items-center gap-1 rounded-xl border border-[#14283D] bg-[#040A13] p-1">
                   {[
                     { id: 1 as const, label: "Step 1 · Profile & Bottleneck" },
@@ -412,7 +412,7 @@ export default function SolutionFinderSection() {
                         key={tab.id}
                         type="button"
                         onClick={() => setWizardStep(tab.id)}
-                        className={`relative min-h-[34px] rounded-lg px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                        className={`relative min-h-[30px] rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"
@@ -447,11 +447,11 @@ export default function SolutionFinderSection() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 8 }}
                     transition={{ duration: 0.2 }}
-                    className="space-y-3"
+                    className="space-y-2"
                   >
                     {/* 01 Business Type */}
                     <div>
-                      <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                      <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                         01 · Business Profile
                       </p>
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -463,7 +463,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => setBusinessType(item)}
-                              className={`min-h-[34px] rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition-colors ${
+                              className={`min-h-[30px] rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
                                 active
                                   ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                   : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -477,9 +477,9 @@ export default function SolutionFinderSection() {
                     </div>
 
                     {/* 02 Stage & 03 Maturity */}
-                    <div className="grid grid-cols-1 gap-3 border-t border-[#14283D] pt-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-2 border-t border-[#14283D] pt-2 sm:grid-cols-2">
                       <div>
-                        <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                        <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                           02 · Growth Stage
                         </p>
                         <div className="space-y-1">
@@ -491,7 +491,7 @@ export default function SolutionFinderSection() {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setStage(item)}
-                                className={`flex min-h-[32px] w-full items-center justify-between rounded-lg border px-3 py-1 text-left text-xs font-semibold transition-colors ${
+                                className={`flex min-h-[28px] w-full items-center justify-between rounded-lg border px-2.5 py-0.5 text-left text-xs font-semibold transition-colors ${
                                   active
                                     ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                     : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -505,7 +505,7 @@ export default function SolutionFinderSection() {
                       </div>
 
                       <div>
-                        <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                        <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                           03 · Digital Maturity
                         </p>
                         <div className="space-y-1">
@@ -517,7 +517,7 @@ export default function SolutionFinderSection() {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setMaturityIndex(idx)}
-                                className={`flex min-h-[32px] w-full items-center justify-between rounded-lg border px-3 py-1 text-left text-xs font-semibold transition-colors ${
+                                className={`flex min-h-[28px] w-full items-center justify-between rounded-lg border px-2.5 py-0.5 text-left text-xs font-semibold transition-colors ${
                                   active
                                     ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                     : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -532,8 +532,8 @@ export default function SolutionFinderSection() {
                     </div>
 
                     {/* 04 Main Challenge */}
-                    <div className="border-t border-[#14283D] pt-3">
-                      <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                    <div className="border-t border-[#14283D] pt-2">
+                      <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                         04 · Primary Bottleneck
                       </p>
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -546,7 +546,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => setChallenge(item)}
-                              className={`flex min-h-[34px] w-full items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-[11px] font-medium transition-colors ${
+                              className={`flex min-h-[28px] w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-0.5 text-left text-[11px] font-medium transition-colors ${
                                 isLast ? "sm:col-span-2" : ""
                               } ${
                                 active
@@ -571,14 +571,14 @@ export default function SolutionFinderSection() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -8 }}
                     transition={{ duration: 0.2 }}
-                    className="space-y-5"
+                    className="space-y-3"
                   >
                     {/* 05 Required Services */}
                     <div>
-                      <p className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                      <p className="mb-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                         05 · Priority Capabilities (Multi-Select)
                       </p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {SERVICE_SELECTIONS.map((srv) => {
                           const active = selectedServices.includes(srv);
                           return (
@@ -587,7 +587,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => toggleService(srv)}
-                              className={`min-h-[40px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                              className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                                 active
                                   ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
                                   : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF]/60"
@@ -601,11 +601,11 @@ export default function SolutionFinderSection() {
                     </div>
 
                     {/* 06 Timeline + 07 Budget */}
-                    <div className="grid grid-cols-1 gap-4 border-t border-[#14283D] pt-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-2.5 border-t border-[#14283D] pt-2.5 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor="finder-timeline"
-                          className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
+                          className="mb-1 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
                         >
                           06 · Expected Timeline
                         </label>
@@ -613,7 +613,7 @@ export default function SolutionFinderSection() {
                           id="finder-timeline"
                           value={timeline}
                           onChange={(e) => setTimeline(e.target.value)}
-                          className="pts-input-dark"
+                          className="pts-input-dark py-2"
                         >
                           {TIMELINE_OPTIONS.map((t) => (
                             <option key={t} value={t}>
@@ -626,7 +626,7 @@ export default function SolutionFinderSection() {
                       <div>
                         <label
                           htmlFor="finder-budget"
-                          className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
+                          className="mb-1 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
                         >
                           07 · Investment Range
                         </label>
@@ -634,7 +634,7 @@ export default function SolutionFinderSection() {
                           id="finder-budget"
                           value={budget}
                           onChange={(e) => setBudget(e.target.value)}
-                          className="pts-input-dark"
+                          className="pts-input-dark py-2"
                         >
                           {BUDGET_RANGES.map((b) => (
                             <option key={b} value={b}>
@@ -645,11 +645,11 @@ export default function SolutionFinderSection() {
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#14283D] bg-[#040A13]/80 p-4 text-xs leading-relaxed text-[#C5D0DC]">
+                    <div className="rounded-xl border border-[#14283D] bg-[#040A13]/80 p-2.5 text-xs leading-relaxed text-[#C5D0DC]">
                       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                         Selected Summary
                       </p>
-                      <p className="mt-1">
+                      <p className="mt-0.5">
                         {businessType} · {stage} · Readiness Index{" "}
                         <span className="font-semibold text-white">
                           {readinessSummary.score}/100
@@ -662,12 +662,12 @@ export default function SolutionFinderSection() {
             </div>
 
             {/* Footer Prev/Next Step Bar */}
-            <div className="mt-5 flex items-center justify-between border-t border-[#14283D] pt-4">
+            <div className="mt-2.5 flex items-center justify-between border-t border-[#14283D] pt-2.5">
               {wizardStep === 2 ? (
                 <button
                   type="button"
                   onClick={() => setWizardStep(1)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to Profile</span>
@@ -682,7 +682,7 @@ export default function SolutionFinderSection() {
                 <button
                   type="button"
                   onClick={() => setWizardStep(2)}
-                  className="pts-btn-cyan min-h-[38px] px-4 py-1.5 text-xs"
+                  className="pts-btn-cyan min-h-[34px] px-3.5 py-1 text-xs"
                 >
                   <span>Capabilities &amp; Timeline</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -695,28 +695,28 @@ export default function SolutionFinderSection() {
           <RevealBlock direction="right" delay={0.08} className="lg:col-span-5">
             <SpotlightFrame
               theme="dark"
-              className="pts-glass-dark relative flex h-full flex-col justify-between space-y-3 overflow-hidden p-4 sm:p-5"
+              className="pts-glass-dark relative flex h-full flex-col justify-between space-y-2 overflow-hidden p-3.5"
             >
               <ArchitecturalCorners theme="dark" />
               <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
               <div>
-                <div className="flex items-center justify-between gap-3 border-b border-[#14283D] pb-2.5">
+                <div className="flex items-center justify-between gap-3 border-b border-[#14283D] pb-1.5">
                   <div className="flex items-center gap-2.5">
-                    <div className="grid h-8 w-8 place-items-center rounded-lg border border-[#00D9FF]/40 bg-[#040A13] text-[#00D9FF]">
-                      <Compass className="h-4 w-4" />
+                    <div className="grid h-7 w-7 place-items-center rounded-lg border border-[#00D9FF]/40 bg-[#040A13] text-[#00D9FF]">
+                      <Compass className="h-3.5 w-3.5" />
                     </div>
                     <div>
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                         Indicative Readiness Profile
                       </p>
-                      <h3 className="font-display text-sm font-bold text-white sm:text-base">
+                      <h3 className="font-display text-sm font-bold text-white">
                         {readinessSummary.tier}
                       </h3>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="font-display text-2xl font-extrabold text-[#35E6FF] tabular-nums">
+                    <span className="font-display text-xl font-extrabold text-[#35E6FF] tabular-nums">
                       <AnimatedCounterValue
                         value={String(readinessSummary.score)}
                       />
@@ -728,7 +728,7 @@ export default function SolutionFinderSection() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="mt-2.5">
+                <div className="mt-1.5">
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#040A13]">
                     <div
                       style={{ width: `${readinessSummary.score}%` }}
@@ -738,23 +738,20 @@ export default function SolutionFinderSection() {
                 </div>
 
                 {/* Recommended Solutions (Top 3 compact cards) */}
-                <div className="mt-2.5 space-y-1.5">
+                <div className="mt-2 space-y-1">
                   {recommendations.map((rec) => (
                     <Link
                       key={rec.href}
                       to={rec.href}
-                      className="group flex items-start justify-between gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 px-3 py-2 transition-colors hover:border-[#00D9FF]"
+                      className="group flex items-start justify-between gap-2 rounded-lg border border-[#14283D] bg-[#040A13]/90 px-2.5 py-1 transition-colors hover:border-[#00D9FF]"
                     >
                       <div className="min-w-0">
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                           {rec.category}
                         </span>
                         <h4 className="truncate font-display text-xs font-bold text-white group-hover:text-[#35E6FF]">
                           {rec.title}
                         </h4>
-                        <p className="line-clamp-1 text-[11px] text-[#C5D0DC]">
-                          {rec.reason}
-                        </p>
                       </div>
                       <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
@@ -763,7 +760,7 @@ export default function SolutionFinderSection() {
               </div>
 
               {/* Submit Readiness Report Form */}
-              <div className="border-t border-[#14283D] pt-3">
+              <div className="border-t border-[#14283D] pt-2">
                 {submitState !== "idle" ? (
                   <div className="space-y-3">
                     <div className="rounded-xl border border-[#00D9FF]/45 bg-[#040A13] p-3.5 text-white">
@@ -820,8 +817,8 @@ export default function SolutionFinderSection() {
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmitPlan} className="space-y-2.5">
-                    <p className="font-display text-xs font-bold uppercase tracking-wider text-[#35E6FF]">
+                  <form onSubmit={handleSubmitPlan} className="space-y-1.5">
+                    <p className="font-display text-[11px] font-bold uppercase tracking-wider text-[#35E6FF]">
                       Request Advisory Review
                     </p>
 
@@ -831,7 +828,7 @@ export default function SolutionFinderSection() {
                       </p>
                     )}
 
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                       <input
                         type="text"
                         aria-label="Your Name"
@@ -839,7 +836,7 @@ export default function SolutionFinderSection() {
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         required
-                        className="pts-input-dark py-2 text-xs"
+                        className="pts-input-dark py-1.5 text-xs"
                       />
                       <input
                         type="email"
@@ -848,7 +845,7 @@ export default function SolutionFinderSection() {
                         value={contactEmail}
                         onChange={(e) => setContactEmail(e.target.value)}
                         required
-                        className="pts-input-dark py-2 text-xs"
+                        className="pts-input-dark py-1.5 text-xs"
                       />
                     </div>
 
@@ -858,14 +855,14 @@ export default function SolutionFinderSection() {
                       placeholder="Phone / WhatsApp (Optional)"
                       value={contactPhone}
                       onChange={(e) => setContactPhone(e.target.value)}
-                      className="pts-input-dark py-2 text-xs"
+                      className="pts-input-dark py-1.5 text-xs"
                     />
 
                     <div className="flex flex-wrap gap-2 pt-0.5">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="pts-btn-cyan flex-1 py-2 text-xs disabled:opacity-50"
+                        className="pts-btn-cyan min-h-[36px] flex-1 py-1.5 text-xs disabled:opacity-50"
                       >
                         <Send className="h-3.5 w-3.5" />
                         <span>
@@ -875,7 +872,7 @@ export default function SolutionFinderSection() {
                       <button
                         type="button"
                         onClick={() => setBookingOpen(true)}
-                        className="pts-btn-secondary-dark py-2 text-xs"
+                        className="pts-btn-secondary-dark min-h-[36px] py-1.5 text-xs"
                       >
                         <CalendarCheck className="h-3.5 w-3.5 text-[#00D9FF]" />
                         <span>Schedule Call</span>

@@ -15,11 +15,13 @@ import {
   UserRound,
 } from "lucide-react";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import BookingModal from "@/components/BookingModal";
 import {
   AmbientCyanField,
   ImageReveal,
   RevealBlock,
   SectionIndexRail,
+  SpotlightFrame,
 } from "../common/MotionPrimitives";
 
 const SERVICES = [
@@ -139,7 +141,7 @@ const SERVICES = [
       "CI/CD automation & release reliability",
       "Security posture review & hardening",
     ],
-    image: MEDIA_PHOTOS.services.cloud,
+    image: MEDIA_PHOTOS.services.devops,
     href: "/it/cloud",
     icon: Compass,
   },
@@ -147,6 +149,8 @@ const SERVICES = [
 
 const ServicesSection = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [expandedDetail, setExpandedDetail] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
   const active = SERVICES[activeIndex];
   const ActiveIcon = active.icon;
 
@@ -166,7 +170,7 @@ const ServicesSection = () => {
           rightLabel="Integrated Studio Practice"
         />
 
-        <RevealBlock className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Integrated Capabilities Built{" "}
@@ -289,8 +293,11 @@ const ServicesSection = () => {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`group relative flex flex-1 w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                  onClick={() => {
+                    setActiveIndex(idx);
+                    setExpandedDetail(false);
+                  }}
+                  className={`group relative flex flex-1 w-full items-center justify-between gap-3 px-4 py-2 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                     isSelected
                       ? "bg-[#0B192B]"
                       : "bg-transparent hover:bg-[#07111F]"
@@ -358,83 +365,144 @@ const ServicesSection = () => {
           {/* Right Dynamic Editorial Visual & Deliverables Stage */}
           <div className="lg:col-span-7">
             <AnimatePresence mode="wait">
-              <motion.article
+              <motion.div
                 key={active.number}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
-                className="pts-glass-dark flex h-full flex-col justify-between overflow-hidden"
+                className="h-full"
               >
-                <div>
-                  <div className="h-[2px] w-full bg-gradient-to-r from-[#00D9FF] via-[#35E6FF] to-[#3478F6]" />
+                <SpotlightFrame
+                  theme="dark"
+                  tilt
+                  className="pts-glass-dark flex h-full flex-col justify-between overflow-hidden"
+                >
+                  <div>
+                    <div className="h-[2px] w-full bg-gradient-to-r from-[#00D9FF] via-[#35E6FF] to-[#3478F6]" />
 
-                  <ImageReveal
-                    key={active.image}
-                    src={active.image}
-                    alt={`${active.title} service by Pawar Technology Services`}
-                    aspectClassName="h-[220px] sm:h-[250px] w-full"
-                    overlayClassName="bg-gradient-to-t from-[#07111F] via-[#07111F]/42 to-transparent"
-                    frameAccent
-                  >
-                    <div className="absolute bottom-4 left-5 right-5 z-20 flex items-end justify-between gap-4">
+                    <ImageReveal
+                      key={active.image}
+                      src={active.image}
+                      alt={`${active.title} service by Pawar Technology Services`}
+                      aspectClassName="aspect-[16/10] w-full max-h-[395px]"
+                      className="bg-[#040A13]"
+                      imgClassName={active.number === "05" ? "p-3" : ""}
+                      fit={active.number === "05" ? "contain" : "cover"}
+                      overlayClassName={
+                        active.number === "05"
+                          ? "hidden"
+                          : "bg-gradient-to-t from-[#040A13]/40 via-transparent to-transparent"
+                      }
+                      frameAccent
+                    />
+
+                    <div className="flex items-center justify-between gap-4 border-y border-[#14283D] bg-[#040A13]/90 px-4 py-3 sm:px-5">
                       <div>
                         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#00D9FF] tabular-nums">
                           Capability {active.number}
                         </p>
-                        <h3 className="mt-0.5 font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
+                        <h3 className="mt-0.5 font-display text-lg font-bold text-[#F7F9FC] sm:text-xl">
                           {active.title}
                         </h3>
                       </div>
 
-                      <div className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#00D9FF]/40 bg-[#040A13]/90 text-[#35E6FF] sm:grid">
+                      <motion.div
+                        initial={{ scale: 0.8, rotate: -10 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 360, damping: 22 }}
+                        className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#00D9FF]/40 bg-[#07111F] text-[#35E6FF] sm:grid"
+                      >
                         <ActiveIcon className="h-4 w-4" strokeWidth={1.7} />
+                      </motion.div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <p className="font-editorial text-sm italic text-[#35E6FF] sm:text-base">
+                        {active.tagline}
+                      </p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
+                        {active.description}
+                      </p>
+
+                      <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[#14283D] pt-3 sm:grid-cols-3">
+                        {active.outcomes.map((item) => (
+                          <div key={item} className="flex items-start gap-2">
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
+                            <span className="text-xs leading-snug text-[#F7F9FC]/90">
+                              {item}
+                            </span>
+                          </div>
+                        ))}
                       </div>
+
+                      <AnimatePresence initial={false}>
+                        {expandedDetail && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.22 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="mt-3 rounded-xl border border-[#1E3A5F] bg-[#040A13]/90 p-3 text-xs text-[#C5D0DC]">
+                              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                Delivery Blueprint · Pune Engineering Desk
+                              </p>
+                              <p className="mt-1 leading-relaxed">
+                                Dedicated sprint cadence with architecture walkthroughs, staging previews, documentation, and direct founder/lead engineer review before launch.
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
-                  </ImageReveal>
-                </div>
 
-                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                  <div>
-                    <p className="font-editorial text-base italic text-[#35E6FF] sm:text-lg">
-                      {active.tagline}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
-                      {active.description}
-                    </p>
+                    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#14283D] pt-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link to={active.href} className="pts-btn-primary text-xs">
+                          <span>Explore {active.title}</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setBookingOpen(true)}
+                          className="inline-flex min-h-[38px] items-center rounded-lg border border-[#00D9FF]/45 bg-[#071525] px-3 py-1.5 text-xs font-semibold text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                        >
+                          Book Consult
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedDetail((prev) => !prev)}
+                          className="inline-flex min-h-[38px] items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition hover:border-[#00D9FF]"
+                        >
+                          {expandedDetail ? "Hide Blueprint" : "Execution Blueprint"}
+                        </button>
+                      </div>
 
-                    <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-[#14283D] pt-4 sm:grid-cols-3">
-                      {active.outcomes.map((item) => (
-                        <div key={item} className="flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
-                          <span className="text-xs leading-snug text-[#F7F9FC]/90">
-                            {item}
-                          </span>
-                        </div>
-                      ))}
+                      <Link
+                        to={`/contact?service=${encodeURIComponent(active.title)}`}
+                        className="pts-link-underline text-xs font-semibold text-[#35E6FF]"
+                      >
+                        <span>Discuss Scope</span>
+                        <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                      </Link>
                     </div>
                   </div>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] pt-4">
-                    <Link to={active.href} className="pts-btn-primary text-xs">
-                      <span>Explore {active.title}</span>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-
-                    <Link
-                      to="/contact"
-                      className="pts-link-underline text-xs font-semibold text-[#35E6FF]"
-                    >
-                      <span>Discuss Scope With Our Team</span>
-                      <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </motion.article>
+                </SpotlightFrame>
+              </motion.div>
             </AnimatePresence>
           </div>
         </div>
       </div>
+
+      <BookingModal
+        isOpen={bookingOpen}
+        onClose={() => setBookingOpen(false)}
+        defaultService={active.title}
+      />
     </section>
   );
 };

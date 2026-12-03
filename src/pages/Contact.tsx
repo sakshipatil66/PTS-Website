@@ -122,27 +122,48 @@ const Contact = () => {
   useEffect(() => {
     const productParam = searchParams.get("product");
     const serviceParam = searchParams.get("service");
+    const servicesParam = searchParams.get("services");
     const budgetParam = searchParams.get("budget");
     const timelineParam = searchParams.get("timeline");
     const scopeParam = searchParams.get("scope");
-    const topic = productParam || serviceParam;
+    const topic = productParam || serviceParam || servicesParam;
     if (!topic && !budgetParam && !timelineParam && !scopeParam) return;
+
+    const firstTopic = servicesParam
+      ? servicesParam.split(",")[0]?.trim() || topic
+      : topic;
 
     setFormData((prev) => ({
       ...prev,
       projectType:
-        topic && PROJECT_TYPE_OPTIONS.some((opt) => opt.toLowerCase().includes(topic.toLowerCase()))
+        servicesParam && servicesParam.includes(",")
+          ? "General / Multi-Service Enquiry"
+          : firstTopic &&
+            PROJECT_TYPE_OPTIONS.some((opt) =>
+              opt.toLowerCase().includes(firstTopic.toLowerCase())
+            )
           ? PROJECT_TYPE_OPTIONS.find((opt) =>
-              opt.toLowerCase().includes(topic.toLowerCase())
+              opt.toLowerCase().includes(firstTopic.toLowerCase())
             ) || prev.projectType
           : prev.projectType,
-      subject: prev.subject || (topic ? `${topic} Enquiry` : ""),
+      subject:
+        prev.subject ||
+        (servicesParam
+          ? `Multi-Service Scope: ${servicesParam}`
+          : topic
+          ? `${topic} Enquiry`
+          : ""),
       budget: prev.budget || budgetParam || "",
-      timeline: prev.timeline === TIMELINE_OPTIONS[0] && timelineParam ? timelineParam : prev.timeline,
+      timeline:
+        prev.timeline === TIMELINE_OPTIONS[0] && timelineParam
+          ? timelineParam
+          : prev.timeline,
       message:
         prev.message ||
         scopeParam ||
-        (topic
+        (servicesParam
+          ? `Hello PTS team, we would like a scoped proposal bundling: ${servicesParam}.${budgetParam ? ` Indicative budget: ${budgetParam}.` : ""}`
+          : topic
           ? `Hello PTS team, we would like to discuss ${topic}${budgetParam ? ` (indicative budget: ${budgetParam})` : ""}.`
           : ""),
     }));

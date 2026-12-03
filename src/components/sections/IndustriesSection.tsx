@@ -264,7 +264,7 @@ export default function IndustriesSection() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
           {/* Sector Grid Selector */}
           <StaggerGrid
             role="tablist"
@@ -284,7 +284,7 @@ export default function IndustriesSection() {
                 setSelectedId(prev.id);
               }
             }}
-            className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2"
           >
             {INDUSTRIES.map((industry) => {
               const isSelected = industry.id === selectedId;
@@ -295,20 +295,21 @@ export default function IndustriesSection() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedId(industry.id)}
-                    className={`group relative flex min-h-[64px] w-full items-center gap-2.5 overflow-hidden rounded-xl border p-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                    className={`group relative flex min-h-[56px] w-full items-center gap-2.5 overflow-hidden rounded-xl border p-2.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                       isSelected
                         ? "border-[#00D9FF]/80 bg-[#0B192B] shadow-[0_14px_34px_rgba(4,10,19,0.7)]"
                         : "border-[#14283D] bg-[#040A13]/80 hover:border-[#3478F6]/60 hover:bg-[#081322]"
                     }`}
                   >
                     {isSelected && (
-                      <span
+                      <motion.span
+                        layoutId="industryActiveBar"
                         aria-hidden="true"
                         className="pts-hairline-cyan absolute inset-x-0 top-0 h-[2px]"
                       />
                     )}
                     <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border p-1.5 transition-colors ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border p-1.5 transition-colors ${
                         isSelected
                           ? "border-[#00D9FF]/50 bg-[#040A13]"
                           : "border-[#14283D] bg-[#0B192B]"
@@ -349,19 +350,18 @@ export default function IndustriesSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22 }}
-                className="h-full"
               >
                 <SpotlightFrame
                   theme="dark"
-                  className="pts-glass-dark relative flex h-full flex-col justify-between overflow-hidden p-5 sm:p-6"
+                  className="pts-glass-dark relative flex flex-col justify-between overflow-hidden p-4 sm:p-5"
                 >
                   <ArchitecturalCorners theme="dark" />
                   <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#14283D] pb-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#14283D] pb-2.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/35 bg-[#040A13] p-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/35 bg-[#040A13] p-1.5">
                           <img
                             src={active.icon}
                             alt={active.name}
@@ -374,41 +374,41 @@ export default function IndustriesSection() {
                           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF] tabular-nums">
                             Vertical {active.code} · Active Dossier
                           </p>
-                          <h3 className="font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
+                          <h3 className="font-display text-lg font-bold text-[#F7F9FC] sm:text-xl">
                             {active.name}
                           </h3>
                         </div>
                       </div>
 
-                      <span className="font-editorial text-3xl italic text-[#00D9FF]/25 tabular-nums">
+                      <span className="font-editorial text-2xl italic text-[#00D9FF]/25 tabular-nums">
                         {active.code}
                       </span>
                     </div>
 
-                    <p className="mt-3.5 font-editorial text-lg italic leading-snug text-[#35E6FF]">
+                    <p className="mt-2.5 font-editorial text-base italic leading-snug text-[#35E6FF] sm:text-lg">
                       {active.headline}
                     </p>
 
-                    <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
                       {active.summary}
                     </p>
 
                     {/* Side-by-side Challenge & Tailored PTS Solutions */}
-                    <div className="mt-4 grid grid-cols-1 gap-3.5 border-t border-[#14283D] pt-4 sm:grid-cols-2">
-                      <div className="rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3.5">
+                    <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#14283D] pt-3 sm:grid-cols-2">
+                      <div className="rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3">
                         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                           Operational Challenge
                         </p>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
+                        <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
                           {active.challenges}
                         </p>
                       </div>
 
-                      <div className="rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3.5">
-                        <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                      <div className="rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3">
+                        <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                           Tailored PTS Solutions
                         </p>
-                        <div className="space-y-1.5">
+                        <div className="space-y-1">
                           {active.solutions.map((item) => (
                             <div key={item} className="flex items-start gap-2">
                               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
@@ -422,7 +422,7 @@ export default function IndustriesSection() {
                     </div>
 
                     {/* Recommended Software & Experience */}
-                    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 px-4 py-3">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#14283D] bg-[#040A13]/90 px-3.5 py-2.5">
                       <div className="flex flex-wrap gap-1.5">
                         {active.recommendedProductsAndServices.map((item) => (
                           <Link
@@ -441,7 +441,7 @@ export default function IndustriesSection() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] pt-3.5">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] pt-3">
                     <Link to={active.route} className="pts-btn-cyan text-xs">
                       <span>Explore {active.name} Solution</span>
                       <ArrowUpRight className="h-4 w-4" />

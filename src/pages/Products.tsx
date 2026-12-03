@@ -444,9 +444,15 @@ const Products = () => {
                       <ImageReveal
                         src={product.image}
                         alt={product.imageAlt}
+                        fit={product.image.startsWith("/media/") ? "cover" : "contain"}
                         aspectClassName="aspect-[16/9]"
-                        className="rounded-xl border border-[#D5DEE8]"
-                        overlayClassName="bg-gradient-to-t from-[#071525]/45 via-transparent to-transparent"
+                        className="rounded-xl border border-[#D5DEE8] bg-[#040A13]"
+                        imgClassName={product.image.startsWith("/media/") ? "" : "p-2.5"}
+                        overlayClassName={
+                          product.image.startsWith("/media/")
+                            ? "bg-gradient-to-t from-[#071525]/45 via-transparent to-transparent"
+                            : "hidden"
+                        }
                       />
 
                       <div className="mt-6">

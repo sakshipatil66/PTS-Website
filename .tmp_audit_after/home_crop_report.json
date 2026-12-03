@@ -1,0 +1,348 @@
+{
+  "desktop": [
+    {
+      "route": "/ (1440)",
+      "section": "relative flex min-h-[520px] flex-col jus",
+      "src": "/media/photos/services/cloud-datacenter.jpg",
+      "nat": "1400x490 (2.86)",
+      "ren": "1440x835 (1.72)",
+      "distortion": 1.66,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "about",
+      "src": "/assets/pts/company/pts-team-group.jpg",
+      "nat": "3240x1350 (2.40)",
+      "ren": "1415x170 (8.30)",
+      "distortion": 3.46,
+      "objectPos": "50% 22%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "about",
+      "src": "/image/Empol/rahul.png",
+      "nat": "2787x3716 (0.75)",
+      "ren": "245x198 (1.24)",
+      "distortion": 1.65,
+      "objectPos": "50% 15%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "services",
+      "src": "/media/photos/services/web-engineering.jpg",
+      "nat": "1400x927 (1.51)",
+      "ren": "745x200 (3.72)",
+      "distortion": 2.47,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "case-studies",
+      "src": "/image/brand/Shubh Interiors.png",
+      "nat": "1348x630 (2.14)",
+      "ren": "421x143 (2.94)",
+      "distortion": 1.37,
+      "objectPos": "50% 0%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "why-pts",
+      "src": "/media/photos/office/desktop-workstation.jpg",
+      "nat": "1400x935 (1.50)",
+      "ren": "530x210 (2.53)",
+      "distortion": 1.69,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "founders",
+      "src": "/image/Empol/rahul.png",
+      "nat": "2787x3716 (0.75)",
+      "ren": "303x185 (1.64)",
+      "distortion": 2.19,
+      "objectPos": "50% 18%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "founders",
+      "src": "/assets/pts/team/chetan-pawar.jpg",
+      "nat": "500x500 (1.00)",
+      "ren": "303x185 (1.64)",
+      "distortion": 1.64,
+      "objectPos": "50% 18%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/assets/pts/company/pts-team-group.jpg",
+      "nat": "3240x1350 (2.40)",
+      "ren": "423x128 (3.31)",
+      "distortion": 1.38,
+      "objectPos": "50% 20%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/media/photos/products/software-code.jpg",
+      "nat": "1400x930 (1.51)",
+      "ren": "423x128 (3.31)",
+      "distortion": 2.2,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/assets/pts/company/pts-engineering-desk-1.jpg",
+      "nat": "1203x1280 (0.94)",
+      "ren": "423x128 (3.31)",
+      "distortion": 3.52,
+      "objectPos": "50% 20%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/image/ERP.png",
+      "nat": "953x622 (1.53)",
+      "ren": "423x128 (3.31)",
+      "distortion": 2.16,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/assets/pts/branding/pts-brand-banner.png",
+      "nat": "1080x946 (1.14)",
+      "ren": "423x128 (3.31)",
+      "distortion": 2.9,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "insights",
+      "src": "/image/blog/blog.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "640x215 (2.98)",
+      "distortion": 2.98,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "insights",
+      "src": "/image/blog/blog2.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "312x106 (2.94)",
+      "distortion": 2.94,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "insights",
+      "src": "/image/blog/blog3.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "312x106 (2.94)",
+      "distortion": 2.94,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "insights",
+      "src": "/image/blog/blog4.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "312x106 (2.94)",
+      "distortion": 2.94,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "insights",
+      "src": "/image/blog/blog5.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "312x106 (2.94)",
+      "distortion": 2.94,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (1440)",
+      "section": "cta",
+      "src": "/media/photos/office/twilight-tower.jpg",
+      "nat": "1400x933 (1.50)",
+      "ren": "1570x566 (2.77)",
+      "distortion": 1.85,
+      "objectPos": "50% 50%"
+    }
+  ],
+  "mobile": [
+    {
+      "route": "/ (390)",
+      "section": "relative flex min-h-[520px] flex-col jus",
+      "src": "/media/photos/hero/hero-engineering-poster.jpg",
+      "nat": "1280x720 (1.78)",
+      "ren": "390x837 (0.47)",
+      "distortion": 3.82,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "relative flex min-h-[520px] flex-col jus",
+      "src": "/media/photos/services/cloud-datacenter.jpg",
+      "nat": "1400x490 (2.86)",
+      "ren": "390x837 (0.47)",
+      "distortion": 6.13,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "relative flex min-h-[520px] flex-col jus",
+      "src": "/media/photos/services/cybersecurity-ops.jpg",
+      "nat": "1400x933 (1.50)",
+      "ren": "390x837 (0.47)",
+      "distortion": 3.22,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "about",
+      "src": "/image/Empol/rahul.png",
+      "nat": "2787x3716 (0.75)",
+      "ren": "330x198 (1.67)",
+      "distortion": 2.22,
+      "objectPos": "50% 15%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "about",
+      "src": "/assets/pts/company/pts-engineering-desk-1.jpg",
+      "nat": "1203x1280 (0.94)",
+      "ren": "330x198 (1.67)",
+      "distortion": 1.77,
+      "objectPos": "50% 18%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "selected-portfolio",
+      "src": "/image/jewelskart.png",
+      "nat": "1920x758 (2.53)",
+      "ren": "445x269 (1.66)",
+      "distortion": 1.53,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "founders",
+      "src": "/assets/pts/company/pts-team-group.jpg",
+      "nat": "3240x1350 (2.40)",
+      "ren": "388x344 (1.13)",
+      "distortion": 2.13,
+      "objectPos": "50% 20%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "founders",
+      "src": "/image/Empol/rahul.png",
+      "nat": "2787x3716 (0.75)",
+      "ren": "356x175 (2.03)",
+      "distortion": 2.71,
+      "objectPos": "50% 18%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "founders",
+      "src": "/assets/pts/team/chetan-pawar.jpg",
+      "nat": "500x500 (1.00)",
+      "ren": "356x175 (2.03)",
+      "distortion": 2.03,
+      "objectPos": "50% 18%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/media/photos/products/software-code.jpg",
+      "nat": "1400x930 (1.51)",
+      "ren": "356x128 (2.78)",
+      "distortion": 1.85,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/assets/pts/company/pts-engineering-desk-1.jpg",
+      "nat": "1203x1280 (0.94)",
+      "ren": "356x128 (2.78)",
+      "distortion": 2.96,
+      "objectPos": "50% 20%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/image/ERP.png",
+      "nat": "953x622 (1.53)",
+      "ren": "356x128 (2.78)",
+      "distortion": 1.82,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "pts-ecosystem-gallery",
+      "src": "/assets/pts/branding/pts-brand-banner.png",
+      "nat": "1080x946 (1.14)",
+      "ren": "356x128 (2.78)",
+      "distortion": 2.44,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "insights",
+      "src": "/image/blog/blog.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "356x195 (1.83)",
+      "distortion": 1.83,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "insights",
+      "src": "/image/blog/blog2.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "356x98 (3.63)",
+      "distortion": 3.63,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "insights",
+      "src": "/image/blog/blog3.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "356x98 (3.63)",
+      "distortion": 3.63,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "insights",
+      "src": "/image/blog/blog4.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "356x98 (3.63)",
+      "distortion": 3.63,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "insights",
+      "src": "/image/blog/blog5.jpg",
+      "nat": "1024x1024 (1.00)",
+      "ren": "356x98 (3.63)",
+      "distortion": 3.63,
+      "objectPos": "50% 50%"
+    },
+    {
+      "route": "/ (390)",
+      "section": "cta",
+      "src": "/media/photos/office/twilight-tower.jpg",
+      "nat": "1400x933 (1.50)",
+      "ren": "425x1135 (0.37)",
+      "distortion": 4.01,
+      "objectPos": "50% 50%"
+    }
+  ]
+}

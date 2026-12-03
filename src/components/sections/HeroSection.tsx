@@ -116,7 +116,7 @@ const HERO_SLIDES: HeroSlide[] = [
     },
     videoDesktopSrc: HERO_VIDEO.cloudDesktopSrc,
     videoMobileSrc: HERO_VIDEO.cloudMobileSrc,
-    poster: MEDIA_PHOTOS.services.cloud,
+    poster: MEDIA_PHOTOS.services.devops,
     posterAlt: "Cloud computing and connected technology engineering at PTS",
   },
   {
@@ -396,7 +396,7 @@ const HeroSection = () => {
             goToNext();
           }
         }}
-        className="relative flex min-h-[540px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[590px] lg:min-h-[calc(100svh-12px)] lg:max-h-[860px]"
+        className="relative flex min-h-[500px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[560px] lg:h-[min(100svh,835px)] lg:min-h-[660px]"
       >
         {/* Full-Bleed Multi-Slide Stage + Subtle Architectural Texture */}
         <div
@@ -426,44 +426,87 @@ const HeroSection = () => {
         </div>
 
         {/* Main Hero Content Container: Left Copy + Right 3D Architectural / Tech Stage */}
-        <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-5 pt-[82px] sm:pb-6 sm:pt-24 lg:pb-6 lg:pt-24">
-          <div className="grid flex-1 grid-cols-1 items-center gap-3 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-2">
+        <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-3 pt-[68px] sm:pb-4 sm:pt-[78px] lg:pb-4 lg:pt-[76px]">
+          <div className="grid flex-1 grid-cols-1 items-center gap-2 py-0.5 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-1">
             {/* LEFT COLUMN: Headline, Description, CTAs & Synchronized Slide Progress Tabs */}
-            <div className="flex flex-col justify-center lg:min-h-[410px] xl:min-h-[454px]">
-              <motion.div
-                key={currentSlide.id}
-                initial={prefersReducedMotion ? false : { opacity: 0.15, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, ease: EASE_PTS }}
-                className="max-w-[600px]"
-              >
-                <div className="flex items-center gap-3">
+            <div className="flex flex-col justify-center lg:min-h-[360px] xl:min-h-[395px]">
+              <div key={currentSlide.id} className="max-w-[600px]">
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.35, ease: EASE_PTS }}
+                  className="flex items-center gap-3"
+                >
                   <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#35E6FF] [text-shadow:0_1px_12px_rgba(4,10,19,0.9)]">
                     {currentSlide.eyebrow}
                   </p>
-                </div>
+                </motion.div>
 
-                <h1 className="pts-hero-title mt-3 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3.5">
-                  {currentSlide.titleMain}{" "}
-                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
-                    {currentSlide.titleAccent}
+                <h1 className="pts-hero-title mt-2 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-2.5">
+                  {currentSlide.titleMain.split(" ").map((word, wIdx) => (
+                    <span
+                      key={`${currentSlide.id}-m-${wIdx}`}
+                      className="inline-block overflow-hidden pb-1.5 align-bottom"
+                    >
+                      <motion.span
+                        initial={prefersReducedMotion ? false : { y: "105%", opacity: 0 }}
+                        animate={{ y: "0%", opacity: 1 }}
+                        transition={{ duration: 0.44, delay: wIdx * 0.05, ease: EASE_PTS }}
+                        className="inline-block"
+                      >
+                        {word}
+                        {"\u00A0"}
+                      </motion.span>
+                    </span>
+                  ))}
+                  <span className="mt-0.5 block font-editorial font-normal italic text-[#35E6FF]">
+                    {currentSlide.titleAccent.split(" ").map((word, aIdx, arr) => (
+                      <span
+                        key={`${currentSlide.id}-a-${aIdx}`}
+                        className="inline-block overflow-hidden pb-1.5 align-bottom"
+                      >
+                        <motion.span
+                          initial={prefersReducedMotion ? false : { y: "105%", opacity: 0 }}
+                          animate={{ y: "0%", opacity: 1 }}
+                          transition={{
+                            duration: 0.46,
+                            delay: 0.1 + aIdx * 0.05,
+                            ease: EASE_PTS,
+                          }}
+                          className="inline-block"
+                        >
+                          {word}
+                          {aIdx < arr.length - 1 ? "\u00A0" : ""}
+                        </motion.span>
+                      </span>
+                    ))}
                   </span>
                 </h1>
 
-                <p className="pts-lead mt-3 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-3.5">
+                <motion.p
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.38, delay: 0.16, ease: EASE_PTS }}
+                  className="pts-lead mt-2 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-2.5"
+                >
                   {currentSlide.description}
-                </p>
+                </motion.p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.38, delay: 0.24, ease: EASE_PTS }}
+                  className="mt-3.5 flex flex-wrap items-center gap-2.5 sm:mt-4 sm:gap-3"
+                >
                   {renderCta(currentSlide.primaryCta, "primary")}
                   {renderCta(currentSlide.secondaryCta, "secondary")}
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
 
               {/* Synchronized 5.8s Slide Progress Indicators */}
               <div
-                className="mt-2.5 flex items-center gap-1.5 sm:mt-3.5"
+                className="mt-1.5 flex items-center gap-1.5 sm:mt-2.5"
                 role="tablist"
                 aria-label="Hero slide indicators"
               >
@@ -502,7 +545,7 @@ const HeroSection = () => {
             </div>
 
             {/* RIGHT COLUMN: Fixed Architectural Facade Signage on Slide 1 Building; 3D Tech Scenes Exclusively on Slides 2-4 */}
-            <div className="relative h-[220px] w-full sm:h-[260px] lg:h-[385px] xl:h-[405px]">
+            <div className="relative h-[160px] w-full sm:h-[225px] lg:h-[345px] xl:h-[365px]">
               <div
                 aria-hidden={activeSlide === 0}
                 className={`absolute inset-0 ${
@@ -517,7 +560,7 @@ const HeroSection = () => {
               </div>
 
               {activeSlide === 0 && (
-                <div className="relative z-10 flex h-full w-full items-center justify-center px-2 lg:items-start lg:justify-end lg:pr-6 lg:pt-16 xl:pr-10 xl:pt-16">
+                <div className="relative z-10 flex h-full w-full items-center justify-center px-2 lg:items-start lg:justify-end lg:pr-6 lg:pt-12 xl:pr-10 xl:pt-12">
                   <div
                     className="pts-facade-perspective relative inline-block select-none text-center"
                     aria-label="PAWAR TECHNOLOGY SERVICES"
@@ -604,17 +647,17 @@ const HeroSection = () => {
                 return (
                   <div
                     key={item.label}
-                    className={`group flex items-center gap-3 px-3.5 py-2.5 transition-colors duration-200 hover:bg-[#0B192B]/65 sm:gap-3.5 sm:px-6 sm:py-3.5 ${
+                    className={`group flex items-center gap-2.5 px-3 py-2 transition-colors duration-200 hover:bg-[#0B192B]/65 sm:gap-3 sm:px-5 sm:py-2.5 ${
                       idx < 2 ? "border-b border-[#14283D] lg:border-b-0" : ""
                     } ${idx % 2 === 0 ? "border-r border-[#14283D]" : ""} ${
                       idx < 3 ? "lg:border-r lg:border-[#14283D]" : ""
                     }`}
                   >
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-[#00D9FF]/30 bg-[#040A13] transition-colors group-hover:border-[#00D9FF]/70 sm:h-10 sm:w-10">
+                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#040A13] transition-colors group-hover:border-[#00D9FF]/70 sm:h-9 sm:w-9">
                       <Icon className="h-4 w-4 text-[#35E6FF]" strokeWidth={1.7} />
                     </div>
                     <div className="min-w-0">
-                      <strong className="block font-display text-base font-bold leading-tight text-[#F7F9FC] tabular-nums sm:text-xl">
+                      <strong className="block font-display text-sm font-bold leading-tight text-[#F7F9FC] tabular-nums sm:text-lg">
                         {prefersReducedMotion || item.end === 2024 ? (
                           `${item.end}${item.suffix}`
                         ) : (
@@ -626,7 +669,7 @@ const HeroSection = () => {
                           />
                         )}
                       </strong>
-                      <span className="mt-0.5 block text-xs font-medium text-[#C7D2DE]">
+                      <span className="mt-0.5 block text-[11px] font-medium text-[#C7D2DE] sm:text-xs">
                         {item.label}
                       </span>
                     </div>
@@ -635,12 +678,12 @@ const HeroSection = () => {
               })}
             </div>
 
-            <div className="mt-2.5 flex justify-center">
+            <div className="mt-2 flex justify-center">
               <button
                 type="button"
                 onClick={() => scrollToSection("trusted-client-brands")}
                 aria-label="Scroll down to explore PTS"
-                className="group inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[#1E3A5F]/80 bg-[#071525]/80 px-3.5 py-1 text-xs font-medium text-[#C7D2DE] transition-colors hover:border-[#00D9FF]/70 hover:text-[#35E6FF]"
+                className="group inline-flex min-h-[34px] items-center gap-2 rounded-full border border-[#1E3A5F]/80 bg-[#071525]/80 px-3.5 py-1 text-[11px] font-medium text-[#C7D2DE] transition-colors hover:border-[#00D9FF]/70 hover:text-[#35E6FF]"
               >
                 <span className="font-mono uppercase tracking-[0.14em]">Scroll to Explore</span>
                 <ChevronDown
@@ -658,7 +701,7 @@ const HeroSection = () => {
       <section
         id="trusted-client-brands"
         aria-label="Trusted By 30+ Client Brands"
-        className="relative z-10 scroll-mt-20 border-y border-[#14283D] bg-[#040A13] py-7 text-[#F7F9FC] sm:py-9"
+        className="relative z-10 scroll-mt-20 border-y border-[#14283D] bg-[#040A13] py-3.5 text-[#F7F9FC] sm:py-4"
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan opacity-60"
@@ -666,40 +709,34 @@ const HeroSection = () => {
         />
 
         <div className="pts-container">
-          <div className="mx-auto mb-5 max-w-3xl text-center">
-            <RevealBlock className="flex flex-col items-center">
-              <div className="mb-2.5 flex items-center justify-center gap-3" aria-hidden="true">
-                <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#00D9FF]/70 sm:w-20" />
-                <span className="h-1.5 w-1.5 rotate-45 bg-[#00D9FF]" />
-                <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#00D9FF]/70 sm:w-20" />
-              </div>
-
-              <h2 className="pts-subsection-title text-[#F7F9FC]">
+          <div className="mx-auto mb-2.5 flex max-w-4xl flex-col items-center justify-center gap-1 text-center sm:flex-row sm:gap-3">
+            <RevealBlock className="flex items-center gap-2.5">
+              <span className="hidden h-px w-8 bg-gradient-to-r from-transparent to-[#00D9FF]/70 sm:inline-block" />
+              <h2 className="font-display text-base font-bold text-[#F7F9FC] sm:text-lg">
                 Trusted by{" "}
                 <span className="font-editorial font-normal italic text-[#35E6FF]">
                   30+ Client Brands
                 </span>
               </h2>
+              <span className="hidden h-px w-8 bg-gradient-to-l from-transparent to-[#00D9FF]/70 sm:inline-block" />
             </RevealBlock>
 
-            <RevealBlock delay={0.1}>
-              <p className="pts-lead mx-auto mt-2 text-[#C5D0DC]">
-                Selected organizations partnering with PTS across retail, hospitality, education, finance, and enterprise services.
-              </p>
-            </RevealBlock>
+            <p className="hidden text-xs text-[#94A3B8] lg:inline">
+              · Across retail, hospitality, education, finance &amp; enterprise
+            </p>
           </div>
         </div>
 
         {prefersReducedMotion ? (
           <div className="pts-container">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {TRUSTED_CLIENT_BRANDS.map((brand) => (
                 <div
                   key={brand.src}
                   title={brand.name}
-                  className="group relative flex h-20 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/70 sm:h-24"
+                  className="group relative flex h-16 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F] p-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/70 sm:h-[74px]"
                 >
-                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-2">
+                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-1.5">
                     <img
                       src={brand.src}
                       alt={brand.name}
@@ -714,7 +751,7 @@ const HeroSection = () => {
             </div>
           </div>
         ) : (
-          <div className="pts-marquee-container relative mx-auto w-full max-w-[1600px] overflow-hidden py-2">
+          <div className="pts-marquee-container relative mx-auto w-full max-w-[1600px] overflow-hidden py-1">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#040A13] via-[#040A13]/85 to-transparent sm:w-28"
@@ -725,18 +762,18 @@ const HeroSection = () => {
             />
 
             <div className="pts-marquee-track">
-              <div className="flex shrink-0 items-center gap-5 pr-5 sm:gap-7 sm:pr-7">
+              <div className="flex shrink-0 items-center gap-4 pr-4 sm:gap-5 sm:pr-5">
                 {TRUSTED_CLIENT_BRANDS.map((brand) => (
                   <div
                     key={`track-a-${brand.src}`}
                     title={brand.name}
-                    className="group relative flex h-24 w-[180px] shrink-0 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F]/90 p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/75 hover:bg-[#0B192B] sm:h-[112px] sm:w-[224px]"
+                    className="group relative flex h-16 w-[148px] shrink-0 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F]/90 p-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/75 hover:bg-[#0B192B] sm:h-[74px] sm:w-[178px]"
                   >
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#00D9FF]/0 to-transparent transition-all duration-300 group-hover:via-[#00D9FF]/80"
                     />
-                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-2">
+                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-1.5">
                       <img
                         src={brand.src}
                         alt={brand.name}
@@ -753,19 +790,19 @@ const HeroSection = () => {
 
               <div
                 aria-hidden="true"
-                className="flex shrink-0 items-center gap-5 pr-5 sm:gap-7 sm:pr-7"
+                className="flex shrink-0 items-center gap-4 pr-4 sm:gap-5 sm:pr-5"
               >
                 {TRUSTED_CLIENT_BRANDS.map((brand) => (
                   <div
                     key={`track-b-${brand.src}`}
                     title={brand.name}
-                    className="group relative flex h-24 w-[180px] shrink-0 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F]/90 p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/75 hover:bg-[#0B192B] sm:h-[112px] sm:w-[224px]"
+                    className="group relative flex h-16 w-[148px] shrink-0 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F]/90 p-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/75 hover:bg-[#0B192B] sm:h-[74px] sm:w-[178px]"
                   >
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#00D9FF]/0 to-transparent transition-all duration-300 group-hover:via-[#00D9FF]/80"
                     />
-                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-2">
+                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-1.5">
                       <img
                         src={brand.src}
                         alt=""

@@ -138,42 +138,48 @@ export default function Industries() {
                 className="pts-surface-light mt-8 overflow-hidden"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr]">
-                  <div className="relative min-h-[280px] border-b border-[#D5DEE8] bg-[#071525] lg:border-b-0 lg:border-r">
+                  <div className="flex flex-col justify-between border-b border-[#D5DEE8] bg-[#040A13] lg:border-b-0 lg:border-r">
                     <ImageReveal
                       key={active.id}
                       src={active.image}
                       alt={active.name}
-                      aspectClassName="h-full min-h-[280px]"
+                      fit={active.image.startsWith("/media/") ? "cover" : "contain"}
+                      aspectClassName="aspect-[16/10] w-full flex-1"
                       objectPosition="center"
-                      kenBurns
-                      overlayClassName="bg-gradient-to-t from-[#071525] via-[#071525]/45 to-transparent"
-                    >
-                      <div className="absolute bottom-6 left-6 right-6 z-10 text-[#F7F9FC]">
-                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF]">
-                          {active.tagline}
+                      className="bg-[#040A13]"
+                      imgClassName={active.image.startsWith("/media/") ? "" : "p-3"}
+                      kenBurns={active.image.startsWith("/media/")}
+                      overlayClassName={
+                        active.image.startsWith("/media/")
+                          ? "bg-gradient-to-t from-[#071525]/55 via-transparent to-transparent"
+                          : "hidden"
+                      }
+                    />
+                    <div className="border-t border-[#14283D] bg-[#071525] px-6 py-5 text-[#F7F9FC]">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF]">
+                        {active.tagline}
+                      </p>
+                      <h3 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
+                        {active.name}
+                      </h3>
+                      {active.caseStudyClient && (
+                        <p className="mt-2 text-xs text-[#C7D2DE]">
+                          PTS Experience:{" "}
+                          {active.caseStudyRoute ? (
+                            <Link
+                              to={active.caseStudyRoute}
+                              className="font-bold text-[#35E6FF] underline decoration-[#00D9FF]/60 underline-offset-4 hover:text-white"
+                            >
+                              {active.caseStudyClient}
+                            </Link>
+                          ) : (
+                            <strong className="text-[#35E6FF]">
+                              {active.caseStudyClient}
+                            </strong>
+                          )}
                         </p>
-                        <h3 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
-                          {active.name}
-                        </h3>
-                        {active.caseStudyClient && (
-                          <p className="mt-2 text-xs text-[#C7D2DE]">
-                            PTS Experience:{" "}
-                            {active.caseStudyRoute ? (
-                              <Link
-                                to={active.caseStudyRoute}
-                                className="font-bold text-[#35E6FF] underline decoration-[#00D9FF]/60 underline-offset-4 hover:text-white"
-                              >
-                                {active.caseStudyClient}
-                              </Link>
-                            ) : (
-                              <strong className="text-[#35E6FF]">
-                                {active.caseStudyClient}
-                              </strong>
-                            )}
-                          </p>
-                        )}
-                      </div>
-                    </ImageReveal>
+                      )}
+                    </div>
                   </div>
 
                 <div className="p-6 sm:p-8 lg:p-10">

@@ -46,7 +46,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
 
   return (
     <div
-      className={`fixed bottom-4 right-3.5 z-40 items-center gap-3 sm:bottom-7 sm:right-7 sm:flex ${
+      className={`fixed bottom-3.5 right-4 z-40 items-center gap-3 sm:bottom-4 sm:right-6 sm:flex ${
         pastMobileHero ? "flex" : "hidden"
       } ${className}`}
     >

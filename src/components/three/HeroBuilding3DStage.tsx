@@ -568,8 +568,8 @@ export default function HeroBuilding3DStage({
       const frustumW = frustumH * viewAspect;
       frustumWCurrent = frustumW;
 
-      // Generous overscan ensures continuous left-to-right architectural pan never exposes canvas edges
-      const overscanScale = mobileMode ? 1.38 : 1.36;
+      // Balanced overscan preserves left-to-right cinema pan without over-zooming the HQ roofline or plaza
+      const overscanScale = mobileMode ? 1.16 : 1.18;
       let planeW: number;
       let planeH: number;
       let yOffset = 0;
@@ -577,7 +577,7 @@ export default function HeroBuilding3DStage({
       if (viewAspect >= imgAspect) {
         planeW = frustumW * overscanScale;
         planeH = planeW / imgAspect;
-        yOffset = mobileMode ? 0 : -(planeH - frustumH) * 0.5;
+        yOffset = mobileMode ? -0.15 : -(planeH - frustumH) * 0.35;
       } else {
         planeH = frustumH * overscanScale;
         planeW = planeH * imgAspect;
@@ -785,10 +785,10 @@ export default function HeroBuilding3DStage({
       const t = clamp01(elapsed / panDuration);
       const eased = t * 0.42 + Math.sin((t * Math.PI) / 2) * 0.58;
 
-      const panHalf = Math.min(1.55, frustumWCurrent * 0.105);
+      const panHalf = Math.min(1.15, frustumWCurrent * 0.072);
       const camX = THREE.MathUtils.lerp(panHalf, -panHalf, eased);
-      const camY = THREE.MathUtils.lerp(-0.04, 0.06, eased);
-      const camZ = camDist - 0.52 * eased;
+      const camY = THREE.MathUtils.lerp(-0.04, 0.05, eased);
+      const camZ = camDist - 0.34 * eased;
 
       _camPos.set(camX, camY, camZ);
       _lookPos.set(camX, camY * 0.65, 0);

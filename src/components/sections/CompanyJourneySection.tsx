@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import {
   AmbientCyanField,
+  AnimatedTimelineTrack,
   ArchitecturalCorners,
   RevealBlock,
   SectionHeader,
@@ -118,64 +119,38 @@ export default function CompanyJourneySection() {
         />
 
         {/* Single Unified Interactive Timeline Progress Rail + Spotlight Panel */}
-        <RevealBlock className="pts-stage-shell relative rounded-2xl border border-[#1C3452] bg-[#040A13]/92 p-5 sm:p-7">
+        <RevealBlock className="pts-stage-shell relative rounded-2xl border border-[#1C3452] bg-[#040A13]/92 p-4 sm:p-5">
           <ArchitecturalCorners theme="dark" />
           <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
-          <div className="relative mb-5 h-1.5 w-full overflow-hidden rounded-full bg-[#14283D]">
-            <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#35E6FF]"
-              initial={false}
-              animate={{ width: `${progressPct}%` }}
-              transition={
-                prefersReduced
-                  ? { duration: 0 }
-                  : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
-              }
-            />
-          </div>
+          <AnimatedTimelineTrack
+            steps={MILESTONES.map((m, i) => ({
+              code: `CH 0${i + 1}`,
+              title: m.shortLabel.replace(/^\d+\s*·\s*/, ""),
+              subtitle: m.period,
+            }))}
+            activeIndex={activeIndex}
+            onSelect={setActiveIndex}
+            theme="dark"
+            className="mb-3"
+          />
 
           <div
             role="tablist"
             aria-label="PTS company journey phases"
-            className="grid grid-cols-2 gap-2.5 lg:grid-cols-4"
+            className="sr-only"
           >
-            {MILESTONES.map((item, idx) => {
-              const selected = idx === activeIndex;
-              const TabIcon = item.icon;
-              return (
-                <button
-                  key={item.phase}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`flex min-h-[64px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
-                    selected
-                      ? "border-[#00D9FF] bg-[#081322] text-white shadow-[0_0_24px_rgba(0,217,255,0.16)]"
-                      : "border-[#14283D] bg-[#07111F]/70 text-[#C5D0DC] hover:border-[#00D9FF]/50 hover:text-white"
-                  }`}
-                >
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                      selected
-                        ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
-                        : "border-[#14283D] bg-[#040A13] text-[#00D9FF]"
-                    }`}
-                  >
-                    <TabIcon className="h-4 w-4" strokeWidth={1.7} />
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#35E6FF]">
-                      {item.shortLabel}
-                    </span>
-                    <span className="block truncate font-display text-xs font-bold text-white">
-                      {item.period}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+            {MILESTONES.map((item, idx) => (
+              <button
+                key={item.phase}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
+                onClick={() => setActiveIndex(idx)}
+              >
+                {item.shortLabel}
+              </button>
+            ))}
           </div>
 
           {/* Interactive Active Milestone Spotlight */}
@@ -186,27 +161,32 @@ export default function CompanyJourneySection() {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: prefersReduced ? 0 : 0.25 }}
-              className="mt-6 grid grid-cols-1 gap-6 border-t border-[#14283D] pt-6 lg:grid-cols-[1.35fr_0.95fr]"
+              className="mt-3.5 grid grid-cols-1 gap-5 border-t border-[#14283D] pt-4 lg:grid-cols-[1.35fr_0.95fr]"
             >
               <div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/45 bg-[#081322] text-[#35E6FF]">
+                  <motion.span
+                    initial={{ scale: 0.85, rotate: -6 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/45 bg-[#081322] text-[#35E6FF]"
+                  >
                     <ActiveIcon className="h-5 w-5" strokeWidth={1.7} />
-                  </span>
+                  </motion.span>
                   <div>
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                       {current.phase} · {current.period}
                     </p>
-                    <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                    <h3 className="font-display text-lg font-bold text-white sm:text-xl">
                       {current.title}
                     </h3>
                   </div>
                 </div>
-                <p className="mt-3.5 text-sm leading-7 text-[#C5D0DC]">
+                <p className="mt-2.5 text-sm leading-6 text-[#C5D0DC]">
                   {current.description}
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <span className="rounded-lg border border-[#00D9FF]/35 bg-[#081322] px-3 py-1.5 font-mono text-xs font-semibold text-[#35E6FF]">
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  <span className="rounded-lg border border-[#00D9FF]/35 bg-[#081322] px-3 py-1 font-mono text-xs font-semibold text-[#35E6FF]">
                     {current.highlight}
                   </span>
                   <div className="flex items-center gap-2">
@@ -236,17 +216,17 @@ export default function CompanyJourneySection() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#1C3452] bg-[#081322]/90 p-5">
+              <div className="rounded-xl border border-[#1C3452] bg-[#081322]/90 p-4">
                 <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                   Key Phase Deliverables
                 </p>
-                <ul className="mt-3 space-y-2.5">
+                <ul className="mt-2 space-y-1.5">
                   {current.deliverables.map((entry) => (
                     <li
                       key={entry}
-                      className="flex items-start gap-2.5 text-sm text-[#E2E8F0]"
+                      className="flex items-start gap-2 text-xs text-[#E2E8F0] sm:text-sm"
                     >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#35E6FF]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#35E6FF]" />
                       <span>{entry}</span>
                     </li>
                   ))}

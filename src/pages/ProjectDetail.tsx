@@ -111,7 +111,11 @@ const ProjectDetail = () => {
         eyebrow={`${project.industry} · ${project.status}`}
         title={project.title}
         description={project.description}
-        image={project.image || MEDIA_PHOTOS.portfolio.banner}
+        image={
+          project.image && project.image.startsWith("/media/")
+            ? project.image
+            : MEDIA_PHOTOS.portfolio.banner
+        }
         imageAlt={project.title}
         breadcrumbs={[
           { label: "Home", to: "/" },
@@ -215,10 +219,20 @@ const ProjectDetail = () => {
                     <ImageReveal
                       src={activeMedia.src}
                       alt={activeMedia.caption}
+                      fit={activeMedia.src.startsWith("/media/") ? "cover" : "contain"}
                       aspectClassName="aspect-[16/9]"
-                      imgClassName="object-top"
-                      kenBurns
-                      overlayClassName="bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
+                      className="bg-[#040A13]"
+                      imgClassName={
+                        activeMedia.src.startsWith("/media/")
+                          ? "object-center"
+                          : "p-3 sm:p-4"
+                      }
+                      kenBurns={activeMedia.src.startsWith("/media/")}
+                      overlayClassName={
+                        activeMedia.src.startsWith("/media/")
+                          ? "bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
+                          : "hidden"
+                      }
                     />
                     <span className="pointer-events-none absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#00D9FF]/40 bg-[#040A13]/90 px-3 py-1.5 font-mono text-xs font-semibold text-[#35E6FF] opacity-90 transition group-hover/media:opacity-100">
                       <Maximize2 className="h-3.5 w-3.5" />
@@ -287,7 +301,7 @@ const ProjectDetail = () => {
                         playsInline
                         preload="metadata"
                         poster={project.image}
-                        className="aspect-video w-full"
+                        className="aspect-video w-full bg-[#040A13] object-contain"
                       >
                         <source src={project.video} type="video/mp4" />
                       </video>

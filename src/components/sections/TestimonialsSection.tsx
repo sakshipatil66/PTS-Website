@@ -201,11 +201,11 @@ const TestimonialsSection = () => {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                className="relative z-10 px-6 pb-5 pt-6 sm:px-8 sm:pt-7 lg:px-10"
+                className="relative z-10 px-5 pb-4 pt-5 sm:px-7 sm:pt-5 lg:px-8"
               >
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-baseline gap-3 tabular-nums">
-                    <span className="font-editorial text-3xl italic leading-none text-[#0077B6]">
+                    <span className="font-editorial text-2xl italic leading-none text-[#0077B6]">
                       {String(currentIndex + 1).padStart(2, "0")}
                     </span>
                     <span className="font-mono text-xs font-medium text-[#64748B]">
@@ -214,20 +214,20 @@ const TestimonialsSection = () => {
                     </span>
                   </div>
 
-                  <span className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-[#0077B6]">
+                  <span className="rounded-md border border-[#D5DEE8] bg-[#FAFBFD] px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-[#0077B6]">
                     {currentTestimonial.category}
                   </span>
                 </div>
 
-                <div className="relative mt-4 grid gap-4 lg:grid-cols-[84px_1fr] lg:items-start">
+                <div className="relative mt-3 grid gap-3 lg:grid-cols-[72px_1fr] lg:items-start">
                   <div className="pointer-events-none hidden lg:block">
-                    <div className="select-none font-editorial text-[104px] leading-[0.68] text-[#0077B6]/20">
+                    <div className="select-none font-editorial text-[88px] leading-[0.68] text-[#0077B6]/20">
                       &ldquo;
                     </div>
                   </div>
 
                   <div className="max-w-[900px]">
-                    <p className="font-editorial text-[18px] italic leading-[1.48] tracking-[-0.01em] text-[#07111F] sm:text-[22px] lg:text-[25px]">
+                    <p className="font-editorial text-[17px] italic leading-[1.45] tracking-[-0.01em] text-[#07111F] sm:text-[20px] lg:text-[22px]">
                       {currentTestimonial.testimonial}
                     </p>
                   </div>
@@ -236,10 +236,10 @@ const TestimonialsSection = () => {
             </AnimatePresence>
 
             {/* Persistent Bottom Identity + Navigation + Progress */}
-            <div className="relative z-10 border-t border-[#E2E8F0] bg-[#FAFBFD] px-6 pb-5 pt-4 sm:px-8 sm:pb-6 lg:px-10 lg:pb-6">
-              <div className="grid gap-4 pb-4 lg:grid-cols-[1fr_auto] lg:items-end">
-                <div className="flex items-center gap-4">
-                  <div className="grid h-14 w-22 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-2 shadow-sm sm:w-24">
+            <div className="relative z-10 border-t border-[#E2E8F0] bg-[#FAFBFD] px-5 pb-4 pt-3.5 sm:px-7 sm:pb-4 lg:px-8">
+              <div className="grid gap-3 pb-3 lg:grid-cols-[1fr_auto] lg:items-end">
+                <div className="flex items-center gap-3.5">
+                  <div className="grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-1.5 shadow-sm sm:w-22">
                     <img
                       src={currentTestimonial.logo}
                       alt={currentTestimonial.company}
@@ -251,7 +251,7 @@ const TestimonialsSection = () => {
                   </div>
 
                   <div>
-                    <h3 className="font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="font-display text-base font-bold text-[#07111F] sm:text-lg">
                       {currentTestimonial.company}
                     </h3>
                     <p className="mt-0.5 text-xs font-medium text-[#475569] sm:text-sm">

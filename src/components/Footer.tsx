@@ -127,14 +127,14 @@ const Footer = () => {
 
       <div className="relative z-10 h-px w-full pts-hairline-cyan opacity-80" />
 
-      <div className="pts-container relative z-10 py-10 lg:py-12">
+      <div className="pts-container relative z-10 py-6 lg:py-7">
         {/* Monumental Architectural Header Band */}
-        <RevealBlock className="mb-8 grid grid-cols-1 gap-6 border-b border-[#14283D] pb-7 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+        <RevealBlock className="mb-5 grid grid-cols-1 gap-4 border-b border-[#14283D] pb-4 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
           <div>
             <p className="pts-eyebrow text-[#00D9FF]">
               Pawar Technology Services · Pune Global Headquarters
             </p>
-            <h2 className="pts-editorial-display mt-2 text-[#FFFFFF]">
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#FFFFFF] sm:text-3xl">
               Building Tomorrow.{" "}
               <span className="font-editorial italic font-normal text-[#35E6FF]">
                 Transforming Business Today.
@@ -142,7 +142,7 @@ const Footer = () => {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+          <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
             <Link to="/appointment" className="pts-btn-secondary-dark text-xs">
               Book Consultation
             </Link>
@@ -162,19 +162,19 @@ const Footer = () => {
               alt="Pawar Technology Services"
               loading="lazy"
               decoding="async"
-              className="pts-img-crisp h-[54px] w-[196px] object-contain object-left"
+              className="pts-img-crisp h-[44px] w-[166px] object-contain object-left"
               referrerPolicy="no-referrer"
             />
 
-            <p className="mt-4 max-w-[320px] text-sm leading-6 text-[#C7D2DE]">
+            <p className="mt-2.5 max-w-[310px] text-xs leading-5 text-[#C7D2DE]">
               Your 360° business and technology partner in Pune — delivering incorporation, branding, custom engineering, CRM/ERP suites, and growth advisory.
             </p>
 
-            <div className="mt-5 space-y-2 border-t border-[#14283D] pt-4 text-xs text-[#C7D2DE]">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#00D9FF]">
+            <div className="mt-3 space-y-1.5 border-t border-[#14283D] pt-2.5 text-xs text-[#C7D2DE]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#00D9FF]">
                 18.5196° N · 73.8787° E · Camp, Pune
               </p>
-              <p className="leading-5">
+              <p className="leading-4">
                 Office No. A1002, Boulevard Towers, Sadhu Vaswani Chowk, Camp,
                 Pune, Maharashtra 411001, India.
               </p>
@@ -196,7 +196,7 @@ const Footer = () => {
               </p>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <a
                 href="mailto:Pawartechnologyservices@gmail.com"
                 aria-label="Email Pawar Technology Services"
@@ -252,18 +252,18 @@ const Footer = () => {
 
           {/* Services Navigation */}
           <div>
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-2.5 flex items-center gap-2">
               <span className="h-px w-4 bg-[#00D9FF]" />
               <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                 Services
               </h3>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               {serviceLinks.map((service) => (
                 <Link
                   key={service.label}
                   to={service.to}
-                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
                 >
                   {service.label}
                 </Link>
@@ -273,18 +273,18 @@ const Footer = () => {
 
           {/* Products Navigation */}
           <div>
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-2.5 flex items-center gap-2">
               <span className="h-px w-4 bg-[#00D9FF]" />
               <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                 Products
               </h3>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               {productLinks.map((product) => (
                 <Link
                   key={product.label}
                   to={product.to}
-                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
                 >
                   {product.label}
                 </Link>
@@ -294,18 +294,18 @@ const Footer = () => {
 
           {/* Industries Navigation */}
           <div>
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-2.5 flex items-center gap-2">
               <span className="h-px w-4 bg-[#00D9FF]" />
               <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                 Industries
               </h3>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               {industryLinks.map((ind) => (
                 <Link
                   key={ind.label}
                   to={ind.to}
-                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
                 >
                   {ind.label}
                 </Link>
@@ -315,18 +315,18 @@ const Footer = () => {
 
           {/* Company Links */}
           <div>
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-2.5 flex items-center gap-2">
               <span className="h-px w-4 bg-[#00D9FF]" />
               <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                 Company
               </h3>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               {companyLinks.map((link) => (
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="pts-link-underline block w-fit text-sm text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
                 >
                   {link.label}
                 </Link>
@@ -336,11 +336,11 @@ const Footer = () => {
 
           {/* Newsletter Atelier Card */}
           <div>
-            <div className="pts-glass-dark relative overflow-hidden p-5 shadow-[0_22px_54px_rgba(4,10,19,0.75)]">
+            <div className="pts-glass-dark relative overflow-hidden p-4 shadow-[0_22px_54px_rgba(4,10,19,0.75)]">
               <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-px opacity-85" />
               <ArchitecturalCorners theme="dark" />
               <div className="flex items-center gap-2.5">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/45 bg-[#040A13]">
+                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/45 bg-[#040A13]">
                   <Send className="h-3.5 w-3.5 text-[#35E6FF]" />
                 </div>
 
@@ -348,19 +348,19 @@ const Footer = () => {
                   <h3 className="font-display text-sm font-bold text-[#FFFFFF]">
                     Executive Dispatch
                   </h3>
-                  <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#94A3B8]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#94A3B8]">
                     Quarterly Notes
                   </p>
                 </div>
               </div>
 
-              <p className="mt-3 text-xs leading-5 text-[#C7D2DE]">
+              <p className="mt-2 text-xs leading-4 text-[#C7D2DE]">
                 Software releases, case notes, and transformation guidance from our Pune studio.
               </p>
 
-              <form onSubmit={handleSubscribe} className="mt-4">
-                <div className="rounded-xl border border-[#1C3452] bg-[#040A13] p-1.5">
-                  <div className="flex flex-col gap-2">
+              <form onSubmit={handleSubscribe} className="mt-3">
+                <div className="rounded-xl border border-[#1C3452] bg-[#040A13] p-1">
+                  <div className="flex flex-col gap-1.5">
                     <Input
                       type="email"
                       aria-label="Email address for PTS newsletter"
@@ -368,13 +368,13 @@ const Footer = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
                       required
-                      className="h-11 border-0 bg-transparent px-3 text-sm text-[#FFFFFF] shadow-none placeholder:text-[#94A3B8] focus-visible:ring-0 sm:text-xs"
+                      className="h-10 border-0 bg-transparent px-3 text-sm text-[#FFFFFF] shadow-none placeholder:text-[#94A3B8] focus-visible:ring-0 sm:text-xs"
                     />
 
                     <Button
                       type="submit"
                       disabled={subscribing}
-                      className="group h-11 w-full rounded-lg bg-[#00D9FF] px-4 text-xs font-bold text-[#071525] hover:bg-[#35E6FF] whitespace-nowrap"
+                      className="group h-10 w-full rounded-lg bg-[#00D9FF] px-4 text-xs font-bold text-[#071525] hover:bg-[#35E6FF] whitespace-nowrap"
                     >
                       {subscribing ? "Joining..." : "Subscribe"}
                       <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -386,7 +386,7 @@ const Footer = () => {
               {statusMessage ? (
                 <p
                   role="status"
-                  className={`mt-2.5 flex items-start gap-1.5 text-xs ${
+                  className={`mt-2 flex items-start gap-1.5 text-xs ${
                     statusMessage.type === "success"
                       ? "text-[#35E6FF]"
                       : "text-[#C7D2DE]"
@@ -398,7 +398,7 @@ const Footer = () => {
                   <span>{statusMessage.text}</span>
                 </p>
               ) : (
-                <p className="mt-2.5 text-xs leading-5 text-[#94A3B8]">
+                <p className="mt-2 text-[11px] leading-4 text-[#94A3B8]">
                   Concise dispatches only. Unsubscribe anytime.
                 </p>
               )}
@@ -407,7 +407,7 @@ const Footer = () => {
         </RevealBlock>
 
         {/* Bottom Copyright & Legal Links */}
-        <div className="mt-8 border-t border-[#14283D] pb-16 pt-5 sm:pb-16 md:pb-6">
+        <div className="mt-5 border-t border-[#14283D] pb-12 pt-3.5 md:pb-3">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:pr-56 lg:pr-60">
             <div className="text-center text-xs text-[#94A3B8] md:text-left">
               © {new Date().getFullYear()} Pawar Technology Services. All rights reserved.

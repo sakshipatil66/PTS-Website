@@ -23,14 +23,20 @@ import {
   CheckCircle2,
   Code2,
   Layers,
+  LayoutGrid,
+  List,
   Rocket,
+  Search,
   ShieldCheck,
   Users,
+  X,
 } from "lucide-react";
 
 const CaseStudies = () => {
   const { hash } = useLocation();
   const [activeFilter, setActiveFilter] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"stack" | "matrix">("stack");
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingService, setBookingService] = useState("");
 
@@ -68,12 +74,35 @@ const CaseStudies = () => {
     "Fashion",
   ];
 
-  const filteredCaseStudies =
-    activeFilter === "All"
-      ? VERIFIED_CASE_STUDIES
-      : VERIFIED_CASE_STUDIES.filter((study) =>
-          study.tags.includes(activeFilter)
-        );
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredCaseStudies = VERIFIED_CASE_STUDIES.filter((study) => {
+    const matchesCategory =
+      activeFilter === "All" || study.tags.includes(activeFilter);
+    if (!matchesCategory) return false;
+    if (!normalizedQuery) return true;
+    const haystack = [
+      study.client,
+      study.title,
+      study.industry,
+      study.challenge,
+      study.outcome,
+      ...study.technologyUsed,
+      ...study.tags,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
+
+  const jumpToDossier = (id: string) => {
+    setViewMode("stack");
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 80);
+  };
 
   return (
     <Layout>
@@ -159,31 +188,217 @@ const CaseStudies = () => {
               rightLabel={`${filteredCaseStudies.length} Dossiers Shown`}
             />
 
-            <div className="mb-10 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-6">
-              {filters.map((filter) => (
-                <button
-                  key={filter}
-                  type="button"
-                  onClick={() => setActiveFilter(filter)}
-                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
-                    filter === activeFilter
-                      ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
-                      : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                  }`}
-                >
-                  {filter}
-                </button>
-              ))}
+            {/* Filter, Search, Client Quick-Jump & View Mode Bar */}
+            <div className="mb-8 space-y-4 border-b border-[#D5DEE8] pb-6">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-wrap gap-2">
+                  {filters.map((filter) => (
+                    <button
+                      key={filter}
+                      type="button"
+                      aria-pressed={filter === activeFilter}
+                      onClick={() => setActiveFilter(filter)}
+                      className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        filter === activeFilter
+                          ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
+                          : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                      }`}
+                    >
+                      {filter}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="relative min-w-[230px] flex-1 sm:flex-initial">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search client, tech, outcome..."
+                      aria-label="Search case studies"
+                      className="min-h-[40px] w-full rounded-xl border border-[#D5DEE8] bg-white py-1.5 pl-9 pr-8 text-xs text-[#07111F] placeholder:text-[#64748B] focus:border-[#0077B6] focus:outline-none"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear case study search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#07111F]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Case study layout mode"
+                    className="inline-flex rounded-xl border border-[#D5DEE8] bg-white p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("stack")}
+                      aria-pressed={viewMode === "stack"}
+                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                        viewMode === "stack"
+                          ? "bg-[#071525] text-[#35E6FF]"
+                          : "text-[#475569] hover:text-[#07111F]"
+                      }`}
+                    >
+                      <List className="h-3.5 w-3.5" />
+                      <span>Dossiers</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("matrix")}
+                      aria-pressed={viewMode === "matrix"}
+                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                        viewMode === "matrix"
+                          ? "bg-[#071525] text-[#35E6FF]"
+                          : "text-[#475569] hover:text-[#07111F]"
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                      <span>Matrix</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {filteredCaseStudies.length > 0 && (
+                <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pt-1">
+                  <span className="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                    Jump To:
+                  </span>
+                  {filteredCaseStudies.map((study, idx) => (
+                    <button
+                      key={`jump-${study.id}`}
+                      type="button"
+                      onClick={() => jumpToDossier(study.id)}
+                      className="shrink-0 rounded-lg border border-[#D5DEE8] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6] whitespace-nowrap"
+                    >
+                      {String(idx + 1).padStart(2, "0")} · {study.client}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
+            {filteredCaseStudies.length === 0 ? (
+              <div className="rounded-2xl border border-[#D5DEE8] bg-white p-10 text-center">
+                <p className="font-display text-lg font-bold text-[#07111F]">
+                  No case studies match &ldquo;{searchQuery}&rdquo;
+                </p>
+                <p className="mt-1.5 text-sm text-[#475569]">
+                  Reset your search keyword or category filter to view all verified PTS dossiers.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFilter("All");
+                    setSearchQuery("");
+                  }}
+                  className="pts-btn-primary mt-4 text-xs"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : viewMode === "matrix" ? (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {filteredCaseStudies.map((study, idx) => (
+                  <article
+                    key={`matrix-${study.id}`}
+                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)] transition hover:-translate-y-0.5 hover:border-[#0077B6]"
+                  >
+                    <div>
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
+                        <img
+                          src={study.image}
+                          alt={`${study.client} project preview`}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className={`pts-img-crisp h-full w-full transition-transform duration-500 ${
+                            study.image.startsWith("/media/")
+                              ? "object-cover object-center group-hover:scale-[1.03]"
+                              : "object-contain p-1 group-hover:scale-[1.02]"
+                          }`}
+                        />
+                      </div>
+
+                      <div className="p-5">
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6] tabular-nums">
+                          {String(idx + 1).padStart(2, "0")} · {study.industry}
+                        </p>
+                        <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F]">
+                          {study.title}
+                        </h3>
+                        <p className="mt-0.5 text-xs font-semibold text-[#3478F6]">
+                          Client: {study.client}
+                        </p>
+                        <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#475569]">
+                          <strong className="text-[#07111F]">Outcome: </strong>
+                          {study.outcome}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {study.technologyUsed.slice(0, 3).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded border border-[#D5DEE8] bg-[#FAFBFD] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#07111F]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-[#E6ECF3] bg-[#FAFBFD] px-5 py-3">
+                      <button
+                        type="button"
+                        onClick={() => jumpToDossier(study.id)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                      >
+                        <span>Full 9-Part Dossier</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
+                      </button>
+                      {study.liveUrl ? (
+                        <a
+                          href={study.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline"
+                        >
+                          <span>Live Site</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBookingService(study.recommendedBookingService);
+                            setBookingOpen(true);
+                          }}
+                          className="text-xs font-semibold text-[#3478F6] hover:underline"
+                        >
+                          Book Consult
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeFilter}
+                key={`${activeFilter}-${normalizedQuery}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.24 }}
-                className="space-y-10"
+                className="space-y-8"
               >
               {filteredCaseStudies.map((study, index) => (
                 <div key={study.id} id={study.id} className="scroll-mt-28">
@@ -280,14 +495,18 @@ const CaseStudies = () => {
                           <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                             06 · Project Visuals
                           </p>
-                          <CinematicMask className="mb-5 aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#1E3A5F] bg-[#071525]">
+                          <CinematicMask className="mb-5 aspect-[16/9] w-full overflow-hidden rounded-lg border border-[#1E3A5F] bg-[#040A13]">
                             <img
                               src={study.image}
                               alt={`${study.client} project preview`}
                               loading="lazy"
                               decoding="async"
                               referrerPolicy="no-referrer"
-                              className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                              className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                                study.image.startsWith("/media/")
+                                  ? "object-cover object-center hover:scale-[1.03]"
+                                  : "object-contain p-1 hover:scale-[1.02]"
+                              }`}
                             />
                           </CinematicMask>
 
@@ -358,6 +577,7 @@ const CaseStudies = () => {
               ))}
               </motion.div>
             </AnimatePresence>
+            )}
           </div>
         </section>
 

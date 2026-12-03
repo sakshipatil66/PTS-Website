@@ -1,0 +1,486 @@
+{
+  "heroMotion": {
+    "ok": true,
+    "bestDx": 28.67,
+    "txDelta": 36.86,
+    "samples": [
+      {
+        "t": 0,
+        "x": -145.8751220703125,
+        "w": 1615.8426513671875,
+        "transform": "matrix(1.12211, 0, 0, 1.12211, -57.9538, 0)"
+      },
+      {
+        "t": 240,
+        "x": -117.202392578125,
+        "w": 1632.22705078125,
+        "transform": "matrix(1.13349, 0, 0, 1.13349, -21.0889, 0)"
+      }
+    ]
+  },
+  "m1440": {
+    "totalHeight": 18597,
+    "viewportWidth": 1440,
+    "viewportHeight": 900,
+    "sections": [
+      {
+        "index": 1,
+        "tag": "section",
+        "id": "Pawar Technology Services highlights",
+        "height": 888,
+        "offsetHeight": 888
+      },
+      {
+        "index": 2,
+        "tag": "section",
+        "id": "trusted-client-brands",
+        "height": 336,
+        "offsetHeight": 336
+      },
+      {
+        "index": 3,
+        "tag": "section",
+        "id": "brand-intro",
+        "height": 664,
+        "offsetHeight": 664
+      },
+      {
+        "index": 4,
+        "tag": "section",
+        "id": "about",
+        "height": 726,
+        "offsetHeight": 726
+      },
+      {
+        "index": 5,
+        "tag": "section",
+        "id": "our-process",
+        "height": 650,
+        "offsetHeight": 650
+      },
+      {
+        "index": 6,
+        "tag": "section",
+        "id": "services",
+        "height": 781,
+        "offsetHeight": 781
+      },
+      {
+        "index": 7,
+        "tag": "section",
+        "id": "tech-stack",
+        "height": 874,
+        "offsetHeight": 874
+      },
+      {
+        "index": 8,
+        "tag": "section",
+        "id": "products",
+        "height": 842,
+        "offsetHeight": 842
+      },
+      {
+        "index": 9,
+        "tag": "section",
+        "id": "ecosystem-3d",
+        "height": 835,
+        "offsetHeight": 835
+      },
+      {
+        "index": 10,
+        "tag": "section",
+        "id": "solution-finder",
+        "height": 944,
+        "offsetHeight": 944
+      },
+      {
+        "index": 11,
+        "tag": "section",
+        "id": "industries",
+        "height": 894,
+        "offsetHeight": 894
+      },
+      {
+        "index": 12,
+        "tag": "section",
+        "id": "growth-journey",
+        "height": 652,
+        "offsetHeight": 652
+      },
+      {
+        "index": 13,
+        "tag": "section",
+        "id": "selected-portfolio",
+        "height": 733,
+        "offsetHeight": 733
+      },
+      {
+        "index": 14,
+        "tag": "section",
+        "id": "case-studies",
+        "height": 865,
+        "offsetHeight": 865
+      },
+      {
+        "index": 15,
+        "tag": "section",
+        "id": "growth-preview",
+        "height": 777,
+        "offsetHeight": 777
+      },
+      {
+        "index": 16,
+        "tag": "section",
+        "id": "why-pts",
+        "height": 816,
+        "offsetHeight": 816
+      },
+      {
+        "index": 17,
+        "tag": "section",
+        "id": "testimonials",
+        "height": 567,
+        "offsetHeight": 567
+      },
+      {
+        "index": 18,
+        "tag": "section",
+        "id": "founders",
+        "height": 849,
+        "offsetHeight": 849
+      },
+      {
+        "index": 19,
+        "tag": "section",
+        "id": "pts-ecosystem-gallery",
+        "height": 864,
+        "offsetHeight": 864
+      },
+      {
+        "index": 20,
+        "tag": "section",
+        "id": "company-journey",
+        "height": 718,
+        "offsetHeight": 718
+      },
+      {
+        "index": 21,
+        "tag": "section",
+        "id": "insights",
+        "height": 905,
+        "offsetHeight": 905
+      },
+      {
+        "index": 22,
+        "tag": "section",
+        "id": "cta",
+        "height": 601,
+        "offsetHeight": 601
+      },
+      {
+        "index": 23,
+        "tag": "section",
+        "id": "contact-section",
+        "height": 806,
+        "offsetHeight": 806
+      },
+      {
+        "index": 24,
+        "tag": "footer",
+        "id": "section-24",
+        "height": 842,
+        "offsetHeight": 842
+      }
+    ]
+  },
+  "m1920": {
+    "totalHeight": 19029,
+    "viewportWidth": 1920,
+    "viewportHeight": 1080,
+    "sections": [
+      {
+        "index": 1,
+        "tag": "section",
+        "id": "Pawar Technology Services highlights",
+        "height": 1068,
+        "offsetHeight": 1068
+      },
+      {
+        "index": 2,
+        "tag": "section",
+        "id": "trusted-client-brands",
+        "height": 336,
+        "offsetHeight": 336
+      },
+      {
+        "index": 3,
+        "tag": "section",
+        "id": "brand-intro",
+        "height": 674,
+        "offsetHeight": 674
+      },
+      {
+        "index": 4,
+        "tag": "section",
+        "id": "about",
+        "height": 736,
+        "offsetHeight": 736
+      },
+      {
+        "index": 5,
+        "tag": "section",
+        "id": "our-process",
+        "height": 660,
+        "offsetHeight": 660
+      },
+      {
+        "index": 6,
+        "tag": "section",
+        "id": "services",
+        "height": 791,
+        "offsetHeight": 791
+      },
+      {
+        "index": 7,
+        "tag": "section",
+        "id": "tech-stack",
+        "height": 884,
+        "offsetHeight": 884
+      },
+      {
+        "index": 8,
+        "tag": "section",
+        "id": "products",
+        "height": 852,
+        "offsetHeight": 852
+      },
+      {
+        "index": 9,
+        "tag": "section",
+        "id": "ecosystem-3d",
+        "height": 845,
+        "offsetHeight": 845
+      },
+      {
+        "index": 10,
+        "tag": "section",
+        "id": "solution-finder",
+        "height": 953,
+        "offsetHeight": 953
+      },
+      {
+        "index": 11,
+        "tag": "section",
+        "id": "industries",
+        "height": 904,
+        "offsetHeight": 904
+      },
+      {
+        "index": 12,
+        "tag": "section",
+        "id": "growth-journey",
+        "height": 662,
+        "offsetHeight": 662
+      },
+      {
+        "index": 13,
+        "tag": "section",
+        "id": "selected-portfolio",
+        "height": 743,
+        "offsetHeight": 743
+      },
+      {
+        "index": 14,
+        "tag": "section",
+        "id": "case-studies",
+        "height": 875,
+        "offsetHeight": 875
+      },
+      {
+        "index": 15,
+        "tag": "section",
+        "id": "growth-preview",
+        "height": 787,
+        "offsetHeight": 787
+      },
+      {
+        "index": 16,
+        "tag": "section",
+        "id": "why-pts",
+        "height": 826,
+        "offsetHeight": 826
+      },
+      {
+        "index": 17,
+        "tag": "section",
+        "id": "testimonials",
+        "height": 614,
+        "offsetHeight": 614
+      },
+      {
+        "index": 18,
+        "tag": "section",
+        "id": "founders",
+        "height": 859,
+        "offsetHeight": 859
+      },
+      {
+        "index": 19,
+        "tag": "section",
+        "id": "pts-ecosystem-gallery",
+        "height": 872,
+        "offsetHeight": 872
+      },
+      {
+        "index": 20,
+        "tag": "section",
+        "id": "company-journey",
+        "height": 728,
+        "offsetHeight": 728
+      },
+      {
+        "index": 21,
+        "tag": "section",
+        "id": "insights",
+        "height": 915,
+        "offsetHeight": 915
+      },
+      {
+        "index": 22,
+        "tag": "section",
+        "id": "cta",
+        "height": 611,
+        "offsetHeight": 611
+      },
+      {
+        "index": 23,
+        "tag": "section",
+        "id": "contact-section",
+        "height": 817,
+        "offsetHeight": 817
+      },
+      {
+        "index": 24,
+        "tag": "footer",
+        "id": "section-24",
+        "height": 848,
+        "offsetHeight": 848
+      }
+    ]
+  },
+  "opacityIssues": [],
+  "growthCheck": {
+    "found": true,
+    "has2500": true,
+    "has35": true,
+    "maxBarH": 129
+  },
+  "interactions": {
+    "about_mission_vision": "ok",
+    "about_3d_crest": "ok",
+    "products_scope_builder": "ok",
+    "products_wizard_step2": "ok",
+    "techstack_6layer": "ok",
+    "ecosystem_show_all": "ok",
+    "casestudies_show_all": "ok",
+    "solutionfinder_step2": "ok",
+    "brandintro_slider": "ok",
+    "industries_tab2": "ok"
+  },
+  "responsiveReport": [
+    {
+      "viewport": "1920x1080",
+      "overflow": 0,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "brokenImgs": []
+    },
+    {
+      "viewport": "1440x900",
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "brokenImgs": []
+    },
+    {
+      "viewport": "1024x768",
+      "overflow": 0,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "brokenImgs": []
+    },
+    {
+      "viewport": "768x1024",
+      "overflow": 0,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": []
+    },
+    {
+      "viewport": "390x844",
+      "overflow": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": []
+    },
+    {
+      "viewport": "320x568",
+      "overflow": 0,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "brokenImgs": []
+    }
+  ],
+  "routeReport": [
+    {
+      "route": "/",
+      "title": "Pawar Technology Services (PTS) | Your 360° Business & Technology Partner",
+      "h1": "Building Tomorrow. Transforming Business Today.",
+      "overflow": 0,
+      "scrollHeight": 18634
+    },
+    {
+      "route": "/about",
+      "title": "About Pawar Technology Services (PTS) | Pune, India",
+      "h1": "We Don't Just Build Software. We Build Business.",
+      "overflow": 0,
+      "scrollHeight": 9536
+    },
+    {
+      "route": "/services",
+      "title": "Services | Pawar Technology Services (PTS)",
+      "h1": "Technology & Business Services Built for Real Growth.",
+      "overflow": 0,
+      "scrollHeight": 7189
+    },
+    {
+      "route": "/products",
+      "title": "Software Products (CRM, ERP, Billing, LMS) | Pawar Technology Services (PTS)",
+      "h1": "CRM, ERP & Billing Systems Built to Scale Operations",
+      "overflow": 0,
+      "scrollHeight": 6206
+    },
+    {
+      "route": "/case-studies",
+      "title": "Case Studies | Pawar Technology Services (PTS)",
+      "h1": "Detailed Client Case Studies.",
+      "overflow": 0,
+      "scrollHeight": 8725
+    },
+    {
+      "route": "/team",
+      "title": "Leadership & Team | Pawar Technology Services (PTS)",
+      "h1": "The People Behind Pawar Technology Services.",
+      "overflow": 0,
+      "scrollHeight": 4807
+    },
+    {
+      "route": "/contact",
+      "title": "Contact Us & Project Scope Estimator | Pawar Technology Services (PTS)",
+      "h1": "Let's Build Something Great.",
+      "overflow": 0,
+      "scrollHeight": 3281
+    }
+  ],
+  "errors": []
+}

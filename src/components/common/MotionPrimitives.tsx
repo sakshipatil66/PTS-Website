@@ -83,6 +83,7 @@ interface ImageRevealProps {
   priority?: boolean;
   frameAccent?: boolean;
   objectPosition?: "center" | "top" | "portrait";
+  fit?: "cover" | "contain";
   hoverZoom?: boolean;
   parallax?: boolean;
   kenBurns?: boolean;
@@ -105,6 +106,7 @@ export function ImageReveal({
   priority = false,
   frameAccent = false,
   objectPosition = "center",
+  fit = "cover",
   hoverZoom = true,
   parallax = false,
   kenBurns = false,
@@ -189,7 +191,9 @@ export function ImageReveal({
   }, [parallax, priority, src]);
 
   const posClass =
-    objectPosition === "portrait"
+    fit === "contain"
+      ? "object-contain object-center"
+      : objectPosition === "portrait"
       ? "object-cover object-[50%_18%]"
       : objectPosition === "top"
       ? "object-cover object-top"
@@ -875,7 +879,7 @@ export function SectionIndexRail({
           : { opacity: 0, y: 10 }
       }
       transition={{ duration: 0.45, ease: EASE_PTS }}
-      className={`relative mb-4 flex items-center justify-between gap-4 border-b pb-2.5 ${
+      className={`relative mb-2.5 flex items-center justify-between gap-4 border-b pb-2 ${
         isDark ? "border-[#14283D]" : "border-[#D5DEE8]"
       }`}
     >
@@ -975,7 +979,7 @@ export function SectionHeader({
           : { opacity: 0, y: 16 }
       }
       transition={{ duration: 0.52, ease: EASE_PTS }}
-      className={`mb-5 flex flex-col gap-3.5 sm:mb-6 ${
+      className={`mb-3.5 flex flex-col gap-2.5 sm:mb-4 ${
         isCenter
           ? "items-center text-center"
           : "lg:flex-row lg:items-end lg:justify-between"
@@ -1004,7 +1008,7 @@ export function SectionHeader({
         </div>
 
         <h2
-          className={`pts-section-title mt-2 ${
+          className={`pts-section-title mt-1.5 ${
             isLight ? "text-[#07111F]" : "text-[#FFFFFF]"
           }`}
         >
@@ -1028,7 +1032,7 @@ export function SectionHeader({
 
         {description && (
           <p
-            className={`pts-lead mt-2.5 ${
+            className={`pts-lead mt-1.5 ${
               isCenter ? "mx-auto max-w-2xl" : "max-w-xl"
             } ${isLight ? "text-[#475569]" : "text-[#C5D0DC]"}`}
           >
@@ -1195,37 +1199,22 @@ export function MorphChapterDivider({
       style={{ backgroundColor: fromHex }}
       className="relative w-full overflow-hidden select-none"
     >
-      {chapterCode && chapterTitle && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1.5 z-10 mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-8"
-        >
-          <span
-            className={`font-mono text-[10px] font-semibold uppercase tracking-[0.22em] ${
-              from === "light" ? "text-[#475569]/70" : "text-[#94A3B8]/70"
-            }`}
-          >
-            {chapterCode} · {chapterTitle}
-          </span>
-          <span className="h-px w-16 bg-gradient-to-r from-[#00D9FF]/50 to-transparent" />
-        </div>
-      )}
       <svg
         ref={svgRef}
-        viewBox="0 0 1440 52"
+        viewBox="0 0 1440 40"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className={`block h-5 w-full sm:h-7 ${flip ? "-scale-x-100" : ""}`}
+        className={`block h-3.5 w-full sm:h-4 ${flip ? "-scale-x-100" : ""}`}
       >
         <path
-          d="M0,20 C280,52 520,2 820,30 C1080,54 1280,12 1440,24 L1440,52 L0,52 Z"
+          d="M0,14 C300,40 540,2 840,24 C1100,42 1280,8 1440,18 L1440,40 L0,40 Z"
           fill={toHex}
         />
         <path
-          d="M0,20 C280,52 520,2 820,30 C1080,54 1280,12 1440,24"
+          d="M0,14 C300,40 540,2 840,24 C1100,42 1280,8 1440,18"
           fill="none"
           stroke="rgba(0, 217, 255, 0.34)"
-          strokeWidth="1.5"
+          strokeWidth="1.4"
         />
       </svg>
     </div>
@@ -1596,7 +1585,7 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
 
       {/* Mobile compact bottom-left chapter jump button (hidden on Hero & near Footer) */}
       {activeChapter && (showMobilePill || mobileOpen) && (
-        <div className="fixed bottom-4 left-3.5 z-40 md:hidden">
+        <div className="fixed bottom-3.5 left-3 z-40 md:hidden">
           {mobileOpen && (
             <div
               role="dialog"
@@ -1636,12 +1625,12 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Open 9-chapter homepage navigator"
-            className="flex min-h-[38px] items-center gap-2 rounded-lg border border-[#14283D] bg-[#040A13]/95 px-3 py-1.5 text-xs font-medium text-white shadow-lg backdrop-blur-md"
+            className="flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#14283D] bg-[#040A13]/95 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg backdrop-blur-md"
           >
             <span className="font-mono font-bold text-[#00D9FF]">
               {activeChapter.code}
             </span>
-            <span className="max-w-[120px] truncate text-[#E2E8F0]">
+            <span className="max-w-[96px] truncate text-[#E2E8F0]">
               {activeChapter.label}
             </span>
           </button>
@@ -1892,5 +1881,302 @@ export function AnimatedSignalConduit({
     </div>
   );
 }
+
+/**
+ * Interactive animated narrative timeline rail with active chapter progress fill,
+ * glowing pulse packets, and clickable milestone pills.
+ */
+export function AnimatedTimelineTrack({
+  steps,
+  activeIndex,
+  onSelect,
+  theme = "dark",
+  className = "",
+}: {
+  steps: { code: string; title: string; subtitle?: string }[];
+  activeIndex: number;
+  onSelect?: (index: number) => void;
+  theme?: "dark" | "light";
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const isLight = theme === "light";
+  const count = Math.max(1, steps.length);
+  const progressPct = count <= 1 ? 100 : (activeIndex / (count - 1)) * 100;
+
+  return (
+    <div className={`relative ${className}`}>
+      {/* Horizontal animated beam track */}
+      <div className="relative mb-3 px-2">
+        <div
+          className={`h-[2px] w-full rounded-full ${
+            isLight ? "bg-[#D5DEE8]" : "bg-[#14283D]"
+          }`}
+        />
+        <motion.div
+          aria-hidden="true"
+          initial={false}
+          animate={{ width: `${progressPct}%` }}
+          transition={
+            prefersReduced
+              ? { duration: 0 }
+              : { duration: 0.45, ease: EASE_PTS }
+          }
+          className={`absolute left-2 top-0 h-[2px] rounded-full ${
+            isLight
+              ? "bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]"
+              : "bg-gradient-to-r from-[#3478F6] via-[#00D9FF] to-[#35E6FF]"
+          }`}
+        />
+      </div>
+
+      <div
+        className="grid gap-2"
+        style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+      >
+        {steps.map((step, idx) => {
+          const active = idx === activeIndex;
+          const passed = idx <= activeIndex;
+          return (
+            <button
+              key={step.code + idx}
+              type="button"
+              onClick={() => onSelect?.(idx)}
+              className={`group relative rounded-lg border px-2.5 py-2 text-left transition-all ${
+                active
+                  ? isLight
+                    ? "border-[#0077B6] bg-[#EFF6FF] shadow-sm"
+                    : "border-[#00D9FF]/60 bg-[#0B1930] shadow-[0_8px_20px_-8px_rgba(0,217,255,0.28)]"
+                  : isLight
+                  ? "border-[#E2E8F0] bg-white hover:border-[#0077B6]/45"
+                  : "border-[#14283D] bg-[#040A13]/80 hover:border-[#00D9FF]/35"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span
+                  className={`font-mono text-[10px] font-bold uppercase tracking-[0.14em] ${
+                    passed
+                      ? isLight
+                        ? "text-[#0077B6]"
+                        : "text-[#00D9FF]"
+                      : isLight
+                      ? "text-[#64748B]"
+                      : "text-[#64748B]"
+                  }`}
+                >
+                  {step.code}
+                </span>
+                <span
+                  className={`h-2 w-2 rounded-full transition-transform ${
+                    active
+                      ? isLight
+                        ? "scale-125 bg-[#0077B6]"
+                        : "scale-125 bg-[#35E6FF]"
+                      : passed
+                      ? isLight
+                        ? "bg-[#0077B6]/60"
+                        : "bg-[#00D9FF]/60"
+                      : isLight
+                      ? "bg-[#CBD5E1]"
+                      : "bg-[#1E3A5F]"
+                  }`}
+                />
+              </div>
+              <p
+                className={`mt-1 truncate font-display text-xs font-bold ${
+                  active
+                    ? isLight
+                      ? "text-[#07111F]"
+                      : "text-white"
+                    : isLight
+                    ? "text-[#334155]"
+                    : "text-[#C7D2DE]"
+                }`}
+              >
+                {step.title}
+              </p>
+              {step.subtitle && (
+                <p
+                  className={`hidden truncate font-mono text-[10px] sm:block ${
+                    isLight ? "text-[#475569]" : "text-[#94A3B8]"
+                  }`}
+                >
+                  {step.subtitle}
+                </p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Interactive SVG multi-node technology topology diagram with live animated signal lines
+ * highlighting the selected capability layer.
+ */
+export function ArchitectureNodeDiagram({
+  nodes,
+  activeId,
+  onSelect,
+  className = "",
+}: {
+  nodes: { id: string; label: string; metric: string }[];
+  activeId: string;
+  onSelect?: (id: string) => void;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const displayNodes = nodes.slice(0, 6);
+  const positions = [
+    { x: 64, y: 34 },
+    { x: 210, y: 26 },
+    { x: 356, y: 34 },
+    { x: 64, y: 112 },
+    { x: 210, y: 120 },
+    { x: 356, y: 112 },
+  ];
+
+  const activeIdx = Math.max(
+    0,
+    displayNodes.findIndex((n) => n.id === activeId)
+  );
+  const activePos = positions[activeIdx] || positions[0];
+
+  return (
+    <div
+      className={`rounded-xl border border-[#14283D] bg-[#040A13]/90 p-3 ${className}`}
+    >
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+          Live Stack Topology · Connected Mesh
+        </span>
+        <span className="font-mono text-[10px] text-[#94A3B8]">
+          Click node to inspect
+        </span>
+      </div>
+
+      <svg viewBox="0 0 420 146" className="h-[112px] w-full" fill="none">
+        {/* Background static mesh lines */}
+        {positions.map((pos, idx) => (
+          <line
+            key={`mesh-${idx}`}
+            x1={210}
+            y1={73}
+            x2={pos.x}
+            y2={pos.y}
+            stroke="rgba(28, 52, 82, 0.78)"
+            strokeWidth="1.25"
+          />
+        ))}
+        <line
+          x1={positions[0].x}
+          y1={positions[0].y}
+          x2={positions[2].x}
+          y2={positions[2].y}
+          stroke="rgba(28, 52, 82, 0.55)"
+          strokeWidth="1"
+          strokeDasharray="4 4"
+        />
+        <line
+          x1={positions[3].x}
+          y1={positions[3].y}
+          x2={positions[5].x}
+          y2={positions[5].y}
+          stroke="rgba(28, 52, 82, 0.55)"
+          strokeWidth="1"
+          strokeDasharray="4 4"
+        />
+
+        {/* Animated signal beam to active node */}
+        <line
+          x1={210}
+          y1={73}
+          x2={activePos.x}
+          y2={activePos.y}
+          stroke="#00D9FF"
+          strokeWidth="2.2"
+          className={prefersReduced ? "" : "pts-timeline-flow"}
+        />
+
+        {/* Central PTS Core Hub */}
+        <circle
+          cx={210}
+          cy={73}
+          r={16}
+          fill="#071525"
+          stroke="#00D9FF"
+          strokeWidth="1.5"
+        />
+        <circle
+          cx={210}
+          cy={73}
+          r={5}
+          fill="#35E6FF"
+          className={prefersReduced ? "" : "pts-node-pulse"}
+        />
+        <text
+          x={210}
+          y={76}
+          textAnchor="middle"
+          fill="#FFFFFF"
+          fontSize="7"
+          fontWeight="700"
+          fontFamily="monospace"
+        >
+          PTS
+        </text>
+
+        {/* Peripheral Interactive Capability Nodes */}
+        {displayNodes.map((node, idx) => {
+          const p = positions[idx];
+          if (!p) return null;
+          const isActive = node.id === activeId;
+          return (
+            <g
+              key={node.id}
+              onClick={() => onSelect?.(node.id)}
+              style={{ cursor: onSelect ? "pointer" : "default" }}
+            >
+              <rect
+                x={p.x - 48}
+                y={p.y - 16}
+                width={96}
+                height={32}
+                rx={7}
+                fill={isActive ? "#0B1930" : "#071525"}
+                stroke={isActive ? "#35E6FF" : "#1C3452"}
+                strokeWidth={isActive ? 1.6 : 1}
+              />
+              <text
+                x={p.x}
+                y={p.y - 1}
+                textAnchor="middle"
+                fill={isActive ? "#35E6FF" : "#E2E8F0"}
+                fontSize="8.2"
+                fontWeight="700"
+                fontFamily="sans-serif"
+              >
+                {node.label.slice(0, 14)}
+              </text>
+              <text
+                x={p.x}
+                y={p.y + 10}
+                textAnchor="middle"
+                fill={isActive ? "#FFFFFF" : "#94A3B8"}
+                fontSize="6.8"
+                fontFamily="monospace"
+              >
+                {node.metric.slice(0, 16)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 
 

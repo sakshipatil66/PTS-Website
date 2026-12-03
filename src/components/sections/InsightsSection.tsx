@@ -60,7 +60,7 @@ export default function InsightsSection() {
         />
 
         {/* Compact Category Filter Row */}
-        <RevealBlock className="mb-5 flex flex-wrap items-center gap-1.5">
+        <RevealBlock className="mb-3.5 flex flex-wrap items-center gap-1.5">
           {categories.map((category) => {
             const active = selectedCategory === category;
             return (
@@ -69,7 +69,7 @@ export default function InsightsSection() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
                     ? "border-[#07111F] bg-[#040A13] text-[#35E6FF] shadow-sm"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -88,7 +88,7 @@ export default function InsightsSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.25 }}
-            className="grid grid-cols-1 gap-5 lg:grid-cols-12"
+            className="grid grid-cols-1 gap-4 lg:grid-cols-12"
           >
             {/* Featured Flagship Dispatch */}
             {featuredPost && (
@@ -105,7 +105,7 @@ export default function InsightsSection() {
                   >
                     <CinematicMask
                       direction="up"
-                      className="h-[210px] w-full bg-[#040A13] sm:h-[235px]"
+                      className="h-[250px] w-full bg-[#071525] p-2.5 sm:h-[290px]"
                     >
                       <img
                         src={featuredPost.image}
@@ -113,12 +113,12 @@ export default function InsightsSection() {
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        className="pts-img-crisp h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                     </CinematicMask>
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                  <div className="flex flex-1 flex-col justify-between p-4">
                     <div>
                       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         {featuredPost.category} · {featuredPost.readTime} ·{" "}
@@ -126,17 +126,17 @@ export default function InsightsSection() {
                       </p>
 
                       <Link to={`/blog/${featuredPost.slug}`}>
-                        <h3 className="mt-2 font-display text-xl font-bold text-[#07111F] transition-colors group-hover:text-[#0077B6] sm:text-2xl">
+                        <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F] transition-colors group-hover:text-[#0077B6] sm:text-xl">
                           {featuredPost.title}
                         </h3>
                       </Link>
 
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#475569] sm:text-sm">
                         {featuredPost.excerpt}
                       </p>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3.5">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3">
                       <p className="text-xs font-medium text-[#475569]">
                         By{" "}
                         <span className="font-semibold text-[#07111F]">
@@ -158,7 +158,7 @@ export default function InsightsSection() {
             )}
 
             {/* Secondary Editorial Reading Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-6">
               {(secondaryPosts.length > 0
                 ? secondaryPosts
                 : blogPosts.slice(1, 5)
@@ -171,7 +171,7 @@ export default function InsightsSection() {
                 >
                   <Link
                     to={`/blog/${post.slug}`}
-                    className="block h-[116px] w-full overflow-hidden bg-[#040A13] sm:h-[124px]"
+                    className="block h-[165px] w-full overflow-hidden bg-[#071525] p-2 sm:h-[185px]"
                   >
                     <img
                       src={post.image}
@@ -179,24 +179,24 @@ export default function InsightsSection() {
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                      className="pts-img-crisp h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-3.5">
+                  <div className="flex flex-1 flex-col justify-between p-3">
                     <div>
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
                         {post.category} · {post.readTime}
                       </p>
 
                       <Link to={`/blog/${post.slug}`}>
-                        <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
+                        <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
                           {post.title}
                         </h3>
                       </Link>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] pt-2.5 text-xs text-[#475569]">
+                    <div className="mt-2 flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-xs text-[#475569]">
                       <span className="truncate font-medium text-[#07111F]">
                         {post.author}
                       </span>

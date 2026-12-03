@@ -254,6 +254,7 @@ const NARRATIVE_CHAPTERS: NarrativeChapter[] = [
       "Pawar Technology Services engineer implementing custom software workflows",
     imageCaption: "PTS Engineering Desk · CRM & Application Delivery",
     objectPosition: "portrait",
+    isPortraitCard: true,
   },
   {
     id: "narrative-expertise",
@@ -267,6 +268,7 @@ const NARRATIVE_CHAPTERS: NarrativeChapter[] = [
     imageAlt: "Pawar Technology Services team reviewing web and software QA",
     imageCaption: "Product QA, Security & Full-Stack Execution",
     objectPosition: "portrait",
+    isPortraitCard: true,
     cta: { label: "Explore Services", to: "/services" },
   },
   {
@@ -596,29 +598,45 @@ const AboutUs = () => {
                           }`}
                         >
                           <div
-                            className={`overflow-hidden rounded-xl border border-[#D5DEE8] bg-[#071525] shadow-md ${
+                            className={`overflow-hidden rounded-xl border border-[#D5DEE8] bg-[#040A13] shadow-md ${
                               chap.isPortraitCard
-                                ? "mx-auto max-w-[300px]"
+                                ? "mx-auto max-w-[320px]"
                                 : "w-full"
                             }`}
                           >
                             <ImageReveal
                               src={chap.image}
                               alt={chap.imageAlt}
+                              fit={
+                                chap.id === "narrative-beginning" ||
+                                chap.id === "narrative-impact"
+                                  ? "contain"
+                                  : "cover"
+                              }
                               aspectClassName={
                                 chap.isPortraitCard
                                   ? "aspect-[4/5]"
                                   : "aspect-[16/10]"
                               }
                               objectPosition={chap.objectPosition}
-                              overlayClassName="bg-gradient-to-t from-[#040A13]/88 via-[#040A13]/15 to-transparent"
-                            >
-                              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5">
-                                <span className="inline-block rounded-md border border-[#00D9FF]/40 bg-[#040A13]/85 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
-                                  {chap.imageCaption}
-                                </span>
-                              </div>
-                            </ImageReveal>
+                              imgClassName={
+                                chap.id === "narrative-beginning" ||
+                                chap.id === "narrative-impact"
+                                  ? "p-2.5"
+                                  : ""
+                              }
+                              overlayClassName={
+                                chap.id === "narrative-beginning" ||
+                                chap.id === "narrative-impact"
+                                  ? "hidden"
+                                  : "bg-gradient-to-t from-[#040A13]/35 via-transparent to-transparent"
+                              }
+                            />
+                            <div className="border-t border-[#14283D] bg-[#071525] px-3.5 py-2.5">
+                              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                                {chap.imageCaption}
+                              </span>
+                            </div>
                           </div>
                         </div>
 
@@ -826,7 +844,7 @@ const AboutUs = () => {
                   className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6] hover:shadow-[0_18px_48px_rgba(7,17,31,0.1)]"
                 >
                   <div
-                    className={`relative h-[290px] overflow-hidden ${
+                    className={`relative h-[310px] overflow-hidden ${
                       member.isCutout
                         ? "bg-gradient-to-b from-[#EAEFF7] via-[#DCE6F3] to-[#C9D7EA]"
                         : "bg-[#071525]"

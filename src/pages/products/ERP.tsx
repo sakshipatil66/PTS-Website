@@ -123,6 +123,7 @@ const ERP = () => {
         description="Complete ERP software built to synchronize inventory, GST finance, procurement, and HR across Indian mid-market enterprises."
         image={MEDIA_PHOTOS.products.erpPreview}
         imageAlt="PTS Enterprise Resource Planning software interface"
+        imageFit="contain"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },
@@ -232,7 +233,7 @@ const ERP = () => {
                   loop
                   playsInline
                   preload="metadata"
-                  className="aspect-video w-full bg-[#040A13] object-cover"
+                  className="aspect-video w-full bg-[#040A13] object-contain"
                 />
               </CinematicMask>
             </div>

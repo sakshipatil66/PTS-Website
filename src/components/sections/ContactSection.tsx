@@ -152,7 +152,7 @@ export default function ContactSection() {
     `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCompany: ${formData.company}\nService: ${formData.service}\nExpected Timeline: ${formData.timeline}\nBudget Range: ${formData.budgetRange}\nPreferred Date: ${formData.preferredDate || "Flexible"}\n\nProject Details:\n${formData.message}`
   );
 
-  const inputClass = "pts-input-light py-2 text-xs sm:text-sm";
+  const inputClass = "pts-input-light py-1.5 text-xs sm:text-sm";
 
   return (
     <section
@@ -211,13 +211,13 @@ export default function ContactSection() {
           }
         />
 
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
           {/* Left: Verified Pune Office & Direct Channels */}
           <RevealBlock
             direction="left"
-            className="flex flex-col justify-between gap-4 lg:col-span-5"
+            className="flex flex-col justify-between gap-3.5 lg:col-span-5"
           >
-            <div className="pts-glass-dark pts-stage-shell relative flex-1 space-y-3.5 overflow-hidden p-5 text-[#F7F9FC]">
+            <div className="pts-glass-dark pts-stage-shell relative flex-1 space-y-2.5 overflow-hidden p-4 text-[#F7F9FC] sm:p-5">
               <ArchitecturalCorners theme="dark" />
               <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 z-20 h-[1.5px]" />
 
@@ -228,8 +228,8 @@ export default function ContactSection() {
                 posterAlt="Boulevard Towers Pune corporate advisory desk"
                 overlayStyle="linear-gradient(155deg, rgba(4,10,19,0.90) 0%, rgba(7,17,31,0.85) 55%, rgba(11,25,43,0.80) 100%)"
               />
-              <div className="relative z-10 flex items-start gap-3.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+              <div className="relative z-10 flex items-start gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
                   <MapPin className="h-4 w-4" />
                 </div>
                 <div>
@@ -242,8 +242,8 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              <div className="relative z-10 flex items-start gap-3.5 border-t border-[#14283D] pt-3.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+              <div className="relative z-10 flex items-start gap-3 border-t border-[#14283D] pt-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
                   <Phone className="h-4 w-4" />
                 </div>
                 <div>
@@ -259,8 +259,8 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              <div className="relative z-10 flex items-start gap-3.5 border-t border-[#14283D] pt-3.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+              <div className="relative z-10 flex items-start gap-3 border-t border-[#14283D] pt-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
                   <Mail className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
@@ -276,8 +276,8 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              <div className="relative z-10 flex items-start gap-3.5 border-t border-[#14283D] pt-3.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+              <div className="relative z-10 flex items-start gap-3 border-t border-[#14283D] pt-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
                   <Clock className="h-4 w-4" />
                 </div>
                 <div>
@@ -292,17 +292,17 @@ export default function ContactSection() {
             </div>
 
             {/* Verified Official Links */}
-            <div className="pts-surface-light flex flex-wrap items-center justify-between gap-2.5 p-4">
+            <div className="pts-surface-light flex flex-wrap items-center justify-between gap-2.5 p-3.5">
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#0077B6]">
                 Official Channels
               </span>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <a
                   href="https://in.linkedin.com/company/pawar-technology-services"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS LinkedIn"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Linkedin className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>LinkedIn</span>
@@ -313,7 +313,7 @@ export default function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS Instagram"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Instagram className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>Instagram</span>
@@ -327,7 +327,7 @@ export default function ContactSection() {
           <RevealBlock
             direction="right"
             delay={0.08}
-            className="pts-surface-light relative overflow-hidden p-5 sm:p-6 lg:col-span-7"
+            className="pts-surface-light relative overflow-hidden p-4 sm:p-5 lg:col-span-7"
           >
             <ArchitecturalCorners theme="light" />
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
@@ -407,14 +407,14 @@ export default function ContactSection() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-3.5">
+              <form onSubmit={handleSubmit} className="space-y-2.5">
                 {errorMsg && (
                   <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
                     {errorMsg}
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-contact-name"
@@ -455,7 +455,7 @@ export default function ContactSection() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-contact-phone"
@@ -494,7 +494,7 @@ export default function ContactSection() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-contact-service"
@@ -605,7 +605,7 @@ export default function ContactSection() {
                   </label>
                   <textarea
                     id="home-contact-message"
-                    rows={3}
+                    rows={2}
                     value={formData.message}
                     onChange={(e) =>
                       setFormData({ ...formData, message: e.target.value })

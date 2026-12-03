@@ -65,7 +65,7 @@
 
     /* Unified Layout & Elevation Tokens */
     --pts-container-max: 1380px;
-    --pts-section-y: clamp(1.5rem, 2.15vw, 2.25rem);
+    --pts-section-y: clamp(1.05rem, 1.45vw, 1.55rem);
     --pts-radius-card: 16px;
     --pts-radius-panel: 12px;
     --pts-radius-control: 10px;
@@ -113,6 +113,13 @@
     background-color: #040A13;
     color: #F7F9FC;
     overflow-x: clip;
+  }
+
+  main [id],
+  section[id],
+  article[id],
+  div[id^="chapter-"] {
+    scroll-margin-top: 92px;
   }
 
   body {
@@ -167,8 +174,8 @@
   }
 
   .pts-section-tight {
-    padding-top: clamp(1.2rem, 1.7vw, 1.8rem);
-    padding-bottom: clamp(1.2rem, 1.7vw, 1.8rem);
+    padding-top: clamp(0.85rem, 1.25vw, 1.35rem);
+    padding-bottom: clamp(0.85rem, 1.25vw, 1.35rem);
   }
 
   /* Editorial Display & Structural Typography Scale */
@@ -731,10 +738,10 @@
 
 @keyframes ptsHeroPanLtr {
   0% {
-    transform: translate3d(-4.5%, 0, 0) scale(1.12);
+    transform: translate3d(-2.8%, 0, 0) scale(1.06);
   }
   100% {
-    transform: translate3d(4.5%, 0, 0) scale(1.16);
+    transform: translate3d(2.8%, 0, 0) scale(1.1);
   }
 }
 
@@ -993,9 +1000,18 @@
   transform-origin: center;
 }
 
-.pts-signal-flow {
-  stroke-dasharray: 10 12;
-  animation: ptsSignalTravel 3.6s linear infinite;
+@keyframes ptsTimelineGlow {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pts-timeline-flow {
+  stroke-dasharray: 18 14;
+  animation: ptsTimelineGlow 4.2s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1013,7 +1029,8 @@
   .pts-facade-sign-sheen-active,
   .pts-hero-copy-enter,
   .pts-node-pulse,
-  .pts-signal-flow {
+  .pts-signal-flow,
+  .pts-timeline-flow {
     animation: none !important;
     transform: none !important;
   }

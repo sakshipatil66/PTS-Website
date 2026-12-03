@@ -119,17 +119,31 @@ export default function EcosystemScene3D({
   const [sceneReady, setSceneReady] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [autoOrbit, setAutoOrbit] = useState(true);
   const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
 
   const activeIdRef = useRef<string | null>(activeId);
+  const autoOrbitRef = useRef<boolean>(autoOrbit);
   const onSelectRef = useRef(onSelectNode);
   const requestRenderRef = useRef<() => void>(() => {});
   const resetViewRef = useRef<() => void>(() => {});
+  const controlsRef = useRef<OrbitControls | null>(null);
 
   useEffect(() => {
     activeIdRef.current = activeId;
     requestRenderRef.current();
   }, [activeId]);
+
+  useEffect(() => {
+    autoOrbitRef.current = autoOrbit;
+    if (controlsRef.current) {
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      controlsRef.current.autoRotate = autoOrbit && !prefersReducedMotion;
+    }
+    requestRenderRef.current();
+  }, [autoOrbit]);
 
   useEffect(() => {
     onSelectRef.current = onSelectNode;
@@ -199,12 +213,13 @@ export default function EcosystemScene3D({
       envTarget = null;
     }
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 130);
-    const defaultCamPos = new THREE.Vector3(0, 7.6, 14.5);
-    const defaultTarget = new THREE.Vector3(0, 0.45, 0);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 130);
+    const defaultCamPos = new THREE.Vector3(0, 6.4, 13.8);
+    const defaultTarget = new THREE.Vector3(0, 0.25, 0);
     camera.position.copy(defaultCamPos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    controlsRef.current = controls;
     controls.target.copy(defaultTarget);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
@@ -213,7 +228,7 @@ export default function EcosystemScene3D({
     controls.maxDistance = 22;
     controls.minPolarAngle = 0.35;
     controls.maxPolarAngle = Math.PI * 0.47;
-    controls.autoRotate = !isSoftwareGl && !prefersReducedMotion;
+    controls.autoRotate = !isSoftwareGl && !prefersReducedMotion && autoOrbitRef.current;
     controls.autoRotateSpeed = 0.42;
 
     const hemiLight = new THREE.HemisphereLight(0xc5d0dc, 0x07111f, 1.4);
@@ -762,47 +777,49 @@ export default function EcosystemScene3D({
       }
 
       if (isTransitioning && !userDragging) {
-        const lambda = isSoftwareGl ? 10 : 5.5;
+        const lambda = isSoftwareGl ? 16 : 6.0;
+        const transitionDt = isSoftwareGl ? Math.max(0.12, dt * 2.5) : dt;
         camera.position.x = THREE.MathUtils.damp(
           camera.position.x,
           desiredCamPos.x,
           lambda,
-          dt
+          transitionDt
         );
         camera.position.y = THREE.MathUtils.damp(
           camera.position.y,
           desiredCamPos.y,
           lambda,
-          dt
+          transitionDt
         );
         camera.position.z = THREE.MathUtils.damp(
           camera.position.z,
           desiredCamPos.z,
           lambda,
-          dt
+          transitionDt
         );
         controls.target.x = THREE.MathUtils.damp(
           controls.target.x,
           desiredTarget.x,
           lambda,
-          dt
+          transitionDt
         );
         controls.target.y = THREE.MathUtils.damp(
           controls.target.y,
           desiredTarget.y,
           lambda,
-          dt
+          transitionDt
         );
         controls.target.z = THREE.MathUtils.damp(
           controls.target.z,
           desiredTarget.z,
           lambda,
-          dt
+          transitionDt
         );
 
+        const settleSq = isSoftwareGl ? 0.04 : 0.002;
         if (
-          camera.position.distanceToSquared(desiredCamPos) < 0.002 &&
-          controls.target.distanceToSquared(desiredTarget) < 0.002
+          camera.position.distanceToSquared(desiredCamPos) < settleSq &&
+          controls.target.distanceToSquared(desiredTarget) < settleSq
         ) {
           camera.position.copy(desiredCamPos);
           controls.target.copy(desiredTarget);
@@ -976,6 +993,7 @@ export default function EcosystemScene3D({
       controls.removeEventListener("start", handleControlStart);
       controls.removeEventListener("end", handleControlEnd);
       controls.removeEventListener("change", handleControlChange);
+      controlsRef.current = null;
       controls.dispose();
 
       renderer.domElement.removeEventListener(
@@ -1215,98 +1233,157 @@ export default function EcosystemScene3D({
     );
   }
 
+  const activeIndex = nodes.findIndex((n) => n.id === activeId);
+  const currentActiveNode = activeIndex >= 0 ? nodes[activeIndex] : null;
+
+  const cycleNode = (delta: number) => {
+    const baseIdx = activeIndex >= 0 ? activeIndex : 0;
+    const nextIdx = (baseIdx + delta + nodes.length) % nodes.length;
+    onSelectNode(nodes[nextIdx].id);
+  };
+
   return (
-    <div className="relative overflow-hidden rounded-[16px] border border-[#14283D] bg-[#07111F]">
-      {!sceneReady && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center bg-[radial-gradient(circle_at_50%_45%,rgba(52,120,246,0.22),rgba(7,17,31,0.96)_65%)]"
-        >
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
-            Initializing 360° 3D Ecosystem
-          </span>
-        </div>
-      )}
-
-      <div
-        ref={containerRef}
-        className="h-[320px] w-full sm:h-[360px] lg:h-[390px]"
-        aria-label="Interactive 3D Pawar Technology Services Ecosystem"
-      />
-
-      {hoveredNode && (
-        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-md border border-[#14283D] bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#F7F9FC]">
-          <span className="font-mono text-[#35E6FF] mr-1.5">
-            {hoveredNode.number}
-          </span>
-          {hoveredNode.title}
-        </div>
-      )}
-
-      {/* Single Collapsible Bottom Control Dock (Zero backdrop-filter over active WebGL canvas) */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center">
-        <div className="pointer-events-auto max-w-full rounded-[12px] border border-[#14283D] bg-[#0B192B]/95 px-3 py-2.5 shadow-[0_14px_38px_rgba(7,17,31,0.72)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#C5D0DC]">
-              Drag to orbit · Click any of 8 nodes to focus
+    <div
+      className="relative overflow-hidden rounded-[16px] border border-[#14283D] bg-[#07111F]"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          cycleNode(1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          cycleNode(-1);
+        }
+      }}
+    >
+      {/* Pure Unobstructed 3D WebGL Viewport */}
+      <div className="relative h-[340px] w-full sm:h-[390px] lg:h-[430px]">
+        {!sceneReady && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center bg-[radial-gradient(circle_at_50%_45%,rgba(52,120,246,0.22),rgba(7,17,31,0.96)_65%)]"
+          >
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+              Initializing 360° 3D Ecosystem
             </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {activeId && (
-                <button
-                  type="button"
-                  onClick={() => resetViewRef.current()}
-                  className="min-h-[36px] rounded-md border border-[#14283D] bg-[#14283D] px-3 py-1.5 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
-                >
-                  Reset View
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setViewMode("2d")}
-                className="min-h-[36px] rounded-md border border-[#14283D] bg-[#07111F] px-3 py-1.5 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
-              >
-                2D Map
-              </button>
-              <button
-                type="button"
-                onClick={() => setDockCollapsed((prev) => !prev)}
-                aria-expanded={!dockCollapsed}
-                className="min-h-[36px] rounded-md border border-[#14283D] bg-[#07111F] px-3 py-1.5 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
-              >
-                {dockCollapsed ? "Show Hubs" : "Hide Dock"}
-              </button>
-            </div>
+          </div>
+        )}
+
+        <div
+          ref={containerRef}
+          className="h-full w-full"
+          aria-label="Interactive 3D Pawar Technology Services Ecosystem"
+        />
+
+        {/* Subtle Corner Hint Over Non-Active Corner Space (Never blocks 3D nodes) */}
+        <div className="pointer-events-none absolute left-3.5 top-3 z-[2] hidden rounded-md border border-[#14283D] bg-[#040A13]/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94A3B8] sm:inline-flex">
+          Drag to orbit · Scroll to zoom · Click pillar
+        </div>
+
+        {hoveredNode && (
+          <div className="pointer-events-none absolute left-1/2 top-3 z-[3] -translate-x-1/2 rounded-md border border-[#00D9FF]/60 bg-[#040A13]/95 px-3 py-1.5 text-xs font-semibold text-[#F7F9FC] shadow-lg">
+            <span className="mr-1.5 font-mono text-[#35E6FF]">
+              {hoveredNode.number}
+            </span>
+            {hoveredNode.title}
+          </div>
+        )}
+      </div>
+
+      {/* Dedicated Control Dock Below Canvas (0% Canvas Occlusion) */}
+      <div className="pts-3d-dock border-t border-[#14283D] bg-[#0B192B] px-3.5 py-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF] tabular-nums">
+              {currentActiveNode
+                ? `Focused · ${currentActiveNode.number} ${currentActiveNode.shortLabel}`
+                : "360° Overview · 8 Connected Pillars"}
+            </span>
           </div>
 
-          {!dockCollapsed && (
-            <div className="no-scrollbar mt-2.5 flex flex-nowrap items-center justify-start gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
-              {nodes.map((node) => {
-                const isSelected = activeId === node.id;
-                return (
-                  <button
-                    key={node.id}
-                    type="button"
-                    onClick={() => onSelectNode(isSelected ? null : node.id)}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[7px] border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      isSelected
-                        ? "border-[#35E6FF] bg-[#3478F6]/25 text-[#F7F9FC]"
-                        : "border-[#14283D] bg-[#07111F] text-[#C5D0DC] hover:border-[#35E6FF]/70 hover:text-[#F7F9FC]"
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 rotate-45 shrink-0"
-                      style={{ backgroundColor: node.accentCss }}
-                    />
-                    <span className="font-mono text-xs text-[#35E6FF] tabular-nums">
-                      {node.number}
-                    </span>
-                    <span>{node.shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => cycleNode(-1)}
+              aria-label="Previous ecosystem pillar"
+              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 font-mono text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+            >
+              ← Prev
+            </button>
+            <button
+              type="button"
+              onClick={() => cycleNode(1)}
+              aria-label="Next ecosystem pillar"
+              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 font-mono text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+            >
+              Next →
+            </button>
+            <button
+              type="button"
+              onClick={() => setAutoOrbit((prev) => !prev)}
+              aria-pressed={autoOrbit}
+              className={`min-h-[34px] rounded-md border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                autoOrbit
+                  ? "border-[#00D9FF]/60 bg-[#07111F] text-[#35E6FF]"
+                  : "border-[#1E3A5F] bg-[#07111F] text-[#94A3B8] hover:text-white"
+              }`}
+            >
+              {autoOrbit ? "Pause Orbit" : "Resume Orbit"}
+            </button>
+            {activeId && (
+              <button
+                type="button"
+                onClick={() => resetViewRef.current()}
+                className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#14283D] px-3 py-1 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+              >
+                Reset View
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setViewMode("2d")}
+              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-3 py-1 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+            >
+              2D Map
+            </button>
+            <button
+              type="button"
+              onClick={() => setDockCollapsed((prev) => !prev)}
+              aria-expanded={!dockCollapsed}
+              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-3 py-1 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+            >
+              {dockCollapsed ? "Show Hubs" : "Hide Dock"}
+            </button>
+          </div>
         </div>
+
+        {!dockCollapsed && (
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-8">
+            {nodes.map((node) => {
+              const isSelected = activeId === node.id;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => onSelectNode(isSelected ? null : node.id)}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? "border-[#35E6FF] bg-[#3478F6]/25 text-[#F7F9FC] shadow-[0_0_0_1px_rgba(53,230,255,0.25)]"
+                      : "border-[#14283D] bg-[#07111F] text-[#C5D0DC] hover:border-[#35E6FF]/70 hover:text-[#F7F9FC]"
+                  }`}
+                >
+                  <span
+                    className="h-2 w-2 rotate-45 shrink-0"
+                    style={{ backgroundColor: node.accentCss }}
+                  />
+                  <span className="font-mono text-[11px] text-[#35E6FF] tabular-nums">
+                    {node.number}
+                  </span>
+                  <span className="truncate">{node.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -19,16 +19,21 @@ import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import {
   ArrowRight,
   BriefcaseBusiness,
+  Check,
   CheckCircle2,
   Cloud,
   Code2,
   FileCheck2,
   Landmark,
+  Layers,
   Megaphone,
   Palette,
+  Plus,
+  Search,
   ShieldCheck,
   Terminal,
   Users,
+  X,
 } from "lucide-react";
 
 const ALL_SERVICES = [
@@ -237,13 +242,43 @@ const DELIVERY_PROCESS = [
 
 const Services = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [bundleServices, setBundleServices] = useState<string[]>([]);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingService, setBookingService] = useState("");
 
   const categories = ["All", "Engineering", "Growth & Brand", "Business Setup"];
-  const visibleServices =
-    selectedCategory === "All"
-      ? ALL_SERVICES
-      : ALL_SERVICES.filter((s) => s.category === selectedCategory);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleServices = ALL_SERVICES.filter((s) => {
+    const matchesCat =
+      selectedCategory === "All" || s.category === selectedCategory;
+    if (!matchesCat) return false;
+    if (!normalizedQuery) return true;
+    const haystack = [
+      s.title,
+      s.badge,
+      s.description,
+      s.outcome,
+      ...s.features,
+      ...s.tools,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
+
+  const toggleBundleService = (title: string) => {
+    setBundleServices((prev) =>
+      prev.includes(title)
+        ? prev.filter((item) => item !== title)
+        : [...prev, title]
+    );
+  };
+
+  const openBookingFor = (serviceName = "") => {
+    setBookingService(serviceName);
+    setBookingOpen(true);
+  };
 
   return (
     <Layout>
@@ -266,7 +301,7 @@ const Services = () => {
           <>
             <button
               type="button"
-              onClick={() => setBookingOpen(true)}
+              onClick={() => openBookingFor("")}
               className="pts-btn-cyan"
             >
               <span>Discuss Your Requirement</span>
@@ -299,29 +334,69 @@ const Services = () => {
             description="Filter by practice area or explore each detailed capability directly."
             theme="light"
             rightSlot={
-              <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={selectedCategory === cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`min-h-[44px] rounded-xl border px-4 py-2 text-xs font-semibold transition ${
-                      selectedCategory === cat
-                        ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-sm"
-                        : "border-[#D5DEE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+              <div className="flex flex-col gap-3 sm:items-end">
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={selectedCategory === cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
+                        selectedCategory === cat
+                          ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-sm"
+                          : "border-[#D5DEE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative w-full sm:w-72">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search capabilities, React, GST..."
+                    aria-label="Search PTS services"
+                    className="min-h-[40px] w-full rounded-xl border border-[#D5DEE8] bg-white py-1.5 pl-9 pr-8 text-xs text-[#07111F] placeholder:text-[#64748B] focus:border-[#0077B6] focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear service search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#07111F]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
             }
           />
 
+          {visibleServices.length === 0 ? (
+            <div className="rounded-2xl border border-[#D5DEE8] bg-white p-10 text-center">
+              <p className="font-display text-lg font-bold text-[#07111F]">
+                No services match &ldquo;{searchQuery}&rdquo;
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSearchQuery("");
+                }}
+                className="pts-btn-primary mt-4 text-xs"
+              >
+                Show All 7 Services
+              </button>
+            </div>
+          ) : (
           <AnimatePresence mode="wait">
             <motion.div
-              key={selectedCategory}
+              key={`${selectedCategory}-${normalizedQuery}`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
@@ -330,6 +405,7 @@ const Services = () => {
             >
               {visibleServices.map((service, idx) => {
               const Icon = service.icon;
+              const isInBundle = bundleServices.includes(service.title);
               return (
                 <RevealBlock key={service.title} delay={Math.min(idx * 0.05, 0.2)}>
                 <SpotlightFrame
@@ -337,14 +413,22 @@ const Services = () => {
                   className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-[0_12px_40px_rgba(7,17,31,0.05)] transition hover:border-[#0077B6] lg:grid-cols-12"
                 >
                   <div
-                    className={`lg:col-span-5 ${
-                      idx % 2 === 1 ? "lg:order-2" : ""
+                    className={`relative flex items-center justify-center border-b border-[#E2E8F0] bg-[#071525] p-3.5 sm:p-5 lg:col-span-5 lg:border-b-0 ${
+                      idx % 2 === 1 ? "lg:order-2 lg:border-l" : "lg:border-r"
                     }`}
                   >
                     <ImageReveal
                       src={service.image}
                       alt={service.title}
-                      aspectClassName="aspect-[16/10] w-full lg:aspect-auto lg:h-full lg:min-h-[360px]"
+                      fit={service.title === "Corporate Branding" ? "contain" : "cover"}
+                      aspectClassName={
+                        service.title === "Corporate Branding"
+                          ? "mx-auto aspect-[4/3] w-full max-w-[380px] rounded-xl"
+                          : "aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[340px] w-full rounded-xl"
+                      }
+                      className="bg-[#040A13]"
+                      imgClassName={service.title === "Corporate Branding" ? "p-4" : ""}
+                      overlayClassName={service.title === "Corporate Branding" ? "hidden" : "bg-gradient-to-t from-[#040A13]/35 via-transparent to-transparent"}
                     />
                   </div>
 
@@ -408,23 +492,43 @@ const Services = () => {
                       </div>
                     </div>
 
-                    <div className="mt-8 flex flex-wrap gap-3">
-                      <Link to={service.href} className="pts-btn-primary text-sm">
-                        <span>Explore {service.title}</span>
-                        <ArrowRight className="h-4 w-4" />
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#E2E8F0] pt-5">
+                      <Link
+                        to={service.href}
+                        className="pts-btn-primary !min-h-[42px] !px-4 !text-xs whitespace-nowrap"
+                      >
+                        <span>Explore Service</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       <Link
                         to={`/contact?service=${encodeURIComponent(service.title)}`}
-                        className="pts-btn-secondary-light text-sm"
+                        className="pts-btn-secondary-light !min-h-[42px] !px-4 !text-xs whitespace-nowrap"
                       >
-                        Request Service Quote
+                        Request Quote
                       </Link>
                       <button
                         type="button"
-                        onClick={() => setBookingOpen(true)}
-                        className="pts-btn-secondary-light text-sm"
+                        onClick={() => openBookingFor(service.title)}
+                        className="pts-btn-secondary-light !min-h-[42px] !px-4 !text-xs whitespace-nowrap"
                       >
-                        Book Consultation
+                        Book Call
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={isInBundle}
+                        onClick={() => toggleBundleService(service.title)}
+                        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
+                          isInBundle
+                            ? "border-[#0077B6] bg-[#071525] text-[#35E6FF]"
+                            : "border-[#D5DEE8] bg-[#FAFBFD] text-[#07111F] hover:border-[#0077B6]"
+                        }`}
+                      >
+                        {isInBundle ? (
+                          <Check className="h-3.5 w-3.5 text-[#35E6FF]" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5 text-[#0077B6]" />
+                        )}
+                        <span>{isInBundle ? "In Scope Bundle" : "Add to Scope"}</span>
                       </button>
                     </div>
                   </div>
@@ -434,6 +538,7 @@ const Services = () => {
             })}
             </motion.div>
           </AnimatePresence>
+          )}
         </div>
       </section>
 
@@ -468,8 +573,11 @@ const Services = () => {
                   <ImageReveal
                     src={it.image}
                     alt={it.title}
+                    fit={it.title === "Cloud Infrastructure" ? "contain" : "cover"}
                     aspectClassName="aspect-[16/10] w-full"
-                    className="border-b border-[#14283D]"
+                    className="border-b border-[#14283D] bg-[#040A13]"
+                    imgClassName={it.title === "Cloud Infrastructure" ? "p-2" : ""}
+                    overlayClassName={it.title === "Cloud Infrastructure" ? "hidden" : undefined}
                   />
                   <div className="p-6">
                     <div className="grid h-10 w-10 place-items-center rounded-xl border border-[#00D9FF]/35 bg-[#071525] text-[#00D9FF]">
@@ -508,7 +616,7 @@ const Services = () => {
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
-                  onClick={() => setBookingOpen(true)}
+                  onClick={() => openBookingFor("")}
                   className="pts-btn-cyan text-sm"
                 >
                   <span>Schedule Consultation</span>
@@ -543,7 +651,65 @@ const Services = () => {
         </div>
       </section>
 
-      <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
+      {/* Interactive Multi-Service Scope Bundle Tray */}
+      <AnimatePresence>
+        {bundleServices.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.22 }}
+            className="fixed bottom-[76px] left-1/2 z-50 w-[min(94vw,720px)] -translate-x-1/2 rounded-2xl border border-[#00D9FF]/50 bg-[#040A13]/95 p-3.5 text-[#F7F9FC] shadow-[0_22px_60px_rgba(4,10,19,0.85)] backdrop-blur-md sm:px-5 lg:bottom-5 lg:left-24 lg:w-[min(62vw,740px)] lg:translate-x-0"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>
+                    Custom Scope Bundle · {bundleServices.length} Selected
+                  </span>
+                </div>
+                <p className="mt-1 truncate text-xs text-[#C5D0DC]">
+                  {bundleServices.join(" + ")}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Link
+                  to={`/contact?services=${encodeURIComponent(
+                    bundleServices.join(", ")
+                  )}`}
+                  className="pts-btn-cyan !min-h-[38px] !px-4 !text-xs whitespace-nowrap"
+                >
+                  <span>Build Bundle Quote</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openBookingFor(bundleServices.join(" + "))}
+                  className="pts-btn-secondary-dark !min-h-[38px] !px-3.5 !text-xs whitespace-nowrap"
+                >
+                  Book Bundle Call
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBundleServices([])}
+                  aria-label="Clear scope bundle"
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#07111F] text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <BookingModal
+        isOpen={bookingOpen}
+        onClose={() => setBookingOpen(false)}
+        defaultService={bookingService}
+      />
     </Layout>
   );
 };

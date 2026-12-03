@@ -361,7 +361,7 @@ const ProductsSection = () => {
         />
 
         {/* Header + Hardware-Grade Segmented Switcher (CRM, ERP, BIS, Scope Builder) */}
-        <RevealBlock className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#07111F]">
               CRM, ERP &amp; Billing{" "}
@@ -370,7 +370,7 @@ const ProductsSection = () => {
               </span>
             </h2>
 
-            <p className="pts-lead mt-2 text-[#475569]">
+            <p className="pts-lead mt-1.5 text-[#475569]">
               Customizable business software for sales pipelines, multi-department ERP, GST billing, or custom scope planning.
             </p>
           </div>
@@ -438,29 +438,29 @@ const ProductsSection = () => {
               className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12"
             >
               {/* Left Product Thesis & Specification Card */}
-              <div className="pts-surface-light order-2 flex flex-col justify-between p-5 shadow-[0_18px_46px_rgba(7,17,31,0.08)] sm:p-6 lg:order-1 lg:col-span-5">
+              <div className="pts-surface-light order-2 flex flex-col justify-between p-4 shadow-[0_18px_46px_rgba(7,17,31,0.08)] sm:p-5 lg:order-1 lg:col-span-5">
                 <div>
-                  <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                  <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                     {activeProduct.tag}
                   </p>
 
-                  <h3 className="mb-2 font-display text-xl font-bold text-[#07111F] sm:text-2xl">
+                  <h3 className="mb-1.5 font-display text-lg font-bold text-[#07111F] sm:text-xl">
                     {activeProduct.title}
                   </h3>
 
-                  <p className="mb-4 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                  <p className="mb-3 text-xs leading-relaxed text-[#475569]">
                     {activeProduct.details.info}
                   </p>
 
-                  <div className="mb-4 border-t border-[#E2E8F0] pt-3.5">
-                    <h4 className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#07111F]">
+                  <div className="mb-3 border-t border-[#E2E8F0] pt-2.5">
+                    <h4 className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#07111F]">
                       Key Modules
                     </h4>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                       {activeProduct.features.map((feature) => (
                         <div
                           key={feature}
-                          className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-2.5 py-2"
+                          className="flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-2.5 py-1.5"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#3478F6]" />
                           <span className="text-xs font-medium text-[#07111F]">
@@ -471,12 +471,12 @@ const ProductsSection = () => {
                     </div>
                   </div>
 
-                  <div className="mb-4 grid grid-cols-1 gap-3 border-t border-[#E2E8F0] pt-3.5 sm:grid-cols-2">
+                  <div className="mb-3 grid grid-cols-1 gap-2.5 border-t border-[#E2E8F0] pt-2.5 sm:grid-cols-2">
                     <div>
-                      <h4 className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3478F6]">
+                      <h4 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3478F6]">
                         Business Use Cases
                       </h4>
-                      <ul className="space-y-1.5 text-xs leading-snug text-[#475569]">
+                      <ul className="space-y-1 text-xs leading-snug text-[#475569]">
                         {activeProduct.useCases.map((uc) => (
                           <li key={uc} className="flex items-start gap-1.5">
                             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#3478F6]" />
@@ -487,10 +487,10 @@ const ProductsSection = () => {
                     </div>
 
                     <div>
-                      <h4 className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                      <h4 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
                         Operational Benefits
                       </h4>
-                      <ul className="space-y-1.5 text-xs leading-snug text-[#475569]">
+                      <ul className="space-y-1 text-xs leading-snug text-[#475569]">
                         {activeProduct.benefits.map((b) => (
                           <li key={b} className="flex items-start gap-1.5">
                             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#0077B6]" />
@@ -502,7 +502,7 @@ const ProductsSection = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 border-t border-[#E2E8F0] pt-4">
+                <div className="flex flex-wrap items-center gap-2.5 border-t border-[#E2E8F0] pt-3">
                   <button
                     type="button"
                     onClick={() => setIsRequestDemoOpen(true)}
@@ -607,8 +607,8 @@ const ProductsSection = () => {
                     className="flex flex-1 flex-col"
                   >
                     {previewMode === "video" ? (
-                      <div className="flex flex-1 flex-col justify-between p-4">
-                        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#040B14]">
+                      <div className="flex flex-1 flex-col justify-between p-3.5">
+                        <div className="relative h-[240px] w-full overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#040B14] sm:h-[285px] lg:h-[300px]">
                           <video
                             key={activeProduct.video}
                             src={activeProduct.video}
@@ -623,7 +623,7 @@ const ProductsSection = () => {
                           />
                         </div>
 
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#14283D] pt-3 text-xs text-[#C5D0DC]">
+                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#14283D] pt-2.5 text-xs text-[#C5D0DC]">
                           <div>
                             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
                               PTS Software Screen Recording
@@ -810,37 +810,39 @@ const ProductsSection = () => {
                     ) : (
                       <div
                         onClick={() => setIsPreviewModalOpen(true)}
-                        className="group relative flex-1 cursor-pointer overflow-hidden"
+                        className="group relative flex flex-1 cursor-pointer flex-col justify-between overflow-hidden bg-[#040B14]"
                       >
                         <ImageReveal
                           key={`screen-${activeProduct.id}`}
                           src={activeProduct.image}
                           alt={activeProduct.title}
-                          aspectClassName="min-h-[300px] h-full w-full"
-                          kenBurns
-                          overlayClassName="bg-gradient-to-t from-[#040A13]/92 via-[#040A13]/30 to-transparent"
-                        >
-                          <div className="absolute bottom-5 left-5 right-5 z-20 flex items-end justify-between gap-4">
-                            <div>
-                              <h4 className="font-display text-lg font-bold text-[#F7F9FC]">
-                                {activeProduct.title}
-                              </h4>
-                              <p className="mt-1 text-xs text-[#C5D0DC]">
-                                Click to inspect modal or open live sandbox
-                              </p>
-                            </div>
-                            <a
-                              href={activeProduct.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="pts-btn-cyan text-xs"
-                            >
-                              <span>Live Sandbox</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            </a>
+                          aspectClassName="aspect-[16/10] w-full max-h-[340px]"
+                          className="bg-[#040B14]"
+                          imgClassName="p-3"
+                          fit="contain"
+                          overlayClassName="hidden"
+                          frameAccent
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] bg-[#040A13]/95 px-5 py-3">
+                          <div>
+                            <h4 className="font-display text-base font-bold text-[#F7F9FC] sm:text-lg">
+                              {activeProduct.title}
+                            </h4>
+                            <p className="mt-0.5 text-xs text-[#C5D0DC]">
+                              Click to inspect modal or open live sandbox
+                            </p>
                           </div>
-                        </ImageReveal>
+                          <a
+                            href={activeProduct.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="pts-btn-cyan text-xs"
+                          >
+                            <span>Live Sandbox</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
                       </div>
                     )}
                   </motion.div>

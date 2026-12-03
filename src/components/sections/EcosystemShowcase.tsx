@@ -197,7 +197,7 @@ export default function EcosystemShowcase() {
           rightLabel="Spatial WebGL Observatory"
         />
 
-        <RevealBlock className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Your 360° Ecosystem.{" "}
@@ -205,7 +205,7 @@ export default function EcosystemShowcase() {
                 Every Stage Connected.
               </span>
             </h2>
-            <p className="pts-lead mt-2 text-[#C5D0DC]">
+            <p className="pts-lead mt-1.5 text-[#C5D0DC]">
               Rotate, hover, and focus any of the eight connected pillars inside our interactive 3D architecture.
             </p>
           </div>
@@ -254,17 +254,18 @@ export default function EcosystemShowcase() {
         </RevealBlock>
 
         {/* Selected Hub Inspector Dossier */}
+        <div className="mt-3 min-h-[208px]">
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedNode.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
           >
             <SpotlightFrame
               theme="dark"
-              className="pts-glass-dark relative mt-4 grid grid-cols-1 gap-5 overflow-hidden p-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
+              className="pts-glass-dark relative grid grid-cols-1 gap-4 overflow-hidden p-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
             >
               <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
               <ArchitecturalCorners theme="dark" />
@@ -277,31 +278,34 @@ export default function EcosystemShowcase() {
                   <span>{selectedNode.subtitle}</span>
                 </div>
 
-                <h3 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-2xl">
+                <h3 className="mt-1 font-display text-lg font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-xl">
                   {selectedNode.title}
                 </h3>
 
-                <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
+                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#C5D0DC]">
                   {selectedNode.description}
                 </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
                   <Link to={selectedNode.href} className="pts-btn-cyan text-xs">
                     <span>Open {selectedNode.shortLabel} Page</span>
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
 
-                  <Link to="/contact" className="pts-btn-secondary-dark text-xs">
+                  <Link
+                    to={`/contact?service=${encodeURIComponent(selectedNode.title)}`}
+                    className="pts-btn-secondary-dark text-xs"
+                  >
                     <span>Request Scope &amp; Proposal</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#1E3A5F] bg-[#040A13]/90 p-4">
+              <div className="rounded-xl border border-[#1E3A5F] bg-[#040A13]/90 p-3.5">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                   Key Deliverables
                 </p>
-                <ul className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+                <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
                   {selectedNode.capabilities.map((cap) => (
                     <li
                       key={cap}
@@ -316,6 +320,7 @@ export default function EcosystemShowcase() {
             </SpotlightFrame>
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
     </section>
   );

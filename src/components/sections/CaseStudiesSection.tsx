@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
@@ -56,14 +57,35 @@ const CaseStudiesSection = () => {
       ? allInFilter.slice(0, 3)
       : allInFilter;
 
+  const activePool = allInFilter;
+  const selectedModalIndex = selectedStudy
+    ? activePool.findIndex((s) => s.id === selectedStudy.id)
+    : -1;
+
+  const navigateModal = (delta: number) => {
+    if (!selectedStudy || activePool.length === 0) return;
+    const baseIdx = selectedModalIndex >= 0 ? selectedModalIndex : 0;
+    const nextIdx = (baseIdx + delta + activePool.length) % activePool.length;
+    setSelectedStudy(activePool[nextIdx]);
+  };
+
   useEffect(() => {
     if (!selectedStudy) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedStudy(null);
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        navigateModal(1);
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        navigateModal(-1);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedStudy]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedStudy, activeFilter]);
 
   const openConsultationForStudy = (study: VerifiedCaseStudy) => {
     setBookingService(study.recommendedBookingService);
@@ -105,7 +127,7 @@ const CaseStudiesSection = () => {
         />
 
         {/* Category Filter Tabs */}
-        <div className="mb-5 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-4">
+        <div className="mb-3.5 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-3">
           {FILTERS.map((filter) => {
             const active = activeFilter === filter;
             return (
@@ -114,7 +136,7 @@ const CaseStudiesSection = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveFilter(filter)}
-                className={`min-h-[40px] shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[36px] shrink-0 rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
                     ? "border-[#040A13] bg-[#040A13] text-[#35E6FF]"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -127,7 +149,7 @@ const CaseStudiesSection = () => {
         </div>
 
         {/* Case Study Cards Grid (3 Flagship in 1 Row by default, expandable to 6) */}
-        <StaggerGrid className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <StaggerGrid className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {visibleStudies.map((study) => (
             <StaggerItem key={study.id}>
               <SpotlightFrame
@@ -137,31 +159,42 @@ const CaseStudiesSection = () => {
               >
                 <div className="flex h-full flex-1 flex-col justify-between">
                   <div>
-                    <div className="relative h-40 overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
+                    <motion.div
+                      initial={{ clipPath: "inset(0% 0% 8% 0%)" }}
+                      whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                      className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]"
+                    >
                       <img
                         src={study.image}
                         alt={`${study.client} — ${study.title}`}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
+                          study.id === "pts-crm-security-qa"
+                            ? "object-cover object-center"
+                            : "object-contain bg-[#040A13] p-1"
+                        }`}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#040A13]/85 via-transparent to-transparent" />
-                      <p className="absolute bottom-2.5 left-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#35E6FF]">
-                        {study.industry}
-                      </p>
-                    </div>
+                    </motion.div>
 
-                    <div className="p-4 sm:p-5">
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
-                        Client: {study.client}
-                      </p>
+                    <div className="p-3.5 sm:p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                          Client: {study.client}
+                        </p>
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#475569]">
+                          {study.industry}
+                        </span>
+                      </div>
 
-                      <h3 className="mt-1.5 font-display text-base font-bold text-[#07111F] sm:text-lg">
+                      <h3 className="mt-1 font-display text-base font-bold text-[#07111F]">
                         {study.title}
                       </h3>
 
-                      <div className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#475569]">
+                      <div className="mt-2 space-y-1 text-xs leading-relaxed text-[#475569]">
                         <p className="line-clamp-2">
                           <strong className="font-semibold text-[#07111F]">
                             Challenge:{" "}
@@ -176,13 +209,13 @@ const CaseStudiesSection = () => {
                         </p>
                       </div>
 
-                      <p className="mt-3 truncate font-mono text-[11px] font-medium text-[#14283D]">
+                      <p className="mt-2 truncate font-mono text-[11px] font-medium text-[#14283D]">
                         {study.technologyUsed.slice(0, 3).join(" · ")}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3">
+                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5">
                     <button
                       type="button"
                       onClick={() => setSelectedStudy(study)}
@@ -221,7 +254,7 @@ const CaseStudiesSection = () => {
 
         {/* Toggle Remaining Case Studies */}
         {activeFilter === "All" && allInFilter.length > 3 && (
-          <div className="mt-5 flex justify-center">
+          <div className="mt-3.5 flex justify-center">
             <button
               type="button"
               onClick={() => setShowAllStudies((prev) => !prev)}
@@ -287,7 +320,11 @@ const CaseStudiesSection = () => {
                   alt={selectedStudy.title}
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="pts-img-crisp h-full w-full object-cover object-top"
+                  className={`pts-img-crisp h-full w-full ${
+                    selectedStudy.id === "pts-crm-security-qa"
+                      ? "object-cover object-center"
+                      : "object-contain p-1.5"
+                  }`}
                 />
               </div>
 
@@ -342,25 +379,52 @@ const CaseStudiesSection = () => {
                 ))}
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-3 border-t border-[#14283D] pt-5">
-                <button
-                  type="button"
-                  onClick={() => openConsultationForStudy(selectedStudy)}
-                  className="pts-btn-cyan text-xs"
-                >
-                  <span>Book Similar Consultation</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-                {selectedStudy.liveUrl && (
-                  <a
-                    href={selectedStudy.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="pts-btn-secondary-dark text-xs"
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] pt-5">
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openConsultationForStudy(selectedStudy)}
+                    className="pts-btn-cyan text-xs"
                   >
-                    <span>Visit Live Site</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#00D9FF]" />
-                  </a>
+                    <span>Book Similar Consultation</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  {selectedStudy.liveUrl && (
+                    <a
+                      href={selectedStudy.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pts-btn-secondary-dark text-xs"
+                    >
+                      <span>Visit Live Site</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#00D9FF]" />
+                    </a>
+                  )}
+                </div>
+
+                {activePool.length > 1 && (
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[11px] text-[#94A3B8] tabular-nums">
+                      {String(selectedModalIndex + 1).padStart(2, "0")} /{" "}
+                      {String(activePool.length).padStart(2, "0")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigateModal(-1)}
+                      aria-label="Previous case dossier"
+                      className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateModal(1)}
+                      aria-label="Next case dossier"
+                      className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                    >
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
                 )}
               </div>
             </motion.div>

@@ -109,6 +109,7 @@ const Team = () => {
         description="Based in Camp, Pune, our leadership and multidisciplinary delivery squads combine engineering rigor, clear design thinking, and practical business advisory."
         image={MEDIA_PHOTOS.about.ptsTeamGroup}
         imageAlt="Pawar Technology Services leadership and office team"
+        imageFit="contain"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "About", to: "/about" },
@@ -161,7 +162,7 @@ const Team = () => {
                 <ImageReveal
                   src={founder.image}
                   alt={`${founder.name} — ${founder.designation} at Pawar Technology Services`}
-                  aspectClassName="h-72 w-full sm:h-full sm:min-h-[340px]"
+                  aspectClassName="aspect-[4/5] w-full sm:aspect-auto sm:h-full sm:min-h-[340px]"
                   objectPosition="portrait"
                 />
 
@@ -224,11 +225,7 @@ const Team = () => {
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-                        member.isCutout
-                          ? "pts-img-crisp object-contain object-bottom px-3 pt-3"
-                          : "pts-img-portrait object-cover"
-                      }`}
+                      className="pts-img-crisp h-full w-full object-contain object-bottom px-3 pt-3 transition-transform duration-500 group-hover:scale-105"
                     />
                     {member.linkedin && (
                       <a
@@ -334,9 +331,11 @@ const Team = () => {
                 key={photo.src}
                 src={photo.src}
                 alt={photo.alt}
+                fit="contain"
                 aspectClassName="aspect-[4/3] w-full"
-                className="rounded-2xl border border-[#D5DEE8] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
-                imgClassName="hover:scale-105"
+                className="rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
+                imgClassName="p-2 hover:scale-[1.02]"
+                overlayClassName="hidden"
               />
             ))}
           </div>

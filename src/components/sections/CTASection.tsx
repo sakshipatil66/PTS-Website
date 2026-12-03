@@ -84,7 +84,7 @@ const CTASection = () => {
             <ArchitecturalCorners theme="dark" />
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute left-[5%] right-[5%] top-0 h-[1.5px]" />
 
-            <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-8 lg:p-8">
+            <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-6">
               {/* LEFT CONTENT */}
               <RevealBlock className="flex flex-col justify-center">
                 <p className="pts-eyebrow text-[#00D9FF]">
@@ -95,21 +95,21 @@ const CTASection = () => {
                   text="Have an Idea? Let's Build Something"
                   accentText="Exceptional."
                   accentClassName="font-editorial font-normal italic text-[#35E6FF]"
-                  className="pts-section-title mt-3 text-[#F7F9FC]"
+                  className="pts-section-title mt-2.5 text-[#F7F9FC]"
                 />
 
-                <div className="mt-4 h-[2px] w-24 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                <div className="mt-3 h-[2px] w-20 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
 
-                <p className="pts-lead mt-4 text-[#E2E8F0]">
+                <p className="pts-lead mt-3 text-[#E2E8F0]">
                   Partner with Pawar Technology Services and accelerate growth
                   with custom software, web platforms, corporate branding, and
                   digital marketing engineered in Pune.
                 </p>
 
-                <div className="mt-6 flex flex-wrap gap-3 sm:gap-4">
+                <div className="mt-4 flex flex-wrap gap-3 sm:gap-3.5">
                   <MagneticButton
                     onClick={() => setShowBooking(true)}
-                    className="pts-btn-cyan group min-h-[46px] px-5 sm:px-6"
+                    className="pts-btn-cyan group min-h-[44px] px-5 sm:px-6"
                   >
                     <span>Book a Discovery Call</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -121,7 +121,7 @@ const CTASection = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pts-btn-secondary-dark min-h-[46px] px-5 sm:px-6"
+                    className="pts-btn-secondary-dark min-h-[44px] px-5 sm:px-6"
                   >
                     <MessageCircle className="h-4 w-4 text-[#00D9FF]" />
                     <span>Talk on WhatsApp</span>
@@ -132,9 +132,9 @@ const CTASection = () => {
               {/* RIGHT ARCHITECTURAL PARTICLE & CREST FRAME */}
               <RevealBlock
                 delay={0.08}
-                className="relative flex min-h-[260px] flex-col items-center justify-center lg:min-h-[300px]"
+                className="relative flex min-h-[220px] flex-col items-center justify-center lg:min-h-[245px]"
               >
-                <div className="pts-stage-shell relative flex h-[235px] w-full max-w-[360px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] sm:h-[255px]">
+                <div className="pts-stage-shell relative flex h-[195px] w-full max-w-[350px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] sm:h-[210px]">
                   <ArchitecturalCorners theme="dark" />
                   <div className="absolute inset-0 opacity-85">
                     <SectionErrorBoundary
@@ -149,29 +149,29 @@ const CTASection = () => {
                     </SectionErrorBoundary>
                   </div>
 
-                  <div className="pointer-events-none relative z-10 flex flex-col items-center rounded-xl bg-[#040A13]/80 px-5 py-3.5 text-center">
+                  <div className="pointer-events-none relative z-10 flex flex-col items-center rounded-xl bg-[#040A13]/80 px-5 py-3 text-center">
                     <img
                       src="/image/log.png"
                       alt="Pawar Technology Services"
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp w-[125px] object-contain sm:w-[140px]"
+                      className="pts-img-crisp w-[115px] object-contain sm:w-[130px]"
                     />
-                    <div className="mt-2.5 h-px w-12 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-                    <p className="mt-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#35E6FF]">
+                    <div className="mt-2 h-px w-12 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                    <p className="mt-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#35E6FF]">
                       Your Growth · Our Mission
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
                   {(["constellation", "pts", "wave"] as const).map((f) => (
                     <button
                       key={f}
                       type="button"
                       onClick={() => setFormation(f)}
-                      className={`rounded-md border px-2.5 py-1 font-mono text-[11px] uppercase transition-colors ${
+                      className={`rounded-md border px-2.5 py-0.5 font-mono text-[11px] uppercase transition-colors ${
                         formation === f
                           ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525] font-bold"
                           : "border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] hover:text-white"
@@ -182,24 +182,24 @@ const CTASection = () => {
                   ))}
                 </div>
 
-                <p className="mt-2 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
+                <p className="mt-1.5 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
                   Boulevard Towers · Camp, Pune · 18.5196° N, 73.8787° E
                 </p>
               </RevealBlock>
             </div>
 
             {/* BENEFITS STRIP */}
-            <RevealBlock delay={0.12} className="mx-5 mb-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#1C3452] bg-[#1C3452] sm:mx-7 sm:grid-cols-2 lg:mx-8 lg:grid-cols-4">
+            <RevealBlock delay={0.12} className="mx-4 mb-4 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#1C3452] bg-[#1C3452] sm:mx-6 sm:grid-cols-2 lg:mx-6 lg:grid-cols-4">
               {features.map((feature) => {
                 const Icon = feature.icon;
 
                 return (
                   <div
                     key={feature.title}
-                    className="flex min-h-[84px] items-center gap-3.5 bg-[#040A13] px-4 py-3.5"
+                    className="flex min-h-[70px] items-center gap-3 bg-[#040A13] px-3.5 py-2.5"
                   >
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#081322]">
-                      <Icon className="h-4.5 w-4.5 text-[#00D9FF]" strokeWidth={1.7} />
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#081322]">
+                      <Icon className="h-4 w-4 text-[#00D9FF]" strokeWidth={1.7} />
                     </div>
 
                     <div>

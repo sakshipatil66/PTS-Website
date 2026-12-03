@@ -226,6 +226,7 @@ const BlogDetail = () => {
           description={post.excerpt}
           image={post.image}
           imageAlt={post.title}
+          imageFit="contain"
           variant="split"
           breadcrumbs={[
             { label: "Home", to: "/" },
@@ -307,14 +308,14 @@ const BlogDetail = () => {
                           to={`/blog/${recentPost.slug}`}
                           className="group flex gap-3 py-3 first:pt-0 last:pb-0"
                         >
-                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#D5DEE8]">
+                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#D5DEE8] bg-[#071525] p-0.5">
                             <img
                               src={recentPost.image}
                               alt={recentPost.title}
                               loading="lazy"
                               decoding="async"
                               referrerPolicy="no-referrer"
-                              className="pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              className="pts-img-crisp h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                             />
                           </div>
                           <div className="min-w-0">
@@ -436,14 +437,14 @@ const BlogDetail = () => {
                           to={`/blog/${related.slug}`}
                           className="group overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white transition-colors hover:border-[#0077B6]"
                         >
-                          <div className="h-40 overflow-hidden border-b border-[#E6ECF3]">
+                          <div className="h-56 overflow-hidden border-b border-[#E6ECF3] bg-[#071525] p-2.5">
                             <img
                               src={related.image}
                               alt={related.title}
                               loading="lazy"
                               decoding="async"
                               referrerPolicy="no-referrer"
-                              className="pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                              className="pts-img-crisp h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                             />
                           </div>
                           <div className="p-5">

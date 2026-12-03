@@ -139,7 +139,7 @@ export default function ProcessSection() {
           rightLabel="Seven-Stage Engineering Methodology"
         />
 
-        <RevealBlock className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#07111F]">
               Structured Execution From{" "}
@@ -171,7 +171,7 @@ export default function ProcessSection() {
               );
             }
           }}
-          className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#D5DEE8] sm:grid-cols-4 lg:grid-cols-7"
+          className="mb-3 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#D5DEE8] sm:grid-cols-4 lg:grid-cols-7"
         >
           {STAGES.map((stage, idx) => {
             const Icon = stage.icon;
@@ -185,7 +185,7 @@ export default function ProcessSection() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveIndex(idx)}
-                className={`group relative flex flex-col items-start justify-between p-3.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                className={`group relative flex flex-col items-start justify-between p-2.5 sm:p-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                   isActive
                     ? "bg-[#040A13] text-[#F7F9FC]"
                     : "bg-[#FAFBFD] text-[#07111F] hover:bg-[#FFFFFF]"
@@ -193,14 +193,14 @@ export default function ProcessSection() {
               >
                 <div className="flex w-full items-center justify-between">
                   <span
-                    className={`font-editorial text-xl italic tabular-nums ${
+                    className={`font-editorial text-lg italic tabular-nums ${
                       isActive ? "text-[#35E6FF]" : "text-[#0077B6]"
                     }`}
                   >
                     {stage.step}
                   </span>
                   <span
-                    className={`grid h-7 w-7 place-items-center rounded-md border transition-colors ${
+                    className={`grid h-6 w-6 place-items-center rounded-md border transition-colors ${
                       isActive
                         ? "border-[#00D9FF]/40 bg-[#07111F] text-[#35E6FF]"
                         : isCompleted
@@ -213,14 +213,14 @@ export default function ProcessSection() {
                 </div>
 
                 <span
-                  className={`mt-2.5 block font-display text-sm font-bold sm:text-base ${
+                  className={`mt-1.5 block font-display text-sm font-bold ${
                     isActive ? "text-[#F7F9FC]" : "text-[#07111F]"
                   }`}
                 >
                   {stage.title}
                 </span>
                 <span
-                  className={`mt-0.5 block text-xs leading-snug ${
+                  className={`mt-0.5 block truncate w-full text-[11px] leading-snug ${
                     isActive ? "text-[#C5D0DC]" : "text-[#475569]"
                   }`}
                 >
@@ -251,47 +251,59 @@ export default function ProcessSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22 }}
-            className="bg-obsidian-cinema pts-stage-shell relative overflow-hidden rounded-2xl border border-[#1E3A5F] p-5 text-[#F7F9FC] shadow-[0_28px_72px_rgba(4,10,19,0.28)] sm:p-6"
+            className="bg-obsidian-cinema pts-stage-shell relative overflow-hidden rounded-2xl border border-[#1E3A5F] p-4 text-[#F7F9FC] shadow-[0_28px_72px_rgba(4,10,19,0.28)] sm:p-5"
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan opacity-80" />
             <ArchitecturalCorners theme="dark" />
-            <div className="relative z-10 mb-4 h-[2px] w-full overflow-hidden rounded-sm bg-[#14283D]">
-              <div
-                className="h-full bg-gradient-to-r from-[#00D9FF] via-[#35E6FF] to-[#3478F6] transition-all duration-300"
-                style={{ width: `${((activeIndex + 1) / STAGES.length) * 100}%` }}
-              />
+            <div className="relative z-10 mb-3.5 flex items-center gap-3">
+              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#14283D]">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${((activeIndex + 1) / STAGES.length) * 100}%` }}
+                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  className="h-full bg-gradient-to-r from-[#00D9FF] via-[#35E6FF] to-[#3478F6]"
+                />
+              </div>
+              <span className="shrink-0 font-mono text-[11px] font-bold text-[#35E6FF] tabular-nums">
+                {current.step} / 0{STAGES.length}
+              </span>
             </div>
-            <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            <div className="relative z-10 grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <div className="mb-3 flex items-center gap-3.5">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/40 bg-[#07111F] text-[#35E6FF]">
+                <div className="mb-2 flex items-center gap-3">
+                  <motion.span
+                    initial={{ scale: 0.85, rotate: -6 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/40 bg-[#07111F] text-[#35E6FF]"
+                  >
                     <CurrentIcon className="h-5 w-5" strokeWidth={1.7} />
-                  </span>
+                  </motion.span>
                   <div>
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF] tabular-nums">
                       Stage {current.step} · {current.subtitle}
                     </p>
-                    <h3 className="font-display text-2xl font-bold text-[#F7F9FC] sm:text-[26px]">
+                    <h3 className="font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
                       {current.title}
                     </h3>
                   </div>
                 </div>
-                <p className="max-w-2xl text-sm leading-relaxed text-[#C5D0DC] sm:text-base">
+                <p className="max-w-2xl text-sm leading-relaxed text-[#C5D0DC]">
                   {current.description}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#1E3A5F] bg-[#07111F]/90 p-4 sm:p-5 lg:col-span-5">
-                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#35E6FF]">
+              <div className="rounded-xl border border-[#1E3A5F] bg-[#07111F]/90 p-3.5 sm:p-4 lg:col-span-5">
+                <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#35E6FF]">
                   Key Deliverables
                 </p>
-                <ul className="space-y-2">
+                <ul className="space-y-1.5">
                   {current.deliverables.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-sm font-medium text-[#F7F9FC]"
+                      className="flex items-start gap-2 text-xs font-medium text-[#F7F9FC] sm:text-sm"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#35E6FF]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -299,7 +311,7 @@ export default function ProcessSection() {
               </div>
             </div>
 
-            <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] pt-3.5">
+            <div className="relative z-10 mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#14283D] pt-3">
               <span className="font-mono text-xs tracking-[0.06em] text-[#C5D0DC] tabular-nums">
                 Stage {activeIndex + 1} of {STAGES.length} · Use arrow keys or controls
               </span>

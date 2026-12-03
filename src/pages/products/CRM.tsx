@@ -132,6 +132,7 @@ const CRM = () => {
         description="Customizable CRM software built to centralize enquiries, structure sales follow-ups, and connect seamlessly with PTS billing and web funnels."
         image={MEDIA_PHOTOS.products.crmPreview}
         imageAlt="PTS CRM Platform dashboard preview"
+        imageFit="contain"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },
@@ -239,7 +240,7 @@ const CRM = () => {
                   loop
                   playsInline
                   preload="metadata"
-                  className="aspect-video w-full bg-[#040A13] object-cover"
+                  className="aspect-video w-full bg-[#040A13] object-contain"
                 />
               </CinematicMask>
             </div>

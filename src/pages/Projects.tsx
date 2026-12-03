@@ -229,10 +229,20 @@ const Projects = () => {
                         <ImageReveal
                           src={featuredProject.image}
                           alt={featuredProject.title}
-                          aspectClassName="aspect-[16/10] lg:aspect-auto lg:min-h-[420px]"
-                          imgClassName="object-top"
-                          kenBurns
-                          overlayClassName="bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
+                          fit={featuredProject.image.startsWith("/media/") ? "cover" : "contain"}
+                          aspectClassName="aspect-[16/10] w-full lg:h-full lg:min-h-[380px]"
+                          className="bg-[#040A13]"
+                          imgClassName={
+                            featuredProject.image.startsWith("/media/")
+                              ? "object-center"
+                              : "p-3 sm:p-4"
+                          }
+                          kenBurns={featuredProject.image.startsWith("/media/")}
+                          overlayClassName={
+                            featuredProject.image.startsWith("/media/")
+                              ? "bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
+                              : "hidden"
+                          }
                         />
 
                         <div className="flex flex-col justify-between p-7 sm:p-10">
@@ -342,14 +352,18 @@ const Projects = () => {
                               className="group flex h-full flex-col justify-between rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_8px_24px_rgba(7,21,37,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6]/70 hover:shadow-[0_20px_48px_rgba(7,21,37,0.08)]"
                             >
                               <div>
-                                <div className="relative aspect-[16/10] overflow-hidden border-b border-[#E6ECF3] bg-[#071525]">
+                                <div className="relative aspect-[16/10] overflow-hidden border-b border-[#E6ECF3] bg-[#040A13]">
                                   <img
                                     src={project.image}
                                     alt={project.title}
                                     loading="lazy"
                                     decoding="async"
                                     referrerPolicy="no-referrer"
-                                    className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+                                    className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                                      project.image.startsWith("/media/")
+                                        ? "object-cover object-center group-hover:scale-[1.04]"
+                                        : "object-contain p-2.5 group-hover:scale-[1.02]"
+                                    }`}
                                   />
                                   {project.video && (
                                     <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-[#040A13]/85 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#35E6FF] backdrop-blur-sm">

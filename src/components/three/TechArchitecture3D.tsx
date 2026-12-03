@@ -788,8 +788,8 @@ export default function TechArchitecture3D({
 
   return (
     <div
-      className={`relative h-full w-full ${
-        compact ? "min-h-[320px] sm:min-h-[360px]" : "min-h-[340px]"
+      className={`relative h-full w-full overflow-hidden ${
+        compact ? "min-h-[205px] sm:min-h-[225px]" : "min-h-[300px]"
       } ${className}`}
     >
       {!sceneReady && (
@@ -806,32 +806,29 @@ export default function TechArchitecture3D({
       <div
         ref={containerRef}
         className={`h-full w-full ${
-          compact ? "min-h-[300px] sm:min-h-[340px]" : "min-h-[290px]"
+          compact ? "min-h-[205px] sm:min-h-[225px]" : "min-h-[280px]"
         }`}
         aria-label="Interactive 3D PTS System Architecture Stack"
       />
 
       {/* Bottom Interactive Layer Selector Bar (No backdrop-filter over WebGL) */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="pointer-events-auto rounded-lg border border-[#1E3A5F] bg-[#071525]/95 px-3 py-2">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
+      <div className="pointer-events-none absolute inset-x-2.5 bottom-2 z-20 flex flex-row items-center justify-between gap-2">
+        <div className="pointer-events-auto min-w-0 flex-1 rounded-lg border border-[#1E3A5F] bg-[#071525]/95 px-2.5 py-1.5">
+          <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
             {activeLayer.code}
           </p>
-          <p className="text-xs font-bold text-[#FFFFFF]">
-            {activeLayer.title} ·{" "}
-            <span className="font-mono font-normal text-[#35E6FF]">
-              {activeLayer.metric}
-            </span>
+          <p className="truncate text-[11px] font-bold text-[#FFFFFF]">
+            {activeLayer.title}
           </p>
         </div>
 
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#071525]/95 p-1">
+        <div className="pointer-events-auto flex shrink-0 flex-nowrap items-center gap-1 rounded-lg border border-[#1E3A5F] bg-[#071525]/95 p-1">
           {layers.map((layer, idx) => (
             <button
               key={layer.id}
               type="button"
               onClick={() => setSelectedIndex(idx)}
-              className={`min-h-[34px] rounded-md px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap ${
+              className={`min-h-[28px] rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap ${
                 selectedIndex === idx
                   ? "bg-[#00D9FF] text-[#071525] font-bold"
                   : "text-[#C7D2DE] hover:text-[#35E6FF]"

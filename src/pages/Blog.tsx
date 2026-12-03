@@ -16,6 +16,7 @@ import {
 } from "@/components/common/MotionPrimitives";
 import { Link } from "react-router-dom";
 import { blogPosts } from "@/data/blogData";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { ArrowRight, ArrowUpRight, CalendarDays, Search, X } from "lucide-react";
 
 const Blog = () => {
@@ -68,7 +69,7 @@ const Blog = () => {
           title="Engineering, Brand &"
           accentTitle="Growth Journal."
           description="Original commentary, technical playbooks, and digital transformation perspectives from the teams building Pawar Technology Services."
-          image="/image/blog/blog.jpg"
+          image={MEDIA_PHOTOS.office.whyPtsWorkspace}
           imageAlt="Pawar Technology Services Editorial Journal"
           variant="cinematic"
           breadcrumbs={[{ label: "Home", to: "/" }, { label: "Blog" }]}
@@ -142,18 +143,21 @@ const Blog = () => {
                 >
                   <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <article className="grid grid-cols-1 lg:grid-cols-12">
-                    <CinematicMask className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E6ECF3] bg-[#071525] lg:col-span-6 lg:aspect-auto lg:min-h-[340px] lg:border-b-0 lg:border-r">
-                      <Link to={`/blog/${featuredPost.slug}`} className="block h-full w-full">
+                    <CinematicMask className="relative flex items-center justify-center overflow-hidden border-b border-[#E6ECF3] bg-[#071525] p-4 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r">
+                      <Link
+                        to={`/blog/${featuredPost.slug}`}
+                        className="block aspect-square w-full max-w-[340px] overflow-hidden rounded-xl"
+                      >
                         <img
                           src={featuredPost.image}
                           alt={featuredPost.title}
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                          className="pts-img-crisp h-full w-full object-contain transition-transform duration-700 hover:scale-[1.03]"
                         />
                       </Link>
                     </CinematicMask>
-                    <div className="flex flex-col justify-between p-7 sm:p-9 lg:col-span-6">
+                    <div className="flex flex-col justify-between p-7 sm:p-9 lg:col-span-7">
                       <div>
                         <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                           Featured Insight · {featuredPost.category}
@@ -245,7 +249,7 @@ const Blog = () => {
                         className="group flex h-full flex-col rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_8px_24px_rgba(7,21,37,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6]/70 hover:shadow-[0_18px_40px_rgba(7,21,37,0.08)]"
                       >
                         <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
-                        <CinematicMask className="relative block h-56 overflow-hidden border-b border-[#E6ECF3] bg-[#071525]">
+                        <CinematicMask className="relative block h-60 overflow-hidden border-b border-[#E6ECF3] bg-[#071525] p-2.5">
                           <Link to={`/blog/${post.slug}`} className="block h-full w-full">
                             <img
                               src={post.image}
@@ -253,7 +257,7 @@ const Blog = () => {
                               loading="lazy"
                               decoding="async"
                               referrerPolicy="no-referrer"
-                              className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                              className="pts-img-crisp h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
                             />
                           </Link>
                         </CinematicMask>

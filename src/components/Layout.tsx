@@ -64,7 +64,7 @@ const Layout = ({ children }: LayoutProps) => {
       {/* Subtle architectural reading progress hairline */}
       <motion.div
         aria-hidden="true"
-        className="fixed left-0 right-0 top-0 z-[120] h-[2px] origin-left bg-gradient-to-r from-[#3478F6] via-[#00D9FF] to-[#35E6FF]"
+        className="fixed left-0 right-0 top-0 z-[120] h-[2.5px] origin-left bg-gradient-to-r from-[#3478F6] via-[#00D9FF] to-[#35E6FF] shadow-[0_0_10px_rgba(0,217,255,0.45)]"
         style={{ scaleX: prefersReduced ? scrollYProgress : scaleX }}
       />
 
@@ -77,22 +77,9 @@ const Layout = ({ children }: LayoutProps) => {
 
       <Navbar />
 
-      <motion.main
-        id="main-content"
-        key={pathname}
-        initial={prefersReduced ? false : { opacity: 0.01, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: prefersReduced ? 0 : 0.32,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        onAnimationComplete={() => {
-          ScrollTrigger.refresh();
-        }}
-        className="relative"
-      >
+      <main id="main-content" className="relative">
         {children}
-      </motion.main>
+      </main>
 
       <Footer />
 

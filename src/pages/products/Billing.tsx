@@ -113,6 +113,7 @@ const Billing = () => {
         description="A unified Billing & Invoice System featuring automated GST tax computation, payment gateway links, multi-currency ledgers, and recurring subscription schedules."
         image={MEDIA_PHOTOS.products.billingPreview}
         imageAlt="PTS Billing and Invoice System application showcase"
+        imageFit="contain"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },
@@ -224,7 +225,7 @@ const Billing = () => {
                   loop
                   playsInline
                   preload="metadata"
-                  className="aspect-video w-full bg-[#040A13] object-cover"
+                  className="aspect-video w-full bg-[#040A13] object-contain"
                 />
               </CinematicMask>
             </div>

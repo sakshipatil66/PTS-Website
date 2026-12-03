@@ -19,6 +19,7 @@ import {
   AnimatedCounterValue,
   ArchitecturalCorners,
   CinematicMask,
+  ParallaxStage,
   RevealBlock,
   SectionIndexRail,
   SpotlightFrame,
@@ -85,28 +86,12 @@ const AboutSection = () => {
           rightLabel="Boulevard Towers · Camp, Pune"
         />
 
-        {/* Compact Panorama Studio Lookbook Strip */}
-        <RevealBlock className="group relative mb-5 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_24px_64px_rgba(4,10,19,0.28)]">
-          <div className="relative min-h-[170px] sm:min-h-[185px]">
-            <img
-              src={MEDIA_PHOTOS.about.ptsTeamGroup}
-              alt="Pawar Technology Services Pune team together at company gathering"
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="pts-img-crisp pts-ken-burns absolute inset-0 h-full w-full object-cover object-[center_22%] transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
-            />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(96deg, rgba(4,10,19,0.95) 0%, rgba(4,10,19,0.78) 54%, rgba(4,10,19,0.34) 100%)",
-              }}
-            />
-            <ArchitecturalCorners theme="dark" />
-
-            <div className="relative z-10 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-6 lg:px-8">
-              <div className="max-w-2xl">
+        {/* Studio Lookbook Banner: Un-cropped 12:5 Group Frame Beside Editorial Summary */}
+        <RevealBlock className="relative mb-5 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_24px_64px_rgba(4,10,19,0.28)]">
+          <ArchitecturalCorners theme="dark" />
+          <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
+            <div className="relative z-10 flex flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-5">
+              <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#00D9FF]">
                   Studio Lookbook · Est. 2024 · Camp, Pune
                 </p>
@@ -118,17 +103,17 @@ const AboutSection = () => {
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="hidden items-center gap-4 rounded-xl border border-[#1E3A5F] bg-[#040A13]/85 px-4 py-2 xl:flex">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-3.5 rounded-xl border border-[#1E3A5F] bg-[#071525] px-3.5 py-1.5">
                   <div>
-                    <span className="block font-mono text-lg font-bold text-[#35E6FF]">
+                    <span className="block font-mono text-base font-bold text-[#35E6FF]">
                       <AnimatedCounterValue value="50+" />
                     </span>
                     <span className="text-[11px] text-[#C5D0DC]">Projects</span>
                   </div>
-                  <span className="h-6 w-px bg-[#1E3A5F]" />
+                  <span className="h-5 w-px bg-[#1E3A5F]" />
                   <div>
-                    <span className="block font-mono text-lg font-bold text-white">
+                    <span className="block font-mono text-base font-bold text-white">
                       <AnimatedCounterValue value="30+" />
                     </span>
                     <span className="text-[11px] text-[#C5D0DC]">Brands</span>
@@ -153,13 +138,31 @@ const AboutSection = () => {
                 </button>
               </div>
             </div>
+
+            <div className="group relative aspect-[16/10] w-full overflow-hidden border-t border-[#1E3A5F] bg-[#071525] lg:col-span-7 lg:aspect-auto lg:min-h-[280px] lg:border-l lg:border-t-0">
+              <img
+                src={MEDIA_PHOTOS.about.ptsTeamGroup}
+                alt="Pawar Technology Services Pune team together at company gathering"
+                loading="eager"
+                decoding="sync"
+                referrerPolicy="no-referrer"
+                className="pts-img-crisp h-full w-full object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(4,10,19,0.55) 0%, rgba(4,10,19,0.06) 24%, transparent 60%)",
+                }}
+              />
+            </div>
           </div>
         </RevealBlock>
 
         {/* Unified Single-Screen Executive Stage: Leadership Portrait + Studio Desk & Practice */}
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
           {/* Left: Rahul Pawar Portrait + Engineering Studio Media Switcher */}
-          <RevealBlock direction="left" className="lg:col-span-5">
+          <ParallaxStage yOffset={14} className="lg:col-span-5">
             <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] shadow-[0_24px_60px_rgba(4,10,19,0.28)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3A5F] bg-[#07111F] px-3.5 py-2.5">
                 <span className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#00D9FF]">
@@ -220,22 +223,23 @@ const AboutSection = () => {
                     transition={{ duration: 0.22 }}
                     className="flex flex-1 flex-col justify-between p-3"
                   >
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {/* Authentic Portrait of Founder & Managing Director Rahul Pawar */}
-                      <CinematicMask
-                        direction="up"
-                        className="group relative h-[245px] overflow-hidden rounded-xl border border-[#00D9FF]/45 bg-[#071525]"
-                      >
-                        <img
-                          src={MEDIA_PHOTOS.about.rahulFounder}
-                          alt="Rahul Pawar — Founder & Managing Director at Pawar Technology Services"
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="pts-img-crisp h-full w-full object-cover object-[50%_15%] transition-transform duration-700 group-hover:scale-[1.04]"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/95 via-[#040A13]/25 to-transparent" />
-                        <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-2 p-3">
+                      <div className="group flex flex-col overflow-hidden rounded-xl border border-[#00D9FF]/45 bg-[#071525]">
+                        <CinematicMask
+                          direction="up"
+                          className="relative aspect-[4/5] w-full overflow-hidden bg-[#071525]"
+                        >
+                          <img
+                            src={MEDIA_PHOTOS.about.rahulFounder}
+                            alt="Rahul Pawar — Founder & Managing Director at Pawar Technology Services"
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="pts-img-crisp h-full w-full object-cover object-[50%_15%] transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        </CinematicMask>
+                        <div className="flex items-center justify-between gap-2 border-t border-[#14283D] bg-[#040A13]/95 px-3 py-2.5">
                           <div>
                             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                               Founder &amp; MD
@@ -249,29 +253,30 @@ const AboutSection = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Rahul Pawar LinkedIn profile"
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-[#00D9FF]/50 bg-[#040A13]/90 text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-[#00D9FF]/50 bg-[#071525] text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
                           >
                             <Linkedin className="h-3.5 w-3.5" />
                           </a>
                         </div>
-                      </CinematicMask>
+                      </div>
 
                       {/* PTS Pune Engineering Desk */}
-                      <CinematicMask
-                        direction="up"
-                        delay={0.08}
-                        className="group relative h-[245px] overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525]"
-                      >
-                        <img
-                          src={MEDIA_PHOTOS.about.ptsCultureOne}
-                          alt="Pawar Technology Services software developer working on production codebase"
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="pts-img-crisp pts-img-portrait h-full w-full transition-transform duration-700 group-hover:scale-[1.04]"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/95 via-[#040A13]/25 to-transparent" />
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3">
+                      <div className="group flex flex-col overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525]">
+                        <CinematicMask
+                          direction="up"
+                          delay={0.08}
+                          className="relative aspect-[4/5] w-full overflow-hidden bg-[#071525]"
+                        >
+                          <img
+                            src={MEDIA_PHOTOS.about.ptsCultureOne}
+                            alt="Pawar Technology Services software developer working on production codebase"
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="pts-img-crisp h-full w-full object-cover object-[50%_15%] transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        </CinematicMask>
+                        <div className="border-t border-[#14283D] bg-[#040A13]/95 px-3 py-2.5">
                           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                             Engineering Desk
                           </p>
@@ -279,11 +284,11 @@ const AboutSection = () => {
                             Full-Stack Delivery
                           </p>
                         </div>
-                      </CinematicMask>
+                      </div>
                     </div>
 
-                    <blockquote className="mt-3 rounded-xl border border-[#14283D] bg-[#071525]/85 px-4 py-3">
-                      <p className="font-editorial text-sm italic leading-relaxed text-[#E2E8F0]">
+                    <blockquote className="mt-2.5 rounded-xl border border-[#14283D] bg-[#071525]/85 px-3.5 py-2.5">
+                      <p className="font-editorial text-xs italic leading-relaxed text-[#E2E8F0] sm:text-sm">
                         &ldquo;At PTS, we partner with ambitious teams to turn bold ideas into structured systems, reliable software, and sustained momentum.&rdquo;
                       </p>
                     </blockquote>
@@ -362,7 +367,7 @@ const AboutSection = () => {
                 )}
               </AnimatePresence>
             </div>
-          </RevealBlock>
+          </ParallaxStage>
 
           {/* Right: Interactive Practice Capabilities & Mission/Vision Toggle */}
           <RevealBlock
@@ -430,16 +435,16 @@ const AboutSection = () => {
                             key={cap.title}
                             type="button"
                             onClick={() => navigate("/about")}
-                            className="group flex min-h-[44px] w-full items-start gap-3 bg-[#091220] p-4 text-left transition-colors hover:bg-[#0D1A2E]"
+                            className="group flex min-h-[44px] w-full items-start gap-3 bg-[#091220] p-3 text-left transition-colors hover:bg-[#0D1A2E]"
                           >
-                            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors group-hover:border-[#00D9FF] group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
+                            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors group-hover:border-[#00D9FF] group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
                               <Icon className="h-4 w-4" strokeWidth={1.8} />
                             </div>
                             <div className="min-w-0">
                               <p className="font-display text-sm font-bold text-[#F7F9FC] transition-colors group-hover:text-[#35E6FF]">
                                 {cap.title}
                               </p>
-                              <p className="mt-0.5 text-xs leading-relaxed text-[#C5D0DC]">
+                              <p className="mt-0.5 text-xs leading-snug text-[#C5D0DC]">
                                 {cap.description}
                               </p>
                             </div>

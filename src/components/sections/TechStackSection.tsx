@@ -14,6 +14,7 @@ import {
 import {
   AnimatedSignalConduit,
   ArchitecturalCorners,
+  ArchitectureNodeDiagram,
   RevealBlock,
   SectionIndexRail,
   SpotlightFrame,
@@ -200,7 +201,7 @@ export default function TechStackSection() {
         />
 
         {/* Header + Unified Stack vs 6-Layer Mode Switcher */}
-        <RevealBlock className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <RevealBlock className="mb-3.5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="pts-section-title text-[#07111F]">
               Built on Proven{" "}
@@ -329,9 +330,9 @@ export default function TechStackSection() {
               </div>
 
               {/* Unified Split Stage: Left Stack Matrix + Signal Conduit | Right Interactive 3D Theater */}
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
                 {/* Left Details + 2x2 Cards */}
-                <div className="flex flex-col justify-between rounded-2xl border border-[#D5DEE8] bg-white p-5 shadow-[0_14px_38px_rgba(7,17,31,0.06)] sm:p-6 lg:col-span-7">
+                <div className="flex flex-col justify-between rounded-2xl border border-[#D5DEE8] bg-white p-4 shadow-[0_14px_38px_rgba(7,17,31,0.06)] sm:p-5 lg:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0077B6]">
@@ -355,10 +356,10 @@ export default function TechStackSection() {
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.2 }}
                       >
-                        <h3 className="mt-2 font-display text-lg font-bold text-[#07111F] sm:text-xl">
+                        <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F]">
                           {active.headline}
                         </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                        <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
                           {active.description}
                         </p>
 
@@ -366,19 +367,19 @@ export default function TechStackSection() {
                         <AnimatedSignalConduit
                           labels={["UI Client", "Domain API", "Data Ledger", "Cloud Guard"]}
                           theme="light"
-                          className="my-3.5"
+                          className="my-2.5"
                         />
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                           {active.items.map((item, idx) => (
                             <SpotlightFrame
                               key={item.name}
                               theme="light"
                               tilt
-                              className="pts-surface-light rounded-xl p-3.5 transition-colors hover:border-[#0077B6]"
+                              className="pts-surface-light rounded-xl p-3 transition-colors hover:border-[#0077B6]"
                             >
-                              <div className="mb-1.5 flex items-center justify-between">
-                                <span className="font-editorial text-lg italic text-[#0077B6] tabular-nums">
+                              <div className="mb-1 flex items-center justify-between">
+                                <span className="font-editorial text-base italic text-[#0077B6] tabular-nums">
                                   0{idx + 1}
                                 </span>
                                 {idx % 2 === 0 ? (
@@ -389,13 +390,13 @@ export default function TechStackSection() {
                                   <Cloud className="h-3.5 w-3.5 text-[#3478F6]" />
                                 )}
                               </div>
-                              <h4 className="font-display text-sm font-bold text-[#07111F] sm:text-base">
+                              <h4 className="font-display text-sm font-bold text-[#07111F]">
                                 {item.name}
                               </h4>
                               <p className="text-[11px] font-semibold text-[#3478F6]">
                                 {item.role}
                               </p>
-                              <p className="mt-1 text-xs leading-snug text-[#475569]">
+                              <p className="mt-0.5 text-xs leading-snug text-[#475569]">
                                 {item.spec}
                               </p>
                             </SpotlightFrame>
@@ -405,7 +406,7 @@ export default function TechStackSection() {
                     </AnimatePresence>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3.5">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E2E8F0] pt-3">
                     <Link to={active.route} className="pts-btn-primary text-xs">
                       <span>{active.routeLabel}</span>
                       <ArrowUpRight className="h-4 w-4" />
@@ -420,11 +421,11 @@ export default function TechStackSection() {
                   </div>
                 </div>
 
-                {/* Right Obsidian 3D System Blueprint */}
-                <div className="pts-stage-shell relative flex min-h-[340px] flex-col overflow-hidden rounded-2xl border border-[#14283D] bg-[#040A13] text-[#F7F9FC] lg:col-span-5">
+                {/* Right Obsidian 3D System Blueprint + Live SVG Mesh */}
+                <div className="pts-stage-shell relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border border-[#14283D] bg-[#040A13] text-[#F7F9FC] lg:col-span-5">
                   <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 z-20 h-[1.5px]" />
                   <ArchitecturalCorners theme="dark" />
-                  <div className="border-b border-[#14283D] bg-[#07111F]/90 px-4 py-3">
+                  <div className="border-b border-[#14283D] bg-[#07111F]/90 px-4 py-2">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                       Interactive 3D Core · Drag to Orbit
                     </p>
@@ -432,11 +433,11 @@ export default function TechStackSection() {
                       Synced live with {active.label} module topology
                     </p>
                   </div>
-                  <div className="relative flex-1 min-h-[260px]">
+                  <div className="relative h-[205px] overflow-hidden sm:h-[225px]">
                     <SectionErrorBoundary
                       name="TechArchitecture3D"
                       fallback={
-                        <div className="flex h-full min-h-[260px] items-center justify-center p-6 text-center">
+                        <div className="flex h-full items-center justify-center p-6 text-center">
                           <div>
                             <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#00D9FF]">
                               Full-Stack Blueprint
@@ -461,7 +462,19 @@ export default function TechStackSection() {
                       />
                     </SectionErrorBoundary>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#14283D] bg-[#07111F] px-4 py-2.5 text-xs">
+                  <div className="px-3 pb-2.5">
+                    <ArchitectureNodeDiagram
+                      nodes={[
+                        { id: "frontend", label: "Frontend", metric: "React + TS" },
+                        { id: "backend", label: "Cloud APIs", metric: "Node + TLS" },
+                        { id: "spatial", label: "3D & Motion", metric: "WebGL + GSAP" },
+                        { id: "systems", label: "Enterprise", metric: "RBAC + GST" },
+                      ]}
+                      activeId={activeId}
+                      onSelect={(id) => setActiveId(id as CategoryId)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#14283D] bg-[#07111F] px-4 py-2 text-xs">
                     <span className="font-mono text-[#35E6FF]">
                       Web · Cloud · 3D · Security
                     </span>
