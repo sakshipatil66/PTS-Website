@@ -80,7 +80,7 @@ export default function GrowthPreview() {
         variants={staggerContainer}
       >
         <SectionIndexRail
-          chapter="08"
+          chapter="07C"
           label="Growth Performance"
           theme="dark"
           rightLabel="Acquisition & Revenue Analytics"
@@ -88,7 +88,7 @@ export default function GrowthPreview() {
 
         <motion.div
           variants={fadeInUp}
-          className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
+          className="mb-9 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
         >
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">

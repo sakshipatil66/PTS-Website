@@ -437,9 +437,11 @@ export default function HeroBuilding3DStage({
 
   const rebuildSceneRef = useRef<(() => void) | null>(null);
   const resumeLoopRef = useRef<(() => void) | null>(null);
+  const handleActiveChangeRef = useRef<((active: boolean) => void) | null>(null);
 
   useEffect(() => {
     isActiveRef.current = isActive;
+    handleActiveChangeRef.current?.(isActive);
     if (isActive) {
       resumeLoopRef.current?.();
     }
@@ -510,6 +512,7 @@ export default function HeroBuilding3DStage({
     const _euler = new THREE.Euler(0, 0, 0, "YXZ");
     const _camPos = new THREE.Vector3();
     const _lookPos = new THREE.Vector3();
+    let frustumWCurrent = 12;
 
     const disposableGeos: THREE.BufferGeometry[] = [];
     const disposableMats: THREE.Material[] = [];
@@ -570,8 +573,9 @@ export default function HeroBuilding3DStage({
 
       const frustumH = 2 * camDist * Math.tan((fovDeg * Math.PI) / 360);
       const frustumW = frustumH * viewAspect;
+      frustumWCurrent = frustumW;
 
-      // Generous overscan ensures full ±16deg 3D orbit never exposes canvas edges
+      // Generous overscan ensures continuous left-to-right architectural pan never exposes canvas edges
       const overscanScale = mobileMode ? 1.26 : 1.24;
       let planeW: number;
       let planeH: number;
@@ -834,32 +838,52 @@ export default function HeroBuilding3DStage({
 
     let pendingFrameId: number | null = null;
     let pendingTimeoutId: number | null = null;
+    let resetPanTimeoutId: number | null = null;
     let resizeRafId: number | null = null;
     let isInViewport = true;
     let lastTickMs = performance.now();
-    let elapsedOrbit = 0.0;
+    let elapsedPan = 0.0;
 
     const updateCameraOrbit = (elapsed: number) => {
-      // Smooth continuous elliptical 3D orbit (3.6s cycle so front -> side -> elevated return angle
-      // is clearly visible inside every 2.5s Slide 1 window)
-      const cyclePeriod = 3.6;
-      const phase = (elapsed * Math.PI * 2) / cyclePeriod;
-      const maxYaw = isMobileRef.current ? 0.28 : 0.27; // ±16.0° mobile / ±15.5° desktop (~31° total swing)
-      const yaw = -Math.sin(phase) * maxYaw;
-      // Distinct elevation on return pass vs outbound pass creates true elliptical 3D orbit
-      const pitch = (1 - Math.cos(phase)) * 0.055 - 0.022;
+      // Strictly monotonic left-to-right cinema dolly pan + subtle forward zoom.
+      // Moving camPos.x and lookAt.x together from +panHalf toward -panHalf ensures
+      // every architectural plane (foreground plaza, glass facade, sky) glides strictly
+      // left-to-right across the viewport with natural 3D depth parallax and zero reversal.
+      const panDuration = 6.5;
+      const t = clamp01(elapsed / panDuration);
+      const eased = Math.sin((t * Math.PI) / 2);
 
-      _euler.set(pitch, yaw, 0);
+      const panHalf = Math.min(0.68, frustumWCurrent * 0.056);
+      const camX = THREE.MathUtils.lerp(panHalf, -panHalf, eased);
+      const camY = THREE.MathUtils.lerp(-0.04, 0.05, eased);
+      const camZ = camDist - 0.44 * eased;
 
-      _offsetCam.copy(_baseCamPos).sub(_pivot).applyEuler(_euler);
-      const dollyFactor = 1.0 - Math.sin(phase * 2) * 0.045 - 0.03;
-      _camPos.copy(_pivot).addScaledVector(_offsetCam, dollyFactor);
-
-      _offsetLook.copy(_baseLookPos).sub(_pivot).applyEuler(_euler);
-      _lookPos.copy(_pivot).add(_offsetLook);
+      _camPos.set(camX, camY, camZ);
+      _lookPos.set(camX, camY * 0.65, 0);
 
       camera.position.copy(_camPos);
       camera.lookAt(_lookPos);
+    };
+
+    handleActiveChangeRef.current = (active: boolean) => {
+      if (resetPanTimeoutId !== null) {
+        window.clearTimeout(resetPanTimeoutId);
+        resetPanTimeoutId = null;
+      }
+      if (!active) {
+        // Freeze during the 700ms opacity fade-out, then reset invisibly off-screen
+        resetPanTimeoutId = window.setTimeout(() => {
+          resetPanTimeoutId = null;
+          if (disposed || isActiveRef.current) return;
+          elapsedPan = 0.0;
+          updateCameraOrbit(0.0);
+          try {
+            renderer.render(scene, camera);
+          } catch {
+            // ignore
+          }
+        }, 780);
+      }
     };
 
     const syncAfterDraw = (cb: () => void) => {
@@ -896,11 +920,11 @@ export default function HeroBuilding3DStage({
       if (disposed || !isInViewport || !isActiveRef.current) return;
 
       const now = performance.now();
-      const dt = Math.min(0.35, Math.max(0.001, (now - lastTickMs) / 1000));
+      const dt = Math.min(0.12, Math.max(0.001, (now - lastTickMs) / 1000));
       lastTickMs = now;
-      elapsedOrbit += dt;
+      elapsedPan += dt;
 
-      updateCameraOrbit(elapsedOrbit);
+      updateCameraOrbit(elapsedPan);
 
       try {
         renderer.render(scene, camera);
@@ -959,7 +983,7 @@ export default function HeroBuilding3DStage({
         resizeRafId = null;
         if (disposed) return;
         buildArchitectureForViewport();
-        updateCameraOrbit(elapsedOrbit);
+        updateCameraOrbit(elapsedPan);
         try {
           renderer.render(scene, camera);
         } catch {
@@ -976,7 +1000,7 @@ export default function HeroBuilding3DStage({
         if (disposed) return;
         imageCache[initialMode] = img;
         buildArchitectureForViewport();
-        updateCameraOrbit(elapsedOrbit);
+        updateCameraOrbit(elapsedPan);
         renderer.render(scene, camera);
         webglReadyRef.current = true;
         setWebglReady(true);
@@ -994,9 +1018,11 @@ export default function HeroBuilding3DStage({
       webglReadyRef.current = false;
       rebuildSceneRef.current = null;
       resumeLoopRef.current = null;
+      handleActiveChangeRef.current = null;
       if (pendingFrameId !== null) cancelAnimationFrame(pendingFrameId);
       if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
       if (pendingTimeoutId !== null) window.clearTimeout(pendingTimeoutId);
+      if (resetPanTimeoutId !== null) window.clearTimeout(resetPanTimeoutId);
       visibilityObserver.disconnect();
       resizeObserver.disconnect();
       clearSceneObjects();

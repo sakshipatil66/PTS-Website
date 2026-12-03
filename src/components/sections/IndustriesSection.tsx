@@ -241,7 +241,7 @@ export default function IndustriesSection() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="10"
+          chapter="06A"
           label="Industry Verticals"
           theme="dark"
           rightLabel="8 Specialized Sectors"

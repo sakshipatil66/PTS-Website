@@ -90,8 +90,8 @@ const Products = () => {
       useCases: "Real Estate · Agencies · B2B Sales · Education Admissions",
       pricing: "Custom Deployment & Setup",
       href: "/products/crm",
-      image: MEDIA_PHOTOS.products.lmsPreview,
-      imageAlt: "PTS CRM platform illustrative showcase",
+      image: MEDIA_PHOTOS.products.crmPreview,
+      imageAlt: "PTS CRM platform dashboard showcase",
       icon: Users,
     },
     {

@@ -8,6 +8,7 @@ import {
   Eye,
   Film,
   Images,
+  Linkedin,
   Megaphone,
   Target,
   Users,
@@ -76,7 +77,7 @@ const AboutSection = () => {
     >
       <div className="pts-container">
         <SectionIndexRail
-          chapter="03"
+          chapter="03A"
           label="The Vision · About PTS"
           theme="dark"
           rightLabel="Boulevard Towers · Camp, Pune"
@@ -88,9 +89,9 @@ const AboutSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.65, ease: "easeOut" }}
-          className="group relative mb-16 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_32px_90px_rgba(4,10,19,0.28)] lg:mb-20"
+          className="group relative mb-10 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_32px_90px_rgba(4,10,19,0.28)] lg:mb-12"
         >
-          <div className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[500px]">
+          <div className="relative min-h-[380px] sm:min-h-[430px] lg:min-h-[450px]">
             <img
               src={MEDIA_PHOTOS.about.ptsTeamGroup}
               alt="Pawar Technology Services Pune team together at company gathering"
@@ -116,7 +117,7 @@ const AboutSection = () => {
             />
             <ArchitecturalCorners theme="dark" />
 
-            <div className="relative z-10 flex min-h-[400px] flex-col justify-between p-7 sm:min-h-[460px] sm:p-11 lg:min-h-[500px] lg:p-14">
+            <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 sm:min-h-[430px] sm:p-10 lg:min-h-[450px] lg:p-12">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="h-px w-8 bg-[#00D9FF]" />
@@ -168,7 +169,7 @@ const AboutSection = () => {
         </motion.div>
 
         {/* 2. Asymmetric Monograph Split: Studio Desk / Film Switcher & Practice Thesis */}
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -416,8 +417,103 @@ const AboutSection = () => {
           </RevealBlock>
         </div>
 
-        {/* 3. Contrast Mission & Vision Dyad */}
-        <div className="mt-16 grid gap-6 md:grid-cols-2 lg:mt-20">
+        {/* 3. Leadership Spotlight — Authentic Portrait of Founder & Managing Director Rahul Pawar */}
+        <RevealBlock delay={0.05} className="mt-10 lg:mt-12">
+          <SpotlightFrame
+            theme="dark"
+            className="pts-surface-charcoal relative overflow-hidden rounded-2xl border border-[#1E3A5F] p-6 sm:p-8 lg:p-10"
+          >
+            <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
+            <ArchitecturalCorners theme="dark" />
+
+            <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
+              <div className="mx-auto w-full max-w-[300px] lg:col-span-4 lg:max-w-none">
+                <div className="relative overflow-hidden rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_20px_50px_rgba(2,6,14,0.75)]">
+                  <ImageReveal
+                    src={MEDIA_PHOTOS.about.rahulFounder}
+                    alt="Rahul Pawar — Founder & Managing Director at Pawar Technology Services"
+                    aspectClassName="aspect-[4/5]"
+                    imgClassName="pts-img-crisp object-cover object-[50%_15%]"
+                    overlayClassName="bg-gradient-to-t from-[#040A13]/92 via-[#040A13]/20 to-transparent"
+                  >
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4">
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#35E6FF]">
+                        Founder &amp; Managing Director
+                      </p>
+                      <p className="mt-0.5 font-display text-lg font-bold text-[#F7F9FC]">
+                        Rahul Pawar
+                      </p>
+                    </div>
+                  </ImageReveal>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                    <span className="pts-eyebrow text-[#00D9FF]">
+                      Executive Leadership · Camp, Pune
+                    </span>
+                  </div>
+                  <a
+                    href="https://www.linkedin.com/company/pawar-technology-services/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Rahul Pawar LinkedIn profile"
+                    className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" />
+                    <span>Connect</span>
+                  </a>
+                </div>
+
+                <h3 className="pts-subsection-title mt-3.5 text-[#F7F9FC]">
+                  Rahul Pawar{" "}
+                  <span className="font-editorial font-normal italic text-[#35E6FF]">
+                    — Founder &amp; Managing Director
+                  </span>
+                </h3>
+
+                <p className="pts-lead mt-3 text-[#C5D0DC]">
+                  Leads business architecture, strategic consulting, and client
+                  delivery oversight across custom software, responsive web
+                  engineering, and 360° business transformation from Boulevard
+                  Towers, Camp, Pune.
+                </p>
+
+                <blockquote className="mt-5 rounded-xl border border-[#1E3A5F] bg-[#040A13]/85 px-5 py-4">
+                  <p className="font-editorial text-base italic leading-relaxed text-[#F7F9FC] sm:text-lg">
+                    &ldquo;At PTS, we partner with ambitious teams to turn bold
+                    ideas into structured systems, reliable software, and
+                    sustained market momentum.&rdquo;
+                  </p>
+                </blockquote>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/about")}
+                    className="pts-btn-cyan text-xs"
+                  >
+                    <span>Read Our Narrative</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/team")}
+                    className="pts-btn-secondary-dark text-xs"
+                  >
+                    <span>Meet Full Leadership Team</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </SpotlightFrame>
+        </RevealBlock>
+
+        {/* 4. Contrast Mission & Vision Dyad */}
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-12">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}

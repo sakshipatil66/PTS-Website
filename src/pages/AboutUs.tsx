@@ -5,7 +5,6 @@ import { useInView } from "react-intersection-observer";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import AboutCharts from "@/components/AboutCharts";
-import CinematicVideoBackdrop from "@/components/common/CinematicVideoBackdrop";
 import EcosystemGallerySection from "@/components/sections/EcosystemGallerySection";
 import {
   AmbientCyanField,
@@ -174,6 +173,126 @@ const TEAM_FILTERS: Array<"All" | VerifiedTeamMember["department"]> = [
   "Digital Marketing",
 ];
 
+interface NarrativeChapter {
+  id: string;
+  code: string;
+  phase: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  quote?: string;
+  image: string;
+  imageAlt: string;
+  imageCaption: string;
+  objectPosition: "center" | "top" | "portrait";
+  isPortraitCard?: boolean;
+  cta?: { label: string; to: string };
+}
+
+const NARRATIVE_CHAPTERS: NarrativeChapter[] = [
+  {
+    id: "narrative-beginning",
+    code: "01",
+    phase: "Our Beginning",
+    badge: "Founded 2024 · Camp, Pune",
+    title: "Built to Launch Businesses, Not Just Code",
+    subtitle: "Origins at Boulevard Towers, Camp",
+    body: "Founded in Pune in 2024 at Boulevard Towers, Sadhu Vaswani Chowk, Pawar Technology Services (PTS) started with a direct conviction: technology creates durable value only when guided by sound business architecture. Anchored on our core ethos — \"We don't just build software. We build business.\"",
+    image: MEDIA_PHOTOS.about.ptsTeamGroup,
+    imageAlt: "Pawar Technology Services Pune team together at company gathering",
+    imageCaption: "Original PTS Team · Established in Pune",
+    objectPosition: "portrait",
+  },
+  {
+    id: "narrative-challenge",
+    code: "02",
+    phase: "The Challenge",
+    badge: "Industry Bottleneck",
+    title: "Solving Fragmented Agencies & Tool Silos",
+    subtitle: "Why disconnected vendors slow growth",
+    body: "Founders and growing enterprises often stall when forced to juggle separate vendors for incorporation, branding, websites, CRM/ERP workflows, digital marketing, and hiring. Critical context breaks between disconnected agencies while valuable customer leads slip across manual spreadsheets.",
+    image: HERO_VIDEO.collaborationPoster,
+    imageAlt: "Collaborative planning and cross-functional strategy alignment",
+    imageCaption: "Fragmented Vendors → One Accountable Partner",
+    objectPosition: "center",
+  },
+  {
+    id: "narrative-vision",
+    code: "03",
+    phase: "Our Vision",
+    badge: "Founder's Direction",
+    title: "Rahul Pawar — Founder & Managing Director",
+    subtitle: "360° Business Transformation Under One Roof",
+    body: "Guided by our long-term Vision — \"To become a trusted partner for 360° business transformation\" — and our Mission to deliver innovative digital-first solutions, Rahul Pawar oversees business architecture, strategic consulting, and multidisciplinary client delivery from Pune.",
+    quote:
+      "At PTS, we partner with ambitious teams to turn bold ideas into structured systems, reliable software, and sustained market momentum.",
+    image: MEDIA_PHOTOS.about.rahulFounder,
+    imageAlt:
+      "Rahul Pawar — Founder and Managing Director at Pawar Technology Services",
+    imageCaption: "Rahul Pawar · Founder & Managing Director",
+    objectPosition: "portrait",
+    isPortraitCard: true,
+    cta: { label: "Meet Full Leadership", to: "/team" },
+  },
+  {
+    id: "narrative-journey",
+    code: "04",
+    phase: "Our Journey",
+    badge: "Platform Evolution",
+    title: "From Bespoke Web Engineering to Enterprise Suites",
+    subtitle: "Expanding across software & advisory",
+    body: "What started as custom web and application delivery rapidly expanded into an integrated practice spanning company incorporation, brand systems, and proprietary software platforms — including PTS CRM, Enterprise ERP, GST-ready Billing & Invoice System (BIS), and LMS.",
+    image: MEDIA_PHOTOS.about.ptsCultureOne,
+    imageAlt:
+      "Pawar Technology Services engineer implementing custom software workflows",
+    imageCaption: "PTS Engineering Desk · CRM & Application Delivery",
+    objectPosition: "portrait",
+  },
+  {
+    id: "narrative-expertise",
+    code: "05",
+    phase: "Our Expertise",
+    badge: "What Sets PTS Apart",
+    title: "Engineering, Identity & Commercial Craft Unified",
+    subtitle: "Cross-functional Pune delivery teams",
+    body: "Our Pune specialists combine React, TypeScript, Next.js, Node.js, cloud infrastructure, and OWASP security testing with brand identity systems, performance acquisition, recruitment support, and business advisory inside coordinated sprints.",
+    image: MEDIA_PHOTOS.about.ptsCultureTwo,
+    imageAlt: "Pawar Technology Services team reviewing web and software QA",
+    imageCaption: "Product QA, Security & Full-Stack Execution",
+    objectPosition: "portrait",
+    cta: { label: "Explore Services", to: "/services" },
+  },
+  {
+    id: "narrative-impact",
+    code: "06",
+    phase: "Our Impact",
+    badge: "Measured Delivery",
+    title: "50+ Projects Delivered Across 30+ Client Brands",
+    subtitle: "Production platforms driving real operations",
+    body: "From fine jewellery e-commerce and real estate portals to hospitality flagships and event booking platforms, PTS has delivered dependable digital infrastructure for Jewelskart India, Zarinova, Shubh Interiors, Baba Reeba Club, Delight Properties, Vistabella Realty, Celeb, Al Buraak Fashion, and Kirtinail Studio.",
+    image: MEDIA_PHOTOS.portfolio.jewelskart,
+    imageAlt: "Jewelskart India live e-commerce flagship engineered by PTS",
+    imageCaption: "Approved Client Work · E-Commerce & Digital Flagships",
+    objectPosition: "top",
+    cta: { label: "View Case Studies", to: "/case-studies" },
+  },
+  {
+    id: "narrative-future",
+    code: "07",
+    phase: "Our Future",
+    badge: "Next Horizon",
+    title: "Connected Cloud Ecosystems & Enduring Partnerships",
+    subtitle: "Engineering tomorrow's resilient operations",
+    body: "Looking ahead from Boulevard Towers in Camp, Pune, PTS continues advancing modular CRM/ERP automation, resilient cloud DevOps, security-hardened API architectures, and ongoing technical stewardship so partners scale with clarity from day one.",
+    image: MEDIA_PHOTOS.office.ctaTower,
+    imageAlt: "Modern twilight corporate architecture representing PTS future direction",
+    imageCaption: "Connected Systems · Built to Scale Long-Term",
+    objectPosition: "center",
+    cta: { label: "Explore Software Suite", to: "/products" },
+  },
+];
+
 const AboutUs = () => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [teamFilter, setTeamFilter] =
@@ -193,7 +312,7 @@ const AboutUs = () => {
       />
 
       {/* 1. Cinematic Obsidian About Hero — Real Full PTS Team Group Photograph */}
-      <section className="relative flex min-h-[80svh] items-end overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-16 pt-32 text-[#F7F9FC] sm:pb-20 sm:pt-36 lg:pb-24">
+      <section className="relative flex min-h-[68svh] items-end overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-12 pt-28 text-[#F7F9FC] sm:pb-16 sm:pt-32 lg:pb-16">
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden"
           aria-hidden="true"
@@ -311,139 +430,181 @@ const AboutUs = () => {
         </div>
       </section>
 
-      {/* 2. Company Story Split Section — Ivory Editorial */}
-      <section className="bg-ivory-editorial pts-section text-[#07111F]">
-        <div className="pts-container">
+      {/* 2. "Our Narrative" — 7-Chapter Corporate Storytelling Experience */}
+      <section className="bg-ivory-editorial pts-section relative text-[#07111F]">
+        <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-50" />
+        <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="01"
             label="Our Narrative"
             theme="light"
-            rightLabel="Camp, Pune · Multidisciplinary Practice"
+            rightLabel="7-Chapter Brand Story · Est. 2024"
           />
 
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-            {/* Left Visual Story Stack */}
-            <RevealBlock direction="left" className="space-y-4 lg:col-span-6">
-              <div className="pts-glass-dark relative aspect-[16/10] w-full overflow-hidden">
-                <CinematicVideoBackdrop
-                  desktopSrc={HERO_VIDEO.collaborationSrc}
-                  poster={HERO_VIDEO.collaborationPoster}
-                  posterAlt="Illustrative corporate workspace collaboration and software strategy environment"
-                  overlayStyle="linear-gradient(to top, rgba(4,10,19,0.86) 0%, rgba(7,17,31,0.22) 55%, rgba(4,10,19,0.4) 100%)"
-                  preload="auto"
-                />
-                <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6">
-                  <span className="w-fit rounded-md border border-[#00D9FF]/50 bg-[#071525]/85 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
-                    Illustrative Studio Environment
-                  </span>
-                  <div>
-                    <p className="font-display text-lg font-bold text-white sm:text-xl">
-                      Strategy, Engineering &amp; Brand Execution Under One Roof
-                    </p>
-                    <p className="mt-1 text-sm text-[#C7D2DE]">
-                      Coordinated sprints uniting software architects, UI
-                      designers, and business advisors.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Authentic PTS Engineering Photos */}
-              <div className="grid grid-cols-2 gap-4">
-                <ImageReveal
-                  src={MEDIA_PHOTOS.about.ptsCultureOne}
-                  alt="Pawar Technology Services software developer working on application code"
-                  aspectClassName="aspect-[4/3] w-full"
-                  objectPosition="portrait"
-                  className="rounded-2xl border border-[#D5DEE8] shadow-sm"
-                  overlayClassName="bg-gradient-to-t from-[#071525]/92 via-transparent to-transparent"
-                >
-                  <div className="absolute inset-x-0 bottom-0 z-20 p-3">
-                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#35E6FF]">
-                      Authentic PTS Team
-                    </p>
-                    <p className="text-xs font-medium text-white">
-                      Engineering Sprint Desk
-                    </p>
-                  </div>
-                </ImageReveal>
-
-                <ImageReveal
-                  src={MEDIA_PHOTOS.about.ptsCultureTwo}
-                  alt="Pawar Technology Services engineer testing web platform"
-                  aspectClassName="aspect-[4/3] w-full"
-                  objectPosition="portrait"
-                  className="rounded-2xl border border-[#D5DEE8] shadow-sm"
-                  overlayClassName="bg-gradient-to-t from-[#071525]/92 via-transparent to-transparent"
-                >
-                  <div className="absolute inset-x-0 bottom-0 z-20 p-3">
-                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#35E6FF]">
-                      Authentic PTS Team
-                    </p>
-                    <p className="text-xs font-medium text-white">
-                      Product &amp; QA Review
-                    </p>
-                  </div>
-                </ImageReveal>
-              </div>
-            </RevealBlock>
-
-            {/* Right Story Copy & Metrics */}
-            <RevealBlock direction="right" delay={0.08} className="lg:col-span-6">
+          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <SectionHeader
-                eyebrow="Our Story & Values"
-                title="Building Lasting Digital Infrastructure for"
-                editorialAccent="Growing Enterprises."
+                eyebrow="Our Story & Progression"
+                title="From a Pune Engineering Studio to"
+                editorialAccent="360° Business Transformation."
+                description="Follow the seven chapters shaping Pawar Technology Services (PTS) — from how we started at Boulevard Towers to the enterprise platforms and partnerships we build today."
                 theme="light"
               />
+            </div>
 
-              <div className="space-y-4 text-sm leading-7 text-[#475569] sm:text-base">
-                <p>
-                  <strong className="font-semibold text-[#07111F]">
-                    Pawar Technology Services (PTS)
-                  </strong>{" "}
-                  is a multidisciplinary technology and business consulting firm
-                  founded in Pune in 2024. Rather than forcing founders and
-                  operations teams to coordinate separate web agencies, branding
-                  freelancers, incorporation consultants, and marketers, we
-                  unify every stage under one accountable partner.
-                </p>
-                <p>
-                  From company registration and brand identity systems to custom
-                  CRM, ERP, and GST Billing software, cloud infrastructure, and
-                  digital marketing, every engagement is built around real
-                  business growth.
-                </p>
-              </div>
-
-              <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {stats.map((stat) => {
-                  const Icon = stat.icon;
-                  return (
-                    <div
-                      key={stat.label}
-                      className="rounded-xl border border-[#D5DEE8] bg-white p-4 shadow-sm"
-                    >
-                      <Icon className="h-5 w-5 text-[#0077B6]" />
-                      <div className="mt-3 font-display text-2xl font-extrabold text-[#07111F]">
-                        <AnimatedCounter end={stat.value} />
-                      </div>
-                      <p className="mt-1 text-xs text-[#475569]">
-                        {stat.label}
-                      </p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2">
+              {stats.map((stat) => {
+                const Icon = stat.icon;
+                return (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl border border-[#D5DEE8] bg-white p-4 shadow-sm transition-colors hover:border-[#0077B6]/50"
+                  >
+                    <Icon className="h-4 w-4 text-[#0077B6]" />
+                    <div className="mt-2 font-display text-2xl font-extrabold text-[#07111F]">
+                      <AnimatedCounter end={stat.value} />
                     </div>
-                  );
-                })}
-              </div>
+                    <p className="mt-0.5 text-xs text-[#475569]">
+                      {stat.label}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-              <blockquote className="mt-8 rounded-xl border border-[#0077B6]/35 bg-white p-6 shadow-sm">
-                <p className="font-editorial text-lg italic leading-relaxed text-[#07111F]">
-                  &ldquo;At PTS, we partner with ambitious teams to turn bold
-                  ideas into structured systems, reliable software, and sustained
-                  market momentum.&rdquo;
-                </p>
-              </blockquote>
-            </RevealBlock>
+          {/* Interactive Narrative Chapter Switcher Pills */}
+          <nav
+            aria-label="Our Narrative chapters"
+            className="no-scrollbar mb-8 flex gap-2 overflow-x-auto border-y border-[#D5DEE8] py-4 sm:mb-10"
+          >
+            {NARRATIVE_CHAPTERS.map((chap) => (
+              <a
+                key={chap.id}
+                href={`#${chap.id}`}
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl border border-[#D5DEE8] bg-white px-3.5 py-2 text-xs font-semibold text-[#07111F] shadow-sm transition-all hover:border-[#0077B6] hover:bg-[#071525] hover:text-[#35E6FF]"
+              >
+                <span className="font-mono text-[11px] font-bold text-[#0077B6] tabular-nums">
+                  {chap.code}
+                </span>
+                <span>{chap.phase}</span>
+              </a>
+            ))}
+          </nav>
+
+          {/* Sequential Alternating Storytelling Timeline */}
+          <div className="relative space-y-8 lg:space-y-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-10 left-1/2 top-10 hidden w-px -translate-x-1/2 bg-gradient-to-b from-[#0077B6]/40 via-[#00D9FF]/50 to-[#0077B6]/25 lg:block"
+            />
+
+            {NARRATIVE_CHAPTERS.map((chap, idx) => {
+              const isReversed = idx % 2 === 1;
+              return (
+                <article
+                  key={chap.id}
+                  id={chap.id}
+                  className="scroll-mt-28"
+                >
+                  <RevealBlock direction={isReversed ? "right" : "left"} delay={0.04}>
+                    <SpotlightFrame
+                      theme="light"
+                      className="rounded-2xl border border-[#D5DEE8] bg-white p-5 shadow-[0_16px_44px_rgba(4,10,19,0.06)] transition-all hover:border-[#0077B6]/60 sm:p-7 lg:p-8"
+                    >
+                      <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px] opacity-60" />
+
+                      <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
+                        {/* Visual Frame */}
+                        <div
+                          className={`lg:col-span-5 ${
+                            isReversed ? "lg:order-2" : "lg:order-1"
+                          }`}
+                        >
+                          <div
+                            className={`overflow-hidden rounded-xl border border-[#D5DEE8] bg-[#071525] shadow-md ${
+                              chap.isPortraitCard
+                                ? "mx-auto max-w-[300px]"
+                                : "w-full"
+                            }`}
+                          >
+                            <ImageReveal
+                              src={chap.image}
+                              alt={chap.imageAlt}
+                              aspectClassName={
+                                chap.isPortraitCard
+                                  ? "aspect-[4/5]"
+                                  : "aspect-[16/10]"
+                              }
+                              objectPosition={chap.objectPosition}
+                              overlayClassName="bg-gradient-to-t from-[#040A13]/88 via-[#040A13]/15 to-transparent"
+                            >
+                              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5">
+                                <span className="inline-block rounded-md border border-[#00D9FF]/40 bg-[#040A13]/85 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                                  {chap.imageCaption}
+                                </span>
+                              </div>
+                            </ImageReveal>
+                          </div>
+                        </div>
+
+                        {/* Story Copy */}
+                        <div
+                          className={`lg:col-span-7 ${
+                            isReversed ? "lg:order-1" : "lg:order-2"
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#071525] font-mono text-xs font-bold text-[#35E6FF] tabular-nums">
+                                {chap.code}
+                              </span>
+                              <span className="pts-eyebrow text-[#0077B6]">
+                                {chap.phase}
+                              </span>
+                            </div>
+                            <span className="font-mono text-xs font-medium text-[#475569]">
+                              {chap.badge}
+                            </span>
+                          </div>
+
+                          <h3 className="pts-subsection-title mt-3.5 text-[#07111F]">
+                            {chap.title}
+                          </h3>
+                          <p className="mt-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#3478F6]">
+                            {chap.subtitle}
+                          </p>
+
+                          <p className="pts-body mt-3.5 text-[#475569]">
+                            {chap.body}
+                          </p>
+
+                          {chap.quote && (
+                            <blockquote className="mt-4 rounded-xl border border-[#0077B6]/30 bg-[#FAFBFD] px-5 py-4">
+                              <p className="font-editorial text-base italic leading-relaxed text-[#07111F] sm:text-lg">
+                                &ldquo;{chap.quote}&rdquo;
+                              </p>
+                            </blockquote>
+                          )}
+
+                          {chap.cta && (
+                            <div className="mt-5">
+                              <Link
+                                to={chap.cta.to}
+                                className="pts-link-underline inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#0077B6] hover:text-[#3478F6]"
+                              >
+                                <span>{chap.cta.label}</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                              </Link>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </SpotlightFrame>
+                  </RevealBlock>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

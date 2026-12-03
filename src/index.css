@@ -65,7 +65,7 @@
 
     /* Unified Layout & Elevation Tokens */
     --pts-container-max: 1380px;
-    --pts-section-y: clamp(3.25rem, 5.2vw, 6.25rem);
+    --pts-section-y: clamp(2.5rem, 3.8vw, 4.5rem);
     --pts-radius-card: 16px;
     --pts-radius-panel: 12px;
     --pts-radius-control: 10px;
@@ -167,8 +167,8 @@
   }
 
   .pts-section-tight {
-    padding-top: clamp(2.5rem, 4vw, 4.5rem);
-    padding-bottom: clamp(2.5rem, 4vw, 4.5rem);
+    padding-top: clamp(2rem, 2.8vw, 3.25rem);
+    padding-bottom: clamp(2rem, 2.8vw, 3.25rem);
   }
 
   /* Editorial Display & Structural Typography Scale */
@@ -725,11 +725,17 @@
   0% {
     transform: scale(1) translate3d(0, 0, 0);
   }
-  50% {
-    transform: scale(1.045) translate3d(-0.6%, -0.4%, 0);
+  100% {
+    transform: scale(1.05) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ptsHeroPanLtr {
+  0% {
+    transform: translate3d(-1.8%, 0, 0) scale(1.06);
   }
   100% {
-    transform: scale(1) translate3d(0, 0, 0);
+    transform: translate3d(1.8%, 0, 0) scale(1.08);
   }
 }
 
@@ -778,7 +784,12 @@
 }
 
 .pts-ken-burns {
-  animation: ptsKenBurnsSlow 22s ease-in-out infinite;
+  animation: ptsKenBurnsSlow 18s ease-out 1 forwards;
+  will-change: transform;
+}
+
+.pts-hero-pan-ltr {
+  animation: ptsHeroPanLtr 6.5s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
   will-change: transform;
 }
 
@@ -965,6 +976,7 @@
 
   .pts-marquee-track,
   .pts-ken-burns,
+  .pts-hero-pan-ltr,
   .pts-hairline-sweep,
   .pts-float-slow,
   .pts-orbit-slow,

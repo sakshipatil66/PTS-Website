@@ -145,7 +145,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     id: "education",
     name: "Education & EdTech",
     tagline: "LMS · Admissions · Digital Growth",
-    image: "/image/LMS.jpg",
+    image: "/media/photos/office/coworking-collaboration.jpg",
     summary:
       "Structured learning management portals, student admission funnels, corporate training platforms, and digital acquisition for academies and institutions.",
     challenges: [

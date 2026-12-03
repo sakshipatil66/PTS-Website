@@ -710,7 +710,7 @@ export function TextReveal({
   }
 
   return (
-    <div className={`overflow-hidden ${className}`}>
+    <div className={`overflow-hidden pb-1 -mb-1 ${className}`}>
       <motion.div
         initial={{ y: "100%", opacity: 0.15 }}
         whileInView={{ y: "0%", opacity: 1 }}
@@ -789,7 +789,7 @@ export function SectionIndexRail({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.45, ease: EASE_PTS }}
-      className={`relative mb-8 flex items-center justify-between gap-4 border-b pb-3.5 ${
+      className={`relative mb-6 flex items-center justify-between gap-4 border-b pb-3.5 ${
         isDark ? "border-[#14283D]" : "border-[#D5DEE8]"
       }`}
     >
@@ -876,7 +876,7 @@ export function SectionHeader({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.55, ease: EASE_PTS }}
-      className={`mb-10 flex flex-col gap-5 sm:mb-14 ${
+      className={`mb-8 flex flex-col gap-5 sm:mb-10 ${
         isCenter
           ? "items-center text-center"
           : "lg:flex-row lg:items-end lg:justify-between"
@@ -990,7 +990,7 @@ export function KineticHeadline({
   return (
     <Tag className={className}>
       {words.map((word, i) => (
-        <span key={`${word}-${i}`} className="inline-block overflow-hidden align-bottom">
+        <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-1 -mb-1 align-bottom">
           <motion.span
             initial={{ y: "105%", opacity: 0 }}
             whileInView={{ y: "0%", opacity: 1 }}
@@ -1010,7 +1010,7 @@ export function KineticHeadline({
       {accentWords.map((word, j) => (
         <span
           key={`acc-${word}-${j}`}
-          className="inline-block overflow-hidden align-bottom"
+          className="inline-block overflow-hidden pb-1 -mb-1 align-bottom"
         >
           <motion.span
             initial={{ y: "105%", opacity: 0 }}
@@ -1116,7 +1116,7 @@ export function MorphChapterDivider({
         viewBox="0 0 1440 72"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className={`block h-10 w-full sm:h-14 ${flip ? "-scale-x-100" : ""}`}
+        className={`block h-8 w-full sm:h-11 ${flip ? "-scale-x-100" : ""}`}
       >
         <path
           d="M0,28 C280,72 520,2 820,42 C1080,76 1280,18 1440,34 L1440,72 L0,72 Z"
@@ -1473,7 +1473,7 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
 
       {/* Mobile / tablet compact bottom-left chapter jump button (covers < 5% viewport) */}
       {activeChapter && (
-        <div className="fixed bottom-4 left-4 z-40 xl:hidden">
+        <div className="fixed bottom-[68px] left-3.5 z-40 sm:bottom-[82px] sm:left-7 xl:hidden">
           {mobileOpen && (
             <div
               role="dialog"

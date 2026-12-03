@@ -303,7 +303,7 @@ const ProjectsShowcase = () => {
       {/* Header */}
       <div className="pts-container relative z-20 pb-6 pt-16 sm:pb-8 sm:pt-20 lg:pb-10">
         <SectionIndexRail
-          chapter="07"
+          chapter="07A"
           label="Selected Portfolio"
           theme="dark"
           rightLabel={`${projects.length} Flagship Launches`}
@@ -464,7 +464,7 @@ const ProjectsShowcase = () => {
         ref={stageRef}
         className="relative hidden overflow-visible lg:block"
         style={{
-          height: `${projects.length * 76}vh`,
+          height: `${projects.length * 64}vh`,
         }}
       >
         <div className="sticky top-[92px] z-10 h-[calc(100svh-92px)] overflow-hidden">

@@ -51,8 +51,21 @@ export default function HeroVideoStage({
     return () => mqMobile.removeEventListener("change", sync);
   }, []);
 
+  const [slide0PanActive, setSlide0PanActive] = useState(activeSlide === 0);
+
   const totalSlides = slides.length;
   const nextSlide = totalSlides > 0 ? (activeSlide + 1) % totalSlides : 0;
+
+  useEffect(() => {
+    if (activeSlide === 0) {
+      setSlide0PanActive(true);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSlide0PanActive(false);
+    }, 780);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide]);
 
   useEffect(() => {
     if (totalSlides === 0) return;
@@ -112,14 +125,9 @@ export default function HeroVideoStage({
             key={slide.id}
             data-slide-video={slide.id}
             data-active={isActive ? "true" : "false"}
-            className="absolute inset-0 transition-all duration-700 ease-out will-change-transform"
+            className="absolute inset-0 transition-opacity duration-700 ease-out"
             style={{
               opacity: isActive ? 1 : 0,
-              transform: prefersReducedMotion
-                ? "none"
-                : isActive
-                ? "scale(1)"
-                : "scale(1.03)",
               zIndex: isActive ? 2 : isNext ? 1 : 0,
             }}
           >
@@ -132,6 +140,12 @@ export default function HeroVideoStage({
               referrerPolicy="no-referrer"
               className={`pts-img-crisp absolute inset-0 h-full w-full object-cover ${
                 slide.objectPositionClass ?? "object-center"
+              } ${
+                idx === 0 && !prefersReducedMotion && slide0PanActive
+                  ? "pts-hero-pan-ltr"
+                  : idx > 0 && !prefersReducedMotion && isActive && !isVideoReady
+                  ? "pts-ken-burns"
+                  : ""
               } transition-opacity duration-500 ${
                 showPoster ? "opacity-100" : "opacity-0"
               }`}

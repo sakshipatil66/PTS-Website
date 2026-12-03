@@ -109,13 +109,13 @@ export default function WhyChoosePTSSection() {
     >
       <div className="pts-container">
         <SectionIndexRail
-          chapter="09"
+          chapter="08A"
           label="Why Choose PTS"
           theme="light"
           rightLabel="Institutional Execution Standard"
         />
 
-        <RevealBlock className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <RevealBlock className="mb-9 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2 className="pts-section-title text-[#07111F]">
               A Single Partner Built for{" "}

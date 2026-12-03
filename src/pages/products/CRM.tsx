@@ -130,8 +130,8 @@ const CRM = () => {
         title="Manage Every Lead & Client"
         accentTitle="With Clarity"
         description="Customizable CRM software built to centralize enquiries, structure sales follow-ups, and connect seamlessly with PTS billing and web funnels."
-        image={MEDIA_PHOTOS.products.lmsPreview}
-        imageAlt="PTS CRM Platform showcase"
+        image={MEDIA_PHOTOS.products.crmPreview}
+        imageAlt="PTS CRM Platform dashboard preview"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

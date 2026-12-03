@@ -161,7 +161,7 @@ export default function ContactSection() {
     >
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="21"
+          chapter="09B"
           label="Executive Desk & Brief"
           theme="light"
           rightLabel="Camp, Pune · IST Consultation"

@@ -360,7 +360,7 @@ export default function SolutionFinderSection() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="05B"
+          chapter="05C"
           label="Digital Readiness Experience"
           theme="dark"
           rightLabel="Interactive Assessment & Solution Finder"

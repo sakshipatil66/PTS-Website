@@ -161,7 +161,7 @@ const TestimonialsSection = () => {
     >
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="13"
+          chapter="08B"
           label="Client Proof"
           theme="light"
           rightLabel="Client Testimonials"
@@ -239,7 +239,7 @@ const TestimonialsSection = () => {
             <div className="relative z-10 border-t border-[#E2E8F0] bg-[#FAFBFD] px-6 pb-7 pt-6 sm:px-10 sm:pb-8 lg:px-14 lg:pb-10">
               <div className="grid gap-5 pb-6 lg:grid-cols-[1fr_auto] lg:items-end">
                 <div className="flex items-center gap-4">
-                  <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-2.5 shadow-sm">
+                  <div className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-2 shadow-sm sm:w-28">
                     <img
                       src={currentTestimonial.logo}
                       alt={currentTestimonial.company}

@@ -136,7 +136,7 @@ export default function SubpageHero({
     return (
       <section
         ref={heroRef}
-        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-14 pt-24 text-[#F7F9FC] sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-36"
+        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-12 pt-24 text-[#F7F9FC] sm:pb-14 sm:pt-28 lg:pb-16 lg:pt-32"
       >
         <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-65" />
         <div className="pts-grain pointer-events-none absolute inset-0 opacity-60" />
@@ -204,7 +204,7 @@ export default function SubpageHero({
     return (
       <section
         ref={heroRef}
-        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-14 pt-24 text-[#F7F9FC] sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-36"
+        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-12 pt-24 text-[#F7F9FC] sm:pb-14 sm:pt-28 lg:pb-16 lg:pt-32"
       >
         <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-45" />
         <div className="pts-grain pointer-events-none absolute inset-0 opacity-50" />
@@ -270,7 +270,7 @@ export default function SubpageHero({
   return (
     <section
       ref={heroRef}
-      className="relative overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-14 pt-24 text-[#F7F9FC] sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-36"
+      className="relative overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-12 pt-24 text-[#F7F9FC] sm:pb-14 sm:pt-28 lg:pb-16 lg:pt-32"
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {renderHeroImage("opacity-30 pts-ken-burns")}

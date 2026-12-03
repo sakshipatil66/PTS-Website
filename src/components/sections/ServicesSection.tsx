@@ -160,13 +160,13 @@ const ServicesSection = () => {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="04"
+          chapter="04A"
           label="Services & Capabilities"
           theme="dark"
           rightLabel="Integrated Studio Practice"
         />
 
-        <RevealBlock className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-9 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Integrated Capabilities Built{" "}

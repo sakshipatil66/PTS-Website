@@ -191,13 +191,13 @@ export default function EcosystemShowcase() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="06"
+          chapter="05B"
           label="Interactive 360° Business Ecosystem"
           theme="dark"
           rightLabel="Spatial WebGL Observatory"
         />
 
-        <RevealBlock className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Your 360° Ecosystem.{" "}

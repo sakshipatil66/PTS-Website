@@ -262,7 +262,7 @@ const ProductsSection = () => {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="05"
+          chapter="05A"
           label="The Solutions · Software & Custom Builder"
           theme="light"
           rightLabel="Enterprise Platforms & Scope Planner"
@@ -274,7 +274,7 @@ const ProductsSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5 }}
-          className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+          className="mb-9 flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
         >
           <div>
             <h2 className="pts-section-title text-[#07111F]">

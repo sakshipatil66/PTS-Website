@@ -38,7 +38,7 @@ export default function InsightsSection() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="19"
+          chapter="08F"
           label="Insights & Technical Journal"
           theme="light"
           rightLabel="Pune Engineering Dispatches"

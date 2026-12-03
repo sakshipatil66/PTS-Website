@@ -45,6 +45,7 @@ export const MEDIA_PHOTOS = {
     ptsCultureTwo: "/assets/pts/company/pts-engineering-desk-2.jpg",
     ptsCultureThree: "/assets/pts/branding/pts-brand-banner.png",
     ptsTeamGroup: "/assets/pts/company/pts-team-group.jpg",
+    rahulFounder: "/image/Empol/rahul.png",
   },
   cinematic: {
     conceptualNetwork: "/media/generated/pts-network-environment.jpg",
@@ -68,8 +69,9 @@ export const MEDIA_PHOTOS = {
   },
   products: {
     billingPreview: "/image/Billing.jpg",
+    crmPreview: "/image/LMS.jpg",
     erpPreview: "/image/ERP.png",
-    lmsPreview: "/image/LMS.jpg",
+    lmsPreview: "/media/photos/office/coworking-collaboration.jpg",
     mobilePlatform: "/media/photos/products/mobile-platform.jpg",
     startupStudio: "/media/photos/products/open-desks.jpg",
     suiteBanner: "/media/photos/products/software-code.jpg",
@@ -113,7 +115,7 @@ export const VERIFIED_PTS_TEAM: VerifiedTeamMember[] = [
     name: "Rahul Pawar",
     designation: "Founder & Managing Director",
     department: "Directors",
-    image: "/assets/pts/team/rahul-pawar.jpg",
+    image: "/image/Empol/rahul.png",
     bio: "Leads business architecture, strategic consulting, and client delivery oversight across software, web engineering, and 360-degree business transformation in Pune.",
     linkedin: "https://www.linkedin.com/company/pawar-technology-services/",
     isCutout: false,

@@ -73,7 +73,7 @@ const CTASection = () => {
 
         <div className="pts-container relative z-10">
           <SectionIndexRail
-            chapter="09"
+            chapter="09A"
             label="The Next Chapter"
             theme="dark"
             rightLabel="Boulevard Towers · Camp, Pune"

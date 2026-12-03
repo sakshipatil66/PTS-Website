@@ -158,7 +158,7 @@ const Index = () => {
         <WhyChoosePTSSection />
         <TestimonialsSection />
         <TeamSection />
-        <EcosystemGallerySection theme="light" />
+        <EcosystemGallerySection theme="light" chapter="08D" />
         <CompanyJourneySection />
         <InsightsSection />
       </div>

@@ -37,6 +37,7 @@ interface GalleryItem {
   caption: string;
   authenticityNote: string;
   featured?: boolean;
+  objectPosition?: "top" | "center" | "portrait";
 }
 
 const GALLERY_ITEMS: GalleryItem[] = [
@@ -50,6 +51,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
       "Founders, software engineers, designers, and growth specialists together in Pune.",
     authenticityNote: "Original PTS Team Photo",
     featured: true,
+    objectPosition: "portrait",
   },
   {
     id: "pts-crm-video",
@@ -71,6 +73,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     caption:
       "Hands-on software implementation and application review in our Pune workspace.",
     authenticityNote: "Original PTS Team Photo",
+    objectPosition: "portrait",
   },
   {
     id: "pts-erp-video",
@@ -101,6 +104,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Frontend & Delivery Sprint Desk",
     caption: "Cross-functional web and client software deployment workflows.",
     authenticityNote: "Original PTS Team Photo",
+    objectPosition: "portrait",
   },
   {
     id: "pts-billing-video",
@@ -122,6 +126,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     caption:
       "High-trust jewellery digital catalog and mobile storefront delivered by PTS.",
     authenticityNote: "Approved Client Project",
+    objectPosition: "top",
   },
   {
     id: "project-zarinova",
@@ -132,6 +137,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     caption:
       "Dynamic brand platform with direct booking journeys and ongoing support.",
     authenticityNote: "Approved Client Project",
+    objectPosition: "top",
   },
   {
     id: "branding-profile",
@@ -152,6 +158,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     caption:
       "Structured property discovery and buyer lead generation architecture.",
     authenticityNote: "Approved Client Project",
+    objectPosition: "top",
   },
   {
     id: "branding-logo",
@@ -339,7 +346,13 @@ export default function EcosystemGallerySection({
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
+                        className={`pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${
+                          item.objectPosition === "top"
+                            ? "object-top"
+                            : item.objectPosition === "portrait"
+                            ? "object-[50%_20%]"
+                            : "object-center"
+                        }`}
                       />
                     )}
 

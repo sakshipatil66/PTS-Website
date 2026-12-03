@@ -97,7 +97,7 @@ export default function CompanyJourneySection() {
 
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="16"
+          chapter="08E"
           label="Company Evolution"
           theme="dark"
           rightLabel="2024 Incorporation to Present"

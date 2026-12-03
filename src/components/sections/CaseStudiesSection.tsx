@@ -70,7 +70,7 @@ const CaseStudiesSection = () => {
     >
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="17"
+          chapter="07B"
           label="Client Case Dossiers"
           theme="light"
           rightLabel="Challenge · Architecture · Outcome"
@@ -136,7 +136,7 @@ const CaseStudiesSection = () => {
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp h-full w-full object-cover object-[50%_20%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#040A13]/85 via-transparent to-transparent" />
                     <p className="absolute bottom-3 left-4 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#35E6FF]">
@@ -257,7 +257,7 @@ const CaseStudiesSection = () => {
                   alt={selectedStudy.title}
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="pts-img-crisp h-full w-full object-cover object-[50%_20%]"
+                  className="pts-img-crisp h-full w-full object-cover object-top"
                 />
               </div>
 

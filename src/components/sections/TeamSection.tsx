@@ -52,7 +52,7 @@ export default function TeamSection() {
     >
       <div className="pts-container relative z-10">
         <SectionIndexRail
-          chapter="14"
+          chapter="08C"
           label="Leadership & Engineering"
           theme="dark"
           rightLabel="Boulevard Towers · Camp, Pune"
