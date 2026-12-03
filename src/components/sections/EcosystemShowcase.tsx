@@ -197,7 +197,7 @@ export default function EcosystemShowcase() {
           rightLabel="Spatial WebGL Observatory"
         />
 
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Your 360° Ecosystem.{" "}

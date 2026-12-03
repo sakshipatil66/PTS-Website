@@ -66,7 +66,7 @@ export default function BrandIntroSection() {
         />
 
         {/* Compact Top Bar Switcher between 4 Integrated Disciplines and Split Comparison */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <span className="pts-eyebrow text-[#0077B6]">
             Unified Execution Model · Camp, Pune
           </span>
@@ -141,15 +141,15 @@ export default function BrandIntroSection() {
                     className="pts-editorial-display text-[#07111F]"
                   />
 
-                  <div className="mt-3 h-[2px] w-16 bg-gradient-to-r from-[#00D9FF] to-[#3478F6]" />
+                  <div className="mt-3.5 h-[2px] w-16 bg-gradient-to-r from-[#00D9FF] to-[#3478F6]" />
 
-                  <p className="pts-lead mt-3 text-[#475569]">
+                  <p className="pts-lead mt-3.5 text-[#475569]">
                     Most organizations lose momentum managing disconnected
                     vendors for branding, web engineering, business software, and
                     marketing. PTS unites all four inside one accountable team.
                   </p>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <div className="mt-5 flex flex-wrap items-center gap-3.5">
                     <Link to="/services" className="pts-btn-primary text-xs">
                       <span>Explore 360° Capabilities</span>
                       <ArrowRight className="h-4 w-4" />
@@ -167,7 +167,7 @@ export default function BrandIntroSection() {
               {/* Right 2x2 Architectural Ledger */}
               <StaggerGrid
                 stagger={0.07}
-                className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-7"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7"
               >
                 {PILLARS.map((pillar) => {
                   const Icon = pillar.icon;
@@ -176,7 +176,7 @@ export default function BrandIntroSection() {
                       <SpotlightFrame
                         theme="light"
                         tilt
-                        className="pts-surface-light h-full p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#3478F6]/60 hover:shadow-[0_18px_42px_rgba(7,17,31,0.1)]"
+                        className="pts-surface-light h-full p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#3478F6]/60 hover:shadow-[0_18px_42px_rgba(7,17,31,0.1)]"
                       >
                         <div className="flex h-full flex-col justify-between">
                           <div>

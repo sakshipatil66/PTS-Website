@@ -65,7 +65,7 @@
 
     /* Unified Layout & Elevation Tokens */
     --pts-container-max: 1380px;
-    --pts-section-y: clamp(1.05rem, 1.45vw, 1.55rem);
+    --pts-section-y: clamp(2.25rem, 3.4vw, 3.35rem);
     --pts-radius-card: 16px;
     --pts-radius-panel: 12px;
     --pts-radius-control: 10px;
@@ -174,8 +174,8 @@
   }
 
   .pts-section-tight {
-    padding-top: clamp(0.85rem, 1.25vw, 1.35rem);
-    padding-bottom: clamp(0.85rem, 1.25vw, 1.35rem);
+    padding-top: clamp(1.75rem, 2.5vw, 2.5rem);
+    padding-bottom: clamp(1.75rem, 2.5vw, 2.5rem);
   }
 
   /* Editorial Display & Structural Typography Scale */
@@ -524,14 +524,17 @@
   }
 }
 
-/* Unified Form Inputs (unlayered so bg-background/border-input utilities on <Input /> never override surface polarity) */
+/* Unified Form Inputs (unlayered surface polarity so bg-background/border-input never override theme; default padding uses :where() so pl-10/pr-9/py-* utilities still apply cleanly) */
+:where(.pts-input-light, .pts-input-dark) {
+  padding: 0.625rem 0.95rem;
+}
+
 .pts-input-light {
   width: 100%;
   min-height: 44px;
   border-radius: var(--pts-radius-control);
   border: 1px solid #C5D0DC;
   background-color: #FAFBFD;
-  padding: 0.625rem 0.95rem;
   font-size: 0.875rem;
   color: #07111F;
   color-scheme: light;
@@ -552,7 +555,6 @@
   border-radius: var(--pts-radius-control);
   border: 1px solid #1C3452;
   background-color: #040A13;
-  padding: 0.625rem 0.95rem;
   font-size: 0.875rem;
   color: #F7F9FC;
   color-scheme: dark;

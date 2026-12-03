@@ -292,7 +292,7 @@ export default function EcosystemGallerySection({
         {/* Compact Curated Visual Grid (6 items default, toggle to 12) */}
         <div
           ref={gridRef}
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {visibleItems.map((item, idx) => (
@@ -314,7 +314,7 @@ export default function EcosystemGallerySection({
                     : "border-[#D5DEE8] bg-white hover:border-[#0077B6] hover:shadow-[0_16px_38px_rgba(7,17,31,0.12)]"
                 }`}
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#040A13]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#07111F]">
                   {item.type === "video" ? (
                     <>
                       <img
@@ -323,11 +323,7 @@ export default function EcosystemGallerySection({
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className={`pts-img-crisp h-full w-full transition-transform duration-700 group-hover:scale-[1.03] ${
-                          item.id === "pts-crm-video"
-                            ? "object-cover object-center"
-                            : "object-contain bg-[#040A13] p-2"
-                        }`}
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-[#040A13]/35 transition-colors group-hover:bg-[#040A13]/15">
                         <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/80 bg-[#040A13]/90 text-[#35E6FF] shadow-xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
@@ -342,14 +338,14 @@ export default function EcosystemGallerySection({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className={`pts-img-crisp h-full w-full transition-transform duration-700 group-hover:scale-[1.03] ${
-                        item.category === "Client Work" ||
-                        item.id === "pts-brand-banner" ||
-                        item.id === "pts-team-group" ||
-                        item.id === "pts-desk-1" ||
-                        item.id === "pts-desk-2"
-                          ? "object-contain bg-[#040A13] p-2"
-                          : "object-cover object-center"
+                      className={`pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
+                        item.category === "Client Work"
+                          ? "object-top"
+                          : item.id === "pts-team-group" ||
+                            item.id === "pts-desk-1" ||
+                            item.id === "pts-desk-2"
+                          ? "object-[50%_20%]"
+                          : "object-center"
                       }`}
                     />
                   )}
@@ -359,7 +355,7 @@ export default function EcosystemGallerySection({
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-3">
+                <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <p

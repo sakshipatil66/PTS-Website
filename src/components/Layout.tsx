@@ -93,7 +93,7 @@ const Layout = ({ children }: LayoutProps) => {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? undefined : { opacity: 0, y: 10 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-7 left-7 z-40 hidden h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/45 bg-[#071525]/92 text-[#35E6FF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:flex"
+            className="fixed bottom-4 left-5 z-40 hidden h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/45 bg-[#071525]/92 text-[#35E6FF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:flex"
           >
             <ArrowUp className="h-4 w-4" />
           </motion.button>

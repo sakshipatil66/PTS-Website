@@ -60,7 +60,7 @@ export default function InsightsSection() {
         />
 
         {/* Compact Category Filter Row */}
-        <RevealBlock className="mb-3.5 flex flex-wrap items-center gap-1.5">
+        <RevealBlock className="mb-5 flex flex-wrap items-center gap-2">
           {categories.map((category) => {
             const active = selectedCategory === category;
             return (
@@ -101,11 +101,11 @@ export default function InsightsSection() {
                   <ArchitecturalCorners theme="light" />
                   <Link
                     to={`/blog/${featuredPost.slug}`}
-                    className="block overflow-hidden"
+                    className="block overflow-hidden border-b border-[#E2E8F0]"
                   >
                     <CinematicMask
                       direction="up"
-                      className="h-[250px] w-full bg-[#071525] p-2.5 sm:h-[290px]"
+                      className="h-[240px] w-full bg-[#EFF4FA] p-3 sm:h-[275px]"
                     >
                       <img
                         src={featuredPost.image}
@@ -113,12 +113,12 @@ export default function InsightsSection() {
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+                        className="pts-img-crisp h-full w-full rounded-xl object-contain transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                     </CinematicMask>
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-4">
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                     <div>
                       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         {featuredPost.category} · {featuredPost.readTime} ·{" "}
@@ -171,7 +171,7 @@ export default function InsightsSection() {
                 >
                   <Link
                     to={`/blog/${post.slug}`}
-                    className="block h-[165px] w-full overflow-hidden bg-[#071525] p-2 sm:h-[185px]"
+                    className="block h-[165px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF4FA] p-2.5 sm:h-[180px]"
                   >
                     <img
                       src={post.image}
@@ -179,11 +179,11 @@ export default function InsightsSection() {
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="pts-img-crisp h-full w-full rounded-lg object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-3">
+                  <div className="flex flex-1 flex-col justify-between p-4">
                     <div>
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
                         {post.category} · {post.readTime}

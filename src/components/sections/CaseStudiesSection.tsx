@@ -127,7 +127,7 @@ const CaseStudiesSection = () => {
         />
 
         {/* Category Filter Tabs */}
-        <div className="mb-3.5 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-3">
+        <div className="mb-5 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-3.5">
           {FILTERS.map((filter) => {
             const active = activeFilter === filter;
             return (
@@ -159,28 +159,20 @@ const CaseStudiesSection = () => {
               >
                 <div className="flex h-full flex-1 flex-col justify-between">
                   <div>
-                    <motion.div
-                      initial={{ clipPath: "inset(0% 0% 8% 0%)" }}
-                      whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
-                      viewport={{ once: true, amount: 0.25 }}
-                      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                      className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]"
-                    >
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#07111F]">
                       <img
                         src={study.image}
                         alt={`${study.client} — ${study.title}`}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className={`pts-img-crisp h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
-                          study.id === "pts-crm-security-qa"
-                            ? "object-cover object-center"
-                            : "object-contain bg-[#040A13] p-1"
+                        className={`pts-img-crisp h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
+                          study.id.startsWith("pts-") ? "object-center" : "object-top"
                         }`}
                       />
-                    </motion.div>
+                    </div>
 
-                    <div className="p-3.5 sm:p-4">
+                    <div className="p-4 sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
                           Client: {study.client}
@@ -190,11 +182,11 @@ const CaseStudiesSection = () => {
                         </span>
                       </div>
 
-                      <h3 className="mt-1 font-display text-base font-bold text-[#07111F]">
+                      <h3 className="mt-1.5 font-display text-base font-bold text-[#07111F]">
                         {study.title}
                       </h3>
 
-                      <div className="mt-2 space-y-1 text-xs leading-relaxed text-[#475569]">
+                      <div className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#475569]">
                         <p className="line-clamp-2">
                           <strong className="font-semibold text-[#07111F]">
                             Challenge:{" "}
@@ -209,13 +201,13 @@ const CaseStudiesSection = () => {
                         </p>
                       </div>
 
-                      <p className="mt-2 truncate font-mono text-[11px] font-medium text-[#14283D]">
+                      <p className="mt-2.5 truncate font-mono text-[11px] font-medium text-[#14283D]">
                         {study.technologyUsed.slice(0, 3).join(" · ")}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5">
+                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setSelectedStudy(study)}

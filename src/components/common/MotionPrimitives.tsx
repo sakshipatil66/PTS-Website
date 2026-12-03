@@ -21,7 +21,7 @@ export function useRevealOnce(ref: React.RefObject<HTMLElement | null>) {
 
     const checkRect = () => {
       const rect = el.getBoundingClientRect();
-      if (rect.top <= window.innerHeight + 60) {
+      if (rect.top <= window.innerHeight + 220) {
         setRevealed(true);
         return true;
       }
@@ -35,7 +35,7 @@ export function useRevealOnce(ref: React.RefObject<HTMLElement | null>) {
         for (const entry of entries) {
           if (
             entry.isIntersecting ||
-            entry.boundingClientRect.top <= window.innerHeight + 60
+            entry.boundingClientRect.top <= window.innerHeight + 220
           ) {
             setRevealed(true);
             io.disconnect();
@@ -43,7 +43,7 @@ export function useRevealOnce(ref: React.RefObject<HTMLElement | null>) {
           }
         }
       },
-      { threshold: 0.01, rootMargin: "60px 0px 60px 0px" }
+      { threshold: 0.01, rootMargin: "220px 0px 220px 0px" }
     );
     io.observe(el);
 
@@ -57,15 +57,19 @@ export function useRevealOnce(ref: React.RefObject<HTMLElement | null>) {
     window.addEventListener("scroll", onScrollOrResize, { passive: true });
     window.addEventListener("resize", onScrollOrResize, { passive: true });
 
-    const fallbackTimer = window.setTimeout(() => {
+    const fallbackTimer1 = window.setTimeout(() => {
       checkRect();
-    }, 350);
+    }, 250);
+    const fallbackTimer2 = window.setTimeout(() => {
+      checkRect();
+    }, 800);
 
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", onScrollOrResize);
-      window.clearTimeout(fallbackTimer);
+      window.clearTimeout(fallbackTimer1);
+      window.clearTimeout(fallbackTimer2);
     };
   }, [ref, revealed]);
 
@@ -128,7 +132,7 @@ export function ImageReveal({
 
     const el = containerRef.current;
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92) {
+    if (rect.top < window.innerHeight + 120) {
       return;
     }
 
@@ -138,15 +142,15 @@ export function ImageReveal({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { clipPath: isMobile ? "inset(4% 0% 0% 0%)" : "inset(8% 0% 0% 0%)" },
+        { clipPath: isMobile ? "inset(3% 0% 0% 0%)" : "inset(6% 0% 0% 0%)" },
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: isMobile ? 0.55 : 0.75,
+          duration: isMobile ? 0.5 : 0.72,
           ease: "power3.out",
           clearProps: "clipPath",
           scrollTrigger: {
             trigger: el,
-            start: "top 95%",
+            start: "top 100%",
             once: true,
           },
         }
@@ -154,16 +158,16 @@ export function ImageReveal({
 
       gsap.fromTo(
         imgRef.current,
-        { scale: isMobile ? 1.03 : 1.06, opacity: 0.9 },
+        { scale: isMobile ? 1.02 : 1.05, opacity: 0.94 },
         {
           scale: 1,
           opacity: 1,
-          duration: isMobile ? 0.65 : 0.9,
+          duration: isMobile ? 0.6 : 0.85,
           ease: "power3.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: el,
-            start: "top 95%",
+            start: "top 100%",
             once: true,
           },
         }
@@ -787,7 +791,12 @@ export function TextReveal({
   }
 
   return (
-    <div ref={ref} className={`overflow-hidden pb-1 -mb-1 ${className}`}>
+    <div
+      ref={ref}
+      className={`${
+        revealed ? "overflow-visible" : "overflow-hidden"
+      } py-[0.14em] -my-[0.14em] px-[0.04em] -mx-[0.04em] ${className}`}
+    >
       <motion.div
         initial={{ y: "100%", opacity: 0.15 }}
         animate={revealed ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0.15 }}
@@ -823,21 +832,21 @@ export function CinematicMask({
 
   const initialClip =
     direction === "left"
-      ? "inset(0% 100% 0% 0%)"
+      ? "inset(0% 10% 0% 0%)"
       : direction === "right"
-      ? "inset(0% 0% 0% 100%)"
-      : "inset(12% 0% 0% 0%)";
+      ? "inset(0% 0% 0% 10%)"
+      : "inset(6% 0% 0% 0%)";
 
   return (
     <motion.div
       ref={ref}
-      initial={{ clipPath: initialClip, opacity: 0.82 }}
+      initial={{ clipPath: initialClip, opacity: 0.94 }}
       animate={
         revealed
           ? { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }
-          : { clipPath: initialClip, opacity: 0.82 }
+          : { clipPath: initialClip, opacity: 0.94 }
       }
-      transition={{ duration: 0.68, delay, ease: EASE_PTS }}
+      transition={{ duration: 0.55, delay, ease: EASE_PTS }}
       className={className}
     >
       {children}
@@ -879,7 +888,7 @@ export function SectionIndexRail({
           : { opacity: 0, y: 10 }
       }
       transition={{ duration: 0.45, ease: EASE_PTS }}
-      className={`relative mb-2.5 flex items-center justify-between gap-4 border-b pb-2 ${
+      className={`relative mb-4 flex items-center justify-between gap-4 border-b pb-2.5 ${
         isDark ? "border-[#14283D]" : "border-[#D5DEE8]"
       }`}
     >
@@ -979,7 +988,7 @@ export function SectionHeader({
           : { opacity: 0, y: 16 }
       }
       transition={{ duration: 0.52, ease: EASE_PTS }}
-      className={`mb-3.5 flex flex-col gap-2.5 sm:mb-4 ${
+      className={`mb-5 flex flex-col gap-3 sm:mb-6 ${
         isCenter
           ? "items-center text-center"
           : "lg:flex-row lg:items-end lg:justify-between"
@@ -1032,7 +1041,7 @@ export function SectionHeader({
 
         {description && (
           <p
-            className={`pts-lead mt-1.5 ${
+            className={`pts-lead mt-2.5 ${
               isCenter ? "mx-auto max-w-2xl" : "max-w-xl"
             } ${isLight ? "text-[#475569]" : "text-[#C5D0DC]"}`}
           >
@@ -1095,7 +1104,12 @@ export function KineticHeadline({
   return (
     <Tag ref={ref} className={className}>
       {words.map((word, i) => (
-        <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-1 -mb-1 align-bottom">
+        <span
+          key={`${word}-${i}`}
+          className={`inline-block ${
+            revealed ? "overflow-visible" : "overflow-hidden"
+          } py-[0.14em] -my-[0.14em] px-[0.04em] -mx-[0.04em] align-bottom`}
+        >
           <motion.span
             initial={{ y: "105%", opacity: 0 }}
             animate={revealed ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
@@ -1114,7 +1128,9 @@ export function KineticHeadline({
       {accentWords.map((word, j) => (
         <span
           key={`acc-${word}-${j}`}
-          className="inline-block overflow-hidden pb-1 -mb-1 align-bottom"
+          className={`inline-block ${
+            revealed ? "overflow-visible" : "overflow-hidden"
+          } py-[0.16em] -my-[0.16em] px-[0.06em] -mx-[0.06em] align-bottom`}
         >
           <motion.span
             initial={{ y: "105%", opacity: 0 }}
@@ -1479,7 +1495,7 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
       const docH = document.documentElement.scrollHeight;
       const distFromBottom = docH - (scrollY + winH);
 
-      setShowMobilePill(scrollY > 440 && distFromBottom > 380);
+      setShowMobilePill(scrollY > 540 && distFromBottom > 420);
 
       if (distFromBottom < 140) {
         const last = chapters[chapters.length - 1];

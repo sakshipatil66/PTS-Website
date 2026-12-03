@@ -4,20 +4,7 @@ import { motion } from "framer-motion";
 const INTRO_SESSION_KEY = "pts_intro_seen_v1";
 
 export default function EntranceSplash() {
-  const [mounted, setMounted] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (reduced) return false;
-      const alreadySeen = window.sessionStorage.getItem(INTRO_SESSION_KEY);
-      if (alreadySeen === "1") return false;
-      return window.location.pathname === "/";
-    } catch {
-      return false;
-    }
-  });
+  const [mounted, setMounted] = useState<boolean>(false);
   const [exiting, setExiting] = useState(false);
 
   const dismiss = useCallback(() => {

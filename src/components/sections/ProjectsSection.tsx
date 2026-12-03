@@ -116,7 +116,7 @@ const ProjectsShowcase = () => {
         />
 
         {/* Compact Header + Project Navigation Controls */}
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Ideas{" "}
@@ -166,7 +166,7 @@ const ProjectsShowcase = () => {
               handlePrev();
             }
           }}
-          className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto rounded-xl border border-[#14283D] bg-[#040A13]/90 p-1"
+          className="no-scrollbar mb-4 flex gap-1.5 overflow-x-auto rounded-xl border border-[#14283D] bg-[#040A13]/90 p-1"
         >
           {projects.map((project, idx) => {
             const isSelected = idx === activeIdx;

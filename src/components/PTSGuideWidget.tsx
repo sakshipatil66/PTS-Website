@@ -82,7 +82,7 @@ export default function PTSGuideWidget() {
       const distFromBottom =
         document.documentElement.scrollHeight -
         (window.scrollY + window.innerHeight);
-      setShowWidgetTrigger(window.scrollY > 340 && distFromBottom > 380);
+      setShowWidgetTrigger(window.scrollY > 520 && distFromBottom > 420);
     };
     syncScroll();
     window.addEventListener("scroll", syncScroll, { passive: true });
@@ -212,7 +212,7 @@ export default function PTSGuideWidget() {
 
   return (
     <div
-      className={`fixed bottom-[64px] right-4 z-40 flex-col items-end sm:bottom-[68px] sm:right-6 ${
+      className={`fixed bottom-[60px] right-3 z-40 flex-col items-end sm:bottom-[68px] sm:right-5 ${
         open || showWidgetTrigger ? "flex" : "hidden"
       }`}
     >
@@ -479,10 +479,10 @@ export default function PTSGuideWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close PTS Solution Finder" : "Open PTS Solution Finder"}
         aria-expanded={open}
-        className="flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-xl border border-[#00D9FF]/45 bg-[#071525]/95 px-3 text-xs font-semibold text-[#FFFFFF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:px-4"
+        className="flex h-10 min-w-[40px] items-center justify-center gap-2 rounded-xl border border-[#00D9FF]/45 bg-[#071525]/95 px-2.5 text-xs font-semibold text-[#FFFFFF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:h-11 sm:px-3.5"
       >
         <Compass className="h-4 w-4 text-[#00D9FF]" />
-        <span className="hidden sm:inline">Solution Finder</span>
+        <span className="hidden md:inline">Solution Finder</span>
       </button>
     </div>
   );

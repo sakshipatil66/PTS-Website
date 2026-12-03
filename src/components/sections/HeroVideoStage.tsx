@@ -118,7 +118,7 @@ export default function HeroVideoStage({
           isMobile && slide.mobilePoster ? slide.mobilePoster : slide.poster;
         const hasFailed = Boolean(failedMap[slide.id]);
         const isVideoReady = hasVideo && Boolean(readyMap[slide.id]);
-        const showPoster = !hasVideo || prefersReducedMotion || hasFailed || !isVideoReady;
+        const keepPosterVisible = !hasVideo || prefersReducedMotion || hasFailed || !isVideoReady;
 
         return (
           <div
@@ -143,11 +143,9 @@ export default function HeroVideoStage({
               } ${
                 idx === 0 && !prefersReducedMotion && slide0PanActive
                   ? "pts-hero-pan-ltr"
-                  : idx > 0 && !prefersReducedMotion && isActive && !isVideoReady
+                  : idx > 0 && !prefersReducedMotion && isActive && keepPosterVisible
                   ? "pts-ken-burns"
                   : ""
-              } transition-opacity duration-500 ${
-                showPoster ? "opacity-100" : "opacity-0"
               }`}
             />
 
@@ -176,21 +174,18 @@ export default function HeroVideoStage({
                 playsInline
                 autoPlay={isActive}
                 preload={isActive || isNext ? "auto" : "metadata"}
-                onLoadedData={() =>
-                  setReadyMap((prev) =>
-                    prev[slide.id] ? prev : { ...prev, [slide.id]: true }
-                  )
-                }
-                onCanPlay={() =>
-                  setReadyMap((prev) =>
-                    prev[slide.id] ? prev : { ...prev, [slide.id]: true }
-                  )
-                }
                 onPlaying={() =>
                   setReadyMap((prev) =>
                     prev[slide.id] ? prev : { ...prev, [slide.id]: true }
                   )
                 }
+                onTimeUpdate={(e) => {
+                  if (e.currentTarget.currentTime > 0.04) {
+                    setReadyMap((prev) =>
+                      prev[slide.id] ? prev : { ...prev, [slide.id]: true }
+                    );
+                  }
+                }}
                 onError={() =>
                   setFailedMap((prev) => ({ ...prev, [slide.id]: true }))
                 }

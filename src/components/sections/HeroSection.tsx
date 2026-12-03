@@ -396,7 +396,7 @@ const HeroSection = () => {
             goToNext();
           }
         }}
-        className="relative flex min-h-[500px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[560px] lg:h-[min(100svh,835px)] lg:min-h-[660px]"
+        className="relative flex min-h-[540px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[600px] lg:h-[min(100svh,845px)] lg:min-h-[680px]"
       >
         {/* Full-Bleed Multi-Slide Stage + Subtle Architectural Texture */}
         <div
@@ -426,8 +426,8 @@ const HeroSection = () => {
         </div>
 
         {/* Main Hero Content Container: Left Copy + Right 3D Architectural / Tech Stage */}
-        <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-3 pt-[68px] sm:pb-4 sm:pt-[78px] lg:pb-4 lg:pt-[76px]">
-          <div className="grid flex-1 grid-cols-1 items-center gap-2 py-0.5 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-4 lg:py-1">
+        <div className="pts-container relative z-10 flex flex-1 flex-col justify-between pb-4 pt-[80px] sm:pb-5 sm:pt-[88px] lg:pb-5 lg:pt-[84px]">
+          <div className="grid flex-1 grid-cols-1 items-center gap-4 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-6 lg:py-2">
             {/* LEFT COLUMN: Headline, Description, CTAs & Synchronized Slide Progress Tabs */}
             <div className="flex flex-col justify-center lg:min-h-[360px] xl:min-h-[395px]">
               <div key={currentSlide.id} className="max-w-[600px]">
@@ -443,11 +443,11 @@ const HeroSection = () => {
                   </p>
                 </motion.div>
 
-                <h1 className="pts-hero-title mt-2 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-2.5">
+                <h1 className="pts-hero-title mt-2.5 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3">
                   {currentSlide.titleMain.split(" ").map((word, wIdx) => (
                     <span
                       key={`${currentSlide.id}-m-${wIdx}`}
-                      className="inline-block overflow-hidden pb-1.5 align-bottom"
+                      className="inline-block overflow-hidden py-[0.12em] -my-[0.12em] px-[0.04em] -mx-[0.04em] align-bottom"
                     >
                       <motion.span
                         initial={prefersReducedMotion ? false : { y: "105%", opacity: 0 }}
@@ -460,11 +460,11 @@ const HeroSection = () => {
                       </motion.span>
                     </span>
                   ))}
-                  <span className="mt-0.5 block font-editorial font-normal italic text-[#35E6FF]">
+                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
                     {currentSlide.titleAccent.split(" ").map((word, aIdx, arr) => (
                       <span
                         key={`${currentSlide.id}-a-${aIdx}`}
-                        className="inline-block overflow-hidden pb-1.5 align-bottom"
+                        className="inline-block overflow-hidden py-[0.14em] -my-[0.14em] px-[0.06em] -mx-[0.06em] align-bottom"
                       >
                         <motion.span
                           initial={prefersReducedMotion ? false : { y: "105%", opacity: 0 }}
@@ -636,7 +636,7 @@ const HeroSection = () => {
           </div>
 
           {/* Key PTS Milestones Strip + Subtle Scroll Indicator */}
-          <div className="mt-1">
+          <div className="mt-3">
             <div className="pts-glass-dark relative grid grid-cols-2 overflow-hidden lg:grid-cols-4">
               <span
                 aria-hidden="true"
@@ -647,7 +647,7 @@ const HeroSection = () => {
                 return (
                   <div
                     key={item.label}
-                    className={`group flex items-center gap-2.5 px-3 py-2 transition-colors duration-200 hover:bg-[#0B192B]/65 sm:gap-3 sm:px-5 sm:py-2.5 ${
+                    className={`group flex items-center gap-2.5 px-3 py-2.5 transition-colors duration-200 hover:bg-[#0B192B]/65 sm:gap-3 sm:px-5 sm:py-3 ${
                       idx < 2 ? "border-b border-[#14283D] lg:border-b-0" : ""
                     } ${idx % 2 === 0 ? "border-r border-[#14283D]" : ""} ${
                       idx < 3 ? "lg:border-r lg:border-[#14283D]" : ""
@@ -678,12 +678,12 @@ const HeroSection = () => {
               })}
             </div>
 
-            <div className="mt-2 flex justify-center">
+            <div className="mt-2.5 flex justify-center">
               <button
                 type="button"
                 onClick={() => scrollToSection("trusted-client-brands")}
                 aria-label="Scroll down to explore PTS"
-                className="group inline-flex min-h-[34px] items-center gap-2 rounded-full border border-[#1E3A5F]/80 bg-[#071525]/80 px-3.5 py-1 text-[11px] font-medium text-[#C7D2DE] transition-colors hover:border-[#00D9FF]/70 hover:text-[#35E6FF]"
+                className="group inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#1E3A5F]/80 bg-[#071525]/80 px-4 py-1 text-[11px] font-medium text-[#C7D2DE] transition-colors hover:border-[#00D9FF]/70 hover:text-[#35E6FF]"
               >
                 <span className="font-mono uppercase tracking-[0.14em]">Scroll to Explore</span>
                 <ChevronDown

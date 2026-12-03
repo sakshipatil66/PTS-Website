@@ -139,7 +139,7 @@ export default function ProcessSection() {
           rightLabel="Seven-Stage Engineering Methodology"
         />
 
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#07111F]">
               Structured Execution From{" "}
@@ -171,7 +171,7 @@ export default function ProcessSection() {
               );
             }
           }}
-          className="mb-3 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#D5DEE8] sm:grid-cols-4 lg:grid-cols-7"
+          className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#D5DEE8] sm:grid-cols-4 lg:grid-cols-7"
         >
           {STAGES.map((stage, idx) => {
             const Icon = stage.icon;

@@ -361,7 +361,7 @@ const ProductsSection = () => {
         />
 
         {/* Header + Hardware-Grade Segmented Switcher (CRM, ERP, BIS, Scope Builder) */}
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#07111F]">
               CRM, ERP &amp; Billing{" "}
@@ -438,7 +438,7 @@ const ProductsSection = () => {
               className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12"
             >
               {/* Left Product Thesis & Specification Card */}
-              <div className="pts-surface-light order-2 flex flex-col justify-between p-4 shadow-[0_18px_46px_rgba(7,17,31,0.08)] sm:p-5 lg:order-1 lg:col-span-5">
+              <div className="pts-surface-light order-2 flex flex-col justify-between p-5 shadow-[0_18px_46px_rgba(7,17,31,0.08)] sm:p-6 lg:order-1 lg:col-span-5">
                 <div>
                   <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                     {activeProduct.tag}
@@ -607,8 +607,8 @@ const ProductsSection = () => {
                     className="flex flex-1 flex-col"
                   >
                     {previewMode === "video" ? (
-                      <div className="flex flex-1 flex-col justify-between p-3.5">
-                        <div className="relative h-[240px] w-full overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#040B14] sm:h-[285px] lg:h-[300px]">
+                      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                        <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#040B14]">
                           <video
                             key={activeProduct.video}
                             src={activeProduct.video}
@@ -619,7 +619,7 @@ const ProductsSection = () => {
                             controls
                             playsInline
                             preload="metadata"
-                            className="h-full w-full bg-[#040B14] object-contain"
+                            className="h-full w-full bg-[#040B14] object-cover"
                           />
                         </div>
 

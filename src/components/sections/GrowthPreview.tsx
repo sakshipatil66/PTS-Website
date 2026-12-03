@@ -71,7 +71,7 @@ export default function GrowthPreview() {
           rightLabel="Acquisition & Revenue Analytics"
         />
 
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Growth We&apos;ve{" "}
@@ -92,7 +92,7 @@ export default function GrowthPreview() {
         </RevealBlock>
 
         {/* Top 4 KPI Tiles with Live Count-Up */}
-        <div className="mb-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <div className="mb-5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {stats.map((item, idx) => (
             <motion.article
               key={item.label}
@@ -105,7 +105,7 @@ export default function GrowthPreview() {
               <SpotlightFrame
                 theme="dark"
                 tilt
-                className="pts-glass-dark relative h-full overflow-hidden p-3.5 transition-all duration-300 hover:border-[#00D9FF]/60"
+                className="pts-glass-dark relative h-full overflow-hidden p-4 transition-all duration-300 hover:border-[#00D9FF]/60"
               >
                 <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" />
                 <div className="mb-1.5 flex items-center justify-between gap-2">

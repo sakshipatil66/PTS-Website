@@ -482,10 +482,16 @@ export default function HeroBuilding3DStage({
     );
     renderer.setSize(initW, initH, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x040a13, 1);
+    renderer.setClearColor(0x040a13, 0);
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      if (!disposed) setWebglSupported(false);
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
     container.appendChild(renderer.domElement);
 
     const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -957,6 +963,7 @@ export default function HeroBuilding3DStage({
       if (resetPanTimeoutId !== null) window.clearTimeout(resetPanTimeoutId);
       visibilityObserver.disconnect();
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       clearSceneObjects();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

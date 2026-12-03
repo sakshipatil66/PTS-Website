@@ -201,7 +201,7 @@ export default function TechStackSection() {
         />
 
         {/* Header + Unified Stack vs 6-Layer Mode Switcher */}
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="pts-section-title text-[#07111F]">
               Built on Proven{" "}

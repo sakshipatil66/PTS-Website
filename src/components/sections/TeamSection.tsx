@@ -72,7 +72,7 @@ export default function TeamSection() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.05fr_1fr]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_1fr]">
           {/* LEFT STORY ANCHOR — Unobstructed 12:5 PTS Studio Team Photograph Above Mission Copy */}
           <RevealBlock
             direction="left"
@@ -220,8 +220,8 @@ export default function TeamSection() {
         </div>
 
         {/* Verified Core Engineering & Delivery Team Strip */}
-        <RevealBlock className="mt-4 border-t border-[#1E3A5F] pt-4">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3">
+        <RevealBlock className="mt-6 border-t border-[#1E3A5F] pt-5">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#35E6FF]">
               Core Management &amp; Engineering Leads
             </p>

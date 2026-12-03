@@ -313,17 +313,15 @@ const CaseStudies = () => {
                     className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)] transition hover:-translate-y-0.5 hover:border-[#0077B6]"
                   >
                     <div>
-                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#07111F]">
                         <img
                           src={study.image}
                           alt={`${study.client} project preview`}
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          className={`pts-img-crisp h-full w-full transition-transform duration-500 ${
-                            study.image.startsWith("/media/")
-                              ? "object-cover object-center group-hover:scale-[1.03]"
-                              : "object-contain p-1 group-hover:scale-[1.02]"
+                          className={`pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+                            study.id.startsWith("pts-") ? "object-center" : "object-top"
                           }`}
                         />
                       </div>

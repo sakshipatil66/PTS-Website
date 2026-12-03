@@ -170,7 +170,7 @@ const ServicesSection = () => {
           rightLabel="Integrated Studio Practice"
         />
 
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Integrated Capabilities Built{" "}
@@ -387,13 +387,8 @@ const ServicesSection = () => {
                       alt={`${active.title} service by Pawar Technology Services`}
                       aspectClassName="aspect-[16/10] w-full max-h-[395px]"
                       className="bg-[#040A13]"
-                      imgClassName={active.number === "05" ? "p-3" : ""}
-                      fit={active.number === "05" ? "contain" : "cover"}
-                      overlayClassName={
-                        active.number === "05"
-                          ? "hidden"
-                          : "bg-gradient-to-t from-[#040A13]/40 via-transparent to-transparent"
-                      }
+                      fit="cover"
+                      overlayClassName="bg-gradient-to-t from-[#040A13]/45 via-transparent to-transparent"
                       frameAccent
                     />
 

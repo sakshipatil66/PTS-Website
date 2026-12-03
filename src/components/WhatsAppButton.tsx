@@ -34,20 +34,29 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   className = "",
 }) => {
   const [isHovered, setIsHovered] = React.useState(false);
-  const [pastMobileHero, setPastMobileHero] = React.useState(false);
+  const [visibleOnScroll, setVisibleOnScroll] = React.useState(false);
   const whatsappUrl = getWhatsAppUrl();
 
   React.useEffect(() => {
-    const sync = () => setPastMobileHero(window.scrollY > 260);
+    const sync = () => {
+      const distFromBottom =
+        document.documentElement.scrollHeight -
+        (window.scrollY + window.innerHeight);
+      setVisibleOnScroll(window.scrollY > 420 && distFromBottom > 260);
+    };
     sync();
     window.addEventListener("scroll", sync, { passive: true });
-    return () => window.removeEventListener("scroll", sync);
+    window.addEventListener("resize", sync, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
   }, []);
 
   return (
     <div
-      className={`fixed bottom-3.5 right-4 z-40 items-center gap-3 sm:bottom-4 sm:right-6 sm:flex ${
-        pastMobileHero ? "flex" : "hidden"
+      className={`fixed bottom-3 right-3 z-40 items-center gap-3 sm:bottom-4 sm:right-5 ${
+        visibleOnScroll ? "flex" : "hidden"
       } ${className}`}
     >
       {/* Subtle tooltip on hover (desktop) */}
@@ -72,10 +81,10 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
         onMouseLeave={() => setIsHovered(false)}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.96 }}
-        className="group relative flex h-11 w-11 items-center justify-center rounded-full border border-[#00D9FF]/50 bg-[#128C7E] text-white shadow-[0_10px_28px_rgba(4,10,19,0.7)] transition-colors hover:bg-[#149f8f] sm:h-12 sm:w-12"
+        className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-[#00D9FF]/50 bg-[#128C7E] text-white shadow-[0_10px_28px_rgba(4,10,19,0.7)] transition-colors hover:bg-[#149f8f] sm:h-11 sm:w-11"
       >
         <svg
-          className="h-6 w-6 fill-white transition-transform duration-300 group-hover:scale-105"
+          className="h-5 w-5 fill-white transition-transform duration-300 group-hover:scale-105 sm:h-6 sm:w-6"
           viewBox="0 0 24 24"
           xmlns="http://www.w3.org/2000/svg"
         >

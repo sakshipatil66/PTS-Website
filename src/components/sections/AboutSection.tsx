@@ -19,7 +19,6 @@ import {
   AnimatedCounterValue,
   ArchitecturalCorners,
   CinematicMask,
-  ParallaxStage,
   RevealBlock,
   SectionIndexRail,
   SpotlightFrame,
@@ -87,7 +86,7 @@ const AboutSection = () => {
         />
 
         {/* Studio Lookbook Banner: Un-cropped 12:5 Group Frame Beside Editorial Summary */}
-        <RevealBlock className="relative mb-5 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_24px_64px_rgba(4,10,19,0.28)]">
+        <RevealBlock className="relative mb-6 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_24px_64px_rgba(4,10,19,0.28)]">
           <ArchitecturalCorners theme="dark" />
           <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
             <div className="relative z-10 flex flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-5">
@@ -162,7 +161,7 @@ const AboutSection = () => {
         {/* Unified Single-Screen Executive Stage: Leadership Portrait + Studio Desk & Practice */}
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
           {/* Left: Rahul Pawar Portrait + Engineering Studio Media Switcher */}
-          <ParallaxStage yOffset={14} className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] shadow-[0_24px_60px_rgba(4,10,19,0.28)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3A5F] bg-[#07111F] px-3.5 py-2.5">
                 <span className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#00D9FF]">
@@ -221,25 +220,25 @@ const AboutSection = () => {
                     animate={{ opacity: 1 }}
                     exit={prefersReduced ? undefined : { opacity: 0 }}
                     transition={{ duration: 0.22 }}
-                    className="flex flex-1 flex-col justify-between p-3"
+                    className="flex flex-1 flex-col justify-between p-4"
                   >
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                       {/* Authentic Portrait of Founder & Managing Director Rahul Pawar */}
                       <div className="group flex flex-col overflow-hidden rounded-xl border border-[#00D9FF]/45 bg-[#071525]">
                         <CinematicMask
                           direction="up"
-                          className="relative aspect-[4/5] w-full overflow-hidden bg-[#071525]"
+                          className="relative aspect-square w-full overflow-hidden bg-[#071525]"
                         >
                           <img
                             src={MEDIA_PHOTOS.about.rahulFounder}
                             alt="Rahul Pawar — Founder & Managing Director at Pawar Technology Services"
-                            loading="lazy"
-                            decoding="async"
+                            loading="eager"
+                            decoding="sync"
                             referrerPolicy="no-referrer"
                             className="pts-img-crisp h-full w-full object-cover object-[50%_15%] transition-transform duration-700 group-hover:scale-[1.03]"
                           />
                         </CinematicMask>
-                        <div className="flex items-center justify-between gap-2 border-t border-[#14283D] bg-[#040A13]/95 px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-2 border-t border-[#14283D] bg-[#040A13]/95 px-3.5 py-2.5">
                           <div>
                             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                               Founder &amp; MD
@@ -265,18 +264,18 @@ const AboutSection = () => {
                         <CinematicMask
                           direction="up"
                           delay={0.08}
-                          className="relative aspect-[4/5] w-full overflow-hidden bg-[#071525]"
+                          className="relative aspect-square w-full overflow-hidden bg-[#071525]"
                         >
                           <img
                             src={MEDIA_PHOTOS.about.ptsCultureOne}
                             alt="Pawar Technology Services software developer working on production codebase"
-                            loading="lazy"
-                            decoding="async"
+                            loading="eager"
+                            decoding="sync"
                             referrerPolicy="no-referrer"
                             className="pts-img-crisp h-full w-full object-cover object-[50%_15%] transition-transform duration-700 group-hover:scale-[1.03]"
                           />
                         </CinematicMask>
-                        <div className="border-t border-[#14283D] bg-[#040A13]/95 px-3 py-2.5">
+                        <div className="border-t border-[#14283D] bg-[#040A13]/95 px-3.5 py-2.5">
                           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                             Engineering Desk
                           </p>
@@ -287,7 +286,7 @@ const AboutSection = () => {
                       </div>
                     </div>
 
-                    <blockquote className="mt-2.5 rounded-xl border border-[#14283D] bg-[#071525]/85 px-3.5 py-2.5">
+                    <blockquote className="mt-3.5 rounded-xl border border-[#14283D] bg-[#071525]/85 px-4 py-3">
                       <p className="font-editorial text-xs italic leading-relaxed text-[#E2E8F0] sm:text-sm">
                         &ldquo;At PTS, we partner with ambitious teams to turn bold ideas into structured systems, reliable software, and sustained momentum.&rdquo;
                       </p>
@@ -367,7 +366,7 @@ const AboutSection = () => {
                 )}
               </AnimatePresence>
             </div>
-          </ParallaxStage>
+          </div>
 
           {/* Right: Interactive Practice Capabilities & Mission/Vision Toggle */}
           <RevealBlock

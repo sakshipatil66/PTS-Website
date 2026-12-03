@@ -407,8 +407,8 @@ const Footer = () => {
         </RevealBlock>
 
         {/* Bottom Copyright & Legal Links */}
-        <div className="mt-5 border-t border-[#14283D] pb-12 pt-3.5 md:pb-3">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:pr-56 lg:pr-60">
+        <div className="mt-6 border-t border-[#14283D] pb-16 pt-4 md:pb-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:pr-24 lg:pr-28">
             <div className="text-center text-xs text-[#94A3B8] md:text-left">
               © {new Date().getFullYear()} Pawar Technology Services. All rights reserved.
             </div>

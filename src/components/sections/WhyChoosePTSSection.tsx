@@ -83,7 +83,7 @@ export default function WhyChoosePTSSection() {
           rightLabel="Institutional Execution Standard"
         />
 
-        <RevealBlock className="mb-3.5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-3 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2 className="pts-section-title text-[#07111F]">
               A Single Partner Built for{" "}
@@ -104,7 +104,7 @@ export default function WhyChoosePTSSection() {
           </div>
         </RevealBlock>
 
-        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
           {/* Left Obsidian Studio Feature Frame */}
           <RevealBlock direction="left" className="lg:col-span-5">
             <div className="pts-stage-shell relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] shadow-[0_24px_60px_rgba(4,10,19,0.26)]">
@@ -118,7 +118,7 @@ export default function WhyChoosePTSSection() {
                   frameAccent
                 />
               </div>
-              <div className="flex flex-1 flex-col justify-between p-4 text-[#F7F9FC]">
+              <div className="flex flex-1 flex-col justify-between p-5 text-[#F7F9FC]">
                 <div>
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                     Pune Engineering &amp; Consulting Hub
@@ -126,13 +126,13 @@ export default function WhyChoosePTSSection() {
                   <h3 className="mt-1 font-display text-base font-bold leading-snug text-[#F7F9FC] sm:text-lg">
                     Accountable execution from architecture blueprint to rollout.
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC]">
                     Collaborate directly with our engineers, designers, and growth leads inside Boulevard Towers, Camp, Pune.
                   </p>
                 </div>
                 <Link
                   to="/contact"
-                  className="mt-3 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#35E6FF] transition-colors hover:text-white"
+                  className="mt-4 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#35E6FF] transition-colors hover:text-white"
                 >
                   <span>Speak With Our Pune Team</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -147,7 +147,7 @@ export default function WhyChoosePTSSection() {
               const Icon = pillar.icon;
               return (
                 <StaggerItem key={pillar.index}>
-                  <div className="group relative flex h-full flex-col justify-between bg-[#FFFFFF] p-3.5 transition-colors duration-200 hover:bg-[#FAFBFD] sm:p-4">
+                  <div className="group relative flex h-full flex-col justify-between bg-[#FFFFFF] p-4 transition-colors duration-200 hover:bg-[#FAFBFD] sm:p-5">
                     <span
                       aria-hidden="true"
                       className="absolute inset-x-0 top-0 h-[2px] bg-transparent transition-colors duration-200 group-hover:bg-gradient-to-r group-hover:from-[#00D9FF] group-hover:to-[#3478F6]"
