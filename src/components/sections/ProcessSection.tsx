@@ -227,16 +227,23 @@ export default function ProcessSection() {
                   {stage.subtitle}
                 </span>
 
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-[2px] transition-all duration-300 ${
-                    isActive
-                      ? "bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]"
-                      : isCompleted
-                      ? "bg-[#3478F6]/50"
-                      : "bg-transparent group-hover:bg-[#00D9FF]/60"
-                  }`}
-                />
+                {isActive ? (
+                  <motion.span
+                    layoutId="processActiveBar"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2.5px] bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 bottom-0 h-[2px] transition-all duration-300 ${
+                      isCompleted
+                        ? "bg-[#3478F6]/50"
+                        : "bg-transparent group-hover:bg-[#00D9FF]/60"
+                    }`}
+                  />
+                )}
               </button>
             );
           })}
@@ -298,14 +305,17 @@ export default function ProcessSection() {
                   Key Deliverables
                 </p>
                 <ul className="space-y-1.5">
-                  {current.deliverables.map((item) => (
-                    <li
+                  {current.deliverables.map((item, idx) => (
+                    <motion.li
                       key={item}
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.22, delay: idx * 0.06 }}
                       className="flex items-start gap-2 text-xs font-medium text-[#F7F9FC] sm:text-sm"
                     >
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
                       <span>{item}</span>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>

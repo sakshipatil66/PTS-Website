@@ -239,7 +239,13 @@ const TestimonialsSection = () => {
             <div className="relative z-10 border-t border-[#E2E8F0] bg-[#FAFBFD] px-5 pb-4 pt-3.5 sm:px-7 sm:pb-4 lg:px-8">
               <div className="grid gap-3 pb-3 lg:grid-cols-[1fr_auto] lg:items-end">
                 <div className="flex items-center gap-3.5">
-                  <div className="grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-1.5 shadow-sm sm:w-22">
+                  <motion.div
+                    key={`logo-${currentTestimonial.id}`}
+                    initial={{ scale: 0.9, opacity: 0.6 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                    className="grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-1.5 shadow-sm sm:w-22"
+                  >
                     <img
                       src={currentTestimonial.logo}
                       alt={currentTestimonial.company}
@@ -248,7 +254,7 @@ const TestimonialsSection = () => {
                       referrerPolicy="no-referrer"
                       className="pts-img-crisp h-full w-full object-contain"
                     />
-                  </div>
+                  </motion.div>
 
                   <div>
                     <h3 className="font-display text-base font-bold text-[#07111F] sm:text-lg">
@@ -322,13 +328,19 @@ const TestimonialsSection = () => {
                     aria-label={`Go to testimonial ${index + 1}`}
                     className="group h-1.5 overflow-hidden bg-[#DDE5EF]"
                   >
-                    <span
-                      className={`block h-full transition-all duration-500 ${
+                    <motion.span
+                      initial={false}
+                      animate={{
+                        width:
+                          index <= currentIndex ? "100%" : "0%",
+                      }}
+                      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                      className={`block h-full ${
                         index === currentIndex
-                          ? "w-full bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]"
+                          ? "bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]"
                           : index < currentIndex
-                          ? "w-full bg-[#07111F]/35"
-                          : "w-0 bg-[#0077B6]/40 group-hover:w-full"
+                          ? "bg-[#07111F]/35"
+                          : "bg-[#0077B6]/40 group-hover:w-full"
                       }`}
                     />
                   </button>

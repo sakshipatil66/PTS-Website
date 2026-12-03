@@ -136,21 +136,39 @@ const CaseStudiesSection = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveFilter(filter)}
-                className={`min-h-[36px] shrink-0 rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative min-h-[38px] shrink-0 overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? "border-[#040A13] bg-[#040A13] text-[#35E6FF]"
+                    ? "border-[#040A13] text-[#35E6FF]"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
                 }`}
               >
-                {filter}
+                {active && (
+                  <motion.span
+                    layoutId="homeCaseFilterPill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 bg-[#040A13]"
+                  />
+                )}
+                <span className="relative z-10">{filter}</span>
               </button>
             );
           })}
         </div>
 
         {/* Case Study Cards Grid (3 Flagship in 1 Row by default, expandable to 6) */}
-        <StaggerGrid className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {visibleStudies.map((study) => (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${activeFilter}-${showAllStudies}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22 }}
+          >
+            <StaggerGrid
+              key={`${activeFilter}-${showAllStudies}-grid`}
+              className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {visibleStudies.map((study) => (
             <StaggerItem key={study.id}>
               <SpotlightFrame
                 theme="light"
@@ -242,7 +260,9 @@ const CaseStudiesSection = () => {
               </SpotlightFrame>
             </StaggerItem>
           ))}
-        </StaggerGrid>
+            </StaggerGrid>
+          </motion.div>
+        </AnimatePresence>
 
         {/* Toggle Remaining Case Studies */}
         {activeFilter === "All" && allInFilter.length > 3 && (
@@ -275,7 +295,7 @@ const CaseStudiesSection = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedStudy(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A13]/90 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-[#040A13]/90 p-4 backdrop-blur-md"
             role="dialog"
             aria-modal="true"
             aria-label={`${selectedStudy.client} case study dossier`}
@@ -294,7 +314,7 @@ const CaseStudiesSection = () => {
                 type="button"
                 onClick={() => setSelectedStudy(null)}
                 aria-label="Close case study dossier"
-                className="absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -404,7 +424,7 @@ const CaseStudiesSection = () => {
                       type="button"
                       onClick={() => navigateModal(-1)}
                       aria-label="Previous case dossier"
-                      className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                      className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
                     >
                       <ArrowLeft className="h-4 w-4" />
                     </button>
@@ -412,7 +432,7 @@ const CaseStudiesSection = () => {
                       type="button"
                       onClick={() => navigateModal(1)}
                       aria-label="Next case dossier"
-                      className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                      className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
                     >
                       <ArrowRight className="h-4 w-4" />
                     </button>

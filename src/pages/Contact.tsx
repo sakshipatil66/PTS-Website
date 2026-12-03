@@ -387,53 +387,62 @@ const Contact = () => {
               rightSlot={
                 <div
                   id="contact-hub-tabs"
-                  className="inline-flex flex-wrap scroll-mt-28 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
+                  role="tablist"
+                  aria-label="Contact hub mode"
+                  className="flex w-full flex-wrap scroll-mt-28 gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm sm:inline-flex sm:w-auto"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("enquiry")}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                      activeTab === "enquiry"
-                        ? "bg-[#071525] text-[#35E6FF]"
-                        : "text-[#475569] hover:text-[#07111F]"
-                    }`}
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    <span>Direct Enquiry</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("estimator")}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                      activeTab === "estimator"
-                        ? "bg-[#071525] text-[#35E6FF]"
-                        : "text-[#475569] hover:text-[#07111F]"
-                    }`}
-                  >
-                    <Calculator className="h-3.5 w-3.5" />
-                    <span>Scope Estimator</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("roi")}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                      activeTab === "roi"
-                        ? "bg-[#071525] text-[#35E6FF]"
-                        : "text-[#475569] hover:text-[#07111F]"
-                    }`}
-                  >
-                    <TrendingUp className="h-3.5 w-3.5" />
-                    <span>ROI Calculator</span>
-                  </button>
+                  {(
+                    [
+                      { id: "enquiry", label: "Direct Enquiry", icon: Send },
+                      { id: "estimator", label: "Scope Estimator", icon: Calculator },
+                      { id: "roi", label: "ROI Calculator", icon: TrendingUp },
+                    ] as const
+                  ).map((tab) => {
+                    const TabIcon = tab.icon;
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                          active
+                            ? "text-[#35E6FF]"
+                            : "text-[#475569] hover:text-[#07111F]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="contactPageModePill"
+                            transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                            className="absolute inset-0 rounded-lg bg-[#071525]"
+                          />
+                        )}
+                        <TabIcon className="relative z-10 h-3.5 w-3.5" />
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               }
             />
 
-            {activeTab === "roi" ? (
-              <div className="mb-8">
-                <BusinessROICalculator onApplyToEnquiry={handleApplyEstimate} />
-              </div>
-            ) : null}
+            <AnimatePresence mode="wait">
+              {activeTab === "roi" ? (
+                <motion.div
+                  key="roi-calculator"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24 }}
+                  className="mb-8"
+                >
+                  <BusinessROICalculator onApplyToEnquiry={handleApplyEstimate} />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
 
             <div className="grid gap-8 lg:grid-cols-[1.12fr_0.88fr]">
               {/* Left Column: Enquiry Form OR Interactive Estimator */}

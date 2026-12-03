@@ -305,12 +305,24 @@ export default function TechStackSection() {
                       role="tab"
                       aria-selected={isSelected}
                       onClick={() => setActiveId(cat.id)}
-                      className={`group flex min-h-[48px] items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3478F6] ${
+                      className={`group relative flex min-h-[48px] items-center gap-2.5 overflow-hidden rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3478F6] ${
                         isSelected
                           ? "border-[#040A13] bg-[#040A13] text-[#F7F9FC] shadow-md"
                           : "border-[#D5DEE8] bg-[#FFFFFF] text-[#07111F] hover:border-[#0077B6] hover:bg-[#FAFBFD]"
                       }`}
                     >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="techCategoryPill"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          aria-hidden="true"
+                          className="pts-hairline-cyan absolute inset-x-0 top-0 h-[2px]"
+                        />
+                      )}
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                           isSelected
@@ -372,34 +384,40 @@ export default function TechStackSection() {
 
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                           {active.items.map((item, idx) => (
-                            <SpotlightFrame
+                            <motion.div
                               key={item.name}
-                              theme="light"
-                              tilt
-                              className="pts-surface-light rounded-xl p-3 transition-colors hover:border-[#0077B6]"
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.24, delay: idx * 0.055 }}
                             >
-                              <div className="mb-1 flex items-center justify-between">
-                                <span className="font-editorial text-base italic text-[#0077B6] tabular-nums">
-                                  0{idx + 1}
-                                </span>
-                                {idx % 2 === 0 ? (
-                                  <Layers className="h-3.5 w-3.5 text-[#3478F6]" />
-                                ) : idx === 1 ? (
-                                  <Cpu className="h-3.5 w-3.5 text-[#3478F6]" />
-                                ) : (
-                                  <Cloud className="h-3.5 w-3.5 text-[#3478F6]" />
-                                )}
-                              </div>
-                              <h4 className="font-display text-sm font-bold text-[#07111F]">
-                                {item.name}
-                              </h4>
-                              <p className="text-[11px] font-semibold text-[#3478F6]">
-                                {item.role}
-                              </p>
-                              <p className="mt-0.5 text-xs leading-snug text-[#475569]">
-                                {item.spec}
-                              </p>
-                            </SpotlightFrame>
+                              <SpotlightFrame
+                                theme="light"
+                                tilt
+                                className="pts-surface-light h-full rounded-xl p-3 transition-colors hover:border-[#0077B6]"
+                              >
+                                <div className="mb-1 flex items-center justify-between">
+                                  <span className="font-editorial text-base italic text-[#0077B6] tabular-nums">
+                                    0{idx + 1}
+                                  </span>
+                                  {idx % 2 === 0 ? (
+                                    <Layers className="h-3.5 w-3.5 text-[#3478F6]" />
+                                  ) : idx === 1 ? (
+                                    <Cpu className="h-3.5 w-3.5 text-[#3478F6]" />
+                                  ) : (
+                                    <Cloud className="h-3.5 w-3.5 text-[#3478F6]" />
+                                  )}
+                                </div>
+                                <h4 className="font-display text-sm font-bold text-[#07111F]">
+                                  {item.name}
+                                </h4>
+                                <p className="text-[11px] font-semibold text-[#3478F6]">
+                                  {item.role}
+                                </p>
+                                <p className="mt-0.5 text-xs leading-snug text-[#475569]">
+                                  {item.spec}
+                                </p>
+                              </SpotlightFrame>
+                            </motion.div>
                           ))}
                         </div>
                       </motion.div>

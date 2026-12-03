@@ -361,7 +361,12 @@ export default function IndustriesSection() {
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#14283D] pb-2.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/35 bg-[#040A13] p-1.5">
+                        <motion.div
+                          initial={{ scale: 0.85, rotate: -6 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D9FF]/35 bg-[#040A13] p-1.5"
+                        >
                           <img
                             src={active.icon}
                             alt={active.name}
@@ -369,7 +374,7 @@ export default function IndustriesSection() {
                             decoding="async"
                             className="pts-img-crisp h-full w-full object-contain"
                           />
-                        </div>
+                        </motion.div>
                         <div>
                           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF] tabular-nums">
                             Vertical {active.code} · Active Dossier
@@ -409,13 +414,19 @@ export default function IndustriesSection() {
                           Tailored PTS Solutions
                         </p>
                         <div className="space-y-1">
-                          {active.solutions.map((item) => (
-                            <div key={item} className="flex items-start gap-2">
+                          {active.solutions.map((item, idx) => (
+                            <motion.div
+                              key={item}
+                              initial={{ opacity: 0, x: 6 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ duration: 0.22, delay: idx * 0.05 }}
+                              className="flex items-start gap-2"
+                            >
                               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
                               <span className="text-xs leading-snug text-[#F7F9FC]/90">
                                 {item}
                               </span>
-                            </div>
+                            </motion.div>
                           ))}
                         </div>
                       </div>
@@ -424,15 +435,21 @@ export default function IndustriesSection() {
                     {/* Recommended Software & Experience */}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#14283D] bg-[#040A13]/90 px-3.5 py-2.5">
                       <div className="flex flex-wrap gap-1.5">
-                        {active.recommendedProductsAndServices.map((item) => (
-                          <Link
+                        {active.recommendedProductsAndServices.map((item, idx) => (
+                          <motion.div
                             key={item.href}
-                            to={item.href}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.2, delay: idx * 0.04 }}
                           >
-                            <span>{item.label}</span>
-                            <ArrowUpRight className="h-3 w-3 text-[#00D9FF]" />
-                          </Link>
+                            <Link
+                              to={item.href}
+                              className="inline-flex items-center gap-1 rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                            >
+                              <span>{item.label}</span>
+                              <ArrowUpRight className="h-3 w-3 text-[#00D9FF]" />
+                            </Link>
+                          </motion.div>
                         ))}
                       </div>
                       <p className="font-mono text-[11px] font-medium text-[#35E6FF]">

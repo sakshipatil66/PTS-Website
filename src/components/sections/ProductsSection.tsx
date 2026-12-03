@@ -457,16 +457,19 @@ const ProductsSection = () => {
                       Key Modules
                     </h4>
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                      {activeProduct.features.map((feature) => (
-                        <div
+                      {activeProduct.features.map((feature, idx) => (
+                        <motion.div
                           key={feature}
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.22, delay: idx * 0.05 }}
                           className="flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-2.5 py-1.5"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#3478F6]" />
                           <span className="text-xs font-medium text-[#07111F]">
                             {feature}
                           </span>
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
                   </div>
@@ -697,15 +700,24 @@ const ProductsSection = () => {
                                 ))}
                               </div>
                             </div>
-                            <div className="mt-2 border-t border-[#14283D] pt-2">
-                              <p className="font-display text-xs font-bold text-[#F7F9FC] sm:text-sm">
-                                {currentWalkthrough.step} ·{" "}
-                                {currentWalkthrough.title}
-                              </p>
-                              <p className="mt-0.5 text-xs leading-snug text-[#C5D0DC]">
-                                {currentWalkthrough.detail}
-                              </p>
-                            </div>
+                            <AnimatePresence mode="wait">
+                              <motion.div
+                                key={`${activeProduct.id}-${currentWalkthrough.step}`}
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ duration: 0.18 }}
+                                className="mt-2 border-t border-[#14283D] pt-2"
+                              >
+                                <p className="font-display text-xs font-bold text-[#F7F9FC] sm:text-sm">
+                                  {currentWalkthrough.step} ·{" "}
+                                  {currentWalkthrough.title}
+                                </p>
+                                <p className="mt-0.5 text-xs leading-snug text-[#C5D0DC]">
+                                  {currentWalkthrough.detail}
+                                </p>
+                              </motion.div>
+                            </AnimatePresence>
                           </div>
 
                           <div className="mt-3 grid grid-cols-3 gap-2.5">
@@ -860,7 +872,10 @@ const ProductsSection = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A13]/92 p-2 backdrop-blur-md sm:p-4"
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-[#040A13]/92 p-2 backdrop-blur-md sm:p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeProduct.title} preview`}
             onClick={() => setIsPreviewModalOpen(false)}
           >
             <motion.div
@@ -875,7 +890,7 @@ const ProductsSection = () => {
                 type="button"
                 onClick={() => setIsPreviewModalOpen(false)}
                 aria-label="Close preview"
-                className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-white transition-colors hover:border-[#00D9FF]"
+                className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-white transition-colors hover:border-[#00D9FF]"
               >
                 <X className="h-4 w-4" />
               </button>

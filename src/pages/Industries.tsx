@@ -77,7 +77,10 @@ export default function Industries() {
       />
 
       {/* Interactive Sector Explorer — Ivory Editorial */}
-      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
+      <section
+        id="industry-explorer"
+        className="bg-ivory-editorial pts-section scroll-mt-24 overflow-x-clip text-[#07111F]"
+      >
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
@@ -103,19 +106,27 @@ export default function Industries() {
                   <button
                     key={ind.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedId(ind.id)}
-                    className={`flex min-h-[78px] flex-col items-start justify-between rounded-xl border p-3.5 text-left transition-all ${
+                    className={`relative flex min-h-[78px] flex-col items-start justify-between rounded-xl border p-3.5 text-left transition-colors ${
                       isSelected
-                        ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-[0_12px_28px_rgba(7,21,37,0.2)]"
+                        ? "border-[#00D9FF] text-[#35E6FF] shadow-[0_12px_28px_rgba(7,21,37,0.2)]"
                         : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6]"
                     }`}
                   >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="industriesBlueprintPill"
+                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-[11px] bg-[#071525]"
+                      />
+                    )}
                     <Building2
-                      className={`h-4 w-4 ${
+                      className={`relative z-10 h-4 w-4 ${
                         isSelected ? "text-[#00D9FF]" : "text-[#0077B6]"
                       }`}
                     />
-                    <span className="mt-3 text-xs font-bold leading-4">
+                    <span className="relative z-10 mt-3 text-xs font-bold leading-4">
                       {ind.name}
                     </span>
                   </button>
@@ -299,7 +310,9 @@ export default function Industries() {
                       type="button"
                       onClick={() => {
                         setSelectedId(ind.id);
-                        window.scrollTo({ top: 360, behavior: "smooth" });
+                        document
+                          .getElementById("industry-explorer")
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
                       }}
                       className="inline-flex min-h-[44px] items-center text-xs font-bold text-[#35E6FF] transition hover:text-[#00D9FF]"
                     >

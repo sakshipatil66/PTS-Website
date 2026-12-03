@@ -258,10 +258,10 @@ export default function EcosystemShowcase() {
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedNode.id}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
           >
             <SpotlightFrame
               theme="dark"
@@ -306,14 +306,17 @@ export default function EcosystemShowcase() {
                   Key Deliverables
                 </p>
                 <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-                  {selectedNode.capabilities.map((cap) => (
-                    <li
+                  {selectedNode.capabilities.map((cap, idx) => (
+                    <motion.li
                       key={cap}
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.22, delay: idx * 0.05 }}
                       className="flex items-start gap-2 text-xs text-[#F7F9FC]/90"
                     >
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
                       <span>{cap}</span>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>

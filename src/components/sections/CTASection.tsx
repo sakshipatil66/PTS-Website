@@ -18,6 +18,8 @@ import {
   MagneticButton,
   RevealBlock,
   SectionIndexRail,
+  StaggerGrid,
+  StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import BrandParticleStage3D, {
   ParticleFormation,
@@ -166,20 +168,34 @@ const CTASection = () => {
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                  {(["constellation", "pts", "wave"] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFormation(f)}
-                      className={`rounded-md border px-2.5 py-0.5 font-mono text-[11px] uppercase transition-colors ${
-                        formation === f
-                          ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525] font-bold"
-                          : "border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] hover:text-white"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
+                  {(["constellation", "pts", "wave"] as const).map((f) => {
+                    const active = formation === f;
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setFormation(f)}
+                        className={`relative overflow-hidden rounded-md border px-3 py-1 font-mono text-[11px] uppercase transition-colors ${
+                          active
+                            ? "border-[#00D9FF] text-[#071525] font-bold"
+                            : "border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] hover:text-white"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="ctaParticleFormationPill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            className="absolute inset-0 bg-[#00D9FF]"
+                          />
+                        )}
+                        <span className="relative z-10">{f}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <p className="mt-1.5 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
@@ -189,31 +205,30 @@ const CTASection = () => {
             </div>
 
             {/* BENEFITS STRIP */}
-            <RevealBlock delay={0.12} className="mx-4 mb-4 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#1C3452] bg-[#1C3452] sm:mx-6 sm:grid-cols-2 lg:mx-6 lg:grid-cols-4">
+            <StaggerGrid className="mx-4 mb-4 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#1C3452] bg-[#1C3452] sm:mx-6 sm:grid-cols-2 lg:mx-6 lg:grid-cols-4">
               {features.map((feature) => {
                 const Icon = feature.icon;
 
                 return (
-                  <div
-                    key={feature.title}
-                    className="flex min-h-[70px] items-center gap-3 bg-[#040A13] px-3.5 py-2.5"
-                  >
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#081322]">
-                      <Icon className="h-4 w-4 text-[#00D9FF]" strokeWidth={1.7} />
-                    </div>
+                  <StaggerItem key={feature.title}>
+                    <div className="group flex h-full min-h-[70px] items-center gap-3 bg-[#040A13] px-3.5 py-2.5 transition-colors hover:bg-[#081322]">
+                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#081322] transition-colors group-hover:border-[#00D9FF]">
+                        <Icon className="h-4 w-4 text-[#00D9FF]" strokeWidth={1.7} />
+                      </div>
 
-                    <div>
-                      <h3 className="font-display text-sm font-bold text-[#F7F9FC]">
-                        {feature.title}
-                      </h3>
-                      <p className="mt-0.5 text-xs leading-snug text-[#C5D0DC]">
-                        {feature.description}
-                      </p>
+                      <div>
+                        <h3 className="font-display text-sm font-bold text-[#F7F9FC]">
+                          {feature.title}
+                        </h3>
+                        <p className="mt-0.5 text-xs leading-snug text-[#C5D0DC]">
+                          {feature.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  </StaggerItem>
                 );
               })}
-            </RevealBlock>
+            </StaggerGrid>
           </div>
         </div>
       </section>

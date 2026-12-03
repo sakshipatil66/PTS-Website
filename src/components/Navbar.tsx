@@ -118,6 +118,8 @@ const Navbar = () => {
 
   const servicesRef = useRef<HTMLDivElement | null>(null);
   const productsRef = useRef<HTMLDivElement | null>(null);
+  const servicesHoverAtRef = useRef<number>(0);
+  const productsHoverAtRef = useRef<number>(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -259,6 +261,7 @@ const Navbar = () => {
                 ref={servicesRef}
                 className="relative"
                 onMouseEnter={() => {
+                  servicesHoverAtRef.current = Date.now();
                   setServicesOpen(true);
                   setProductsOpen(false);
                 }}
@@ -269,7 +272,11 @@ const Navbar = () => {
                   aria-expanded={servicesOpen}
                   aria-haspopup="menu"
                   onClick={() => {
-                    setServicesOpen((prev) => !prev);
+                    if (Date.now() - servicesHoverAtRef.current < 350) {
+                      setServicesOpen(true);
+                    } else {
+                      setServicesOpen((prev) => !prev);
+                    }
                     setProductsOpen(false);
                   }}
                   className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
@@ -403,6 +410,7 @@ const Navbar = () => {
                 ref={productsRef}
                 className="relative"
                 onMouseEnter={() => {
+                  productsHoverAtRef.current = Date.now();
                   setProductsOpen(true);
                   setServicesOpen(false);
                 }}
@@ -413,7 +421,11 @@ const Navbar = () => {
                   aria-expanded={productsOpen}
                   aria-haspopup="menu"
                   onClick={() => {
-                    setProductsOpen((prev) => !prev);
+                    if (Date.now() - productsHoverAtRef.current < 350) {
+                      setProductsOpen(true);
+                    } else {
+                      setProductsOpen((prev) => !prev);
+                    }
                     setServicesOpen(false);
                   }}
                   className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${

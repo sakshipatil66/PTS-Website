@@ -117,7 +117,7 @@ const RequestDemoModal = ({
 
   return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A13]/85 p-3 backdrop-blur-md sm:p-4"
+        className="fixed inset-0 z-[200] flex items-center justify-center bg-[#040A13]/85 p-3 backdrop-blur-md sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-demo-title"

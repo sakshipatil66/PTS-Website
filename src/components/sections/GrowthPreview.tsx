@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -105,7 +105,7 @@ export default function GrowthPreview() {
               <SpotlightFrame
                 theme="dark"
                 tilt
-                className="pts-glass-dark relative h-full overflow-hidden p-4 transition-all duration-300 hover:border-[#00D9FF]/60"
+                className="pts-glass-dark relative h-full overflow-hidden p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/60"
               >
                 <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" />
                 <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -146,10 +146,19 @@ export default function GrowthPreview() {
                 </h3>
               </div>
 
-              <div className="rounded-lg border border-[#14283D] bg-[#040A13]/90 px-3 py-1 font-mono text-xs font-semibold text-[#35E6FF] tabular-nums">
-                {activeMonth.month} · {activeMonth.value} Leads
-                {pctVsMar > 0 ? ` (+${pctVsMar}% vs Mar)` : " (Baseline)"}
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeMonth.month}
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.16 }}
+                  className="rounded-lg border border-[#14283D] bg-[#040A13]/90 px-3 py-1 font-mono text-xs font-semibold text-[#35E6FF] tabular-nums"
+                >
+                  {activeMonth.month} · {activeMonth.value} Leads
+                  {pctVsMar > 0 ? ` (+${pctVsMar}% vs Mar)` : " (Baseline)"}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             <div className="relative mt-3.5 flex h-[145px] items-end gap-2.5 sm:gap-5">

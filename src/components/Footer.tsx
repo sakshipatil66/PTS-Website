@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUp,
@@ -10,6 +10,7 @@ import {
   MapPin,
   Phone,
   Send,
+  Sparkles,
 } from "lucide-react";
 import { submitNewsletter } from "@/lib/submissions";
 import { Button } from "./ui/button";
@@ -22,6 +23,8 @@ import {
 const footerLogo = "/image/logo.png";
 
 const Footer = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [subscribing, setSubscribing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
@@ -72,6 +75,15 @@ const Footer = () => {
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleReplayIntro = () => {
+    if (location.pathname !== "/") {
+      navigate("/");
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+    window.dispatchEvent(new CustomEvent("pts-replay-intro"));
   };
 
   const handleSubscribe = async (e: React.FormEvent) => {
@@ -442,6 +454,15 @@ const Footer = () => {
               >
                 Admin Console
               </Link>
+
+              <button
+                type="button"
+                onClick={handleReplayIntro}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1C3452] bg-[#071525] px-3.5 py-2 text-xs font-medium text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#00D9FF]" />
+                <span>Replay Intro</span>
+              </button>
 
               <button
                 type="button"

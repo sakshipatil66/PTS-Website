@@ -173,42 +173,42 @@ const AboutSection = () => {
                 </span>
 
                 <div className="flex flex-wrap items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setStoryMediaMode("team")}
-                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                      storyMediaMode === "team"
-                        ? "bg-[#00D9FF] text-[#071525]"
-                        : "text-[#C5D0DC] hover:text-white"
-                    }`}
-                  >
-                    <Images className="h-3 w-3" />
-                    <span>Studio &amp; MD</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStoryMediaMode("particles")}
-                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                      storyMediaMode === "particles"
-                        ? "bg-[#00D9FF] text-[#071525]"
-                        : "text-[#C5D0DC] hover:text-white"
-                    }`}
-                  >
-                    <Target className="h-3 w-3" />
-                    <span>3D Crest</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStoryMediaMode("video")}
-                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                      storyMediaMode === "video"
-                        ? "bg-[#00D9FF] text-[#071525]"
-                        : "text-[#C5D0DC] hover:text-white"
-                    }`}
-                  >
-                    <Film className="h-3 w-3" />
-                    <span>Film</span>
-                  </button>
+                  {[
+                    { id: "team" as const, label: "Studio & MD", icon: Images },
+                    { id: "particles" as const, label: "3D Crest", icon: Target },
+                    { id: "video" as const, label: "Film", icon: Film },
+                  ].map((modeTab) => {
+                    const ModeIcon = modeTab.icon;
+                    const active = storyMediaMode === modeTab.id;
+                    return (
+                      <button
+                        key={modeTab.id}
+                        type="button"
+                        onClick={() => setStoryMediaMode(modeTab.id)}
+                        className={`relative inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                          active
+                            ? "text-[#071525]"
+                            : "text-[#C5D0DC] hover:text-white"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="aboutMediaModePill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            className="absolute inset-0 rounded-md bg-[#00D9FF]"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1">
+                          <ModeIcon className="h-3 w-3" />
+                          <span>{modeTab.label}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -383,28 +383,37 @@ const AboutSection = () => {
                 </h3>
 
                 <div className="flex items-center gap-1 rounded-xl border border-[#1E3A5F] bg-[#040A13] p-1">
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab("practice")}
-                    className={`relative min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-                      rightPanelTab === "practice"
-                        ? "bg-[#00D9FF] text-[#071525]"
-                        : "text-[#C5D0DC] hover:text-white"
-                    }`}
-                  >
-                    Core Practice
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab("vision")}
-                    className={`relative min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-                      rightPanelTab === "vision"
-                        ? "bg-[#00D9FF] text-[#071525]"
-                        : "text-[#C5D0DC] hover:text-white"
-                    }`}
-                  >
-                    Mission &amp; Vision
-                  </button>
+                  {[
+                    { id: "practice" as const, label: "Core Practice" },
+                    { id: "vision" as const, label: "Mission & Vision" },
+                  ].map((tab) => {
+                    const active = rightPanelTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setRightPanelTab(tab.id)}
+                        className={`relative min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                          active
+                            ? "text-[#071525]"
+                            : "text-[#C5D0DC] hover:text-white"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="aboutRightTabPill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            className="absolute inset-0 rounded-lg bg-[#00D9FF]"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -427,12 +436,15 @@ const AboutSection = () => {
                     className="mt-4 overflow-hidden rounded-xl border border-[#1E3A5F]"
                   >
                     <div className="grid grid-cols-1 gap-px bg-[#1E3A5F] sm:grid-cols-2">
-                      {capabilities.map((cap) => {
+                      {capabilities.map((cap, idx) => {
                         const Icon = cap.icon;
                         return (
-                          <button
+                          <motion.button
                             key={cap.title}
                             type="button"
+                            initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.25, delay: idx * 0.05 }}
                             onClick={() => navigate("/about")}
                             className="group flex min-h-[44px] w-full items-start gap-3 bg-[#091220] p-3 text-left transition-colors hover:bg-[#0D1A2E]"
                           >
@@ -447,7 +459,7 @@ const AboutSection = () => {
                                 {cap.description}
                               </p>
                             </div>
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>

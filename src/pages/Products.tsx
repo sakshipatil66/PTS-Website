@@ -319,21 +319,31 @@ const Products = () => {
             description="Each suite deploys independently or integrates cleanly with your website lead forms, accounting, and cloud infrastructure."
             rightSlot={
               <div className="flex flex-wrap gap-2">
-                {PRODUCT_FILTERS.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={activeFilter === cat}
-                    onClick={() => setActiveFilter(cat)}
-                    className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                      activeFilter === cat
-                        ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-sm"
-                        : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+                {PRODUCT_FILTERS.map((cat) => {
+                  const active = activeFilter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setActiveFilter(cat)}
+                      className={`relative min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                        active
+                          ? "border-[#00D9FF] text-[#35E6FF] shadow-sm"
+                          : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="productsPageFilterPill"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 rounded-[11px] bg-[#071525]"
+                        />
+                      )}
+                      <span className="relative z-10">{cat}</span>
+                    </button>
+                  );
+                })}
               </div>
             }
           />

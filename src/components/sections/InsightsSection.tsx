@@ -69,13 +69,20 @@ export default function InsightsSection() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative min-h-[38px] overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? "border-[#07111F] bg-[#040A13] text-[#35E6FF] shadow-sm"
+                    ? "border-[#07111F] text-[#35E6FF] shadow-sm"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
                 }`}
               >
-                {category}
+                {active && (
+                  <motion.span
+                    layoutId="insightsCategoryPill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 bg-[#040A13]"
+                  />
+                )}
+                <span className="relative z-10">{category}</span>
               </button>
             );
           })}
@@ -162,54 +169,60 @@ export default function InsightsSection() {
               {(secondaryPosts.length > 0
                 ? secondaryPosts
                 : blogPosts.slice(1, 5)
-              ).map((post) => (
-                <SpotlightFrame
+              ).map((post, idx) => (
+                <motion.div
                   key={post.id}
-                  theme="light"
-                  tilt
-                  className="pts-surface-light group relative flex h-full flex-col overflow-hidden"
+                  initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.24, delay: idx * 0.055 }}
                 >
-                  <Link
-                    to={`/blog/${post.slug}`}
-                    className="block h-[165px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF4FA] p-2.5 sm:h-[180px]"
+                  <SpotlightFrame
+                    theme="light"
+                    tilt
+                    className="pts-surface-light group relative flex h-full flex-col overflow-hidden"
                   >
-                    <img
-                      src={post.image}
-                      alt={post.title}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="pts-img-crisp h-full w-full rounded-lg object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </Link>
+                    <Link
+                      to={`/blog/${post.slug}`}
+                      className="block h-[165px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF4FA] p-2.5 sm:h-[180px]"
+                    >
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="pts-img-crisp h-full w-full rounded-lg object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-4">
-                    <div>
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
-                        {post.category} · {post.readTime}
-                      </p>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                          {post.category} · {post.readTime}
+                        </p>
 
-                      <Link to={`/blog/${post.slug}`}>
-                        <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
-                          {post.title}
-                        </h3>
-                      </Link>
+                        <Link to={`/blog/${post.slug}`}>
+                          <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
+                            {post.title}
+                          </h3>
+                        </Link>
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-xs text-[#475569]">
+                        <span className="truncate font-medium text-[#07111F]">
+                          {post.author}
+                        </span>
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          className="inline-flex shrink-0 items-center gap-1 font-bold text-[#0077B6] hover:text-[#07111F]"
+                        >
+                          <span>Read</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     </div>
-
-                    <div className="mt-2 flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-xs text-[#475569]">
-                      <span className="truncate font-medium text-[#07111F]">
-                        {post.author}
-                      </span>
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="inline-flex shrink-0 items-center gap-1 font-bold text-[#0077B6] hover:text-[#07111F]"
-                      >
-                        <span>Read</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </SpotlightFrame>
+                  </SpotlightFrame>
+                </motion.div>
               ))}
             </div>
           </motion.div>

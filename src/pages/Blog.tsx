@@ -95,21 +95,31 @@ const Blog = () => {
             {/* Interactive Search & Category Filter */}
             <div className="mb-10 flex flex-col gap-4 border-b border-[#D5DEE8] pb-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={activeCategory === cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
-                      activeCategory === cat
-                        ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
-                        : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+                {categories.map((cat) => {
+                  const active = activeCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setActiveCategory(cat)}
+                      className={`relative min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                        active
+                          ? "border-[#071525] text-[#35E6FF]"
+                          : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="blogPageCategoryPill"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 rounded-[11px] bg-[#071525]"
+                        />
+                      )}
+                      <span className="relative z-10">{cat}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="relative w-full lg:max-w-xs">

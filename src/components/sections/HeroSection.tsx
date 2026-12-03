@@ -385,6 +385,7 @@ const HeroSection = () => {
   return (
     <>
       <section
+        id="hero"
         aria-roledescription="carousel"
         aria-label="Pawar Technology Services highlights"
         onTouchStart={handleTouchStart}
@@ -430,11 +431,17 @@ const HeroSection = () => {
           <div className="grid flex-1 grid-cols-1 items-center gap-4 py-1 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-6 lg:py-2">
             {/* LEFT COLUMN: Headline, Description, CTAs & Synchronized Slide Progress Tabs */}
             <div className="flex flex-col justify-center lg:min-h-[360px] xl:min-h-[395px]">
-              <div key={currentSlide.id} className="max-w-[600px]">
+              <motion.div
+                key={currentSlide.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: EASE_PTS }}
+                className="max-w-[600px]"
+              >
                 <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, x: -12 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.35, ease: EASE_PTS }}
+                  transition={{ duration: 0.24, ease: EASE_PTS }}
                   className="flex items-center gap-3"
                 >
                   <span className="h-px w-8 shrink-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
@@ -444,65 +451,45 @@ const HeroSection = () => {
                 </motion.div>
 
                 <h1 className="pts-hero-title mt-2.5 text-[#F7F9FC] [text-shadow:0_2px_20px_rgba(4,10,19,0.85)] sm:mt-3">
-                  {currentSlide.titleMain.split(" ").map((word, wIdx) => (
-                    <span
-                      key={`${currentSlide.id}-m-${wIdx}`}
-                      className="inline-block overflow-hidden py-[0.12em] -my-[0.12em] px-[0.04em] -mx-[0.04em] align-bottom"
-                    >
-                      <motion.span
-                        initial={prefersReducedMotion ? false : { y: "105%", opacity: 0 }}
-                        animate={{ y: "0%", opacity: 1 }}
-                        transition={{ duration: 0.44, delay: wIdx * 0.05, ease: EASE_PTS }}
-                        className="inline-block"
-                      >
-                        {word}
-                        {"\u00A0"}
-                      </motion.span>
-                    </span>
-                  ))}
-                  <span className="mt-1 block font-editorial font-normal italic text-[#35E6FF]">
-                    {currentSlide.titleAccent.split(" ").map((word, aIdx, arr) => (
-                      <span
-                        key={`${currentSlide.id}-a-${aIdx}`}
-                        className="inline-block overflow-hidden py-[0.14em] -my-[0.14em] px-[0.06em] -mx-[0.06em] align-bottom"
-                      >
-                        <motion.span
-                          initial={prefersReducedMotion ? false : { y: "105%", opacity: 0 }}
-                          animate={{ y: "0%", opacity: 1 }}
-                          transition={{
-                            duration: 0.46,
-                            delay: 0.1 + aIdx * 0.05,
-                            ease: EASE_PTS,
-                          }}
-                          className="inline-block"
-                        >
-                          {word}
-                          {aIdx < arr.length - 1 ? "\u00A0" : ""}
-                        </motion.span>
-                      </span>
-                    ))}
-                  </span>
+                  <motion.span
+                    key={`${currentSlide.id}-main`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, ease: EASE_PTS }}
+                    className="block"
+                  >
+                    {currentSlide.titleMain}
+                  </motion.span>
+                  <motion.span
+                    key={`${currentSlide.id}-accent`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.05, ease: EASE_PTS }}
+                    className="mt-1 block font-editorial font-normal italic text-[#35E6FF]"
+                  >
+                    {currentSlide.titleAccent}
+                  </motion.span>
                 </h1>
 
                 <motion.p
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.38, delay: 0.16, ease: EASE_PTS }}
+                  transition={{ duration: 0.28, delay: 0.08, ease: EASE_PTS }}
                   className="pts-lead mt-2 text-[#E2E8F0] [text-shadow:0_1px_16px_rgba(4,10,19,0.85)] sm:mt-2.5"
                 >
                   {currentSlide.description}
                 </motion.p>
 
                 <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.38, delay: 0.24, ease: EASE_PTS }}
+                  transition={{ duration: 0.28, delay: 0.12, ease: EASE_PTS }}
                   className="mt-3.5 flex flex-wrap items-center gap-2.5 sm:mt-4 sm:gap-3"
                 >
                   {renderCta(currentSlide.primaryCta, "primary")}
                   {renderCta(currentSlide.secondaryCta, "secondary")}
                 </motion.div>
-              </div>
+              </motion.div>
 
               {/* Synchronized 5.8s Slide Progress Indicators */}
               <div
@@ -577,11 +564,11 @@ const HeroSection = () => {
 
                     {/* Layer 1: Physical 3D Extruded Steel Depth & Facade Shadow */}
                     <span className="pts-facade-sign-extrusion relative block font-display uppercase leading-[1.2]">
-                      <span className="inline text-[1.75rem] font-extrabold tracking-[0.26em] sm:text-[2.1rem] lg:text-[2.45rem] xl:text-[2.75rem]">
+                      <span className="inline text-[1.45rem] font-extrabold tracking-[0.2em] sm:text-[2.1rem] sm:tracking-[0.26em] lg:text-[2.45rem] xl:text-[2.75rem]">
                         PAWAR
                       </span>{" "}
                       <br />
-                      <span className="inline text-[0.82rem] font-semibold tracking-[0.24em] sm:text-[0.95rem] lg:text-[1.1rem] xl:text-[1.22rem]">
+                      <span className="inline text-[0.72rem] font-semibold tracking-[0.18em] sm:text-[0.95rem] sm:tracking-[0.24em] lg:text-[1.1rem] xl:text-[1.22rem]">
                         TECHNOLOGY SERVICES
                       </span>
                     </span>
@@ -591,11 +578,11 @@ const HeroSection = () => {
                       aria-hidden="true"
                       className="pts-facade-sign-face pointer-events-none absolute inset-0 block font-display uppercase leading-[1.2]"
                     >
-                      <span className="inline text-[1.75rem] font-extrabold tracking-[0.26em] sm:text-[2.1rem] lg:text-[2.45rem] xl:text-[2.75rem]">
+                      <span className="inline text-[1.45rem] font-extrabold tracking-[0.2em] sm:text-[2.1rem] sm:tracking-[0.26em] lg:text-[2.45rem] xl:text-[2.75rem]">
                         PAWAR
                       </span>{" "}
                       <br />
-                      <span className="inline text-[0.82rem] font-semibold tracking-[0.24em] sm:text-[0.95rem] lg:text-[1.1rem] xl:text-[1.22rem]">
+                      <span className="inline text-[0.72rem] font-semibold tracking-[0.18em] sm:text-[0.95rem] sm:tracking-[0.24em] lg:text-[1.1rem] xl:text-[1.22rem]">
                         TECHNOLOGY SERVICES
                       </span>
                     </span>
@@ -620,11 +607,11 @@ const HeroSection = () => {
                             : "pts-facade-sign-sheen-active"
                         } pointer-events-none absolute inset-0 block font-display uppercase leading-[1.2]`}
                       >
-                        <span className="inline text-[1.75rem] font-extrabold tracking-[0.26em] sm:text-[2.1rem] lg:text-[2.45rem] xl:text-[2.75rem]">
+                        <span className="inline text-[1.45rem] font-extrabold tracking-[0.2em] sm:text-[2.1rem] sm:tracking-[0.26em] lg:text-[2.45rem] xl:text-[2.75rem]">
                           PAWAR
                         </span>{" "}
                         <br />
-                        <span className="inline text-[0.82rem] font-semibold tracking-[0.24em] sm:text-[0.95rem] lg:text-[1.1rem] xl:text-[1.22rem]">
+                        <span className="inline text-[0.72rem] font-semibold tracking-[0.18em] sm:text-[0.95rem] sm:tracking-[0.24em] lg:text-[1.1rem] xl:text-[1.22rem]">
                           TECHNOLOGY SERVICES
                         </span>
                       </span>
@@ -647,13 +634,13 @@ const HeroSection = () => {
                 return (
                   <div
                     key={item.label}
-                    className={`group flex items-center gap-2.5 px-3 py-2.5 transition-colors duration-200 hover:bg-[#0B192B]/65 sm:gap-3 sm:px-5 sm:py-3 ${
+                    className={`group flex items-center gap-2.5 px-3 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0B192B]/80 sm:gap-3 sm:px-5 sm:py-3 ${
                       idx < 2 ? "border-b border-[#14283D] lg:border-b-0" : ""
                     } ${idx % 2 === 0 ? "border-r border-[#14283D]" : ""} ${
                       idx < 3 ? "lg:border-r lg:border-[#14283D]" : ""
                     }`}
                   >
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#040A13] transition-colors group-hover:border-[#00D9FF]/70 sm:h-9 sm:w-9">
+                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#040A13] transition-colors group-hover:border-[#00D9FF] group-hover:shadow-[0_0_16px_rgba(0,217,255,0.22)] sm:h-9 sm:w-9">
                       <Icon className="h-4 w-4 text-[#35E6FF]" strokeWidth={1.7} />
                     </div>
                     <div className="min-w-0">

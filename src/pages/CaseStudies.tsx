@@ -192,25 +192,35 @@ const CaseStudies = () => {
             <div className="mb-8 space-y-4 border-b border-[#D5DEE8] pb-6">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex flex-wrap gap-2">
-                  {filters.map((filter) => (
-                    <button
-                      key={filter}
-                      type="button"
-                      aria-pressed={filter === activeFilter}
-                      onClick={() => setActiveFilter(filter)}
-                      className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                        filter === activeFilter
-                          ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
-                          : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                      }`}
-                    >
-                      {filter}
-                    </button>
-                  ))}
+                  {filters.map((filter) => {
+                    const active = filter === activeFilter;
+                    return (
+                      <button
+                        key={filter}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setActiveFilter(filter)}
+                        className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          active
+                            ? "border-[#071525] text-[#35E6FF]"
+                            : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="caseStudyPageFilterPill"
+                            transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                            className="absolute inset-0 rounded-[11px] bg-[#071525]"
+                          />
+                        )}
+                        <span className="relative z-10">{filter}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="relative min-w-[230px] flex-1 sm:flex-initial">
+                  <div className="relative min-w-0 w-full sm:w-auto sm:min-w-[240px]">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
                     <input
                       type="search"
@@ -241,27 +251,41 @@ const CaseStudies = () => {
                       type="button"
                       onClick={() => setViewMode("stack")}
                       aria-pressed={viewMode === "stack"}
-                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      className={`relative inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                         viewMode === "stack"
-                          ? "bg-[#071525] text-[#35E6FF]"
+                          ? "text-[#35E6FF]"
                           : "text-[#475569] hover:text-[#07111F]"
                       }`}
                     >
-                      <List className="h-3.5 w-3.5" />
-                      <span>Dossiers</span>
+                      {viewMode === "stack" && (
+                        <motion.span
+                          layoutId="caseStudyViewModePill"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-[#071525]"
+                        />
+                      )}
+                      <List className="relative z-10 h-3.5 w-3.5" />
+                      <span className="relative z-10">Dossiers</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setViewMode("matrix")}
                       aria-pressed={viewMode === "matrix"}
-                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      className={`relative inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                         viewMode === "matrix"
-                          ? "bg-[#071525] text-[#35E6FF]"
+                          ? "text-[#35E6FF]"
                           : "text-[#475569] hover:text-[#07111F]"
                       }`}
                     >
-                      <LayoutGrid className="h-3.5 w-3.5" />
-                      <span>Matrix</span>
+                      {viewMode === "matrix" && (
+                        <motion.span
+                          layoutId="caseStudyViewModePill"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-[#071525]"
+                        />
+                      )}
+                      <LayoutGrid className="relative z-10 h-3.5 w-3.5" />
+                      <span className="relative z-10">Matrix</span>
                     </button>
                   </div>
                 </div>
@@ -306,88 +330,99 @@ const CaseStudies = () => {
                 </button>
               </div>
             ) : viewMode === "matrix" ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filteredCaseStudies.map((study, idx) => (
-                  <article
-                    key={`matrix-${study.id}`}
-                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)] transition hover:-translate-y-0.5 hover:border-[#0077B6]"
-                  >
-                    <div>
-                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#07111F]">
-                        <img
-                          src={study.image}
-                          alt={`${study.client} project preview`}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className={`pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
-                            study.id.startsWith("pts-") ? "object-center" : "object-top"
-                          }`}
-                        />
-                      </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`matrix-${activeFilter}-${normalizedQuery}`}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24 }}
+                >
+                  <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredCaseStudies.map((study, idx) => (
+                      <StaggerItem key={`matrix-${study.id}`} className="h-full">
+                        <article
+                          className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)] transition hover:-translate-y-0.5 hover:border-[#0077B6]"
+                        >
+                          <div>
+                            <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#07111F]">
+                              <img
+                                src={study.image}
+                                alt={`${study.client} project preview`}
+                                loading="lazy"
+                                decoding="async"
+                                referrerPolicy="no-referrer"
+                                className={`pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+                                  study.id.startsWith("pts-") ? "object-center" : "object-top"
+                                }`}
+                              />
+                            </div>
 
-                      <div className="p-5">
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6] tabular-nums">
-                          {String(idx + 1).padStart(2, "0")} · {study.industry}
-                        </p>
-                        <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F]">
-                          {study.title}
-                        </h3>
-                        <p className="mt-0.5 text-xs font-semibold text-[#3478F6]">
-                          Client: {study.client}
-                        </p>
-                        <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#475569]">
-                          <strong className="text-[#07111F]">Outcome: </strong>
-                          {study.outcome}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {study.technologyUsed.slice(0, 3).map((tech) => (
-                            <span
-                              key={tech}
-                              className="rounded border border-[#D5DEE8] bg-[#FAFBFD] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#07111F]"
+                            <div className="p-5">
+                              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6] tabular-nums">
+                                {String(idx + 1).padStart(2, "0")} · {study.industry}
+                              </p>
+                              <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F]">
+                                {study.title}
+                              </h3>
+                              <p className="mt-0.5 text-xs font-semibold text-[#3478F6]">
+                                Client: {study.client}
+                              </p>
+                              <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#475569]">
+                                <strong className="text-[#07111F]">Outcome: </strong>
+                                {study.outcome}
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {study.technologyUsed.slice(0, 3).map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="rounded border border-[#D5DEE8] bg-[#FAFBFD] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#07111F]"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 border-t border-[#E6ECF3] bg-[#FAFBFD] px-5 py-3">
+                            <button
+                              type="button"
+                              onClick={() => jumpToDossier(study.id)}
+                              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
                             >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 border-t border-[#E6ECF3] bg-[#FAFBFD] px-5 py-3">
-                      <button
-                        type="button"
-                        onClick={() => jumpToDossier(study.id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
-                      >
-                        <span>Full 9-Part Dossier</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
-                      </button>
-                      {study.liveUrl ? (
-                        <a
-                          href={study.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline"
-                        >
-                          <span>Live Site</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setBookingService(study.recommendedBookingService);
-                            setBookingOpen(true);
-                          }}
-                          className="text-xs font-semibold text-[#3478F6] hover:underline"
-                        >
-                          Book Consult
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
+                              <span>Full 9-Part Dossier</span>
+                              <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
+                            </button>
+                            {study.liveUrl ? (
+                              <a
+                                href={study.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline"
+                              >
+                                <span>Live Site</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setBookingService(study.recommendedBookingService);
+                                  setBookingOpen(true);
+                                }}
+                                className="min-h-[36px] text-xs font-semibold text-[#3478F6] hover:underline"
+                              >
+                                Book Consult
+                              </button>
+                            )}
+                          </div>
+                        </article>
+                      </StaggerItem>
+                    ))}
+                  </StaggerGrid>
+                </motion.div>
+              </AnimatePresence>
             ) : (
             <AnimatePresence mode="wait">
               <motion.div

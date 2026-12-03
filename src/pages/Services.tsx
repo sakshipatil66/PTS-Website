@@ -336,21 +336,31 @@ const Services = () => {
             rightSlot={
               <div className="flex flex-col gap-3 sm:items-end">
                 <div className="flex flex-wrap gap-2">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      aria-pressed={selectedCategory === cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
-                        selectedCategory === cat
-                          ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF] shadow-sm"
-                          : "border-[#D5DEE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+                  {categories.map((cat) => {
+                    const active = selectedCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`relative min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          active
+                            ? "border-[#00D9FF] text-[#35E6FF] shadow-sm"
+                            : "border-[#D5DEE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="servicesPageCatPill"
+                            transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                            className="absolute inset-0 rounded-[11px] bg-[#071525]"
+                          />
+                        )}
+                        <span className="relative z-10">{cat}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 <div className="relative w-full sm:w-72">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
@@ -659,7 +669,7 @@ const Services = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.22 }}
-            className="fixed bottom-[76px] left-1/2 z-50 w-[min(94vw,720px)] -translate-x-1/2 rounded-2xl border border-[#00D9FF]/50 bg-[#040A13]/95 p-3.5 text-[#F7F9FC] shadow-[0_22px_60px_rgba(4,10,19,0.85)] backdrop-blur-md sm:px-5 lg:bottom-5 lg:left-24 lg:w-[min(62vw,740px)] lg:translate-x-0"
+            className="fixed bottom-[88px] left-1/2 z-50 w-[calc(100vw-1.5rem)] -translate-x-1/2 rounded-2xl border border-[#00D9FF]/50 bg-[#040A13]/95 p-3.5 text-[#F7F9FC] shadow-[0_22px_60px_rgba(4,10,19,0.85)] backdrop-blur-md sm:bottom-[84px] sm:w-[min(92vw,720px)] sm:px-5 lg:bottom-5 lg:left-24 lg:w-[min(62vw,740px)] lg:translate-x-0"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">

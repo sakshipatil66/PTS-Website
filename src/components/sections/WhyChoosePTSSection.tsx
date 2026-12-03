@@ -150,7 +150,7 @@ export default function WhyChoosePTSSection() {
                   <div className="group relative flex h-full flex-col justify-between bg-[#FFFFFF] p-4 transition-colors duration-200 hover:bg-[#FAFBFD] sm:p-5">
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-[2px] bg-transparent transition-colors duration-200 group-hover:bg-gradient-to-r group-hover:from-[#00D9FF] group-hover:to-[#3478F6]"
+                      className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#00D9FF] to-[#3478F6] transition-transform duration-300 group-hover:scale-x-100"
                     />
                     <div>
                       <div className="mb-2 flex items-center justify-between">

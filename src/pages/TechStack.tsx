@@ -181,14 +181,22 @@ export default function TechStack() {
                   <button
                     key={cat}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setCategory(cat)}
-                    className={`min-h-[44px] rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                    className={`relative min-h-[44px] rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                       active
-                        ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
+                        ? "border-[#071525] text-[#35E6FF]"
                         : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6]"
                     }`}
                   >
-                    {cat}
+                    {active && (
+                      <motion.span
+                        layoutId="techStackCategoryPill"
+                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-[11px] bg-[#071525]"
+                      />
+                    )}
+                    <span className="relative z-10">{cat}</span>
                   </button>
                 );
               })}
@@ -209,7 +217,15 @@ export default function TechStack() {
 
           {/* Interactive Selected Layer Spotlight */}
           {activeInspector && (
-            <div className="mt-7 rounded-2xl border border-[#1E3A5F] bg-[#071525] p-6 text-white shadow-[0_18px_48px_rgba(7,21,37,0.12)] sm:p-8">
+            <AnimatePresence mode="wait">
+            <motion.div
+              key={activeInspector.name}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="mt-7 rounded-2xl border border-[#1E3A5F] bg-[#071525] p-6 text-white shadow-[0_18px_48px_rgba(7,21,37,0.12)] sm:p-8"
+            >
               <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-2xl">
                   <div className="flex items-center gap-3">
@@ -258,7 +274,8 @@ export default function TechStack() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </motion.div>
+            </AnimatePresence>
           )}
 
           {visibleItems.length === 0 ? (

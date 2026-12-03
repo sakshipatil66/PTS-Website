@@ -327,15 +327,21 @@ export default function GrowthJourneySection() {
                     PTS Capabilities Deployed Here
                   </p>
                   <div className="mt-2.5 space-y-1.5">
-                    {current.services.map((srv) => (
-                      <Link
+                    {current.services.map((srv, idx) => (
+                      <motion.div
                         key={srv.href}
-                        to={srv.href}
-                        className="group flex items-center justify-between rounded-lg border border-[#14283D] bg-[#040A13]/90 px-3.5 py-2 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF] sm:text-sm"
+                        initial={prefersReduced ? false : { opacity: 0, x: 8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.22, delay: idx * 0.055 }}
                       >
-                        <span>{srv.label}</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </Link>
+                        <Link
+                          to={srv.href}
+                          className="group flex items-center justify-between rounded-lg border border-[#14283D] bg-[#040A13]/90 px-3.5 py-2 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF] sm:text-sm"
+                        >
+                          <span>{srv.label}</span>
+                          <ArrowUpRight className="h-4 w-4 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </Link>
+                      </motion.div>
                     ))}
                   </div>
                 </div>

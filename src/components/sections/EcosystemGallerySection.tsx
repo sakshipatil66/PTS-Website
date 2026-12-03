@@ -271,17 +271,26 @@ export default function EcosystemGallerySection({
                       setActiveCategory(category);
                       setSelectedIndex(null);
                     }}
-                    className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+                    className={`relative min-h-[40px] shrink-0 overflow-hidden rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                       isSelected
                         ? isDark
-                          ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
-                          : "border-[#040A13] bg-[#040A13] text-[#35E6FF]"
+                          ? "border-[#00D9FF] text-[#071525]"
+                          : "border-[#040A13] text-[#35E6FF]"
                         : isDark
                         ? "border-[#1C3452] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF]/60 hover:text-white"
                         : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
                     }`}
                   >
-                    {category}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="galleryCategoryPill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className={`absolute inset-0 ${
+                          isDark ? "bg-[#00D9FF]" : "bg-[#040A13]"
+                        }`}
+                      />
+                    )}
+                    <span className="relative z-10">{category}</span>
                   </button>
                 );
               })}

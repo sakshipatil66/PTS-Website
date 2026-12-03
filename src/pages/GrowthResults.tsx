@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  AnimatedCounterValue,
   MagneticButton,
   RevealBlock,
   SectionHeader,
@@ -12,6 +14,7 @@ import {
   SpotlightFrame,
   StaggerGrid,
   StaggerItem,
+  useRevealOnce,
 } from "@/components/common/MotionPrimitives";
 import {
   ArrowRight,
@@ -48,11 +51,21 @@ const overallSources = [
 ];
 
 const GrowthResults = () => {
+  const prefersReduced = useReducedMotion();
+  const consoleRef = useRef<HTMLDivElement | null>(null);
+  const consoleRevealed = useRevealOnce(consoleRef);
+  const [selectedMonthIdx, setSelectedMonthIdx] = useState(
+    monthlyPerformance.length - 1
+  );
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   const maxLeads = Math.max(...monthlyPerformance.map((item) => item.leads));
+  const selectedMonth =
+    monthlyPerformance[selectedMonthIdx] ||
+    monthlyPerformance[monthlyPerformance.length - 1];
 
   const process = [
     {
@@ -187,7 +200,10 @@ const GrowthResults = () => {
             />
 
             <RevealBlock>
-            <div className="overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] shadow-[0_28px_72px_rgba(2,6,14,0.75)]">
+            <div
+              ref={consoleRef}
+              className="overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] shadow-[0_28px_72px_rgba(2,6,14,0.75)]"
+            >
               <div className="pts-hairline-cyan h-[2px] w-full" />
               <div className="p-5 sm:p-8">
                 <div className="flex flex-col justify-between gap-4 border-b border-[#14283D] pb-5 sm:flex-row sm:items-center">
@@ -204,53 +220,100 @@ const GrowthResults = () => {
                   </span>
                 </div>
 
-                <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <StaggerGrid className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
                   {overallStats.map((item) => (
-                    <article
-                      key={item.label}
-                      className="rounded-xl border border-[#14283D] bg-[#0B1930] p-4"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-[#C7D2DE]">{item.label}</span>
-                        <span className="font-mono font-semibold text-[#35E6FF] tabular-nums">
-                          {item.change}
-                        </span>
-                      </div>
-                      <h4 className="mt-3 font-display text-2xl font-bold text-white tabular-nums">
-                        {item.value}
-                      </h4>
-                    </article>
+                    <StaggerItem key={item.label}>
+                      <article className="h-full rounded-xl border border-[#14283D] bg-[#0B1930] p-4 transition-all hover:-translate-y-0.5 hover:border-[#00D9FF]/50">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-[#C7D2DE]">{item.label}</span>
+                          <span className="font-mono font-semibold text-[#35E6FF] tabular-nums">
+                            {item.change}
+                          </span>
+                        </div>
+                        <h4 className="mt-3 font-display text-2xl font-bold text-white tabular-nums">
+                          <AnimatedCounterValue value={item.value} />
+                        </h4>
+                      </article>
+                    </StaggerItem>
                   ))}
-                </div>
+                </StaggerGrid>
 
                 <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_0.9fr]">
                   <article className="rounded-xl border border-[#14283D] bg-[#0B1930] p-6">
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
-                      Lead Velocity
-                    </p>
-                    <h4 className="mt-1 font-display text-lg font-bold text-white">
-                      Monthly Lead Growth
-                    </h4>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                          Lead Velocity
+                        </p>
+                        <h4 className="mt-1 font-display text-lg font-bold text-white">
+                          Monthly Lead Growth
+                        </h4>
+                      </div>
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={selectedMonth.month}
+                          initial={prefersReduced ? false : { opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                          transition={{ duration: 0.18 }}
+                          className="rounded-lg border border-[#00D9FF]/35 bg-[#071525] px-3 py-1 font-mono text-xs text-[#35E6FF] tabular-nums"
+                        >
+                          {selectedMonth.month}: {selectedMonth.leads} leads
+                        </motion.span>
+                      </AnimatePresence>
+                    </div>
 
-                    <div className="relative mt-6 flex h-[220px] items-end gap-3 sm:gap-5">
-                      {monthlyPerformance.map((item) => {
+                    <div className="relative mt-6 flex h-[220px] items-end gap-2 sm:gap-5">
+                      {monthlyPerformance.map((item, idx) => {
                         const height = (item.leads / maxLeads) * 100;
+                        const active = idx === selectedMonthIdx;
                         return (
-                          <div
+                          <button
                             key={item.month}
-                            className="flex h-full flex-1 flex-col justify-end"
+                            type="button"
+                            onClick={() => setSelectedMonthIdx(idx)}
+                            onMouseEnter={() => setSelectedMonthIdx(idx)}
+                            aria-pressed={active}
+                            aria-label={`${item.month}: ${item.leads} leads`}
+                            className="group flex h-full flex-1 flex-col justify-end rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                           >
-                            <span className="mb-2 text-center font-mono text-xs text-[#35E6FF] tabular-nums">
+                            <span
+                              className={`mb-2 text-center font-mono text-xs tabular-nums transition-colors ${
+                                active ? "font-bold text-[#35E6FF]" : "text-[#94A3B8] group-hover:text-[#35E6FF]"
+                              }`}
+                            >
                               {item.leads}
                             </span>
-                            <div
-                              style={{ height: `${height}%` }}
-                              className="w-full rounded-t-md border border-[#00D9FF]/40 bg-gradient-to-t from-[#0077B6] via-[#00D9FF] to-[#35E6FF] transition-all hover:brightness-110"
-                            />
-                            <span className="mt-2.5 text-center font-mono text-xs text-[#C7D2DE]">
+                            <div className="flex w-full flex-1 items-end">
+                              <motion.div
+                                initial={
+                                  prefersReduced ? { height: `${height}%` } : { height: "0%" }
+                                }
+                                animate={
+                                  consoleRevealed || prefersReduced
+                                    ? { height: `${height}%` }
+                                    : { height: "0%" }
+                                }
+                                transition={{
+                                  duration: 0.7,
+                                  delay: idx * 0.06,
+                                  ease: [0.16, 1, 0.3, 1],
+                                }}
+                                className={`w-full rounded-t-md border transition-all ${
+                                  active
+                                    ? "border-[#35E6FF] bg-gradient-to-t from-[#0077B6] via-[#00D9FF] to-[#35E6FF] shadow-[0_0_20px_rgba(0,217,255,0.28)]"
+                                    : "border-[#00D9FF]/30 bg-gradient-to-t from-[#0077B6]/70 via-[#00D9FF]/75 to-[#35E6FF]/85 group-hover:brightness-110"
+                                }`}
+                              />
+                            </div>
+                            <span
+                              className={`mt-2.5 text-center font-mono text-xs transition-colors ${
+                                active ? "font-bold text-white" : "text-[#C7D2DE]"
+                              }`}
+                            >
                               {item.month}
                             </span>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -265,7 +328,7 @@ const GrowthResults = () => {
                     </h4>
 
                     <div className="mt-6 space-y-5">
-                      {overallSources.map((source) => (
+                      {overallSources.map((source, idx) => (
                         <div key={source.name}>
                           <div className="mb-2 flex justify-between text-xs">
                             <span className="text-[#C7D2DE]">{source.name}</span>
@@ -274,8 +337,22 @@ const GrowthResults = () => {
                             </span>
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-sm bg-[#14283D]">
-                            <div
-                              style={{ width: `${source.percentage}%` }}
+                            <motion.div
+                              initial={
+                                prefersReduced
+                                  ? { width: `${source.percentage}%` }
+                                  : { width: "0%" }
+                              }
+                              animate={
+                                consoleRevealed || prefersReduced
+                                  ? { width: `${source.percentage}%` }
+                                  : { width: "0%" }
+                              }
+                              transition={{
+                                duration: 0.72,
+                                delay: 0.1 + idx * 0.08,
+                                ease: [0.16, 1, 0.3, 1],
+                              }}
                               className="h-full rounded-sm bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]"
                             />
                           </div>

@@ -710,9 +710,15 @@ export default function SolutionFinderSection() {
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                         Indicative Readiness Profile
                       </p>
-                      <h3 className="font-display text-sm font-bold text-white">
+                      <motion.h3
+                        key={readinessSummary.tier}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="font-display text-sm font-bold text-white"
+                      >
                         {readinessSummary.tier}
-                      </h3>
+                      </motion.h3>
                     </div>
                   </div>
                   <div className="text-right">
@@ -730,31 +736,39 @@ export default function SolutionFinderSection() {
                 {/* Progress bar */}
                 <div className="mt-1.5">
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#040A13]">
-                    <div
-                      style={{ width: `${readinessSummary.score}%` }}
-                      className="h-full bg-gradient-to-r from-[#3478F6] via-[#00D9FF] to-[#35E6FF] transition-all duration-500"
+                    <motion.div
+                      initial={false}
+                      animate={{ width: `${readinessSummary.score}%` }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      className="h-full bg-gradient-to-r from-[#3478F6] via-[#00D9FF] to-[#35E6FF]"
                     />
                   </div>
                 </div>
 
                 {/* Recommended Solutions (Top 3 compact cards) */}
                 <div className="mt-2 space-y-1">
-                  {recommendations.map((rec) => (
-                    <Link
+                  {recommendations.map((rec, idx) => (
+                    <motion.div
                       key={rec.href}
-                      to={rec.href}
-                      className="group flex items-start justify-between gap-2 rounded-lg border border-[#14283D] bg-[#040A13]/90 px-2.5 py-1 transition-colors hover:border-[#00D9FF]"
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.22, delay: idx * 0.05 }}
                     >
-                      <div className="min-w-0">
-                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
-                          {rec.category}
-                        </span>
-                        <h4 className="truncate font-display text-xs font-bold text-white group-hover:text-[#35E6FF]">
-                          {rec.title}
-                        </h4>
-                      </div>
-                      <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </Link>
+                      <Link
+                        to={rec.href}
+                        className="group flex items-start justify-between gap-2 rounded-lg border border-[#14283D] bg-[#040A13]/90 px-2.5 py-1 transition-colors hover:border-[#00D9FF]"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                            {rec.category}
+                          </span>
+                          <h4 className="truncate font-display text-xs font-bold text-white group-hover:text-[#35E6FF]">
+                            {rec.title}
+                          </h4>
+                        </div>
+                        <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </Link>
+                    </motion.div>
                   ))}
                 </div>
               </div>

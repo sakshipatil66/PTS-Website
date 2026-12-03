@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   MapPin,
   Phone,
@@ -179,34 +180,39 @@ export default function ContactSection() {
               aria-label="Contact workflow mode"
               className="inline-flex w-fit rounded-xl border border-[#D5DEE8] bg-[#FFFFFF] p-1 shadow-sm"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "enquiry"}
-                onClick={() => setActiveTab("enquiry")}
-                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  activeTab === "enquiry"
-                    ? "bg-[#040A13] text-[#35E6FF]"
-                    : "text-[#475569] hover:text-[#07111F]"
-                }`}
-              >
-                <FileText className="h-3.5 w-3.5" />
-                <span>Project Enquiry</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "estimator"}
-                onClick={() => setActiveTab("estimator")}
-                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  activeTab === "estimator"
-                    ? "bg-[#040A13] text-[#35E6FF]"
-                    : "text-[#475569] hover:text-[#07111F]"
-                }`}
-              >
-                <Calculator className="h-3.5 w-3.5" />
-                <span>Scope Estimator</span>
-              </button>
+              {[
+                { id: "enquiry" as const, label: "Project Enquiry", icon: FileText },
+                { id: "estimator" as const, label: "Scope Estimator", icon: Calculator },
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? "text-[#35E6FF]"
+                        : "text-[#475569] hover:text-[#07111F]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="homeContactModePill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-[#040A13]"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-2">
+                      <TabIcon className="h-3.5 w-3.5" />
+                      <span>{tab.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           }
         />
@@ -332,12 +338,20 @@ export default function ContactSection() {
             <ArchitecturalCorners theme="light" />
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
 
-            {activeTab === "estimator" ? (
-              <ProjectCostEstimator
-                variant="light"
-                onApplyToEnquiry={handleApplyEstimator}
-              />
-            ) : submitState !== "idle" ? (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab === "estimator" ? "estimator" : submitState}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                {activeTab === "estimator" ? (
+                  <ProjectCostEstimator
+                    variant="light"
+                    onApplyToEnquiry={handleApplyEstimator}
+                  />
+                ) : submitState !== "idle" ? (
               <div className="space-y-4 py-4">
                 <div
                   className={`rounded-lg border p-4 ${
@@ -641,7 +655,9 @@ export default function ContactSection() {
                   </a>
                 </div>
               </form>
-            )}
+                )}
+              </motion.div>
+            </AnimatePresence>
           </RevealBlock>
         </div>
       </div>

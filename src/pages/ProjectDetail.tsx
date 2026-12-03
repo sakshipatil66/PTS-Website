@@ -612,7 +612,7 @@ const ProjectDetail = () => {
           aria-modal="true"
           aria-label={`Screenshot lightbox: ${activeMedia.caption}`}
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A13]/95 p-4"
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-[#040A13]/95 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}

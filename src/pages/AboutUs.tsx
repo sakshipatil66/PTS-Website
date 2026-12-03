@@ -477,7 +477,7 @@ const AboutUs = () => {
       </section>
 
       {/* 2. "Our Narrative" — 7-Chapter Corporate Storytelling Experience */}
-      <section className="bg-ivory-editorial pts-section relative text-[#07111F]">
+      <section className="bg-ivory-editorial pts-section relative overflow-x-clip text-[#07111F]">
         <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-50" />
         <div className="pts-container relative z-10">
           <SectionIndexRail
@@ -498,25 +498,26 @@ const AboutUs = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2">
+            <StaggerGrid className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2">
               {stats.map((stat) => {
                 const Icon = stat.icon;
                 return (
-                  <div
-                    key={stat.label}
-                    className="rounded-xl border border-[#D5DEE8] bg-white p-4 shadow-sm transition-colors hover:border-[#0077B6]/50"
-                  >
-                    <Icon className="h-4 w-4 text-[#0077B6]" />
-                    <div className="mt-2 font-display text-2xl font-extrabold text-[#07111F]">
-                      <AnimatedCounter end={stat.value} />
+                  <StaggerItem key={stat.label}>
+                    <div
+                      className="h-full rounded-xl border border-[#D5DEE8] bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0077B6]/50"
+                    >
+                      <Icon className="h-4 w-4 text-[#0077B6]" />
+                      <div className="mt-2 font-display text-2xl font-extrabold text-[#07111F]">
+                        <AnimatedCounter end={stat.value} />
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#475569]">
+                        {stat.label}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#475569]">
-                      {stat.label}
-                    </p>
-                  </div>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerGrid>
           </div>
 
           {/* Interactive Narrative Chapter Switcher Pills + Story Progress */}
@@ -531,9 +532,11 @@ const AboutUs = () => {
               </span>
             </div>
             <div className="mb-3.5 h-1 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6] transition-all duration-300"
-                style={{ width: `${narrativeProgressPct}%` }}
+              <motion.div
+                initial={false}
+                animate={{ width: `${narrativeProgressPct}%` }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="h-full rounded-full bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]"
               />
             </div>
             <nav
@@ -785,7 +788,7 @@ const AboutUs = () => {
       {/* 4. Verified Team & Leadership Showcase */}
       <section
         id="verified-leadership"
-        className="bg-ivory-editorial pts-section scroll-mt-20 text-[#07111F]"
+        className="bg-ivory-editorial pts-section overflow-x-clip scroll-mt-20 text-[#07111F]"
       >
         <div className="pts-container">
           <SectionIndexRail
@@ -804,21 +807,31 @@ const AboutUs = () => {
             />
 
             <div className="flex flex-wrap gap-2">
-              {TEAM_FILTERS.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={teamFilter === cat}
-                  onClick={() => setTeamFilter(cat)}
-                  className={`min-h-[44px] rounded-lg border px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
-                    teamFilter === cat
-                      ? "border-[#00D9FF] bg-[#071525] text-[#35E6FF]"
-                      : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+              {TEAM_FILTERS.map((cat) => {
+                const active = teamFilter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTeamFilter(cat)}
+                    className={`relative min-h-[44px] rounded-lg border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      active
+                        ? "border-[#00D9FF] text-[#35E6FF]"
+                        : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="aboutTeamFilterPill"
+                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-[7px] bg-[#071525]"
+                      />
+                    )}
+                    <span className="relative z-10">{cat}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -915,14 +928,14 @@ const AboutUs = () => {
             theme="dark"
           />
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <StaggerGrid className="grid gap-6 md:grid-cols-2">
             {whatWeDo.map((group) => {
               const Icon = group.icon;
               return (
+                <StaggerItem key={group.title} className="h-full">
                 <SpotlightFrame
-                  key={group.title}
                   theme="dark"
-                  className="pts-surface-charcoal p-6 sm:p-8"
+                  className="pts-surface-charcoal h-full p-6 sm:p-8"
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#00D9FF]/40 bg-[#040A13] text-[#35E6FF]">
@@ -945,9 +958,10 @@ const AboutUs = () => {
                     ))}
                   </ul>
                 </SpotlightFrame>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGrid>
 
           <div className="mt-14">
             <h3 className="pts-subsection-title text-[#F7F9FC]">

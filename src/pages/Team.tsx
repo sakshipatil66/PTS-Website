@@ -135,7 +135,7 @@ const Team = () => {
       />
 
       {/* Founders Section — Ivory Editorial */}
-      <section className="bg-ivory-editorial pts-section text-[#07111F]">
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
@@ -152,12 +152,12 @@ const Team = () => {
             theme="light"
           />
 
-          <div className="grid gap-8 lg:grid-cols-2">
+          <StaggerGrid className="grid gap-8 lg:grid-cols-2">
             {founders.map((founder) => (
+              <StaggerItem key={founder.id} className="h-full">
               <SpotlightFrame
-                key={founder.id}
                 theme="light"
-                className="group grid grid-cols-1 overflow-hidden rounded-3xl border border-[#D5DEE8] bg-white shadow-[0_14px_40px_rgba(7,17,31,0.06)] transition hover:border-[#0077B6] sm:grid-cols-[0.85fr_1.15fr]"
+                className="group grid h-full grid-cols-1 overflow-hidden rounded-3xl border border-[#D5DEE8] bg-white shadow-[0_14px_40px_rgba(7,17,31,0.06)] transition hover:border-[#0077B6] sm:grid-cols-[0.85fr_1.15fr]"
               >
                 <ImageReveal
                   src={founder.image}
@@ -201,8 +201,9 @@ const Team = () => {
                   </div>
                 </div>
               </SpotlightFrame>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
 
           {/* Core Management & Engineering Leads */}
           <div className="mt-16">
@@ -304,7 +305,7 @@ const Team = () => {
       </section>
 
       {/* Authentic Pune Office Culture Gallery — Ivory Editorial */}
-      <section className="bg-ivory-editorial pts-section text-[#07111F]">
+      <section className="bg-ivory-editorial pts-section overflow-x-clip text-[#07111F]">
         <div className="pts-container">
           <SectionIndexRail
             chapter="03"
@@ -325,20 +326,21 @@ const Team = () => {
             }
           />
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <StaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {officeGallery.map((photo) => (
-              <ImageReveal
-                key={photo.src}
-                src={photo.src}
-                alt={photo.alt}
-                fit="contain"
-                aspectClassName="aspect-[4/3] w-full"
-                className="rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
-                imgClassName="p-2 hover:scale-[1.02]"
-                overlayClassName="hidden"
-              />
+              <StaggerItem key={photo.src}>
+                <ImageReveal
+                  src={photo.src}
+                  alt={photo.alt}
+                  fit="contain"
+                  aspectClassName="aspect-[4/3] w-full"
+                  className="rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
+                  imgClassName="p-2 hover:scale-[1.02]"
+                  overlayClassName="hidden"
+                />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
 
           <RevealBlock className="pts-glass-dark relative mt-14 flex flex-col items-start justify-between gap-6 overflow-hidden p-8 text-white sm:flex-row sm:items-center sm:p-10">
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />

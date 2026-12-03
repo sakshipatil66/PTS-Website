@@ -6,6 +6,7 @@ import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
 import {
   AmbientCyanField,
+  AnimatedCounterValue,
   ImageReveal,
   RevealBlock,
   SectionHeader,
@@ -138,24 +139,32 @@ const Projects = () => {
               </h2>
             </div>
 
-            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#D5DEE8] bg-white p-1.5 shadow-sm">
+            <div className="flex w-full flex-wrap items-center gap-1.5 rounded-xl border border-[#D5DEE8] bg-white p-1.5 shadow-sm sm:inline-flex sm:w-auto">
               {filters.map((filter) => {
                 const active = activeFilter === filter.key;
                 return (
                   <button
                     key={filter.key}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       setActiveFilter(filter.key);
                       setVisibleCount(9);
                     }}
-                    className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                    className={`relative min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                       active
-                        ? "bg-[#071525] text-[#35E6FF]"
+                        ? "text-[#35E6FF]"
                         : "text-[#475569] hover:text-[#07111F]"
                     }`}
                   >
-                    {filter.label}
+                    {active && (
+                      <motion.span
+                        layoutId="projectsMainFilterPill"
+                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-lg bg-[#071525]"
+                      />
+                    )}
+                    <span className="relative z-10">{filter.label}</span>
                   </button>
                 );
               })}
@@ -173,17 +182,25 @@ const Projects = () => {
                 <button
                   key={industry}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setIndustryFilter(industry);
                     setVisibleCount(9);
                   }}
-                  className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`relative min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? "border-[#0077B6] bg-[#0077B6] text-white"
+                      ? "border-[#0077B6] text-white"
                       : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
                   }`}
                 >
-                  {industry}
+                  {active && (
+                    <motion.span
+                      layoutId="projectsIndustryPill"
+                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                      className="absolute inset-0 rounded-[7px] bg-[#0077B6]"
+                    />
+                  )}
+                  <span className="relative z-10">{industry}</span>
                 </button>
               );
             })}
@@ -472,7 +489,7 @@ const Projects = () => {
                   <div key={stat.label} className="px-6 py-8 text-center">
                     <Icon className="mx-auto h-6 w-6 text-[#35E6FF]" />
                     <p className="mt-3 font-mono text-3xl font-extrabold text-white tabular-nums sm:text-4xl">
-                      {stat.value}
+                      <AnimatedCounterValue value={stat.value} />
                     </p>
                     <p className="mt-1.5 text-xs font-medium text-[#C7D2DE]">
                       {stat.label}

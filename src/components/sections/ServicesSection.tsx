@@ -423,13 +423,19 @@ const ServicesSection = () => {
                       </p>
 
                       <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[#14283D] pt-3 sm:grid-cols-3">
-                        {active.outcomes.map((item) => (
-                          <div key={item} className="flex items-start gap-2">
+                        {active.outcomes.map((item, idx) => (
+                          <motion.div
+                            key={item}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.22, delay: idx * 0.06 }}
+                            className="flex items-start gap-2"
+                          >
                             <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
                             <span className="text-xs leading-snug text-[#F7F9FC]/90">
                               {item}
                             </span>
-                          </div>
+                          </motion.div>
                         ))}
                       </div>
 

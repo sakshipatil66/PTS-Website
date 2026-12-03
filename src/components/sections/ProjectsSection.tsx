@@ -307,13 +307,16 @@ const ProjectsShowcase = () => {
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {current.tags.map((tag) => (
-                      <span
+                    {current.tags.map((tag, idx) => (
+                      <motion.span
                         key={tag}
+                        initial={prefersReduced ? false : { opacity: 0, scale: 0.92 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.2, delay: 0.08 + idx * 0.05 }}
                         className="rounded-md border border-[#1E3A5F] bg-[#040A13] px-2.5 py-0.5 font-mono text-[11px] text-[#35E6FF]"
                       >
                         {tag}
-                      </span>
+                      </motion.span>
                     ))}
                   </div>
                 </div>

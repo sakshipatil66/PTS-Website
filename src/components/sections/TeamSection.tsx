@@ -236,7 +236,11 @@ export default function TeamSection() {
           <StaggerGrid className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {coreTeam.map((member) => (
               <StaggerItem key={member.id}>
-                <div className="pts-surface-charcoal group relative flex h-full flex-col items-center overflow-hidden rounded-xl border border-[#1E3A5F] px-2.5 pb-3 pt-3 text-center transition hover:-translate-y-0.5 hover:border-[#00D9FF]">
+                <div className="pts-surface-charcoal group relative flex h-full flex-col items-center overflow-hidden rounded-xl border border-[#1E3A5F] px-2.5 pb-3 pt-3 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00D9FF]">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF] transition-transform duration-300 group-hover:scale-x-100"
+                  />
                   {member.linkedin && (
                     <a
                       href={member.linkedin}
