@@ -84,15 +84,9 @@ const CTASection = () => {
             <ArchitecturalCorners theme="dark" />
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute left-[5%] right-[5%] top-0 h-[1.5px]" />
 
-            <div className="grid gap-10 px-6 pb-8 pt-9 sm:px-10 sm:pb-10 sm:pt-12 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-12 lg:px-12">
+            <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-8 lg:p-8">
               {/* LEFT CONTENT */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
-                className="flex flex-col justify-center"
-              >
+              <RevealBlock className="flex flex-col justify-center">
                 <p className="pts-eyebrow text-[#00D9FF]">
                   Build The Future With PTS
                 </p>
@@ -101,21 +95,21 @@ const CTASection = () => {
                   text="Have an Idea? Let's Build Something"
                   accentText="Exceptional."
                   accentClassName="font-editorial font-normal italic text-[#35E6FF]"
-                  className="pts-section-title mt-4 text-[#F7F9FC]"
+                  className="pts-section-title mt-3 text-[#F7F9FC]"
                 />
 
-                <div className="mt-5 h-[2px] w-24 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                <div className="mt-4 h-[2px] w-24 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
 
-                <p className="pts-lead mt-6 text-[#E2E8F0]">
+                <p className="pts-lead mt-4 text-[#E2E8F0]">
                   Partner with Pawar Technology Services and accelerate growth
                   with custom software, web platforms, corporate branding, and
                   digital marketing engineered in Pune.
                 </p>
 
-                <div className="mt-8 flex flex-wrap gap-3.5 sm:gap-4">
+                <div className="mt-6 flex flex-wrap gap-3 sm:gap-4">
                   <MagneticButton
                     onClick={() => setShowBooking(true)}
-                    className="pts-btn-cyan group min-h-[48px] px-6 sm:px-7"
+                    className="pts-btn-cyan group min-h-[46px] px-5 sm:px-6"
                   >
                     <span>Book a Discovery Call</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -127,23 +121,20 @@ const CTASection = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pts-btn-secondary-dark min-h-[48px] px-6 sm:px-7"
+                    className="pts-btn-secondary-dark min-h-[46px] px-5 sm:px-6"
                   >
                     <MessageCircle className="h-4 w-4 text-[#00D9FF]" />
                     <span>Talk on WhatsApp</span>
                   </a>
                 </div>
-              </motion.div>
+              </RevealBlock>
 
               {/* RIGHT ARCHITECTURAL PARTICLE & CREST FRAME */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="relative flex min-h-[340px] flex-col items-center justify-center lg:min-h-[420px]"
+              <RevealBlock
+                delay={0.08}
+                className="relative flex min-h-[260px] flex-col items-center justify-center lg:min-h-[300px]"
               >
-                <div className="pts-stage-shell relative flex h-[280px] w-full max-w-[380px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] sm:h-[320px]">
+                <div className="pts-stage-shell relative flex h-[235px] w-full max-w-[360px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_0_80px_rgba(0,217,255,0.14)] sm:h-[255px]">
                   <ArchitecturalCorners theme="dark" />
                   <div className="absolute inset-0 opacity-85">
                     <SectionErrorBoundary
@@ -158,23 +149,23 @@ const CTASection = () => {
                     </SectionErrorBoundary>
                   </div>
 
-                  <div className="pointer-events-none relative z-10 flex flex-col items-center rounded-xl bg-[#040A13]/80 px-6 py-4 text-center">
+                  <div className="pointer-events-none relative z-10 flex flex-col items-center rounded-xl bg-[#040A13]/80 px-5 py-3.5 text-center">
                     <img
                       src="/image/log.png"
                       alt="Pawar Technology Services"
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp w-[135px] object-contain sm:w-[155px]"
+                      className="pts-img-crisp w-[125px] object-contain sm:w-[140px]"
                     />
-                    <div className="mt-3 h-px w-12 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-                    <p className="mt-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#35E6FF]">
+                    <div className="mt-2.5 h-px w-12 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                    <p className="mt-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#35E6FF]">
                       Your Growth · Our Mission
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                   {(["constellation", "pts", "wave"] as const).map((f) => (
                     <button
                       key={f}
@@ -191,31 +182,31 @@ const CTASection = () => {
                   ))}
                 </div>
 
-                <p className="mt-3 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
+                <p className="mt-2 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
                   Boulevard Towers · Camp, Pune · 18.5196° N, 73.8787° E
                 </p>
-              </motion.div>
+              </RevealBlock>
             </div>
 
             {/* BENEFITS STRIP */}
-            <RevealBlock delay={0.12} className="mx-6 mb-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#1C3452] bg-[#1C3452] sm:mx-10 sm:grid-cols-2 lg:mx-12 lg:grid-cols-4">
+            <RevealBlock delay={0.12} className="mx-5 mb-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#1C3452] bg-[#1C3452] sm:mx-7 sm:grid-cols-2 lg:mx-8 lg:grid-cols-4">
               {features.map((feature) => {
                 const Icon = feature.icon;
 
                 return (
                   <div
                     key={feature.title}
-                    className="flex min-h-[112px] items-center gap-4 bg-[#040A13] px-5 py-5"
+                    className="flex min-h-[84px] items-center gap-3.5 bg-[#040A13] px-4 py-3.5"
                   >
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#081322]">
-                      <Icon className="h-5 w-5 text-[#00D9FF]" strokeWidth={1.7} />
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/30 bg-[#081322]">
+                      <Icon className="h-4.5 w-4.5 text-[#00D9FF]" strokeWidth={1.7} />
                     </div>
 
                     <div>
                       <h3 className="font-display text-sm font-bold text-[#F7F9FC]">
                         {feature.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-5 text-[#C5D0DC]">
+                      <p className="mt-0.5 text-xs leading-snug text-[#C5D0DC]">
                         {feature.description}
                       </p>
                     </div>

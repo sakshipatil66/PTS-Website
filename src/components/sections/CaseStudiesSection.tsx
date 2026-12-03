@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   X,
 } from "lucide-react";
@@ -35,18 +37,24 @@ const CaseStudiesSection = () => {
   const [activeFilter, setActiveFilter] = useState<
     "All" | CaseStudyFilterCategory
   >("All");
+  const [showAllStudies, setShowAllStudies] = useState(false);
   const [selectedStudy, setSelectedStudy] = useState<VerifiedCaseStudy | null>(
     null
   );
   const [bookingService, setBookingService] = useState<string>("");
   const [bookingOpen, setBookingOpen] = useState(false);
 
-  const visibleStudies =
+  const allInFilter =
     activeFilter === "All"
       ? VERIFIED_CASE_STUDIES.slice(0, 6)
       : VERIFIED_CASE_STUDIES.filter(
           (study) => study.category === activeFilter
         );
+
+  const visibleStudies =
+    activeFilter === "All" && !showAllStudies
+      ? allInFilter.slice(0, 3)
+      : allInFilter;
 
   useEffect(() => {
     if (!selectedStudy) return;
@@ -83,12 +91,12 @@ const CaseStudiesSection = () => {
           description="Real challenges, engineering stacks, and project outcomes from Pawar Technology Services client engagements."
           theme="light"
           rightSlot={
-            <div className="flex flex-wrap items-center gap-3">
-              <Link to="/case-studies" className="pts-btn-primary text-sm">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link to="/case-studies" className="pts-btn-primary text-xs">
                 <span>All Case Dossiers</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
-              <Link to="/blog" className="pts-btn-secondary-light text-sm">
+              <Link to="/blog" className="pts-btn-secondary-light text-xs">
                 <span>Insights &amp; Blog</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -97,7 +105,7 @@ const CaseStudiesSection = () => {
         />
 
         {/* Category Filter Tabs */}
-        <div className="mb-10 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-6">
+        <div className="mb-5 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-4">
           {FILTERS.map((filter) => {
             const active = activeFilter === filter;
             return (
@@ -106,7 +114,7 @@ const CaseStudiesSection = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveFilter(filter)}
-                className={`min-h-[44px] rounded-lg border px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[40px] shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
                     ? "border-[#040A13] bg-[#040A13] text-[#35E6FF]"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -118,98 +126,120 @@ const CaseStudiesSection = () => {
           })}
         </div>
 
-        {/* Case Study Cards Grid */}
-        <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Case Study Cards Grid (3 Flagship in 1 Row by default, expandable to 6) */}
+        <StaggerGrid className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {visibleStudies.map((study) => (
             <StaggerItem key={study.id}>
-            <SpotlightFrame
-              theme="light"
-              tilt
-              className="pts-card-lift group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-sm transition-colors duration-200 hover:border-[#0077B6]"
-            >
-              <div className="flex h-full flex-1 flex-col justify-between">
-                <div>
-                  <div className="relative h-52 overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
-                    <img
-                      src={study.image}
-                      alt={`${study.client} — ${study.title}`}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#040A13]/85 via-transparent to-transparent" />
-                    <p className="absolute bottom-3 left-4 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#35E6FF]">
-                      {study.industry}
-                    </p>
-                  </div>
-
-                  <div className="p-6">
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
-                      Client: {study.client}
-                    </p>
-
-                    <h3 className="pts-card-title mt-2 text-[#07111F]">
-                      {study.title}
-                    </h3>
-
-                    <div className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#475569]">
-                      <p>
-                        <strong className="font-semibold text-[#07111F]">
-                          Challenge:{" "}
-                        </strong>
-                        {study.challenge}
-                      </p>
-                      <p>
-                        <strong className="font-semibold text-[#07111F]">
-                          Outcome:{" "}
-                        </strong>
-                        {study.outcome}
+              <SpotlightFrame
+                theme="light"
+                tilt
+                className="pts-card-lift group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-sm transition-colors duration-200 hover:border-[#0077B6]"
+              >
+                <div className="flex h-full flex-1 flex-col justify-between">
+                  <div>
+                    <div className="relative h-40 overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
+                      <img
+                        src={study.image}
+                        alt={`${study.client} — ${study.title}`}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="pts-img-crisp h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#040A13]/85 via-transparent to-transparent" />
+                      <p className="absolute bottom-2.5 left-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#35E6FF]">
+                        {study.industry}
                       </p>
                     </div>
 
-                    <p className="mt-4 font-mono text-xs font-medium text-[#14283D]">
-                      {study.technologyUsed.slice(0, 3).join(" · ")}
-                    </p>
+                    <div className="p-4 sm:p-5">
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                        Client: {study.client}
+                      </p>
+
+                      <h3 className="mt-1.5 font-display text-base font-bold text-[#07111F] sm:text-lg">
+                        {study.title}
+                      </h3>
+
+                      <div className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#475569]">
+                        <p className="line-clamp-2">
+                          <strong className="font-semibold text-[#07111F]">
+                            Challenge:{" "}
+                          </strong>
+                          {study.challenge}
+                        </p>
+                        <p className="line-clamp-2">
+                          <strong className="font-semibold text-[#07111F]">
+                            Outcome:{" "}
+                          </strong>
+                          {study.outcome}
+                        </p>
+                      </div>
+
+                      <p className="mt-3 truncate font-mono text-[11px] font-medium text-[#14283D]">
+                        {study.technologyUsed.slice(0, 3).join(" · ")}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFBFD] px-6 py-4">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedStudy(study)}
-                    className="pts-link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6]"
-                  >
-                    <span>Inspect Dossier</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
-                  </button>
-
-                  {study.liveUrl ? (
-                    <a
-                      href={study.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
-                    >
-                      <span>Live Site</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  ) : (
+                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3">
                     <button
                       type="button"
-                      onClick={() => openConsultationForStudy(study)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                      onClick={() => setSelectedStudy(study)}
+                      className="pts-link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6]"
                     >
-                      <span>Book Consult</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <span>Inspect Dossier</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
                     </button>
-                  )}
+
+                    {study.liveUrl ? (
+                      <a
+                        href={study.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                      >
+                        <span>Live Site</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openConsultationForStudy(study)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                      >
+                        <span>Book Consult</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </SpotlightFrame>
+              </SpotlightFrame>
             </StaggerItem>
           ))}
         </StaggerGrid>
+
+        {/* Toggle Remaining Case Studies */}
+        {activeFilter === "All" && allInFilter.length > 3 && (
+          <div className="mt-5 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllStudies((prev) => !prev)}
+              className="pts-btn-secondary-light text-xs"
+            >
+              <span>
+                {showAllStudies
+                  ? "Show Top 3 Flagship"
+                  : `View All ${allInFilter.length} Case Studies`}
+              </span>
+              {showAllStudies ? (
+                <ChevronUp className="h-4 w-4 text-[#0077B6]" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-[#0077B6]" />
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Case Dossier Modal */}

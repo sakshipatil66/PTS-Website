@@ -201,11 +201,11 @@ const TestimonialsSection = () => {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                className="relative z-10 px-6 pb-6 pt-8 sm:px-10 sm:pt-10 lg:px-14"
+                className="relative z-10 px-6 pb-5 pt-6 sm:px-8 sm:pt-7 lg:px-10"
               >
-                <div className="flex flex-wrap items-center justify-between gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-baseline gap-3 tabular-nums">
-                    <span className="font-editorial text-4xl italic leading-none text-[#0077B6]">
+                    <span className="font-editorial text-3xl italic leading-none text-[#0077B6]">
                       {String(currentIndex + 1).padStart(2, "0")}
                     </span>
                     <span className="font-mono text-xs font-medium text-[#64748B]">
@@ -219,15 +219,15 @@ const TestimonialsSection = () => {
                   </span>
                 </div>
 
-                <div className="relative mt-7 grid gap-6 lg:grid-cols-[110px_1fr] lg:items-start">
+                <div className="relative mt-4 grid gap-4 lg:grid-cols-[84px_1fr] lg:items-start">
                   <div className="pointer-events-none hidden lg:block">
-                    <div className="select-none font-editorial text-[138px] leading-[0.68] text-[#0077B6]/20">
+                    <div className="select-none font-editorial text-[104px] leading-[0.68] text-[#0077B6]/20">
                       &ldquo;
                     </div>
                   </div>
 
                   <div className="max-w-[900px]">
-                    <p className="font-editorial text-[20px] italic leading-[1.48] tracking-[-0.01em] text-[#07111F] sm:text-[25px] lg:text-[29px]">
+                    <p className="font-editorial text-[18px] italic leading-[1.48] tracking-[-0.01em] text-[#07111F] sm:text-[22px] lg:text-[25px]">
                       {currentTestimonial.testimonial}
                     </p>
                   </div>
@@ -236,10 +236,10 @@ const TestimonialsSection = () => {
             </AnimatePresence>
 
             {/* Persistent Bottom Identity + Navigation + Progress */}
-            <div className="relative z-10 border-t border-[#E2E8F0] bg-[#FAFBFD] px-6 pb-7 pt-6 sm:px-10 sm:pb-8 lg:px-14 lg:pb-10">
-              <div className="grid gap-5 pb-6 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div className="relative z-10 border-t border-[#E2E8F0] bg-[#FAFBFD] px-6 pb-5 pt-4 sm:px-8 sm:pb-6 lg:px-10 lg:pb-6">
+              <div className="grid gap-4 pb-4 lg:grid-cols-[1fr_auto] lg:items-end">
                 <div className="flex items-center gap-4">
-                  <div className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-2 shadow-sm sm:w-28">
+                  <div className="grid h-14 w-22 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] p-2 shadow-sm sm:w-24">
                     <img
                       src={currentTestimonial.logo}
                       alt={currentTestimonial.company}

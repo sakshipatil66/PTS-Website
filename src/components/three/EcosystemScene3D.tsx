@@ -1230,7 +1230,7 @@ export default function EcosystemScene3D({
 
       <div
         ref={containerRef}
-        className="h-[400px] w-full sm:h-[480px] lg:h-[540px]"
+        className="h-[320px] w-full sm:h-[360px] lg:h-[390px]"
         aria-label="Interactive 3D Pawar Technology Services Ecosystem"
       />
 

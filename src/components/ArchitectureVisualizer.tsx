@@ -23,7 +23,7 @@ const LAYER_DETAILS: LayerDetail[] = [
     capabilityType: "Verified PTS Capability",
     stack: "React 18 · TypeScript · Tailwind CSS · GSAP · Three.js",
     description:
-      "Accessible single-page interfaces, multi-role executive consoles, interactive calculators, and responsive mobile-first layouts built for fast interaction.",
+      "Accessible single-page interfaces, multi-role executive consoles, interactive calculators, and responsive mobile-first layouts.",
     guarantees: [
       "WCAG AA contrast and keyboard navigation across forms",
       "Reduced-motion and software-WebGL fallbacks",
@@ -37,7 +37,7 @@ const LAYER_DETAILS: LayerDetail[] = [
     capabilityType: "Verified PTS Capability",
     stack: "Node.js · Express · TypeScript · Zod Schema Validation",
     description:
-      "Server-side REST orchestration handling CRM pipelines, appointment conflict checks, client portal updates, support tickets, and AI lead triage.",
+      "Server-side REST orchestration handling CRM pipelines, appointment conflict checks, client portal updates, and AI lead triage.",
     guarantees: [
       "Strict request schema validation with Zod",
       "Duplicate booking & slot collision protection",
@@ -51,9 +51,9 @@ const LAYER_DETAILS: LayerDetail[] = [
     capabilityType: "Reference Pattern",
     stack: "REST · Bearer Auth · SMTP / WhatsApp · Gemini SDK",
     description:
-      "Structured integration bridge connecting payment gateways, transactional alerts, CRM synchronization, and optional Google Gemini advisory assistance.",
+      "Structured integration bridge connecting payment gateways, transactional alerts, CRM sync, and optional Gemini assistance.",
     guarantees: [
-      "Graceful degradation when optional AI/cloud keys are absent",
+      "Graceful degradation when optional keys are absent",
       "Server-side proxy isolation for private credentials",
       "Structured audit logging on sensitive mutations",
     ],
@@ -65,7 +65,7 @@ const LAYER_DETAILS: LayerDetail[] = [
     capabilityType: "Verified PTS Capability",
     stack: "Structured JSON Ledger · PostgreSQL · Firebase Realtime / Firestore",
     description:
-      "Durable operational persistence tailored to client scale—supporting local persistent volumes as well as hosted SQL or cloud document engines.",
+      "Durable operational persistence tailored to scale—supporting local persistent volumes as well as hosted SQL or cloud document engines.",
     guarantees: [
       "Normalized CRM, ticket, project, and booking records",
       "Clean CSV exports for reporting & finance reconciliation",
@@ -79,7 +79,7 @@ const LAYER_DETAILS: LayerDetail[] = [
     capabilityType: "Reference Pattern",
     stack: "Node Runtime · Vite Dist Bundle · AWS / Docker / CDN Ready",
     description:
-      "Unified production delivery where Express serves static compiled bundles cleanly alongside `/api/*` endpoints and SPA history fallback.",
+      "Unified production delivery where Express serves static compiled bundles cleanly alongside `/api/*` endpoints.",
     guarantees: [
       "Long-lived static caching + no-store HTML/API headers",
       "Health-check readiness endpoint (/api/health)",
@@ -108,23 +108,23 @@ export default function ArchitectureVisualizer() {
   const activeLayer = LAYER_DETAILS[selectedIndex] ?? LAYER_DETAILS[0];
 
   return (
-    <div className="rounded-2xl border border-[#14283D] bg-[#071525] p-5 text-white sm:p-7">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#14283D] pb-4">
+    <div className="rounded-2xl border border-[#14283D] bg-[#071525] p-4 text-white sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#14283D] pb-3.5">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
             Interactive 6-Layer System Explorer
           </p>
-          <h3 className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
+          <h3 className="mt-0.5 font-display text-lg font-bold text-white sm:text-xl">
             How PTS Unifies Frontend, APIs, Data &amp; Security
           </h3>
         </div>
 
         {/* Explode / Assemble Controls */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setExplodeFactor(0.05)}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
               explodeFactor < 0.35
                 ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
                 : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:text-white"
@@ -136,7 +136,7 @@ export default function ArchitectureVisualizer() {
           <button
             type="button"
             onClick={() => setExplodeFactor(0.95)}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
               explodeFactor >= 0.7
                 ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
                 : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:text-white"
@@ -154,15 +154,15 @@ export default function ArchitectureVisualizer() {
               value={Math.round(explodeFactor * 100)}
               onChange={(e) => setExplodeFactor(Number(e.target.value) / 100)}
               aria-label="Architecture 3D layer separation slider"
-              className="h-1.5 w-24 accent-[#00D9FF] cursor-pointer"
+              className="h-1.5 w-20 cursor-pointer accent-[#00D9FF]"
             />
           </label>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
         {/* Left: 3D Object Assembly & Disassembly Viewport */}
-        <div className="relative flex min-h-[340px] flex-col overflow-hidden rounded-xl border border-[#14283D] bg-[#040A13] lg:col-span-6">
+        <div className="relative flex min-h-[270px] flex-col overflow-hidden rounded-xl border border-[#14283D] bg-[#040A13] lg:col-span-6">
           <ArchitecturalCorners theme="dark" />
           <ProductAssembly3D
             selectedIndex={selectedIndex}
@@ -170,7 +170,7 @@ export default function ArchitectureVisualizer() {
             explodeFactor={explodeFactor}
             className="flex-1"
           />
-          <div className="flex items-center justify-between border-t border-[#14283D] bg-[#071525] px-4 py-2.5 text-xs">
+          <div className="flex items-center justify-between border-t border-[#14283D] bg-[#071525] px-3.5 py-2 text-xs">
             <span className="font-mono text-[#35E6FF]">{activeLayer.code}</span>
             <span className="text-[#94A3B8]">
               Click any 3D tier or layer card to inspect
@@ -179,7 +179,7 @@ export default function ArchitectureVisualizer() {
         </div>
 
         {/* Right: 6 Layer Selector Cards + Active Technical Breakdown */}
-        <div className="flex flex-col justify-between gap-4 lg:col-span-6">
+        <div className="flex flex-col justify-between gap-3.5 lg:col-span-6">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {SIX_LAYER_SPECS.map((spec, idx) => {
               const active = idx === selectedIndex;
@@ -189,7 +189,7 @@ export default function ArchitectureVisualizer() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedIndex(idx)}
-                  className={`rounded-lg border p-2.5 text-left transition-colors ${
+                  className={`rounded-lg border p-2 text-left transition-colors ${
                     active
                       ? "border-[#00D9FF] bg-[#0B1930] text-white"
                       : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -198,7 +198,7 @@ export default function ArchitectureVisualizer() {
                   <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#00D9FF]">
                     {spec.code}
                   </span>
-                  <span className="mt-1 block text-xs font-semibold leading-snug">
+                  <span className="mt-0.5 block truncate text-xs font-semibold leading-snug">
                     {spec.title}
                   </span>
                 </button>
@@ -206,27 +206,27 @@ export default function ArchitectureVisualizer() {
             })}
           </div>
 
-          <div className="flex-1 rounded-xl border border-[#14283D] bg-[#040A13] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#14283D] pb-3">
+          <div className="flex-1 rounded-xl border border-[#14283D] bg-[#040A13] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#14283D] pb-2.5">
               <div className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-[#00D9FF]" />
-                <h4 className="font-display text-base font-bold text-white">
+                <h4 className="font-display text-sm font-bold text-white sm:text-base">
                   {activeLayer.title}
                 </h4>
               </div>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                 {activeLayer.capabilityType}
               </span>
             </div>
 
-            <p className="mt-3 font-mono text-xs text-[#00D9FF]">
+            <p className="mt-2.5 font-mono text-xs text-[#00D9FF]">
               {activeLayer.stack}
             </p>
-            <p className="mt-2.5 text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
+            <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC]">
               {activeLayer.description}
             </p>
 
-            <ul className="mt-4 space-y-2 border-t border-[#14283D] pt-3">
+            <ul className="mt-3 space-y-1.5 border-t border-[#14283D] pt-2.5">
               {activeLayer.guarantees.map((item) => (
                 <li
                   key={item}

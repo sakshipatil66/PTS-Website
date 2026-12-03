@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Compass, Cpu, Layers, TrendingUp } from "lucide-react";
 import {
   KineticHeadline,
@@ -46,6 +48,8 @@ const PILLARS = [
 ];
 
 export default function BrandIntroSection() {
+  const [viewMode, setViewMode] = useState<"thesis" | "comparison">("thesis");
+
   return (
     <section
       id="brand-intro"
@@ -61,98 +65,155 @@ export default function BrandIntroSection() {
           rightLabel="Integrated Practice Architecture"
         />
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Left Sticky Editorial Manifesto */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-            <RevealBlock direction="left">
-              <KineticHeadline
-                text="Great Ideas Deserve"
-                accentText="Powerful Execution."
-                accentClassName="font-editorial font-normal italic text-[#0077B6]"
-                className="pts-editorial-display text-[#07111F]"
-              />
-
-              <div className="mt-6 h-[2px] w-20 bg-gradient-to-r from-[#00D9FF] to-[#3478F6]" />
-
-              <p className="pts-lead mt-6 text-[#475569]">
-                Most organizations lose momentum managing disconnected vendors for
-                branding, web engineering, business software, and marketing.
-                Pawar Technology Services unites all four disciplines inside one
-                accountable team in Pune.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link to="/services" className="pts-btn-primary text-sm">
-                  <span>Explore 360° Capabilities</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/about"
-                  className="pts-link-underline min-h-[44px] text-sm font-semibold text-[#07111F] transition-colors hover:text-[#3478F6]"
-                >
-                  Read Our Philosophy →
-                </Link>
-              </div>
-            </RevealBlock>
-          </div>
-
-          {/* Right Asymmetric Staggered Architectural Ledger */}
-          <StaggerGrid
-            stagger={0.07}
-            className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:pb-6 lg:col-span-7"
+        {/* Compact Top Bar Switcher between 4 Integrated Disciplines and Split Comparison */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <span className="pts-eyebrow text-[#0077B6]">
+            Unified Execution Model · Camp, Pune
+          </span>
+          <div
+            role="tablist"
+            aria-label="Practice thesis or comparison view"
+            className="flex w-fit items-center gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
           >
-            {PILLARS.map((pillar, index) => {
-              const Icon = pillar.icon;
+            {[
+              { id: "thesis" as const, label: "4 Integrated Disciplines" },
+              { id: "comparison" as const, label: "PTS vs Legacy Slider" },
+            ].map((tab) => {
+              const selected = viewMode === tab.id;
               return (
-                <StaggerItem
-                  key={pillar.index}
-                  className={index % 2 === 1 ? "sm:translate-y-6" : ""}
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setViewMode(tab.id)}
+                  className={`relative min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    selected
+                      ? "text-[#35E6FF]"
+                      : "text-[#475569] hover:text-[#07111F]"
+                  }`}
                 >
-                  <SpotlightFrame
-                    theme="light"
-                    tilt
-                    className="pts-surface-light h-full p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#3478F6]/60 hover:shadow-[0_24px_54px_rgba(7,17,31,0.12)]"
-                  >
-                    <div className="flex h-full flex-col justify-between">
-                      <div>
-                        <div className="mb-6 flex items-center justify-between">
-                          <span className="font-editorial text-3xl italic text-[#0077B6] tabular-nums">
-                            {pillar.index}
-                          </span>
-                          <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] text-[#3478F6] transition-colors group-hover:border-[#07111F] group-hover:bg-[#07111F] group-hover:text-[#35E6FF]">
-                            <Icon className="h-5 w-5" strokeWidth={1.7} />
-                          </span>
-                        </div>
-
-                        <h3 className="pts-card-title text-lg text-[#07111F]">
-                          {pillar.title}
-                        </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">
-                          {pillar.detail}
-                        </p>
-                      </div>
-
-                      <Link
-                        to={pillar.href}
-                        className="mt-7 inline-flex min-h-[44px] items-center gap-2 border-t border-[#E2E8F0] pt-4 text-xs font-semibold tracking-[0.04em] text-[#07111F] transition-colors group-hover:text-[#3478F6]"
-                      >
-                        <span>Explore Discipline</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
-                      </Link>
-                    </div>
-                  </SpotlightFrame>
-                </StaggerItem>
+                  {selected && (
+                    <motion.span
+                      layoutId="brandIntroModePill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-lg bg-[#071525] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
               );
             })}
-          </StaggerGrid>
+          </div>
         </div>
 
-        {/* Interactive Split-Screen Operational Comparison */}
-        <RevealBlock delay={0.12} className="mt-14 lg:mt-20">
-          <SplitComparisonSlider />
-        </RevealBlock>
+        <AnimatePresence mode="wait">
+          {viewMode === "comparison" ? (
+            <motion.div
+              key="brand-comparison"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24 }}
+            >
+              <SplitComparisonSlider />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="brand-thesis"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24 }}
+              className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10"
+            >
+              {/* Left Editorial Manifesto */}
+              <div className="lg:col-span-5">
+                <RevealBlock direction="left">
+                  <KineticHeadline
+                    text="Great Ideas Deserve"
+                    accentText="Powerful Execution."
+                    accentClassName="font-editorial font-normal italic text-[#0077B6]"
+                    className="pts-editorial-display text-[#07111F]"
+                  />
+
+                  <div className="mt-4 h-[2px] w-16 bg-gradient-to-r from-[#00D9FF] to-[#3478F6]" />
+
+                  <p className="pts-lead mt-4 text-[#475569]">
+                    Most organizations lose momentum managing disconnected
+                    vendors for branding, web engineering, business software, and
+                    marketing. PTS unites all four inside one accountable team.
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3.5">
+                    <Link to="/services" className="pts-btn-primary text-xs">
+                      <span>Explore 360° Capabilities</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      to="/about"
+                      className="pts-link-underline min-h-[40px] text-xs font-semibold text-[#07111F] transition-colors hover:text-[#3478F6]"
+                    >
+                      Read Our Philosophy →
+                    </Link>
+                  </div>
+                </RevealBlock>
+              </div>
+
+              {/* Right 2x2 Architectural Ledger */}
+              <StaggerGrid
+                stagger={0.07}
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7"
+              >
+                {PILLARS.map((pillar) => {
+                  const Icon = pillar.icon;
+                  return (
+                    <StaggerItem key={pillar.index}>
+                      <SpotlightFrame
+                        theme="light"
+                        tilt
+                        className="pts-surface-light h-full p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#3478F6]/60 hover:shadow-[0_18px_42px_rgba(7,17,31,0.1)]"
+                      >
+                        <div className="flex h-full flex-col justify-between">
+                          <div>
+                            <div className="mb-3.5 flex items-center justify-between">
+                              <span className="font-editorial text-2xl italic text-[#0077B6] tabular-nums">
+                                {pillar.index}
+                              </span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] text-[#3478F6] transition-colors group-hover:border-[#07111F] group-hover:bg-[#07111F] group-hover:text-[#35E6FF]">
+                                <Icon className="h-4 w-4" strokeWidth={1.7} />
+                              </span>
+                            </div>
+
+                            <h3 className="font-display text-base font-bold text-[#07111F] sm:text-lg">
+                              {pillar.title}
+                            </h3>
+                            <p className="mt-1.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                              {pillar.detail}
+                            </p>
+                          </div>
+
+                          <Link
+                            to={pillar.href}
+                            className="mt-4 inline-flex items-center gap-2 border-t border-[#E2E8F0] pt-3 text-xs font-semibold tracking-[0.04em] text-[#07111F] transition-colors group-hover:text-[#3478F6]"
+                          >
+                            <span>Explore Discipline</span>
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
+                          </Link>
+                        </div>
+                      </SpotlightFrame>
+                    </StaggerItem>
+                  );
+                })}
+              </StaggerGrid>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );
 }
-

@@ -20,7 +20,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     shortLabel: "Business Consulting",
     subtitle: "Strategy, Operations & Expansion",
     description:
-      "Executive business advisory, market entry planning, commercial workspace guidance, and operational architecture built to give founders clear execution direction.",
+      "Executive business advisory, market entry planning, commercial workspace guidance, and operational architecture built for clear execution.",
     capabilities: [
       "Business Model & Go-To-Market Planning",
       "Digital Transformation & Process Advisory",
@@ -58,7 +58,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     shortLabel: "Branding & Design",
     subtitle: "Identity, UI/UX & Brand Systems",
     description:
-      "Cohesive visual brand architecture covering logos, corporate profiles, typography systems, packaging collateral, and conversion-focused UI/UX design.",
+      "Cohesive visual brand architecture covering logos, corporate profiles, typography systems, packaging collateral, and UI/UX design.",
     capabilities: [
       "Logo Architecture & Brand Guidelines",
       "UI/UX Design Systems & Wireframing",
@@ -77,7 +77,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     shortLabel: "Website Dev",
     subtitle: "Corporate Web, E-Commerce & Portals",
     description:
-      "Fast, SEO-structured corporate websites, real estate portals, and e-commerce storefronts built to communicate credibility and capture qualified enquiries.",
+      "Fast, SEO-structured corporate websites, real estate portals, and e-commerce storefronts engineered to capture qualified enquiries.",
     capabilities: [
       "Custom React & Next.js Web Engineering",
       "E-Commerce Storefronts & Catalog Flows",
@@ -115,7 +115,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     shortLabel: "Digital Marketing",
     subtitle: "Search, Paid Media & Conversion",
     description:
-      "Data-backed organic search, Google Ads, Meta campaigns, and multi-channel lead funnels structured to turn visibility into recurring pipeline revenue.",
+      "Data-backed organic search, Google Ads, Meta campaigns, and multi-channel lead funnels structured to turn visibility into recurring pipeline.",
     capabilities: [
       "Technical & Local Search Engine Optimization",
       "Google Search & Meta Ad Campaigns",
@@ -134,7 +134,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     shortLabel: "Hiring Support",
     subtitle: "Talent Sourcing & Team Scaling",
     description:
-      "Dedicated recruitment support helping startups and mid-market enterprises source, screen, and onboard qualified technical and operational talent.",
+      "Dedicated recruitment support helping startups and mid-market enterprises source, screen, and onboard aligned technical and operational talent.",
     capabilities: [
       "Technical & Non-Technical Talent Sourcing",
       "Structured Candidate Screening",
@@ -153,7 +153,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     shortLabel: "Business Growth",
     subtitle: "MVP Launch, Lead Systems & Scale",
     description:
-      "Long-term growth engineering uniting startup MVP delivery, conversion pipeline automation, retention analytics, and continuous technical care.",
+      "Long-term growth engineering uniting startup MVP delivery, conversion pipeline automation, retention analytics, and continuous care.",
     capabilities: [
       "Startup MVP Build & Launchpad",
       "Lead & Sales Pipeline Automation",
@@ -197,7 +197,7 @@ export default function EcosystemShowcase() {
           rightLabel="Spatial WebGL Observatory"
         />
 
-        <RevealBlock className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <RevealBlock className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="pts-section-title text-[#F7F9FC]">
               Your 360° Ecosystem.{" "}
@@ -205,36 +205,40 @@ export default function EcosystemShowcase() {
                 Every Stage Connected.
               </span>
             </h2>
-            <p className="pts-lead mt-4 text-[#C5D0DC]">
-              Rotate, hover, and focus any of the eight connected pillars inside our
-              interactive 3D architecture — from Business Consulting through Scale.
+            <p className="pts-lead mt-2 text-[#C5D0DC]">
+              Rotate, hover, and focus any of the eight connected pillars inside our interactive 3D architecture.
             </p>
           </div>
 
-          <Link to="/appointment" className="pts-btn-secondary-dark text-sm">
+          <Link to="/appointment" className="pts-btn-secondary-dark text-xs">
             <span>Book Consultation</span>
             <ArrowUpRight className="h-4 w-4 text-[#35E6FF]" />
           </Link>
         </RevealBlock>
 
-        <RevealBlock delay={0.08} className="pts-stage-shell relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13]/65 p-1.5 shadow-[0_28px_72px_rgba(4,10,19,0.7)]">
+        <RevealBlock
+          delay={0.06}
+          className="pts-stage-shell relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13]/65 p-1 shadow-[0_24px_64px_rgba(4,10,19,0.7)]"
+        >
           <ArchitecturalCorners theme="dark" />
           <SectionErrorBoundary
             name="EcosystemScene3D"
             fallback={
-              <div className="grid grid-cols-2 gap-2.5 p-5 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 p-4 sm:grid-cols-4">
                 {ECOSYSTEM_NODES.map((node) => (
                   <button
                     key={node.id}
                     type="button"
                     onClick={() => handleSelectNode(node.id)}
-                    className={`rounded-lg border px-3.5 py-3 text-left text-xs font-semibold transition-colors ${
+                    className={`rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
                       selectedId === node.id
                         ? "border-[#00D9FF] bg-[#0B1930] text-white"
                         : "border-[#14283D] bg-[#071525] text-[#C5D0DC]"
                     }`}
                   >
-                    <span className="block font-mono text-[#35E6FF]">{node.number}</span>
+                    <span className="block font-mono text-[#35E6FF]">
+                      {node.number}
+                    </span>
                     <span className="mt-0.5 block">{node.shortLabel}</span>
                   </button>
                 ))}
@@ -260,12 +264,12 @@ export default function EcosystemShowcase() {
           >
             <SpotlightFrame
               theme="dark"
-              className="pts-glass-dark relative mt-6 grid grid-cols-1 gap-6 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
+              className="pts-glass-dark relative mt-4 grid grid-cols-1 gap-5 overflow-hidden p-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
             >
               <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
               <ArchitecturalCorners theme="dark" />
               <div>
-                <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#35E6FF]">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#35E6FF]">
                   <span className="font-mono tabular-nums">
                     Stage {selectedNode.number}
                   </span>
@@ -273,37 +277,37 @@ export default function EcosystemShowcase() {
                   <span>{selectedNode.subtitle}</span>
                 </div>
 
-                <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-[28px]">
+                <h3 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-2xl">
                   {selectedNode.title}
                 </h3>
 
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C5D0DC]">
+                <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
                   {selectedNode.description}
                 </p>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link to={selectedNode.href} className="pts-btn-cyan text-sm">
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  <Link to={selectedNode.href} className="pts-btn-cyan text-xs">
                     <span>Open {selectedNode.shortLabel} Page</span>
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
 
-                  <Link to="/contact" className="pts-btn-secondary-dark text-sm">
+                  <Link to="/contact" className="pts-btn-secondary-dark text-xs">
                     <span>Request Scope &amp; Proposal</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#1E3A5F] bg-[#040A13]/90 p-5">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+              <div className="rounded-xl border border-[#1E3A5F] bg-[#040A13]/90 p-4">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                   Key Deliverables
                 </p>
-                <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                <ul className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
                   {selectedNode.capabilities.map((cap) => (
                     <li
                       key={cap}
-                      className="flex items-start gap-2.5 text-sm text-[#F7F9FC]/90"
+                      className="flex items-start gap-2 text-xs text-[#F7F9FC]/90"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#35E6FF]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
                       <span>{cap}</span>
                     </li>
                   ))}

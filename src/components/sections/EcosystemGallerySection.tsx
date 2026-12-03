@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   Expand,
   Film,
   Image as ImageIcon,
@@ -15,9 +17,9 @@ import {
 } from "@/data/mediaAssets";
 import {
   AmbientCyanField,
-  ArchitecturalCorners,
   SectionHeader,
   SectionIndexRail,
+  useRevealOnce,
 } from "@/components/common/MotionPrimitives";
 
 type GalleryCategory =
@@ -36,7 +38,6 @@ interface GalleryItem {
   title: string;
   caption: string;
   authenticityNote: string;
-  featured?: boolean;
   objectPosition?: "top" | "center" | "portrait";
 }
 
@@ -50,7 +51,6 @@ const GALLERY_ITEMS: GalleryItem[] = [
     caption:
       "Founders, software engineers, designers, and growth specialists together in Pune.",
     authenticityNote: "Original PTS Team Photo",
-    featured: true,
     objectPosition: "portrait",
   },
   {
@@ -87,6 +87,17 @@ const GALLERY_ITEMS: GalleryItem[] = [
     authenticityNote: "Actual PTS Software Recording",
   },
   {
+    id: "project-jewelskart",
+    category: "Client Work",
+    type: "image",
+    src: MEDIA_PHOTOS.portfolio.jewelskart,
+    title: "Jewelskart India · E-Commerce Flagship",
+    caption:
+      "High-trust jewellery digital catalog and mobile storefront delivered by PTS.",
+    authenticityNote: "Approved Client Project",
+    objectPosition: "top",
+  },
+  {
     id: "pts-brand-banner",
     category: "Branding & Collateral",
     type: "image",
@@ -116,17 +127,6 @@ const GALLERY_ITEMS: GalleryItem[] = [
     caption:
       "Automated GST calculations, digital receipts, and payment reconciliation.",
     authenticityNote: "Actual PTS Software Recording",
-  },
-  {
-    id: "project-jewelskart",
-    category: "Client Work",
-    type: "image",
-    src: MEDIA_PHOTOS.portfolio.jewelskart,
-    title: "Jewelskart India · E-Commerce Flagship",
-    caption:
-      "High-trust jewellery digital catalog and mobile storefront delivered by PTS.",
-    authenticityNote: "Approved Client Project",
-    objectPosition: "top",
   },
   {
     id: "project-zarinova",
@@ -192,15 +192,23 @@ export default function EcosystemGallerySection({
   chapter = "15",
 }: EcosystemGallerySectionProps) {
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>("All");
+  const [showAllMedia, setShowAllMedia] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const isRevealed = useRevealOnce(gridRef);
 
   const filteredItems =
     activeCategory === "All"
       ? GALLERY_ITEMS
       : GALLERY_ITEMS.filter((item) => item.category === activeCategory);
 
+  const visibleItems =
+    activeCategory === "All" && !showAllMedia
+      ? filteredItems.slice(0, 6)
+      : filteredItems;
+
   const activeItem =
-    selectedIndex !== null ? filteredItems[selectedIndex] ?? null : null;
+    selectedIndex !== null ? visibleItems[selectedIndex] ?? null : null;
 
   useEffect(() => {
     if (selectedIndex === null) return;
@@ -210,27 +218,27 @@ export default function EcosystemGallerySection({
         setSelectedIndex(null);
       } else if (e.key === "ArrowRight") {
         setSelectedIndex((prev) =>
-          prev === null ? null : (prev + 1) % filteredItems.length
+          prev === null ? null : (prev + 1) % visibleItems.length
         );
       } else if (e.key === "ArrowLeft") {
         setSelectedIndex((prev) =>
           prev === null
             ? null
-            : (prev - 1 + filteredItems.length) % filteredItems.length
+            : (prev - 1 + visibleItems.length) % visibleItems.length
         );
       }
     };
 
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [selectedIndex, filteredItems.length]);
+  }, [selectedIndex, visibleItems.length]);
 
   const isDark = theme === "dark";
 
   return (
     <section
       id={id}
-      className={`pts-section relative scroll-mt-20 overflow-x-clip border-t ${
+      className={`pts-section-tight relative scroll-mt-20 overflow-x-clip border-t ${
         isDark
           ? "bg-obsidian-cinema border-[#14283D] text-[#F7F9FC]"
           : "bg-ivory-editorial border-[#D5DEE8] text-[#07111F]"
@@ -249,10 +257,10 @@ export default function EcosystemGallerySection({
           eyebrow="Visual Storytelling Archive"
           title="Inside the"
           editorialAccent="PTS Ecosystem."
-          description="Authentic glimpses of our Pune studio team, real CRM, ERP & Billing software walkthrough recordings, client flagships, and corporate branding work."
+          description="Authentic glimpses of our Pune studio team, live CRM/ERP/Billing software recordings, client flagships, and brand work."
           theme={isDark ? "dark" : "light"}
           rightSlot={
-            <div className="no-scrollbar flex max-w-full gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <div className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {CATEGORIES.map((category) => {
                 const isSelected = category === activeCategory;
                 return (
@@ -263,7 +271,7 @@ export default function EcosystemGallerySection({
                       setActiveCategory(category);
                       setSelectedIndex(null);
                     }}
-                    className={`min-h-[44px] shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+                    className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                       isSelected
                         ? isDark
                           ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
@@ -281,130 +289,138 @@ export default function EcosystemGallerySection({
           }
         />
 
-        {/* Responsive Curated Visual Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        {/* Compact Curated Visual Grid (6 items default, toggle to 12) */}
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
-            {filteredItems.map((item, idx) => {
-              const spanClass =
-                item.featured && activeCategory === "All"
-                  ? "sm:col-span-2 lg:col-span-2"
-                  : "";
-              const aspectClass =
-                item.featured && activeCategory === "All"
-                  ? "aspect-[16/10] sm:aspect-[16/9]"
-                  : "aspect-[16/11]";
-
-              return (
-                <motion.button
-                  layout
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedIndex(idx)}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{
-                    duration: 0.4,
-                    delay: Math.min(idx * 0.04, 0.24),
-                  }}
-                  className={`pts-gallery-frame group relative flex flex-col overflow-hidden rounded-2xl border text-left transition-all duration-300 hover:-translate-y-1 ${spanClass} ${
-                    isDark
-                      ? "border-[#1C3452] bg-[#081322] hover:border-[#00D9FF]/70 hover:shadow-[0_22px_54px_rgba(4,10,19,0.8)]"
-                      : "border-[#D5DEE8] bg-white hover:border-[#0077B6] hover:shadow-[0_18px_44px_rgba(7,17,31,0.12)]"
-                  }`}
-                >
-                  {item.featured && (
-                    <ArchitecturalCorners theme={isDark ? "dark" : "light"} />
-                  )}
-                  <div
-                    className={`relative w-full overflow-hidden bg-[#040A13] ${aspectClass}`}
-                  >
-                    {item.type === "video" ? (
-                      <>
-                        <img
-                          src={item.poster ?? MEDIA_PHOTOS.products.suiteBanner}
-                          alt={item.title}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center bg-[#040A13]/40 transition-colors group-hover:bg-[#040A13]/20">
-                          <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#00D9FF]/80 bg-[#040A13]/90 text-[#35E6FF] shadow-xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
-                            <Play className="ml-0.5 h-5 w-5" />
-                          </span>
-                        </div>
-                      </>
-                    ) : (
+            {visibleItems.map((item, idx) => (
+              <motion.button
+                layout
+                key={item.id}
+                type="button"
+                onClick={() => setSelectedIndex(idx)}
+                initial={{ opacity: 0, y: 14 }}
+                animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{
+                  duration: 0.35,
+                  delay: Math.min(idx * 0.04, 0.2),
+                }}
+                className={`pts-gallery-frame group relative flex flex-col overflow-hidden rounded-2xl border text-left transition-all duration-300 hover:-translate-y-1 ${
+                  isDark
+                    ? "border-[#1C3452] bg-[#081322] hover:border-[#00D9FF]/70 hover:shadow-[0_20px_48px_rgba(4,10,19,0.8)]"
+                    : "border-[#D5DEE8] bg-white hover:border-[#0077B6] hover:shadow-[0_16px_38px_rgba(7,17,31,0.12)]"
+                }`}
+              >
+                <div className="relative h-36 w-full overflow-hidden bg-[#040A13] sm:h-40">
+                  {item.type === "video" ? (
+                    <>
                       <img
-                        src={item.src}
+                        src={item.poster ?? MEDIA_PHOTOS.products.suiteBanner}
                         alt={item.title}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className={`pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${
-                          item.objectPosition === "top"
-                            ? "object-top"
-                            : item.objectPosition === "portrait"
-                            ? "object-[50%_20%]"
-                            : "object-center"
-                        }`}
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                       />
-                    )}
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#040A13]/40 transition-colors group-hover:bg-[#040A13]/20">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/80 bg-[#040A13]/90 text-[#35E6FF] shadow-xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
+                          <Play className="ml-0.5 h-5 w-5" />
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className={`pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${
+                        item.objectPosition === "top"
+                          ? "object-top"
+                          : item.objectPosition === "portrait"
+                          ? "object-[50%_20%]"
+                          : "object-center"
+                      }`}
+                    />
+                  )}
 
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/80 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/80 via-transparent to-transparent" />
 
-                    {/* Media Type & Source Indicator */}
-                    <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#040A13]/90 px-2.5 py-1 font-mono text-xs font-semibold tracking-wide text-[#35E6FF]">
-                        {item.type === "video" ? (
-                          <Film className="h-3.5 w-3.5 text-[#00D9FF]" />
-                        ) : (
-                          <ImageIcon className="h-3.5 w-3.5 text-[#00D9FF]" />
-                        )}
-                        <span>{item.authenticityNote}</span>
-                      </span>
+                  <div className="absolute left-3 right-3 top-2.5 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#040A13]/90 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-[#35E6FF]">
+                      {item.type === "video" ? (
+                        <Film className="h-3 w-3 text-[#00D9FF]" />
+                      ) : (
+                        <ImageIcon className="h-3 w-3 text-[#00D9FF]" />
+                      )}
+                      <span>{item.authenticityNote}</span>
+                    </span>
 
-                      <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#1E3A5F] bg-[#040A13]/90 text-[#35E6FF] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                        <Expand className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#1E3A5F] bg-[#040A13]/90 text-[#35E6FF] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                      <Expand className="h-3.5 w-3.5" />
+                    </span>
                   </div>
+                </div>
 
-                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                    <div>
-                      <p
-                        className={`font-mono text-xs font-semibold uppercase tracking-[0.12em] ${
-                          isDark ? "text-[#00D9FF]" : "text-[#0077B6]"
-                        }`}
-                      >
-                        {item.category}
-                      </p>
-                      <h3
-                        className={`mt-1.5 font-display text-base font-bold leading-snug ${
-                          isDark ? "text-[#F7F9FC]" : "text-[#07111F]"
-                        }`}
-                      >
-                        {item.title}
-                      </h3>
-                      <p
-                        className={`mt-1.5 text-sm leading-relaxed ${
-                          isDark ? "text-[#C5D0DC]" : "text-[#475569]"
-                        }`}
-                      >
-                        {item.caption}
-                      </p>
-                    </div>
+                <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
+                  <div>
+                    <p
+                      className={`font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                        isDark ? "text-[#00D9FF]" : "text-[#0077B6]"
+                      }`}
+                    >
+                      {item.category}
+                    </p>
+                    <h3
+                      className={`mt-0.5 line-clamp-1 font-display text-sm font-bold leading-snug ${
+                        isDark ? "text-[#F7F9FC]" : "text-[#07111F]"
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`mt-0.5 line-clamp-2 text-xs leading-snug ${
+                        isDark ? "text-[#C5D0DC]" : "text-[#475569]"
+                      }`}
+                    >
+                      {item.caption}
+                    </p>
                   </div>
-                </motion.button>
-              );
-            })}
+                </div>
+              </motion.button>
+            ))}
           </AnimatePresence>
-        </motion.div>
+        </div>
+
+        {/* Toggle all 12 archive items on demand */}
+        {activeCategory === "All" && filteredItems.length > 6 && (
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllMedia((prev) => !prev)}
+              className={
+                isDark
+                  ? "pts-btn-secondary-dark text-xs"
+                  : "pts-btn-secondary-light text-xs"
+              }
+            >
+              <span>
+                {showAllMedia
+                  ? "Show Curated 6"
+                  : `Show All ${filteredItems.length} Ecosystem Media`}
+              </span>
+              {showAllMedia ? (
+                <ChevronUp className="h-4 w-4 text-[#0077B6]" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-[#0077B6]" />
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Fullscreen Keyboard-Accessible Lightbox Modal */}
@@ -430,7 +446,6 @@ export default function EcosystemGallerySection({
             >
               <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
-              {/* Top Modal Header */}
               <div className="flex items-center justify-between gap-4 border-b border-[#1E3A5F] px-5 py-3.5">
                 <div className="min-w-0">
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
@@ -446,8 +461,8 @@ export default function EcosystemGallerySection({
                     type="button"
                     onClick={() =>
                       setSelectedIndex(
-                        (selectedIndex - 1 + filteredItems.length) %
-                          filteredItems.length
+                        (selectedIndex - 1 + visibleItems.length) %
+                          visibleItems.length
                       )
                     }
                     aria-label="Previous media item"
@@ -458,7 +473,7 @@ export default function EcosystemGallerySection({
                   <button
                     type="button"
                     onClick={() =>
-                      setSelectedIndex((selectedIndex + 1) % filteredItems.length)
+                      setSelectedIndex((selectedIndex + 1) % visibleItems.length)
                     }
                     aria-label="Next media item"
                     className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
@@ -476,7 +491,6 @@ export default function EcosystemGallerySection({
                 </div>
               </div>
 
-              {/* Main Viewport */}
               <div className="relative flex max-h-[70vh] min-h-[300px] items-center justify-center bg-[#040A13] p-2 sm:p-4">
                 {activeItem.type === "video" ? (
                   <video
@@ -501,7 +515,6 @@ export default function EcosystemGallerySection({
                 )}
               </div>
 
-              {/* Caption Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1E3A5F] px-5 py-3 text-xs text-[#C5D0DC]">
                 <p>{activeItem.caption}</p>
                 <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
@@ -509,7 +522,7 @@ export default function EcosystemGallerySection({
                     ← / → Navigate · Esc Close
                   </span>
                   <span className="text-[#35E6FF]">
-                    {selectedIndex + 1} / {filteredItems.length}
+                    {selectedIndex + 1} / {visibleItems.length}
                   </span>
                 </div>
               </div>

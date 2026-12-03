@@ -190,8 +190,8 @@ export default function GrowthJourneySection() {
         />
 
         {/* Interactive 7-Stage Connected Hairline Rail */}
-        <RevealBlock className="relative mb-7">
-          <div className="mb-4 hidden h-[3px] w-full overflow-hidden rounded-sm bg-[#DDE5EF] lg:block">
+        <RevealBlock className="relative mb-4">
+          <div className="mb-3 hidden h-[3px] w-full overflow-hidden rounded-sm bg-[#DDE5EF] lg:block">
             <motion.div
               className="h-full bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]"
               initial={false}
@@ -231,7 +231,7 @@ export default function GrowthJourneySection() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveIndex(idx)}
-                  className={`group relative flex min-h-[96px] flex-col justify-between overflow-hidden rounded-xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3478F6] ${
+                  className={`group relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-xl border p-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3478F6] ${
                     isSelected
                       ? "border-[#00D9FF]/80 bg-[#040A13] text-[#F7F9FC] shadow-[0_18px_40px_rgba(4,10,19,0.22)]"
                       : isPassed
@@ -263,7 +263,7 @@ export default function GrowthJourneySection() {
                       }`}
                     />
                   </div>
-                  <p className="mt-3 font-display text-sm font-bold sm:text-base">
+                  <p className="mt-2 font-display text-sm font-bold sm:text-base">
                     {stage.label}
                   </p>
                 </button>
@@ -284,47 +284,47 @@ export default function GrowthJourneySection() {
           >
             <SpotlightFrame
               theme="light"
-              className="pts-surface-light relative overflow-hidden p-6 sm:p-8 lg:p-10"
+              className="pts-surface-light relative overflow-hidden p-5 sm:p-6"
             >
               <ArchitecturalCorners theme="light" />
               <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-7">
-                  <div className="flex items-start gap-4">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#0077B6]/35 bg-[#FAFBFD] text-[#0077B6]">
+                  <div className="flex items-start gap-3.5">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#0077B6]/35 bg-[#FAFBFD] text-[#0077B6]">
                       <CurrentIcon className="h-5 w-5" />
                     </span>
                     <div>
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6] tabular-nums">
                         Stage {current.step} of 07 · {current.label}
                       </p>
-                      <h3 className="pts-subsection-title mt-1 text-[#07111F]">
+                      <h3 className="pts-subsection-title mt-0.5 text-[#07111F]">
                         {current.headline}
                       </h3>
                     </div>
                   </div>
 
-                  <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
                     {current.summary}
                   </p>
 
-                  <div className="mt-5 inline-flex items-center gap-2.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-4 py-2.5 text-xs font-semibold text-[#07111F]">
+                  <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3.5 py-2 text-xs font-semibold text-[#07111F]">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3478F6]" />
                     <span>Milestone Outcome: {current.outcome}</span>
                   </div>
                 </div>
 
-                <div className="pts-glass-dark relative overflow-hidden p-6 text-[#F7F9FC] lg:col-span-5">
+                <div className="pts-glass-dark relative overflow-hidden p-5 text-[#F7F9FC] lg:col-span-5">
                   <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                     PTS Capabilities Deployed Here
                   </p>
-                  <div className="mt-4 space-y-2.5">
+                  <div className="mt-3 space-y-2">
                     {current.services.map((srv) => (
                       <Link
                         key={srv.href}
                         to={srv.href}
-                        className="group flex items-center justify-between rounded-lg border border-[#14283D] bg-[#040A13]/90 px-4 py-3 text-sm font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                        className="group flex items-center justify-between rounded-lg border border-[#14283D] bg-[#040A13]/90 px-4 py-2.5 text-sm font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
                       >
                         <span>{srv.label}</span>
                         <ArrowUpRight className="h-4 w-4 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

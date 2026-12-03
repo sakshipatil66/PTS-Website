@@ -47,11 +47,12 @@ import {
 
 const AnimatedCounter = ({
   end,
-  duration = 1600,
+  duration = 1400,
 }: {
   end: string;
   duration?: number;
 }) => {
+  const isYear = /^\d{4}$/.test(end.trim());
   const [count, setCount] = useState(0);
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.15 });
   const animationRef = useRef<number>();
@@ -61,7 +62,7 @@ const AnimatedCounter = ({
   const suffix = end.replace(/[0-9]/g, "");
 
   useEffect(() => {
-    if (!inView) return;
+    if (isYear || !inView) return;
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -72,9 +73,10 @@ const AnimatedCounter = ({
 
     const animate = (ts: number) => {
       if (!startTimeRef.current) startTimeRef.current = ts;
-      const progress = Math.min((ts - startTimeRef.current) / duration, 1);
-      setCount(Math.floor(progress * endNumber));
-      if (progress < 1) {
+      const raw = Math.min((ts - startTimeRef.current) / duration, 1);
+      const eased = 1 - Math.pow(1 - raw, 3);
+      setCount(Math.round(eased * endNumber));
+      if (raw < 1) {
         animationRef.current = requestAnimationFrame(animate);
       } else {
         setCount(endNumber);
@@ -84,7 +86,11 @@ const AnimatedCounter = ({
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
     };
-  }, [inView, endNumber, duration]);
+  }, [inView, endNumber, duration, isYear]);
+
+  if (isYear) {
+    return <span className="tabular-nums">{end}</span>;
+  }
 
   return (
     <span ref={ref} className="tabular-nums">
@@ -297,6 +303,44 @@ const AboutUs = () => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [teamFilter, setTeamFilter] =
     useState<"All" | VerifiedTeamMember["department"]>("All");
+  const [activeNarrativeId, setActiveNarrativeId] = useState<string>(
+    NARRATIVE_CHAPTERS[0].id
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let rafId: number | null = null;
+    const syncChapter = () => {
+      rafId = null;
+      const thresholdY = Math.min(window.innerHeight * 0.48, 380);
+      let current = NARRATIVE_CHAPTERS[0].id;
+      for (const ch of NARRATIVE_CHAPTERS) {
+        const el = document.getElementById(ch.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= thresholdY) {
+          current = ch.id;
+        }
+      }
+      setActiveNarrativeId((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(syncChapter);
+    };
+    syncChapter();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const activeNarrativeIdx = Math.max(
+    0,
+    NARRATIVE_CHAPTERS.findIndex((c) => c.id === activeNarrativeId)
+  );
+  const narrativeProgressPct =
+    ((activeNarrativeIdx + 1) / NARRATIVE_CHAPTERS.length) * 100;
 
   const visibleTeam =
     teamFilter === "All"
@@ -473,24 +517,54 @@ const AboutUs = () => {
             </div>
           </div>
 
-          {/* Interactive Narrative Chapter Switcher Pills */}
-          <nav
-            aria-label="Our Narrative chapters"
-            className="no-scrollbar mb-8 flex gap-2 overflow-x-auto border-y border-[#D5DEE8] py-4 sm:mb-10"
-          >
-            {NARRATIVE_CHAPTERS.map((chap) => (
-              <a
-                key={chap.id}
-                href={`#${chap.id}`}
-                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl border border-[#D5DEE8] bg-white px-3.5 py-2 text-xs font-semibold text-[#07111F] shadow-sm transition-all hover:border-[#0077B6] hover:bg-[#071525] hover:text-[#35E6FF]"
-              >
-                <span className="font-mono text-[11px] font-bold text-[#0077B6] tabular-nums">
-                  {chap.code}
-                </span>
-                <span>{chap.phase}</span>
-              </a>
-            ))}
-          </nav>
+          {/* Interactive Narrative Chapter Switcher Pills + Story Progress */}
+          <div className="mb-8 border-y border-[#D5DEE8] py-4 sm:mb-10">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-mono font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                Chapter {NARRATIVE_CHAPTERS[activeNarrativeIdx]?.code ?? "01"} / 07 ·{" "}
+                {NARRATIVE_CHAPTERS[activeNarrativeIdx]?.phase}
+              </span>
+              <span className="font-mono text-[#475569] tabular-nums">
+                {Math.round(narrativeProgressPct)}% Read
+              </span>
+            </div>
+            <div className="mb-3.5 h-1 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6] transition-all duration-300"
+                style={{ width: `${narrativeProgressPct}%` }}
+              />
+            </div>
+            <nav
+              aria-label="Our Narrative chapters"
+              className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5"
+            >
+              {NARRATIVE_CHAPTERS.map((chap) => {
+                const isActive = chap.id === activeNarrativeId;
+                return (
+                  <a
+                    key={chap.id}
+                    href={`#${chap.id}`}
+                    onClick={() => setActiveNarrativeId(chap.id)}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-sm transition-all ${
+                      isActive
+                        ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
+                        : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6] hover:bg-[#071525] hover:text-[#35E6FF]"
+                    }`}
+                  >
+                    <span
+                      className={`font-mono text-[11px] font-bold tabular-nums ${
+                        isActive ? "text-[#00D9FF]" : "text-[#0077B6]"
+                      }`}
+                    >
+                      {chap.code}
+                    </span>
+                    <span>{chap.phase}</span>
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
 
           {/* Sequential Alternating Storytelling Timeline */}
           <div className="relative space-y-8 lg:space-y-10">
@@ -629,21 +703,15 @@ const AboutUs = () => {
             theme="dark"
           />
 
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2">
             {/* OUR MISSION */}
-            <motion.div
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55 }}
-              className="pts-glass-dark relative overflow-hidden p-8 sm:p-10"
-            >
+            <RevealBlock className="pts-glass-dark relative overflow-hidden p-6 sm:p-8">
               <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="grid h-12 w-12 place-items-center rounded-xl border border-[#00D9FF]/40 bg-[#071525] text-[#00D9FF]">
-                    <Target className="h-6 w-6" />
+                  <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#00D9FF]/40 bg-[#071525] text-[#00D9FF]">
+                    <Target className="h-5 w-5" />
                   </div>
                   <span className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#00D9FF]">
                     Our Mission
@@ -654,28 +722,25 @@ const AboutUs = () => {
                 </span>
               </div>
 
-              <h3 className="pts-subsection-title mt-6 text-[#F7F9FC]">
+              <h3 className="pts-subsection-title mt-5 text-[#F7F9FC]">
                 To deliver innovative digital-first solutions that empower
                 businesses and support long-term growth.
               </h3>
-              <p className="mt-4 text-sm leading-relaxed text-[#C7D2DE]">
+              <p className="mt-3 text-sm leading-relaxed text-[#C7D2DE]">
                 Grounded in clean engineering, practical business systems, and
                 dependable post-launch support across every growth phase.
               </p>
-            </motion.div>
+            </RevealBlock>
 
             {/* OUR VISION */}
-            <motion.div
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, delay: 0.1 }}
-              className="relative overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-8 text-[#07111F] shadow-[0_24px_65px_rgba(4,10,19,0.45)] sm:p-10"
+            <RevealBlock
+              delay={0.08}
+              className="relative overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#FAFBFD] p-6 text-[#07111F] shadow-[0_24px_65px_rgba(4,10,19,0.45)] sm:p-8"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
-                    <Eye className="h-6 w-6" />
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                    <Eye className="h-5 w-5" />
                   </div>
                   <span className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#0077B6]">
                     Our Vision
@@ -686,15 +751,15 @@ const AboutUs = () => {
                 </span>
               </div>
 
-              <h3 className="pts-subsection-title mt-6 text-[#07111F]">
+              <h3 className="pts-subsection-title mt-5 text-[#07111F]">
                 To become a trusted partner for 360° business transformation.
               </h3>
-              <p className="mt-4 text-sm leading-relaxed text-[#475569]">
+              <p className="mt-3 text-sm leading-relaxed text-[#475569]">
                 Uniting business incorporation, identity design, custom
                 software, automation, and market expansion into one coherent
                 ecosystem.
               </p>
-            </motion.div>
+            </RevealBlock>
           </div>
         </div>
       </section>

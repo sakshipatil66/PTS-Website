@@ -73,7 +73,25 @@ export default function PTSGuideWidget() {
     },
   ]);
 
+  const [showWidgetTrigger, setShowWidgetTrigger] = useState(false);
+
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const syncScroll = () => {
+      const distFromBottom =
+        document.documentElement.scrollHeight -
+        (window.scrollY + window.innerHeight);
+      setShowWidgetTrigger(window.scrollY > 340 && distFromBottom > 380);
+    };
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    window.addEventListener("resize", syncScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncScroll);
+      window.removeEventListener("resize", syncScroll);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -193,7 +211,11 @@ export default function PTSGuideWidget() {
   };
 
   return (
-    <div className="fixed bottom-[70px] right-3.5 z-40 flex flex-col items-end sm:bottom-24 sm:right-7">
+    <div
+      className={`fixed bottom-[70px] right-3.5 z-40 flex-col items-end sm:bottom-24 sm:right-7 ${
+        open || showWidgetTrigger ? "flex" : "hidden"
+      }`}
+    >
       <AnimatePresence>
         {open && (
           <motion.div

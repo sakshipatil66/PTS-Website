@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import {
   MapPin,
   Phone,
@@ -28,6 +27,7 @@ import CinematicVideoBackdrop from "@/components/common/CinematicVideoBackdrop";
 import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
 import {
   ArchitecturalCorners,
+  RevealBlock,
   SectionHeader,
   SectionIndexRail,
 } from "@/components/common/MotionPrimitives";
@@ -152,7 +152,7 @@ export default function ContactSection() {
     `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCompany: ${formData.company}\nService: ${formData.service}\nExpected Timeline: ${formData.timeline}\nBudget Range: ${formData.budgetRange}\nPreferred Date: ${formData.preferredDate || "Flexible"}\n\nProject Details:\n${formData.message}`
   );
 
-  const inputClass = "pts-input-light";
+  const inputClass = "pts-input-light py-2 text-xs sm:text-sm";
 
   return (
     <section
@@ -184,7 +184,7 @@ export default function ContactSection() {
                 role="tab"
                 aria-selected={activeTab === "enquiry"}
                 onClick={() => setActiveTab("enquiry")}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   activeTab === "enquiry"
                     ? "bg-[#040A13] text-[#35E6FF]"
                     : "text-[#475569] hover:text-[#07111F]"
@@ -198,7 +198,7 @@ export default function ContactSection() {
                 role="tab"
                 aria-selected={activeTab === "estimator"}
                 onClick={() => setActiveTab("estimator")}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   activeTab === "estimator"
                     ? "bg-[#040A13] text-[#35E6FF]"
                     : "text-[#475569] hover:text-[#07111F]"
@@ -211,16 +211,13 @@ export default function ContactSection() {
           }
         />
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          {/* Left: Verified Pune Office & Direct Channels (Obsidian Cinema Card) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.45 }}
-            className="space-y-5 lg:col-span-5"
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+          {/* Left: Verified Pune Office & Direct Channels */}
+          <RevealBlock
+            direction="left"
+            className="flex flex-col justify-between gap-4 lg:col-span-5"
           >
-            <div className="pts-glass-dark pts-stage-shell relative space-y-6 overflow-hidden p-6 text-[#F7F9FC] sm:p-7">
+            <div className="pts-glass-dark pts-stage-shell relative flex-1 space-y-3.5 overflow-hidden p-5 text-[#F7F9FC]">
               <ArchitecturalCorners theme="dark" />
               <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 z-20 h-[1.5px]" />
 
@@ -231,67 +228,63 @@ export default function ContactSection() {
                 posterAlt="Boulevard Towers Pune corporate advisory desk"
                 overlayStyle="linear-gradient(155deg, rgba(4,10,19,0.90) 0%, rgba(7,17,31,0.85) 55%, rgba(11,25,43,0.80) 100%)"
               />
-              <div className="relative z-10 flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
-                  <MapPin className="h-5 w-5" />
+              <div className="relative z-10 flex items-start gap-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <MapPin className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
                     Pune Headquarters
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#C5D0DC]">
-                    Office No. A1002, Boulevard Towers,
-                    <br />
-                    Sadhu Vaswani Chowk, Camp,
-                    <br />
-                    Pune, Maharashtra 411001, India
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#C5D0DC]">
+                    Office No. A1002, Boulevard Towers, Sadhu Vaswani Chowk, Camp, Pune, Maharashtra 411001, India
                   </p>
                 </div>
               </div>
 
-              <div className="relative z-10 flex items-start gap-4 border-t border-[#14283D] pt-5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
-                  <Phone className="h-5 w-5" />
+              <div className="relative z-10 flex items-start gap-3.5 border-t border-[#14283D] pt-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <Phone className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
                     Phone &amp; WhatsApp
                   </h3>
                   <a
                     href="tel:+919096649556"
-                    className="font-mono text-sm text-[#35E6FF] transition-colors hover:text-[#00D9FF] tabular-nums"
+                    className="font-mono text-xs text-[#35E6FF] transition-colors hover:text-[#00D9FF] sm:text-sm tabular-nums"
                   >
                     +91 9096649556
                   </a>
                 </div>
               </div>
 
-              <div className="relative z-10 flex items-start gap-4 border-t border-[#14283D] pt-5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
-                  <Mail className="h-5 w-5" />
+              <div className="relative z-10 flex items-start gap-3.5 border-t border-[#14283D] pt-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <Mail className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
                     Email
                   </h3>
                   <a
                     href="mailto:Pawartechnologyservices@gmail.com"
-                    className="break-all text-sm text-[#C5D0DC] transition-colors hover:text-[#35E6FF]"
+                    className="break-all text-xs text-[#C5D0DC] transition-colors hover:text-[#35E6FF] sm:text-sm"
                   >
                     Pawartechnologyservices@gmail.com
                   </a>
                 </div>
               </div>
 
-              <div className="relative z-10 flex items-start gap-4 border-t border-[#14283D] pt-5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
-                  <Clock className="h-5 w-5" />
+              <div className="relative z-10 flex items-start gap-3.5 border-t border-[#14283D] pt-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/90 text-[#00D9FF]">
+                  <Clock className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="mb-1 font-display text-base font-bold text-[#F7F9FC]">
+                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
                     Working Hours
                   </h3>
-                  <p className="text-sm text-[#C5D0DC]">
+                  <p className="text-xs text-[#C5D0DC] sm:text-sm">
                     Mon – Sat: 9:30 AM – 6:30 PM IST
                   </p>
                 </div>
@@ -299,17 +292,17 @@ export default function ContactSection() {
             </div>
 
             {/* Verified Official Links */}
-            <div className="pts-surface-light flex flex-wrap items-center justify-between gap-3 p-5">
+            <div className="pts-surface-light flex flex-wrap items-center justify-between gap-2.5 p-4">
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#0077B6]">
                 Official Channels
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <a
                   href="https://in.linkedin.com/company/pawar-technology-services"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS LinkedIn"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3.5 py-2 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Linkedin className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>LinkedIn</span>
@@ -320,7 +313,7 @@ export default function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS Instagram"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3.5 py-2 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Instagram className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>Instagram</span>
@@ -328,15 +321,13 @@ export default function ContactSection() {
                 </a>
               </div>
             </div>
-          </motion.div>
+          </RevealBlock>
 
           {/* Right: Interactive Enquiry Form OR Scope Estimator */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.45, delay: 0.08 }}
-            className="pts-surface-light relative overflow-hidden p-6 sm:p-8 lg:col-span-7 lg:p-9"
+          <RevealBlock
+            direction="right"
+            delay={0.08}
+            className="pts-surface-light relative overflow-hidden p-5 sm:p-6 lg:col-span-7"
           >
             <ArchitecturalCorners theme="light" />
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
@@ -347,9 +338,9 @@ export default function ContactSection() {
                 onApplyToEnquiry={handleApplyEstimator}
               />
             ) : submitState !== "idle" ? (
-              <div className="space-y-5 py-6">
+              <div className="space-y-4 py-4">
                 <div
-                  className={`rounded-lg border p-5 ${
+                  className={`rounded-lg border p-4 ${
                     submitState === "saved"
                       ? "border-emerald-200 bg-emerald-50 text-emerald-950"
                       : "border-amber-200 bg-amber-50 text-amber-950"
@@ -357,30 +348,27 @@ export default function ContactSection() {
                 >
                   <div className="flex items-start gap-3">
                     {submitState === "saved" ? (
-                      <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                     ) : (
-                      <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
+                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                     )}
                     <div>
-                      <h3 className="mb-1 font-display text-lg font-bold text-[#07111F]">
+                      <h3 className="mb-1 font-display text-base font-bold text-[#07111F] sm:text-lg">
                         {submitState === "saved"
                           ? "Enquiry Received"
                           : "Send Directly to Our Team"}
                       </h3>
-                      <p className="text-sm leading-relaxed text-[#475569]">
+                      <p className="text-xs leading-relaxed text-[#475569] sm:text-sm">
                         {submitState === "saved"
                           ? `Thank you, ${formData.name}. Your ${formData.service} enquiry has been recorded and our team will contact you at ${formData.email}.`
-                          : "Live online database storage is currently unavailable. Use Email or WhatsApp below with your details pre-filled so we respond immediately."}
+                          : "Live online database storage is currently unavailable. Use Email or WhatsApp below with your details pre-filled."}
                       </p>
                     </div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <a
-                    href={directMailto}
-                    className="pts-btn-primary text-sm"
-                  >
+                  <a href={directMailto} className="pts-btn-primary text-xs">
                     <Mail className="h-4 w-4" />
                     <span>Send via Email</span>
                   </a>
@@ -390,7 +378,7 @@ export default function ContactSection() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pts-btn-secondary-light text-sm"
+                    className="pts-btn-secondary-light text-xs"
                   >
                     <MessageCircle className="h-4 w-4 text-emerald-600" />
                     <span>Chat on WhatsApp</span>
@@ -413,24 +401,24 @@ export default function ContactSection() {
                       message: "",
                     });
                   }}
-                  className="pts-btn-secondary-light text-sm"
+                  className="pts-btn-secondary-light text-xs"
                 >
                   Send Another Enquiry
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-3.5">
                 {errorMsg && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
                     {errorMsg}
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-contact-name"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Full Name *
                     </label>
@@ -449,7 +437,7 @@ export default function ContactSection() {
                   <div>
                     <label
                       htmlFor="home-contact-email"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Work Email *
                     </label>
@@ -467,11 +455,11 @@ export default function ContactSection() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-contact-phone"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Phone / WhatsApp
                     </label>
@@ -489,7 +477,7 @@ export default function ContactSection() {
                   <div>
                     <label
                       htmlFor="home-contact-company"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Company / Organization
                     </label>
@@ -506,11 +494,11 @@ export default function ContactSection() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-contact-service"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Service Interested In
                     </label>
@@ -533,7 +521,7 @@ export default function ContactSection() {
                   <div>
                     <label
                       htmlFor="home-contact-budget"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Indicative Budget
                     </label>
@@ -561,7 +549,7 @@ export default function ContactSection() {
                   <div>
                     <label
                       htmlFor="home-contact-timeline"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Expected Timeline
                     </label>
@@ -589,7 +577,7 @@ export default function ContactSection() {
                   <div>
                     <label
                       htmlFor="home-contact-date"
-                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      className="mb-1 block text-xs font-semibold text-[#07111F]"
                     >
                       Preferred Date (Optional)
                     </label>
@@ -611,13 +599,13 @@ export default function ContactSection() {
                 <div>
                   <label
                     htmlFor="home-contact-message"
-                    className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    className="mb-1 block text-xs font-semibold text-[#07111F]"
                   >
                     Project Requirements *
                   </label>
                   <textarea
                     id="home-contact-message"
-                    rows={4}
+                    rows={3}
                     value={formData.message}
                     onChange={(e) =>
                       setFormData({ ...formData, message: e.target.value })
@@ -628,13 +616,13 @@ export default function ContactSection() {
                   />
                 </div>
 
-                <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+                <div className="flex flex-col gap-2.5 pt-0.5 sm:flex-row sm:items-center">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="pts-btn-cyan disabled:opacity-50"
+                    className="pts-btn-cyan text-xs disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send className="h-3.5 w-3.5" />
                     <span>
                       {isSubmitting ? "Submitting..." : "Send Project Enquiry"}
                     </span>
@@ -646,15 +634,15 @@ export default function ContactSection() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pts-btn-secondary-light"
+                    className="pts-btn-secondary-light text-xs"
                   >
-                    <MessageCircle className="h-4 w-4 text-[#0077B6]" />
+                    <MessageCircle className="h-3.5 w-3.5 text-[#0077B6]" />
                     <span>Quick WhatsApp</span>
                   </a>
                 </div>
               </form>
             )}
-          </motion.div>
+          </RevealBlock>
         </div>
       </div>
     </section>

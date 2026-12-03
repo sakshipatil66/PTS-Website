@@ -54,18 +54,18 @@
 
     /* Fluid Responsive Typography Scale (320px -> 1920px+) */
     --pts-fs-hero: clamp(1.95rem, 1.35rem + 2.5vw, 3.85rem);
-    --pts-fs-page-h1: clamp(1.85rem, 1.25rem + 2.25vw, 3.35rem);
-    --pts-fs-section-h2: clamp(1.55rem, 1.15rem + 1.85vw, 2.85rem);
-    --pts-fs-subsection-h3: clamp(1.2rem, 1rem + 0.85vw, 1.75rem);
-    --pts-fs-card-title: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
-    --pts-fs-lead: clamp(0.95rem, 0.9rem + 0.25vw, 1.125rem);
-    --pts-fs-body: clamp(0.9375rem, 0.9rem + 0.14vw, 1.03rem);
+    --pts-fs-page-h1: clamp(1.85rem, 1.25rem + 2.25vw, 3.2rem);
+    --pts-fs-section-h2: clamp(1.45rem, 1.08rem + 1.6vw, 2.5rem);
+    --pts-fs-subsection-h3: clamp(1.15rem, 0.96rem + 0.72vw, 1.55rem);
+    --pts-fs-card-title: clamp(1.03rem, 0.96rem + 0.25vw, 1.18rem);
+    --pts-fs-lead: clamp(0.93rem, 0.88rem + 0.22vw, 1.06rem);
+    --pts-fs-body: clamp(0.92rem, 0.88rem + 0.12vw, 1rem);
     --pts-fs-sm: 0.875rem;
     --pts-fs-label: 0.75rem;
 
     /* Unified Layout & Elevation Tokens */
     --pts-container-max: 1380px;
-    --pts-section-y: clamp(2.5rem, 3.8vw, 4.5rem);
+    --pts-section-y: clamp(1.5rem, 2.15vw, 2.25rem);
     --pts-radius-card: 16px;
     --pts-radius-panel: 12px;
     --pts-radius-control: 10px;
@@ -167,8 +167,8 @@
   }
 
   .pts-section-tight {
-    padding-top: clamp(2rem, 2.8vw, 3.25rem);
-    padding-bottom: clamp(2rem, 2.8vw, 3.25rem);
+    padding-top: clamp(1.2rem, 1.7vw, 1.8rem);
+    padding-bottom: clamp(1.2rem, 1.7vw, 1.8rem);
   }
 
   /* Editorial Display & Structural Typography Scale */
@@ -253,7 +253,6 @@
   /* High-DPI Image Clarity & Portrait Framing */
   .pts-img-crisp {
     backface-visibility: hidden;
-    transform: translateZ(0);
     image-rendering: auto;
   }
 
@@ -723,19 +722,19 @@
 
 @keyframes ptsKenBurnsSlow {
   0% {
-    transform: scale(1) translate3d(0, 0, 0);
+    transform: scale(1.02) translate3d(-1%, 0, 0);
   }
   100% {
-    transform: scale(1.05) translate3d(0, 0, 0);
+    transform: scale(1.09) translate3d(1.2%, -0.4%, 0);
   }
 }
 
 @keyframes ptsHeroPanLtr {
   0% {
-    transform: translate3d(-1.8%, 0, 0) scale(1.06);
+    transform: translate3d(-4.5%, 0, 0) scale(1.12);
   }
   100% {
-    transform: translate3d(1.8%, 0, 0) scale(1.08);
+    transform: translate3d(4.5%, 0, 0) scale(1.16);
   }
 }
 
@@ -784,12 +783,12 @@
 }
 
 .pts-ken-burns {
-  animation: ptsKenBurnsSlow 18s ease-out 1 forwards;
+  animation: ptsKenBurnsSlow 14s ease-out 1 forwards;
   will-change: transform;
 }
 
 .pts-hero-pan-ltr {
-  animation: ptsHeroPanLtr 6.5s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+  animation: ptsHeroPanLtr 5.8s cubic-bezier(0.25, 0.1, 0.25, 1) 1 forwards;
   will-change: transform;
 }
 
@@ -810,7 +809,7 @@
 
 .pts-hero-progress {
   transform-origin: left center;
-  animation: ptsHeroSlideProgress 2500ms linear 1 forwards;
+  animation: ptsHeroSlideProgress 5800ms linear 1 forwards;
   will-change: transform;
 }
 
@@ -969,6 +968,36 @@
   animation: ptsHeroCopyEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes ptsNodePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes ptsSignalTravel {
+  0% {
+    stroke-dashoffset: 160;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pts-node-pulse {
+  animation: ptsNodePulse 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.pts-signal-flow {
+  stroke-dasharray: 10 12;
+  animation: ptsSignalTravel 3.6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -982,7 +1011,9 @@
   .pts-orbit-slow,
   .pts-hero-progress,
   .pts-facade-sign-sheen-active,
-  .pts-hero-copy-enter {
+  .pts-hero-copy-enter,
+  .pts-node-pulse,
+  .pts-signal-flow {
     animation: none !important;
     transform: none !important;
   }

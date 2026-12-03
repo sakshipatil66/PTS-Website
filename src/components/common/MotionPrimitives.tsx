@@ -7,6 +7,71 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EASE_PTS: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
+/**
+ * Reliable viewport + scrolled-past reveal hook.
+ * Guarantees sections animate smoothly on scroll entry while never remaining stuck at opacity: 0
+ * after fast scrolls, anchor jumps (#products), or tall card layouts.
+ */
+export function useRevealOnce(ref: React.RefObject<HTMLElement | null>) {
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || revealed) return;
+
+    const checkRect = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 60) {
+        setRevealed(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (checkRect()) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (
+            entry.isIntersecting ||
+            entry.boundingClientRect.top <= window.innerHeight + 60
+          ) {
+            setRevealed(true);
+            io.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.01, rootMargin: "60px 0px 60px 0px" }
+    );
+    io.observe(el);
+
+    const onScrollOrResize = () => {
+      if (checkRect()) {
+        io.disconnect();
+        window.removeEventListener("scroll", onScrollOrResize);
+        window.removeEventListener("resize", onScrollOrResize);
+      }
+    };
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+    const fallbackTimer = window.setTimeout(() => {
+      checkRect();
+    }, 350);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [ref, revealed]);
+
+  return revealed;
+}
+
 interface ImageRevealProps {
   src: string;
   alt: string;
@@ -476,9 +541,11 @@ export function RevealBlock({
   className = "",
   direction = "up",
   delay = 0,
-  duration = 0.55,
+  duration = 0.52,
 }: RevealBlockProps) {
   const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const revealed = useRevealOnce(ref);
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
@@ -490,16 +557,18 @@ export function RevealBlock({
       : direction === "down"
       ? { opacity: 0, y: -18 }
       : direction === "left"
-      ? { opacity: 0, x: -20 }
+      ? { opacity: 0, x: -18 }
       : direction === "right"
-      ? { opacity: 0, x: 20 }
+      ? { opacity: 0, x: 18 }
       : { opacity: 0, scale: 0.96 };
 
   return (
     <motion.div
+      ref={ref}
       initial={initialVariant}
-      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: "some" }}
+      animate={
+        revealed ? { opacity: 1, x: 0, y: 0, scale: 1 } : initialVariant
+      }
       transition={{ duration, delay, ease: EASE_PTS }}
       className={className}
     >
@@ -514,7 +583,7 @@ export function RevealBlock({
 export function StaggerGrid({
   children,
   className = "",
-  stagger = 0.06,
+  stagger = 0.045,
   role,
   "aria-label": ariaLabel,
   onKeyDown,
@@ -527,6 +596,8 @@ export function StaggerGrid({
   onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
 }) {
   const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const revealed = useRevealOnce(ref);
 
   if (prefersReduced) {
     return (
@@ -543,12 +614,12 @@ export function StaggerGrid({
 
   return (
     <motion.div
+      ref={ref}
       role={role}
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: "some" }}
+      animate={revealed ? "visible" : "hidden"}
       variants={{
         hidden: {},
         visible: {
@@ -580,11 +651,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 16 },
+        hidden: { opacity: 0, y: 14 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.48, ease: EASE_PTS },
+          transition: { duration: 0.36, ease: EASE_PTS },
         },
       }}
       className={className}
@@ -704,17 +775,18 @@ export function TextReveal({
   duration?: number;
 }) {
   const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const revealed = useRevealOnce(ref);
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
   }
 
   return (
-    <div className={`overflow-hidden pb-1 -mb-1 ${className}`}>
+    <div ref={ref} className={`overflow-hidden pb-1 -mb-1 ${className}`}>
       <motion.div
         initial={{ y: "100%", opacity: 0.15 }}
-        whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, amount: "some" }}
+        animate={revealed ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0.15 }}
         transition={{ duration, delay, ease: EASE_PTS }}
       >
         {children}
@@ -738,6 +810,8 @@ export function CinematicMask({
   delay?: number;
 }) {
   const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const revealed = useRevealOnce(ref);
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
@@ -752,9 +826,13 @@ export function CinematicMask({
 
   return (
     <motion.div
+      ref={ref}
       initial={{ clipPath: initialClip, opacity: 0.82 }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
-      viewport={{ once: true, amount: "some" }}
+      animate={
+        revealed
+          ? { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }
+          : { clipPath: initialClip, opacity: 0.82 }
+      }
       transition={{ duration: 0.68, delay, ease: EASE_PTS }}
       className={className}
     >
@@ -782,22 +860,35 @@ export function SectionIndexRail({
 }: SectionIndexRailProps) {
   const isDark = theme === "dark";
   const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const revealed = useRevealOnce(ref);
 
   return (
     <motion.div
+      ref={ref}
       initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
+      animate={
+        prefersReduced
+          ? undefined
+          : revealed
+          ? { opacity: 1, y: 0 }
+          : { opacity: 0, y: 10 }
+      }
       transition={{ duration: 0.45, ease: EASE_PTS }}
-      className={`relative mb-6 flex items-center justify-between gap-4 border-b pb-3.5 ${
+      className={`relative mb-4 flex items-center justify-between gap-4 border-b pb-2.5 ${
         isDark ? "border-[#14283D]" : "border-[#D5DEE8]"
       }`}
     >
       <motion.span
         aria-hidden="true"
         initial={prefersReduced ? false : { scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, amount: "some" }}
+        animate={
+          prefersReduced
+            ? undefined
+            : revealed
+            ? { scaleX: 1 }
+            : { scaleX: 0 }
+        }
         transition={{ duration: 0.75, ease: EASE_PTS }}
         className={`pointer-events-none absolute -bottom-px left-0 h-[1.5px] w-28 origin-left sm:w-44 ${
           isDark
@@ -869,14 +960,22 @@ export function SectionHeader({
   const isLight = theme === "light";
   const isCenter = align === "center";
   const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const revealed = useRevealOnce(ref);
 
   return (
     <motion.div
+      ref={ref}
       initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.55, ease: EASE_PTS }}
-      className={`mb-8 flex flex-col gap-5 sm:mb-10 ${
+      animate={
+        prefersReduced
+          ? undefined
+          : revealed
+          ? { opacity: 1, y: 0 }
+          : { opacity: 0, y: 16 }
+      }
+      transition={{ duration: 0.52, ease: EASE_PTS }}
+      className={`mb-5 flex flex-col gap-3.5 sm:mb-6 ${
         isCenter
           ? "items-center text-center"
           : "lg:flex-row lg:items-end lg:justify-between"
@@ -905,7 +1004,7 @@ export function SectionHeader({
         </div>
 
         <h2
-          className={`pts-section-title mt-3.5 ${
+          className={`pts-section-title mt-2 ${
             isLight ? "text-[#07111F]" : "text-[#FFFFFF]"
           }`}
         >
@@ -929,7 +1028,7 @@ export function SectionHeader({
 
         {description && (
           <p
-            className={`pts-lead mt-4 ${
+            className={`pts-lead mt-2.5 ${
               isCenter ? "mx-auto max-w-2xl" : "max-w-xl"
             } ${isLight ? "text-[#475569]" : "text-[#C5D0DC]"}`}
           >
@@ -969,6 +1068,8 @@ export function KineticHeadline({
   delay = 0,
 }: KineticHeadlineProps) {
   const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLHeadingElement | null>(null);
+  const revealed = useRevealOnce(ref);
   const words = text.trim().split(/\s+/).filter(Boolean);
   const accentWords = accentText ? accentText.trim().split(/\s+/).filter(Boolean) : [];
   const Tag = as;
@@ -988,13 +1089,12 @@ export function KineticHeadline({
   }
 
   return (
-    <Tag className={className}>
+    <Tag ref={ref} className={className}>
       {words.map((word, i) => (
         <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-1 -mb-1 align-bottom">
           <motion.span
             initial={{ y: "105%", opacity: 0 }}
-            whileInView={{ y: "0%", opacity: 1 }}
-            viewport={{ once: true, amount: "some" }}
+            animate={revealed ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
             transition={{
               duration: 0.55,
               delay: delay + i * 0.045,
@@ -1014,8 +1114,7 @@ export function KineticHeadline({
         >
           <motion.span
             initial={{ y: "105%", opacity: 0 }}
-            whileInView={{ y: "0%", opacity: 1 }}
-            viewport={{ once: true, amount: "some" }}
+            animate={revealed ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
             transition={{
               duration: 0.58,
               delay: delay + (words.length + j) * 0.045,
@@ -1113,17 +1212,17 @@ export function MorphChapterDivider({
       )}
       <svg
         ref={svgRef}
-        viewBox="0 0 1440 72"
+        viewBox="0 0 1440 52"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className={`block h-8 w-full sm:h-11 ${flip ? "-scale-x-100" : ""}`}
+        className={`block h-5 w-full sm:h-7 ${flip ? "-scale-x-100" : ""}`}
       >
         <path
-          d="M0,28 C280,72 520,2 820,42 C1080,76 1280,18 1440,34 L1440,72 L0,72 Z"
+          d="M0,20 C280,52 520,2 820,30 C1080,54 1280,12 1440,24 L1440,52 L0,52 Z"
           fill={toHex}
         />
         <path
-          d="M0,28 C280,72 520,2 820,42 C1080,76 1280,18 1440,34"
+          d="M0,20 C280,52 520,2 820,30 C1080,54 1280,12 1440,24"
           fill="none"
           stroke="rgba(0, 217, 255, 0.34)"
           strokeWidth="1.5"
@@ -1369,41 +1468,65 @@ export interface ChapterItem {
 }
 
 /**
- * Floating 9-chapter navigation rail on desktop + non-intrusive mobile chapter switcher
- * using IntersectionObserver scroll-spy.
+ * Floating 9-chapter navigation rail on wide desktop (>=1540px) + non-intrusive
+ * mobile/tablet chapter switcher below Hero using accurate scroll-position spy.
  */
 export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
   const [activeId, setActiveId] = useState<string>(chapters[0]?.targetId || "");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showMobilePill, setShowMobilePill] = useState(false);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined" || chapters.length === 0) {
+    if (typeof window === "undefined" || chapters.length === 0) {
       return;
     }
 
-    const elements = chapters
-      .map((c) => document.getElementById(c.targetId))
-      .filter((el): el is HTMLElement => Boolean(el));
+    let rafId: number | null = null;
 
-    if (elements.length === 0) return;
+    const updateActiveChapter = () => {
+      rafId = null;
+      const scrollY = window.scrollY;
+      const winH = window.innerHeight;
+      const docH = document.documentElement.scrollHeight;
+      const distFromBottom = docH - (scrollY + winH);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.05, 0.2, 0.45],
+      setShowMobilePill(scrollY > 440 && distFromBottom > 380);
+
+      if (distFromBottom < 140) {
+        const last = chapters[chapters.length - 1];
+        if (last) setActiveId(last.targetId);
+        return;
       }
-    );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      const thresholdY = Math.min(winH * 0.45, 380);
+      let currentTarget = chapters[0]?.targetId || "";
+
+      for (const ch of chapters) {
+        const el = document.getElementById(ch.targetId);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= thresholdY) {
+          currentTarget = ch.targetId;
+        }
+      }
+
+      setActiveId((prev) => (prev === currentTarget ? prev : currentTarget));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(updateActiveChapter);
+    };
+
+    updateActiveChapter();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
   }, [chapters]);
 
   const jumpTo = (targetId: string) => {
@@ -1420,12 +1543,12 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
 
   return (
     <>
-      {/* Desktop right-edge chapter rail */}
+      {/* Wide-desktop right-edge chapter rail (>=1540px prevents 1440px content overlap) */}
       <nav
         aria-label="Homepage narrative chapters"
-        className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:flex flex-col items-end gap-2"
+        className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 min-[1540px]:flex flex-col items-end gap-2"
       >
-        <div className="rounded-xl border border-[#14283D] bg-[#040A13]/90 p-2 shadow-lg">
+        <div className="rounded-xl border border-[#14283D] bg-[#040A13]/92 p-2 shadow-lg backdrop-blur-md">
           <ul className="flex flex-col gap-1.5">
             {chapters.map((ch) => {
               const active = activeId === ch.targetId;
@@ -1471,14 +1594,14 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
         </div>
       </nav>
 
-      {/* Mobile / tablet compact bottom-left chapter jump button (covers < 5% viewport) */}
-      {activeChapter && (
-        <div className="fixed bottom-[68px] left-3.5 z-40 sm:bottom-[82px] sm:left-7 xl:hidden">
+      {/* Mobile compact bottom-left chapter jump button (hidden on Hero & near Footer) */}
+      {activeChapter && (showMobilePill || mobileOpen) && (
+        <div className="fixed bottom-4 left-3.5 z-40 md:hidden">
           {mobileOpen && (
             <div
               role="dialog"
               aria-label="Story chapters navigation"
-              className="mb-2 w-60 rounded-xl border border-[#14283D] bg-[#040A13]/95 p-2.5 shadow-2xl"
+              className="mb-2 w-60 rounded-xl border border-[#14283D] bg-[#040A13]/95 p-2.5 shadow-2xl backdrop-blur-md"
             >
               <p className="mb-2 px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
                 9-Chapter Story
@@ -1513,7 +1636,7 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Open 9-chapter homepage navigator"
-            className="flex min-h-[38px] items-center gap-2 rounded-lg border border-[#14283D] bg-[#040A13]/95 px-3 py-1.5 text-xs font-medium text-white shadow-lg"
+            className="flex min-h-[38px] items-center gap-2 rounded-lg border border-[#14283D] bg-[#040A13]/95 px-3 py-1.5 text-xs font-medium text-white shadow-lg backdrop-blur-md"
           >
             <span className="font-mono font-bold text-[#00D9FF]">
               {activeChapter.code}
@@ -1625,4 +1748,149 @@ export function AmbientCursorGlow() {
     />
   );
 }
+
+/**
+ * Reliable viewport-triggered tabular count-up animation for numbers like "50+", "2,500+", "35+".
+ * Keeps exact year strings (e.g. "2024") static without weird countdown artifacts.
+ */
+export function AnimatedCounterValue({
+  value,
+  duration = 1150,
+  className = "",
+}: {
+  value: string;
+  duration?: number;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const revealed = useRevealOnce(ref);
+  const trimmed = value.trim();
+  const isYear = /^\d{4}$/.test(trimmed);
+  const numericMatch = trimmed.match(/([\d,]+)(.*)/);
+  const targetNum = numericMatch
+    ? parseInt(numericMatch[1].replace(/,/g, ""), 10)
+    : 0;
+  const suffix = numericMatch ? numericMatch[2] : "";
+  const hasComma = numericMatch ? numericMatch[1].includes(",") : false;
+  const [displayNum, setDisplayNum] = useState(
+    isYear || prefersReduced ? targetNum : 0
+  );
+
+  useEffect(() => {
+    if (isYear || !revealed || prefersReduced || !numericMatch) {
+      setDisplayNum(targetNum);
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayNum(Math.round(targetNum * eased));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [revealed, targetNum, duration, isYear, prefersReduced]);
+
+  if (isYear || !numericMatch) {
+    return (
+      <span ref={ref} className={`tabular-nums ${className}`}>
+        {value}
+      </span>
+    );
+  }
+
+  const formatted = hasComma ? displayNum.toLocaleString("en-IN") : String(displayNum);
+
+  return (
+    <span ref={ref} className={`tabular-nums ${className}`}>
+      {formatted}
+      {suffix}
+    </span>
+  );
+}
+
+/**
+ * Animated SVG systems signal flow line for architecture and integration panels.
+ */
+export function AnimatedSignalConduit({
+  labels,
+  theme = "dark",
+  className = "",
+}: {
+  labels?: string[];
+  theme?: "dark" | "light";
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const isLight = theme === "light";
+  const nodeXs = [16, 124, 236, 344];
+
+  return (
+    <div className={className}>
+      <svg
+        viewBox="0 0 360 32"
+        aria-hidden="true"
+        className="h-6 w-full"
+        fill="none"
+      >
+        <path
+          d="M16 16 H344"
+          stroke={isLight ? "rgba(15, 23, 42, 0.16)" : "rgba(20, 40, 61, 0.9)"}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M16 16 H344"
+          stroke="url(#ptsConduitGrad)"
+          strokeWidth="2"
+          className={prefersReduced ? "" : "pts-signal-flow"}
+        />
+        {nodeXs.map((cx, i) => (
+          <g key={cx}>
+            <circle
+              cx={cx}
+              cy={16}
+              r={5}
+              fill={isLight ? "#FFFFFF" : "#040A13"}
+              stroke={isLight ? "#0077B6" : "#00D9FF"}
+              strokeWidth="1.5"
+            />
+            <circle
+              cx={cx}
+              cy={16}
+              r={2.2}
+              fill={i % 2 === 0 ? (isLight ? "#0077B6" : "#35E6FF") : "#3478F6"}
+              className={prefersReduced ? "" : "pts-node-pulse"}
+            />
+          </g>
+        ))}
+        <defs>
+          <linearGradient id="ptsConduitGrad" x1="16" y1="16" x2="344" y2="16" gradientUnits="userSpaceOnUse">
+            <stop stopColor={isLight ? "#0077B6" : "#00D9FF"} />
+            <stop offset="0.5" stopColor="#00D9FF" />
+            <stop offset="1" stopColor="#3478F6" />
+          </linearGradient>
+        </defs>
+      </svg>
+      {labels && labels.length > 0 && (
+        <div className="mt-1 grid grid-cols-4 gap-2 text-center font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
+          {labels.slice(0, 4).map((label) => (
+            <span
+              key={label}
+              className={isLight ? "text-[#334155]" : "text-[#94A3B8]"}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 

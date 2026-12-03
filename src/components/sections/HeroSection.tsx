@@ -11,13 +11,13 @@ import {
   Users,
 } from "lucide-react";
 import BookingModal from "../BookingModal";
-import { MagneticButton } from "../common/MotionPrimitives";
+import { MagneticButton, RevealBlock } from "../common/MotionPrimitives";
 import HeroVideoStage, { HeroVideoSlideMedia } from "./HeroVideoStage";
 import HeroShowcase3D from "../three/HeroShowcase3D";
 import SectionErrorBoundary from "../common/SectionErrorBoundary";
 import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
 
-const AUTOPLAY_INTERVAL_MS = 2500;
+const AUTOPLAY_INTERVAL_MS = 5800;
 const EASE_PTS: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 // Module-level flag ensures the single left-to-right light sweep plays once
@@ -267,7 +267,7 @@ const HeroSection = () => {
     });
   }, []);
 
-  // Nonstop automatic 2.5-second slide rotation (never pauses on hover or cursor entry)
+  // Nonstop automatic 5.8-second slide rotation (gives Slide 1 full left-to-right cinema pan)
   useEffect(() => {
     const timerId = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -432,9 +432,9 @@ const HeroSection = () => {
             <div className="flex flex-col justify-center lg:min-h-[410px] xl:min-h-[454px]">
               <motion.div
                 key={currentSlide.id}
-                initial={prefersReducedMotion ? false : { opacity: 0.25, y: 6 }}
+                initial={prefersReducedMotion ? false : { opacity: 0.15, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, ease: EASE_PTS }}
+                transition={{ duration: 0.42, ease: EASE_PTS }}
                 className="max-w-[600px]"
               >
                 <div className="flex items-center gap-3">
@@ -461,7 +461,7 @@ const HeroSection = () => {
                 </div>
               </motion.div>
 
-              {/* Synchronized 2.5s Slide Progress Indicators */}
+              {/* Synchronized 5.8s Slide Progress Indicators */}
               <div
                 className="mt-2.5 flex items-center gap-1.5 sm:mt-3.5"
                 role="tablist"
@@ -658,7 +658,7 @@ const HeroSection = () => {
       <section
         id="trusted-client-brands"
         aria-label="Trusted By 30+ Client Brands"
-        className="relative z-10 scroll-mt-20 border-y border-[#14283D] bg-[#040A13] py-10 text-[#F7F9FC] sm:py-14"
+        className="relative z-10 scroll-mt-20 border-y border-[#14283D] bg-[#040A13] py-7 text-[#F7F9FC] sm:py-9"
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan opacity-60"
@@ -666,15 +666,9 @@ const HeroSection = () => {
         />
 
         <div className="pts-container">
-          <div className="mx-auto mb-7 max-w-3xl text-center">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, ease: EASE_PTS }}
-              className="flex flex-col items-center"
-            >
-              <div className="mb-3 flex items-center justify-center gap-3" aria-hidden="true">
+          <div className="mx-auto mb-5 max-w-3xl text-center">
+            <RevealBlock className="flex flex-col items-center">
+              <div className="mb-2.5 flex items-center justify-center gap-3" aria-hidden="true">
                 <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#00D9FF]/70 sm:w-20" />
                 <span className="h-1.5 w-1.5 rotate-45 bg-[#00D9FF]" />
                 <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#00D9FF]/70 sm:w-20" />
@@ -686,17 +680,13 @@ const HeroSection = () => {
                   30+ Client Brands
                 </span>
               </h2>
-            </motion.div>
+            </RevealBlock>
 
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, delay: 0.14, ease: EASE_PTS }}
-              className="pts-lead mx-auto mt-3 text-[#C5D0DC]"
-            >
-              Selected organizations partnering with PTS across retail, hospitality, education, finance, and enterprise services.
-            </motion.p>
+            <RevealBlock delay={0.1}>
+              <p className="pts-lead mx-auto mt-2 text-[#C5D0DC]">
+                Selected organizations partnering with PTS across retail, hospitality, education, finance, and enterprise services.
+              </p>
+            </RevealBlock>
           </div>
         </div>
 
@@ -707,7 +697,7 @@ const HeroSection = () => {
                 <div
                   key={brand.src}
                   title={brand.name}
-                  className="group relative flex h-24 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/70 sm:h-[112px]"
+                  className="group relative flex h-20 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/70 sm:h-24"
                 >
                   <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-2">
                     <img

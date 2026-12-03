@@ -315,15 +315,8 @@ function createArchitecturalShaderMaterial(
         float alpha = 1.0;
 
         if (uMode == 0) {
-          float roofU = 0.651 - 0.655 * vTop;
-          float leftWallU = 0.409 + clamp((vTop - 0.369) / (0.715 - 0.369), 0.0, 1.0) * 0.018;
-          float edgeU = vTop < 0.369 ? roofU : leftWallU;
-
-          if (u < edgeU && vTop < 0.715) {
-            float skyCut = 1.0 - smoothstep(0.0, 0.0032, edgeU - u);
-            float horizonKeep = smoothstep(0.54, 0.68, vTop);
-            alpha = max(skyCut, horizonKeep);
-          }
+          // Seamless full-frame architectural mesh (no jagged roofline cutout notch)
+          alpha = 1.0;
         } else if (uMode == 1) {
           float inLeft = smoothstep(0.1835, 0.1875, u);
           float inRight = 1.0 - smoothstep(0.8125, 0.8165, u);
@@ -576,7 +569,7 @@ export default function HeroBuilding3DStage({
       frustumWCurrent = frustumW;
 
       // Generous overscan ensures continuous left-to-right architectural pan never exposes canvas edges
-      const overscanScale = mobileMode ? 1.26 : 1.24;
+      const overscanScale = mobileMode ? 1.38 : 1.36;
       let planeW: number;
       let planeH: number;
       let yOffset = 0;
@@ -648,68 +641,7 @@ export default function HeroBuilding3DStage({
         disposableGeos.push(bldgGeo);
         disposableMats.push(bldgMat);
 
-        // Deep 3D Extruded Left Return Curtain Wall (swings wide into view during side orbit)
-        const pTopFront = projectPoint(
-          0.409,
-          1 - 0.369,
-          getDesktopDepth(0.409, 1 - 0.369)
-        );
-        const pBotFront = projectPoint(
-          0.427,
-          1 - 0.715,
-          getDesktopDepth(0.427, 1 - 0.715)
-        );
-        const pTopBack = pTopFront
-          .clone()
-          .add(new THREE.Vector3(-2.15, -0.48, -4.8));
-        const pBotBack = pBotFront
-          .clone()
-          .add(new THREE.Vector3(-2.15, 0.1, -4.8));
-
-        const retGeo = createSubdividedQuadGeometry(
-          pTopBack,
-          pTopFront,
-          pBotBack,
-          pBotFront,
-          10,
-          14,
-          false
-        );
-        const retMat = new THREE.MeshBasicMaterial({
-          map: returnFacadeTex,
-          side: THREE.DoubleSide,
-        });
-        sceneGroup.add(new THREE.Mesh(retGeo, retMat));
-        disposableGeos.push(retGeo);
-        disposableMats.push(retMat);
-
-        // Deep 3D Roof Parapet Slab along sloping roofline
-        const pRoofRightFront = projectPoint(
-          0.651,
-          1.0,
-          getDesktopDepth(0.651, 1.0)
-        );
-        const pRoofRightBack = pRoofRightFront
-          .clone()
-          .add(new THREE.Vector3(-2.15, -0.72, -4.8));
-        const roofGeo = createSubdividedQuadGeometry(
-          pTopBack,
-          pRoofRightBack,
-          pTopFront,
-          pRoofRightFront,
-          10,
-          8,
-          false
-        );
-        const roofMat = new THREE.MeshBasicMaterial({
-          color: 0x162538,
-          side: THREE.DoubleSide,
-        });
-        sceneGroup.add(new THREE.Mesh(roofGeo, roofMat));
-        disposableGeos.push(roofGeo);
-        disposableMats.push(roofMat);
-
-        // Orbit pivot anchored behind PAWAR TECHNOLOGY SERVICES on the glass curtain wall
+        // Seamless depth-projected architectural facade without extruded side-seam geometry
         _pivot.copy(projectPoint(0.73, 0.68, 0.5));
       } else {
         // MOBILE 3D ARCHITECTURAL CORPORATE TOWER
@@ -847,16 +779,16 @@ export default function HeroBuilding3DStage({
     const updateCameraOrbit = (elapsed: number) => {
       // Strictly monotonic left-to-right cinema dolly pan + subtle forward zoom.
       // Moving camPos.x and lookAt.x together from +panHalf toward -panHalf ensures
-      // every architectural plane (foreground plaza, glass facade, sky) glides strictly
-      // left-to-right across the viewport with natural 3D depth parallax and zero reversal.
-      const panDuration = 6.5;
+      // every architectural plane glides unmistakably left-to-right across the viewport
+      // with natural 3D depth parallax and zero reversal.
+      const panDuration = 5.8;
       const t = clamp01(elapsed / panDuration);
-      const eased = Math.sin((t * Math.PI) / 2);
+      const eased = t * 0.42 + Math.sin((t * Math.PI) / 2) * 0.58;
 
-      const panHalf = Math.min(0.68, frustumWCurrent * 0.056);
+      const panHalf = Math.min(1.55, frustumWCurrent * 0.105);
       const camX = THREE.MathUtils.lerp(panHalf, -panHalf, eased);
-      const camY = THREE.MathUtils.lerp(-0.04, 0.05, eased);
-      const camZ = camDist - 0.44 * eased;
+      const camY = THREE.MathUtils.lerp(-0.04, 0.06, eased);
+      const camZ = camDist - 0.52 * eased;
 
       _camPos.set(camX, camY, camZ);
       _lookPos.set(camX, camY * 0.65, 0);
@@ -900,18 +832,18 @@ export default function HeroBuilding3DStage({
               return;
             }
             const status = gl2.getSyncParameter(sync, gl2.SYNC_STATUS);
-            if (status === gl2.UNSIGNALED && performance.now() - pollStart < 75) {
-              pendingTimeoutId = window.setTimeout(poll, 8);
+            if (status === gl2.UNSIGNALED && performance.now() - pollStart < 60) {
+              pendingTimeoutId = window.setTimeout(poll, 4);
             } else {
               gl2.deleteSync(sync);
-              pendingTimeoutId = window.setTimeout(cb, 60);
+              pendingTimeoutId = window.setTimeout(cb, 28);
             }
           };
-          pendingTimeoutId = window.setTimeout(poll, 8);
+          pendingTimeoutId = window.setTimeout(poll, 4);
           return;
         }
       }
-      pendingTimeoutId = window.setTimeout(cb, 60);
+      pendingTimeoutId = window.setTimeout(cb, 28);
     };
 
     const renderTick = () => {

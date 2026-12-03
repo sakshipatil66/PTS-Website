@@ -127,14 +127,14 @@ const Footer = () => {
 
       <div className="relative z-10 h-px w-full pts-hairline-cyan opacity-80" />
 
-      <div className="pts-container relative z-10 py-14 lg:py-20">
+      <div className="pts-container relative z-10 py-10 lg:py-12">
         {/* Monumental Architectural Header Band */}
-        <RevealBlock className="mb-14 grid grid-cols-1 gap-8 border-b border-[#14283D] pb-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+        <RevealBlock className="mb-8 grid grid-cols-1 gap-6 border-b border-[#14283D] pb-7 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
           <div>
             <p className="pts-eyebrow text-[#00D9FF]">
               Pawar Technology Services · Pune Global Headquarters
             </p>
-            <h2 className="pts-editorial-display mt-3 text-[#FFFFFF]">
+            <h2 className="pts-editorial-display mt-2 text-[#FFFFFF]">
               Building Tomorrow.{" "}
               <span className="font-editorial italic font-normal text-[#35E6FF]">
                 Transforming Business Today.
@@ -154,7 +154,7 @@ const Footer = () => {
         </RevealBlock>
 
         {/* Main Corporate Directory Grid */}
-        <RevealBlock delay={0.08} className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.28fr_0.72fr_0.72fr_0.72fr_0.72fr_1.18fr] xl:gap-7">
+        <RevealBlock delay={0.08} className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.28fr_0.72fr_0.72fr_0.72fr_0.72fr_1.18fr] xl:gap-6">
           {/* Brand & Coordinates Column */}
           <div>
             <img
@@ -407,7 +407,7 @@ const Footer = () => {
         </RevealBlock>
 
         {/* Bottom Copyright & Legal Links */}
-        <div className="mt-14 border-t border-[#14283D] pb-20 pt-7 sm:pb-20 md:pb-8">
+        <div className="mt-8 border-t border-[#14283D] pb-16 pt-5 sm:pb-16 md:pb-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:pr-56 lg:pr-60">
             <div className="text-center text-xs text-[#94A3B8] md:text-left">
               © {new Date().getFullYear()} Pawar Technology Services. All rights reserved.

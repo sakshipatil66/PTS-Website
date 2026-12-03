@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   CalendarCheck,
@@ -17,6 +19,7 @@ import { submitLead } from "@/lib/submissions";
 import { getWhatsAppUrl } from "@/components/WhatsAppButton";
 import {
   AmbientCyanField,
+  AnimatedCounterValue,
   ArchitecturalCorners,
   RevealBlock,
   SectionHeader,
@@ -87,6 +90,7 @@ interface RecommendedItem {
 }
 
 export default function SolutionFinderSection() {
+  const [wizardStep, setWizardStep] = useState<1 | 2>(1);
   const [businessType, setBusinessType] = useState(BUSINESS_TYPES[0]);
   const [stage, setStage] = useState(BUSINESS_STAGES[0]);
   const [maturityIndex, setMaturityIndex] = useState(1);
@@ -268,10 +272,11 @@ export default function SolutionFinderSection() {
       });
     }
 
-    return Array.from(map.values()).slice(0, 4);
+    return Array.from(map.values()).slice(0, 3);
   }, [businessType, stage, challenge, selectedServices]);
 
   const handleReset = () => {
+    setWizardStep(1);
     setBusinessType(BUSINESS_TYPES[0]);
     setStage(BUSINESS_STAGES[0]);
     setMaturityIndex(1);
@@ -353,7 +358,7 @@ export default function SolutionFinderSection() {
   return (
     <section
       id="solution-finder"
-      className="bg-charcoal-atelier pts-section relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
+      className="bg-charcoal-atelier pts-section-tight relative overflow-x-clip border-t border-[#14283D] text-[#F7F9FC]"
     >
       <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-25" />
       <AmbientCyanField />
@@ -370,7 +375,7 @@ export default function SolutionFinderSection() {
           eyebrow="Digital Readiness & Solution Finder"
           title="Assess Readiness & Map Your"
           editorialAccent="PTS Roadmap."
-          description="Evaluate your current operational maturity and identify tailored PTS consulting services and software systems in seconds."
+          description="Evaluate your operational maturity and map tailored PTS consulting services and software systems in two quick steps."
           theme="dark"
           rightSlot={
             <button
@@ -384,197 +389,305 @@ export default function SolutionFinderSection() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Left: Interactive Assessment & Solution Controls */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+          {/* Left: 2-Step Guided Assessment Wizard */}
           <RevealBlock
             direction="left"
-            className="pts-glass-dark relative space-y-6 overflow-hidden p-6 sm:p-8 lg:col-span-7"
+            className="pts-glass-dark relative flex flex-col justify-between overflow-hidden p-4 sm:p-5 lg:col-span-7"
           >
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-px opacity-75" />
             <ArchitecturalCorners theme="dark" />
 
-            {/* 1. Business Type */}
             <div>
-              <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                01 · Business Profile
-              </p>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {BUSINESS_TYPES.map((item) => {
-                  const active = businessType === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setBusinessType(item)}
-                      className={`min-h-[44px] rounded-xl border px-4 py-2.5 text-left text-xs font-semibold transition-colors sm:text-sm ${
-                        active
-                          ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF] shadow-[0_8px_24px_rgba(4,10,19,0.5)]"
-                          : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 2. Current Stage & Maturity */}
-            <div className="grid grid-cols-1 gap-5 border-t border-[#14283D] pt-6 sm:grid-cols-2">
-              <div>
-                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                  02 · Growth Stage
-                </p>
-                <div className="space-y-2">
-                  {BUSINESS_STAGES.map((item) => {
-                    const active = stage === item;
+              {/* Wizard Step Toggle Header */}
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#14283D] pb-2.5">
+                <div className="flex items-center gap-1 rounded-xl border border-[#14283D] bg-[#040A13] p-1">
+                  {[
+                    { id: 1 as const, label: "Step 1 · Profile & Bottleneck" },
+                    { id: 2 as const, label: "Step 2 · Capabilities & Timeline" },
+                  ].map((tab) => {
+                    const active = wizardStep === tab.id;
                     return (
                       <button
-                        key={item}
+                        key={tab.id}
                         type="button"
-                        aria-pressed={active}
-                        onClick={() => setStage(item)}
-                        className={`flex min-h-[42px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-colors ${
+                        onClick={() => setWizardStep(tab.id)}
+                        className={`relative min-h-[34px] rounded-lg px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
                           active
-                            ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
-                            : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
+                            ? "text-[#071525]"
+                            : "text-[#C5D0DC] hover:text-white"
                         }`}
                       >
-                        <span>{item}</span>
+                        {active && (
+                          <motion.span
+                            layoutId="finderWizardPill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            className="absolute inset-0 rounded-lg bg-[#00D9FF]"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
                       </button>
                     );
                   })}
                 </div>
+                <span className="font-mono text-[11px] text-[#35E6FF]">
+                  {wizardStep} / 2
+                </span>
               </div>
 
-              <div>
-                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                  03 · Current Digital Maturity
-                </p>
-                <div className="space-y-2">
-                  {MATURITY_LEVELS.map((m, idx) => {
-                    const active = maturityIndex === idx;
-                    return (
-                      <button
-                        key={m.label}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setMaturityIndex(idx)}
-                        className={`flex min-h-[42px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-colors ${
-                          active
-                            ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
-                            : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
-                        }`}
-                      >
-                        <span>{m.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <AnimatePresence mode="wait">
+                {wizardStep === 1 ? (
+                  <motion.div
+                    key="finder-step-1"
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 8 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-3"
+                  >
+                    {/* 01 Business Type */}
+                    <div>
+                      <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                        01 · Business Profile
+                      </p>
+                      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        {BUSINESS_TYPES.map((item) => {
+                          const active = businessType === item;
+                          return (
+                            <button
+                              key={item}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setBusinessType(item)}
+                              className={`min-h-[34px] rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition-colors ${
+                                active
+                                  ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
+                                  : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* 02 Stage & 03 Maturity */}
+                    <div className="grid grid-cols-1 gap-3 border-t border-[#14283D] pt-3 sm:grid-cols-2">
+                      <div>
+                        <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                          02 · Growth Stage
+                        </p>
+                        <div className="space-y-1">
+                          {BUSINESS_STAGES.map((item) => {
+                            const active = stage === item;
+                            return (
+                              <button
+                                key={item}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setStage(item)}
+                                className={`flex min-h-[32px] w-full items-center justify-between rounded-lg border px-3 py-1 text-left text-xs font-semibold transition-colors ${
+                                  active
+                                    ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
+                                    : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
+                                }`}
+                              >
+                                <span>{item}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                          03 · Digital Maturity
+                        </p>
+                        <div className="space-y-1">
+                          {MATURITY_LEVELS.map((m, idx) => {
+                            const active = maturityIndex === idx;
+                            return (
+                              <button
+                                key={m.label}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setMaturityIndex(idx)}
+                                className={`flex min-h-[32px] w-full items-center justify-between rounded-lg border px-3 py-1 text-left text-xs font-semibold transition-colors ${
+                                  active
+                                    ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
+                                    : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
+                                }`}
+                              >
+                                <span>{m.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 04 Main Challenge */}
+                    <div className="border-t border-[#14283D] pt-3">
+                      <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                        04 · Primary Bottleneck
+                      </p>
+                      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        {MAIN_CHALLENGES.map((item, idx) => {
+                          const active = challenge === item;
+                          const isLast = idx === MAIN_CHALLENGES.length - 1;
+                          return (
+                            <button
+                              key={item}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setChallenge(item)}
+                              className={`flex min-h-[34px] w-full items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-[11px] font-medium transition-colors ${
+                                isLast ? "sm:col-span-2" : ""
+                              } ${
+                                active
+                                  ? "border-[#00D9FF]/80 bg-[#0B1930] text-white"
+                                  : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
+                              }`}
+                            >
+                              <span className="line-clamp-1">{item}</span>
+                              {active && (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#00D9FF]" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="finder-step-2"
+                    initial={{ opacity: 0, x: 8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-5"
+                  >
+                    {/* 05 Required Services */}
+                    <div>
+                      <p className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                        05 · Priority Capabilities (Multi-Select)
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {SERVICE_SELECTIONS.map((srv) => {
+                          const active = selectedServices.includes(srv);
+                          return (
+                            <button
+                              key={srv}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => toggleService(srv)}
+                              className={`min-h-[40px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                                active
+                                  ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
+                                  : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF]/60"
+                              }`}
+                            >
+                              {srv}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* 06 Timeline + 07 Budget */}
+                    <div className="grid grid-cols-1 gap-4 border-t border-[#14283D] pt-5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="finder-timeline"
+                          className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
+                        >
+                          06 · Expected Timeline
+                        </label>
+                        <select
+                          id="finder-timeline"
+                          value={timeline}
+                          onChange={(e) => setTimeline(e.target.value)}
+                          className="pts-input-dark"
+                        >
+                          {TIMELINE_OPTIONS.map((t) => (
+                            <option key={t} value={t}>
+                              {t}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="finder-budget"
+                          className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
+                        >
+                          07 · Investment Range
+                        </label>
+                        <select
+                          id="finder-budget"
+                          value={budget}
+                          onChange={(e) => setBudget(e.target.value)}
+                          className="pts-input-dark"
+                        >
+                          {BUDGET_RANGES.map((b) => (
+                            <option key={b} value={b}>
+                              {b}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-[#14283D] bg-[#040A13]/80 p-4 text-xs leading-relaxed text-[#C5D0DC]">
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                        Selected Summary
+                      </p>
+                      <p className="mt-1">
+                        {businessType} · {stage} · Readiness Index{" "}
+                        <span className="font-semibold text-white">
+                          {readinessSummary.score}/100
+                        </span>
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* 4. Main Challenge */}
-            <div className="border-t border-[#14283D] pt-6">
-              <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                04 · Primary Operational Bottleneck
-              </p>
-              <div className="space-y-2">
-                {MAIN_CHALLENGES.map((item) => {
-                  const active = challenge === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setChallenge(item)}
-                      className={`flex min-h-[44px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
-                        active
-                          ? "border-[#00D9FF]/80 bg-[#0B1930] text-white"
-                          : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
-                      }`}
-                    >
-                      <span>{item}</span>
-                      {active && (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00D9FF]" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            {/* Footer Prev/Next Step Bar */}
+            <div className="mt-5 flex items-center justify-between border-t border-[#14283D] pt-4">
+              {wizardStep === 2 ? (
+                <button
+                  type="button"
+                  onClick={() => setWizardStep(1)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to Profile</span>
+                </button>
+              ) : (
+                <span className="font-mono text-[11px] text-[#94A3B8]">
+                  Next: Choose priority capabilities &amp; target timeline
+                </span>
+              )}
 
-            {/* 5. Required Services (Multi-Select) */}
-            <div className="border-t border-[#14283D] pt-6">
-              <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                05 · Priority Capabilities (Multi-Select)
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {SERVICE_SELECTIONS.map((srv) => {
-                  const active = selectedServices.includes(srv);
-                  return (
-                    <button
-                      key={srv}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleService(srv)}
-                      className={`min-h-[40px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                        active
-                          ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
-                          : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF]/60"
-                      }`}
-                    >
-                      {srv}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 6. Expected Timeline + Indicative Budget Range */}
-            <div className="grid grid-cols-1 gap-4 border-t border-[#14283D] pt-6 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="finder-timeline"
-                  className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
+              {wizardStep === 1 && (
+                <button
+                  type="button"
+                  onClick={() => setWizardStep(2)}
+                  className="pts-btn-cyan min-h-[38px] px-4 py-1.5 text-xs"
                 >
-                  06 · Expected Timeline
-                </label>
-                <select
-                  id="finder-timeline"
-                  value={timeline}
-                  onChange={(e) => setTimeline(e.target.value)}
-                  className="pts-input-dark"
-                >
-                  {TIMELINE_OPTIONS.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="finder-budget"
-                  className="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]"
-                >
-                  07 · Investment Range (Optional)
-                </label>
-                <select
-                  id="finder-budget"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  className="pts-input-dark"
-                >
-                  {BUDGET_RANGES.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <span>Capabilities &amp; Timeline</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </RevealBlock>
 
@@ -582,29 +695,31 @@ export default function SolutionFinderSection() {
           <RevealBlock direction="right" delay={0.08} className="lg:col-span-5">
             <SpotlightFrame
               theme="dark"
-              className="pts-glass-dark relative flex flex-col justify-between space-y-6 overflow-hidden p-6 sm:p-8"
+              className="pts-glass-dark relative flex h-full flex-col justify-between space-y-3 overflow-hidden p-4 sm:p-5"
             >
               <ArchitecturalCorners theme="dark" />
               <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
               <div>
-                <div className="flex items-center justify-between gap-3 border-b border-[#14283D] pb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#00D9FF]/40 bg-[#040A13] text-[#00D9FF]">
-                      <Compass className="h-5 w-5" />
+                <div className="flex items-center justify-between gap-3 border-b border-[#14283D] pb-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="grid h-8 w-8 place-items-center rounded-lg border border-[#00D9FF]/40 bg-[#040A13] text-[#00D9FF]">
+                      <Compass className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                         Indicative Readiness Profile
                       </p>
-                      <h3 className="font-display text-lg font-bold text-white">
+                      <h3 className="font-display text-sm font-bold text-white sm:text-base">
                         {readinessSummary.tier}
                       </h3>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="font-display text-2xl font-extrabold text-[#35E6FF] tabular-nums">
-                      {readinessSummary.score}
+                      <AnimatedCounterValue
+                        value={String(readinessSummary.score)}
+                      />
                     </span>
                     <span className="font-mono text-xs text-[#94A3B8]">
                       /100
@@ -613,64 +728,60 @@ export default function SolutionFinderSection() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="mt-4">
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#040A13]">
+                <div className="mt-2.5">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#040A13]">
                     <div
                       style={{ width: `${readinessSummary.score}%` }}
                       className="h-full bg-gradient-to-r from-[#3478F6] via-[#00D9FF] to-[#35E6FF] transition-all duration-500"
                     />
                   </div>
-                  <p className="mt-2 font-mono text-[11px] text-[#94A3B8]">
-                    Indicative planning score based on self-selected stage &amp;
-                    digital maturity — not a certified technical audit.
-                  </p>
                 </div>
 
-                {/* Recommended Solutions */}
-                <div className="mt-5 space-y-3">
+                {/* Recommended Solutions (Top 3 compact cards) */}
+                <div className="mt-2.5 space-y-1.5">
                   {recommendations.map((rec) => (
                     <Link
                       key={rec.href}
                       to={rec.href}
-                      className="group flex items-start justify-between gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 p-3.5 transition-colors hover:border-[#00D9FF]"
+                      className="group flex items-start justify-between gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 px-3 py-2 transition-colors hover:border-[#00D9FF]"
                     >
-                      <div>
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                      <div className="min-w-0">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                           {rec.category}
                         </span>
-                        <h4 className="mt-0.5 font-display text-sm font-bold text-white group-hover:text-[#35E6FF]">
+                        <h4 className="truncate font-display text-xs font-bold text-white group-hover:text-[#35E6FF]">
                           {rec.title}
                         </h4>
-                        <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
+                        <p className="line-clamp-1 text-[11px] text-[#C5D0DC]">
                           {rec.reason}
                         </p>
                       </div>
-                      <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
                   ))}
                 </div>
               </div>
 
               {/* Submit Readiness Report Form */}
-              <div className="border-t border-[#14283D] pt-6">
+              <div className="border-t border-[#14283D] pt-3">
                 {submitState !== "idle" ? (
-                  <div className="space-y-4">
-                    <div className="rounded-xl border border-[#00D9FF]/45 bg-[#040A13] p-4 text-white">
+                  <div className="space-y-3">
+                    <div className="rounded-xl border border-[#00D9FF]/45 bg-[#040A13] p-3.5 text-white">
                       <div className="flex items-start gap-2.5">
                         {submitState === "saved" ? (
-                          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#00D9FF]" />
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
                         ) : (
-                          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C5D0DC]" />
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#C5D0DC]" />
                         )}
                         <div>
-                          <p className="text-sm font-bold">
+                          <p className="text-xs font-bold sm:text-sm">
                             {submitState === "saved"
                               ? "Readiness Brief Recorded"
                               : "Send Directly to Our Team"}
                           </p>
-                          <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
+                          <p className="mt-0.5 text-xs leading-relaxed text-[#C5D0DC]">
                             {submitState === "saved"
-                              ? `Thank you, ${contactName}. Our Pune advisory team received your Digital Readiness profile and will reach out to ${contactEmail}.`
+                              ? `Thank you, ${contactName}. Our Pune advisory team will reach out to ${contactEmail}.`
                               : "Send your readiness summary instantly via Email or WhatsApp below."}
                           </p>
                         </div>
@@ -678,13 +789,13 @@ export default function SolutionFinderSection() {
                     </div>
 
                     {submitState === "fallback" && (
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div className="grid grid-cols-2 gap-2">
                         <a
                           href={directMailto}
                           className="pts-btn-primary text-xs"
                         >
-                          <Mail className="h-4 w-4" />
-                          <span>Send via Email</span>
+                          <Mail className="h-3.5 w-3.5" />
+                          <span>Email</span>
                         </a>
                         <a
                           href={getWhatsAppUrl(
@@ -694,8 +805,8 @@ export default function SolutionFinderSection() {
                           rel="noopener noreferrer"
                           className="pts-btn-secondary-dark text-xs"
                         >
-                          <MessageCircle className="h-4 w-4 text-[#00D9FF]" />
-                          <span>WhatsApp Brief</span>
+                          <MessageCircle className="h-3.5 w-3.5 text-[#00D9FF]" />
+                          <span>WhatsApp</span>
                         </a>
                       </div>
                     )}
@@ -703,24 +814,24 @@ export default function SolutionFinderSection() {
                     <button
                       type="button"
                       onClick={() => setSubmitState("idle")}
-                      className="w-full rounded-lg border border-[#1E3A5F] bg-[#040A13] py-2.5 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
+                      className="w-full rounded-lg border border-[#1E3A5F] bg-[#040A13] py-2 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
                     >
                       Modify or Submit Again
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmitPlan} className="space-y-3.5">
-                    <p className="font-display text-sm font-bold text-[#35E6FF]">
-                      Request Advisory Review for This Profile
+                  <form onSubmit={handleSubmitPlan} className="space-y-2.5">
+                    <p className="font-display text-xs font-bold uppercase tracking-wider text-[#35E6FF]">
+                      Request Advisory Review
                     </p>
 
                     {errorMsg && (
-                      <p className="rounded-lg border border-red-500/40 bg-red-950/35 px-3 py-2 text-xs text-red-200">
+                      <p className="rounded-lg border border-red-500/40 bg-red-950/35 px-3 py-1.5 text-xs text-red-200">
                         {errorMsg}
                       </p>
                     )}
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <input
                         type="text"
                         aria-label="Your Name"
@@ -728,7 +839,7 @@ export default function SolutionFinderSection() {
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         required
-                        className="pts-input-dark"
+                        className="pts-input-dark py-2 text-xs"
                       />
                       <input
                         type="email"
@@ -737,7 +848,7 @@ export default function SolutionFinderSection() {
                         value={contactEmail}
                         onChange={(e) => setContactEmail(e.target.value)}
                         required
-                        className="pts-input-dark"
+                        className="pts-input-dark py-2 text-xs"
                       />
                     </div>
 
@@ -747,39 +858,28 @@ export default function SolutionFinderSection() {
                       placeholder="Phone / WhatsApp (Optional)"
                       value={contactPhone}
                       onChange={(e) => setContactPhone(e.target.value)}
-                      className="pts-input-dark"
+                      className="pts-input-dark py-2 text-xs"
                     />
 
-                    <div className="flex flex-wrap gap-2.5 pt-1">
+                    <div className="flex flex-wrap gap-2 pt-0.5">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="pts-btn-cyan flex-1 text-xs disabled:opacity-50"
+                        className="pts-btn-cyan flex-1 py-2 text-xs disabled:opacity-50"
                       >
                         <Send className="h-3.5 w-3.5" />
                         <span>
-                          {submitting ? "Sending..." : "Save Readiness Report"}
+                          {submitting ? "Sending..." : "Save Report"}
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setBookingOpen(true)}
-                        className="pts-btn-secondary-dark text-xs"
+                        className="pts-btn-secondary-dark py-2 text-xs"
                       >
                         <CalendarCheck className="h-3.5 w-3.5 text-[#00D9FF]" />
                         <span>Schedule Call</span>
                       </button>
-                      <Link
-                        to={`/contact?service=${encodeURIComponent(
-                          primaryService
-                        )}&budget=${encodeURIComponent(
-                          budget
-                        )}&timeline=${encodeURIComponent(timeline)}`}
-                        className="pts-btn-secondary-dark text-xs"
-                      >
-                        <span>Enquire</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#00D9FF]" />
-                      </Link>
                     </div>
                   </form>
                 )}
@@ -799,4 +899,3 @@ export default function SolutionFinderSection() {
     </section>
   );
 }
-

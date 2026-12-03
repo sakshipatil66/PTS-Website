@@ -48,9 +48,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: realEstateImg,
     headline: "Property showcases, buyer CRM routing & project inquiry funnels.",
     challenges:
-      "Developers and brokerages lose qualified buyers when listings lack fast visual navigation, WhatsApp/web leads scatter across spreadsheets, and site-visit follow-ups stall.",
+      "Developers and brokerages lose qualified buyers when listings lack fast visual navigation and site-visit follow-ups scatter across spreadsheets.",
     summary:
-      "We help developers, brokerages, and interiors firms present properties with architectural authority while capturing qualified enquiries straight into structured sales workflows.",
+      "Architectural property showcases capturing qualified enquiries straight into structured CRM sales workflows.",
     solutions: [
       "Interactive property showcase & project inquiry portals",
       "Automated residential & commercial buyer CRM pipelines",
@@ -71,9 +71,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: healthcareImg,
     headline: "Patient trust portals, clinic scheduling & reliable cloud infrastructure.",
     challenges:
-      "Clinics and wellness practices struggle with manual appointment bookings, low local search visibility, and fragmented consultation records.",
+      "Clinics and wellness practices struggle with manual appointment bookings, low local visibility, and fragmented consultation records.",
     summary:
-      "Clean, reassuring digital portals for clinics, fitness studios, and healthcare providers with structured appointment requests and dependable hosting.",
+      "Reassuring digital portals for clinics and fitness studios with structured intake requests and dependable cloud hosting.",
     solutions: [
       "Patient appointment scheduling & consultation intake forms",
       "Local SEO visibility for multi-specialty clinics & studios",
@@ -94,9 +94,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: educationImg,
     headline: "Admissions portals, LMS delivery & counselor inquiry tracking.",
     challenges:
-      "Institutions and academies often juggle disconnected student admission spreadsheets alongside manual batch coordination and outdated course pages.",
+      "Institutions juggle disconnected admission spreadsheets alongside manual batch coordination and outdated course portals.",
     summary:
-      "Modern institutional websites paired with our Learning Management System (LMS) and CRM inquiry tracking so counselors and educators never miss a cohort.",
+      "Institutional websites paired with our Learning Management System (LMS) and CRM counselor inquiry tracking.",
     solutions: [
       "White-label LMS with video lessons, quizzes & certificates",
       "Counselor lead management & student inquiry CRM",
@@ -117,9 +117,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: retailImg,
     headline: "Catalog architecture paired with automated GST billing & retention.",
     challenges:
-      "Online retail brands face slow mobile pages, cart abandonment, inconsistent inventory counts, and manual GST invoice reconciliation.",
+      "Retail brands face slow mobile pages, inconsistent stock counts, and manual GST invoice reconciliation.",
     summary:
-      "Scalable commerce ecosystems integrating responsive storefronts, catalog filters, automated GST invoicing, and acquisition campaigns.",
+      "Scalable commerce ecosystems integrating responsive storefronts, catalog filters, automated GST invoicing, and acquisition funnels.",
     solutions: [
       "Mobile-first product catalog & fast checkout engineering",
       "Automated GST invoice generation & payment reconciliation",
@@ -140,9 +140,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: manufacturingImg,
     headline: "Unified ERP inventory, procurement & B2B buyer portals.",
     challenges:
-      "Industrial units rely on disconnected warehouse spreadsheets, delayed purchase approvals, and static company brochures that underperform in B2B RFQs.",
+      "Industrial units rely on disconnected warehouse sheets, delayed purchase approvals, and static company brochures.",
     summary:
-      "Connected operational systems linking raw material inventory, purchase orders, HR/payroll workflows, and modern B2B corporate web portals.",
+      "Connected operational systems linking raw material inventory, purchase orders, HR workflows, and B2B web portals.",
     solutions: [
       "Modular ERP for inventory, warehouse & procurement control",
       "B2B corporate profile websites & tender documentation",
@@ -163,9 +163,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: financeImg,
     headline: "Credible digital authority, compliance readiness & automated billing.",
     challenges:
-      "Financial consultants and advisory practices require impeccable institutional credibility, secure lead capture, and structured recurring client invoicing.",
+      "Financial consultants require institutional credibility, secure lead capture, and structured recurring client invoicing.",
     summary:
-      "Security-conscious web portals, company incorporation assistance, GST billing automation, and financial credibility design built for advisory teams.",
+      "Security-conscious web portals, company incorporation assistance, GST billing automation, and credibility design.",
     solutions: [
       "Company registration & statutory setup documentation",
       "Automated recurring retainer billing & client ledgers",
@@ -186,9 +186,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: fashionImg,
     headline: "High-trust brand identity, lookbooks & direct commerce.",
     challenges:
-      "Apparel and lifestyle labels need distinctive visual identity to stand out while keeping mobile collection pages fast during seasonal drops.",
+      "Apparel labels need distinctive visual identity while keeping mobile collection storefronts fast during seasonal drops.",
     summary:
-      "End-to-end apparel storefronts, editorial lookbooks, brand guidelines, and paid social campaigns crafted to convert visual discovery into orders.",
+      "Apparel storefronts, editorial lookbooks, brand guidelines, and paid social campaigns built to convert discovery into orders.",
     solutions: [
       "Visual brand identity, typography & packaging collateral",
       "Fast seasonal collection & mobile checkout storefronts",
@@ -209,9 +209,9 @@ const INDUSTRIES: IndustryItem[] = [
     icon: mediaImg,
     headline: "Experiential showcases, content engines & creative brand platforms.",
     challenges:
-      "Event producers, hospitality venues, and media brands struggle with sluggish generic templates that dilute atmosphere and fail to capture direct bookings.",
+      "Event producers and venues struggle with sluggish templates that dilute atmosphere and fail to capture direct bookings.",
     summary:
-      "Motion-led showcase platforms, editorial content strategy, social community engines, and reliable backend engineering for high-visibility media brands.",
+      "Motion-led showcase platforms, editorial content strategy, social community engines, and reliable backend booking systems.",
     solutions: [
       "Interactive motion showcases & direct event booking flows",
       "Cross-channel social media & content marketing engines",
@@ -251,7 +251,7 @@ export default function IndustriesSection() {
           eyebrow="Domain Architecture"
           title="Sector Fluency Across"
           editorialAccent="8 High-Growth Industries."
-          description="Select any vertical below to examine domain challenges, tailored PTS digital blueprints, and specialized software & consulting tracks."
+          description="Select any vertical below to examine domain challenges, tailored PTS digital blueprints, and specialized software tracks."
           theme="dark"
           rightSlot={
             <Link
@@ -264,7 +264,7 @@ export default function IndustriesSection() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
           {/* Sector Grid Selector */}
           <StaggerGrid
             role="tablist"
@@ -284,7 +284,7 @@ export default function IndustriesSection() {
                 setSelectedId(prev.id);
               }
             }}
-            className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2"
+            className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2"
           >
             {INDUSTRIES.map((industry) => {
               const isSelected = industry.id === selectedId;
@@ -295,9 +295,9 @@ export default function IndustriesSection() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedId(industry.id)}
-                    className={`group relative flex min-h-[82px] w-full items-center gap-3.5 overflow-hidden rounded-xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                    className={`group relative flex min-h-[64px] w-full items-center gap-2.5 overflow-hidden rounded-xl border p-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                       isSelected
-                        ? "border-[#00D9FF]/80 bg-[#0B192B] shadow-[0_18px_42px_rgba(4,10,19,0.75)]"
+                        ? "border-[#00D9FF]/80 bg-[#0B192B] shadow-[0_14px_34px_rgba(4,10,19,0.7)]"
                         : "border-[#14283D] bg-[#040A13]/80 hover:border-[#3478F6]/60 hover:bg-[#081322]"
                     }`}
                   >
@@ -308,7 +308,7 @@ export default function IndustriesSection() {
                       />
                     )}
                     <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border p-2 transition-colors ${
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border p-1.5 transition-colors ${
                         isSelected
                           ? "border-[#00D9FF]/50 bg-[#040A13]"
                           : "border-[#14283D] bg-[#0B192B]"
@@ -324,13 +324,13 @@ export default function IndustriesSection() {
                     </div>
                     <div className="min-w-0">
                       <span
-                        className={`block font-mono text-xs font-semibold uppercase tracking-[0.12em] tabular-nums ${
+                        className={`block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] tabular-nums ${
                           isSelected ? "text-[#00D9FF]" : "text-[#35E6FF]"
                         }`}
                       >
                         Sector {industry.code}
                       </span>
-                      <span className="mt-0.5 block truncate font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
+                      <span className="mt-0.5 block truncate font-display text-xs font-bold text-[#F7F9FC] sm:text-sm">
                         {industry.name}
                       </span>
                     </div>
@@ -349,18 +349,19 @@ export default function IndustriesSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22 }}
+                className="h-full"
               >
                 <SpotlightFrame
                   theme="dark"
-                  className="pts-glass-dark relative flex flex-col justify-between overflow-hidden p-6 sm:p-9"
+                  className="pts-glass-dark relative flex h-full flex-col justify-between overflow-hidden p-5 sm:p-6"
                 >
                   <ArchitecturalCorners theme="dark" />
                   <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
 
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#14283D] pb-5">
-                      <div className="flex items-center gap-4">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#00D9FF]/35 bg-[#040A13] p-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#14283D] pb-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/35 bg-[#040A13] p-2">
                           <img
                             src={active.icon}
                             alt={active.name}
@@ -370,87 +371,78 @@ export default function IndustriesSection() {
                           />
                         </div>
                         <div>
-                          <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF] tabular-nums">
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF] tabular-nums">
                             Vertical {active.code} · Active Dossier
                           </p>
-                          <h3 className="font-display text-2xl font-bold text-[#F7F9FC] sm:text-[28px]">
+                          <h3 className="font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
                             {active.name}
                           </h3>
                         </div>
                       </div>
 
-                      <span className="font-editorial text-4xl italic text-[#00D9FF]/25 tabular-nums">
+                      <span className="font-editorial text-3xl italic text-[#00D9FF]/25 tabular-nums">
                         {active.code}
                       </span>
                     </div>
 
-                    <p className="mt-5 font-editorial text-xl italic leading-snug text-[#35E6FF]">
+                    <p className="mt-3.5 font-editorial text-lg italic leading-snug text-[#35E6FF]">
                       {active.headline}
                     </p>
 
-                    <p className="mt-3 text-sm leading-relaxed text-[#C5D0DC]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
                       {active.summary}
                     </p>
 
-                    {/* Industry Challenge */}
-                    <div className="mt-5 rounded-xl border border-[#14283D] bg-[#040A13]/85 p-4 sm:p-5">
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
-                        Operational Challenge
-                      </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#C5D0DC]">
-                        {active.challenges}
-                      </p>
-                    </div>
+                    {/* Side-by-side Challenge & Tailored PTS Solutions */}
+                    <div className="mt-4 grid grid-cols-1 gap-3.5 border-t border-[#14283D] pt-4 sm:grid-cols-2">
+                      <div className="rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3.5">
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                          Operational Challenge
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
+                          {active.challenges}
+                        </p>
+                      </div>
 
-                    {/* Relevant PTS Solutions */}
-                    <div className="mt-5 space-y-2.5 border-t border-[#14283D] pt-5">
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
-                        Tailored PTS Solutions
-                      </p>
-                      {active.solutions.map((item) => (
-                        <div key={item} className="flex items-start gap-2.5">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#35E6FF]" />
-                          <span className="text-sm leading-relaxed text-[#F7F9FC]/90">
-                            {item}
-                          </span>
+                      <div className="rounded-xl border border-[#14283D] bg-[#040A13]/85 p-3.5">
+                        <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                          Tailored PTS Solutions
+                        </p>
+                        <div className="space-y-1.5">
+                          {active.solutions.map((item) => (
+                            <div key={item} className="flex items-start gap-2">
+                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#35E6FF]" />
+                              <span className="text-xs leading-snug text-[#F7F9FC]/90">
+                                {item}
+                              </span>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      </div>
                     </div>
 
-                    {/* Suitable Products & Services */}
-                    <div className="mt-5 border-t border-[#14283D] pt-5">
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#C5D0DC]">
-                        Recommended Software &amp; Practices
-                      </p>
-                      <div className="mt-2.5 flex flex-wrap gap-2">
+                    {/* Recommended Software & Experience */}
+                    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 px-4 py-3">
+                      <div className="flex flex-wrap gap-1.5">
                         {active.recommendedProductsAndServices.map((item) => (
                           <Link
                             key={item.href}
                             to={item.href}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3.5 py-2 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
                           >
                             <span>{item.label}</span>
                             <ArrowUpRight className="h-3 w-3 text-[#00D9FF]" />
                           </Link>
                         ))}
                       </div>
-                    </div>
-
-                    <div className="mt-5 rounded-xl border border-[#14283D] bg-[#040A13]/90 px-4 py-3.5">
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#C5D0DC]">
-                        Representative Sector Experience
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-[#35E6FF]">
+                      <p className="font-mono text-[11px] font-medium text-[#35E6FF]">
                         {active.clients}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#14283D] pt-5">
-                    <Link
-                      to={active.route}
-                      className="pts-btn-cyan text-xs"
-                    >
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] pt-3.5">
+                    <Link to={active.route} className="pts-btn-cyan text-xs">
                       <span>Explore {active.name} Solution</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>

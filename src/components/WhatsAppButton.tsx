@@ -34,11 +34,21 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   className = "",
 }) => {
   const [isHovered, setIsHovered] = React.useState(false);
+  const [pastMobileHero, setPastMobileHero] = React.useState(false);
   const whatsappUrl = getWhatsAppUrl();
+
+  React.useEffect(() => {
+    const sync = () => setPastMobileHero(window.scrollY > 260);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
 
   return (
     <div
-      className={`fixed bottom-4 right-3.5 z-40 flex items-center gap-3 sm:bottom-7 sm:right-7 ${className}`}
+      className={`fixed bottom-4 right-3.5 z-40 items-center gap-3 sm:bottom-7 sm:right-7 sm:flex ${
+        pastMobileHero ? "flex" : "hidden"
+      } ${className}`}
     >
       {/* Subtle tooltip on hover (desktop) */}
       <motion.div

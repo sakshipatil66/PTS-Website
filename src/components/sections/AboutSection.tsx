@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Building,
@@ -16,8 +16,9 @@ import {
 import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
 import CinematicVideoBackdrop from "@/components/common/CinematicVideoBackdrop";
 import {
+  AnimatedCounterValue,
   ArchitecturalCorners,
-  ImageReveal,
+  CinematicMask,
   RevealBlock,
   SectionIndexRail,
   SpotlightFrame,
@@ -31,8 +32,7 @@ const capabilities = [
   {
     icon: Code,
     title: "Website Development",
-    description:
-      "Custom websites and web applications engineered for speed and clarity.",
+    description: "Custom web platforms engineered for speed and clarity.",
   },
   {
     icon: Building,
@@ -42,22 +42,24 @@ const capabilities = [
   {
     icon: Megaphone,
     title: "Digital Marketing",
-    description:
-      "Strategic search, paid media, and brand presence that drives leads.",
+    description: "Strategic search, paid media, and brand presence driving leads.",
   },
   {
     icon: Users,
     title: "Hiring Support",
-    description:
-      "Structured recruitment and workforce alignment for growing teams.",
+    description: "Structured recruitment and workforce alignment for growing teams.",
   },
 ];
 
 const AboutSection = () => {
   const navigate = useNavigate();
+  const prefersReduced = useReducedMotion();
   const [storyMediaMode, setStoryMediaMode] = useState<
     "team" | "particles" | "video"
   >("team");
+  const [rightPanelTab, setRightPanelTab] = useState<"practice" | "vision">(
+    "practice"
+  );
   const [particleFormation, setParticleFormation] =
     useState<ParticleFormation>("pts");
 
@@ -83,15 +85,9 @@ const AboutSection = () => {
           rightLabel="Boulevard Towers · Camp, Pune"
         />
 
-        {/* 1. Flagship Editorial Lookbook Banner — Real PTS Team Group Photograph */}
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.65, ease: "easeOut" }}
-          className="group relative mb-10 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_32px_90px_rgba(4,10,19,0.28)] lg:mb-12"
-        >
-          <div className="relative min-h-[380px] sm:min-h-[430px] lg:min-h-[450px]">
+        {/* Compact Panorama Studio Lookbook Strip */}
+        <RevealBlock className="group relative mb-5 overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] text-[#F7F9FC] shadow-[0_24px_64px_rgba(4,10,19,0.28)]">
+          <div className="relative min-h-[170px] sm:min-h-[185px]">
             <img
               src={MEDIA_PHOTOS.about.ptsTeamGroup}
               alt="Pawar Technology Services Pune team together at company gathering"
@@ -100,129 +96,116 @@ const AboutSection = () => {
               referrerPolicy="no-referrer"
               className="pts-img-crisp pts-ken-burns absolute inset-0 h-full w-full object-cover object-[center_22%] transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
             />
-
             <div
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(96deg, rgba(4,10,19,0.93) 0%, rgba(4,10,19,0.74) 48%, rgba(4,10,19,0.22) 100%)",
-              }}
-            />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(4,10,19,0.92) 0%, transparent 45%, rgba(4,10,19,0.42) 100%)",
+                  "linear-gradient(96deg, rgba(4,10,19,0.95) 0%, rgba(4,10,19,0.78) 54%, rgba(4,10,19,0.34) 100%)",
               }}
             />
             <ArchitecturalCorners theme="dark" />
 
-            <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 sm:min-h-[430px] sm:p-10 lg:min-h-[450px] lg:p-12">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-8 bg-[#00D9FF]" />
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#00D9FF]">
-                    Studio Lookbook · Pune Engineering Hub
-                  </p>
-                </div>
-
-                <span className="rounded-lg border border-[#00D9FF]/35 bg-[#040A13]/85 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
-                  Original PTS Team · Est. 2024
-                </span>
-              </div>
-
-              <div className="mt-12 max-w-2xl">
-                <h2 className="pts-editorial-display text-[#F7F9FC]">
+            <div className="relative z-10 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-6 lg:px-8">
+              <div className="max-w-2xl">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#00D9FF]">
+                  Studio Lookbook · Est. 2024 · Camp, Pune
+                </p>
+                <h2 className="pts-section-title mt-1.5 text-[#F7F9FC]">
                   We Don&apos;t Just Build Software.{" "}
-                  <span className="mt-1.5 block font-editorial font-normal italic text-[#35E6FF]">
+                  <span className="font-editorial font-normal italic text-[#35E6FF]">
                     We Build Business.
                   </span>
                 </h2>
+              </div>
 
-                <p className="pts-lead mt-4 text-[#D8E1EC]">
-                  At Pawar Technology Services, we transform ideas into scalable
-                  businesses through engineering craftsmanship, clear commercial
-                  strategy, and full-cycle operational support.
-                </p>
-
-                <div className="mt-8 flex flex-wrap gap-3.5">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/about")}
-                    className="pts-btn-cyan group/btn"
-                  >
-                    <span>Discover Full PTS Story</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={scrollToGallery}
-                    className="pts-btn-secondary-dark"
-                  >
-                    <Images className="h-3.5 w-3.5 text-[#35E6FF]" />
-                    <span>Explore Culture Gallery</span>
-                  </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="hidden items-center gap-4 rounded-xl border border-[#1E3A5F] bg-[#040A13]/85 px-4 py-2 xl:flex">
+                  <div>
+                    <span className="block font-mono text-lg font-bold text-[#35E6FF]">
+                      <AnimatedCounterValue value="50+" />
+                    </span>
+                    <span className="text-[11px] text-[#C5D0DC]">Projects</span>
+                  </div>
+                  <span className="h-6 w-px bg-[#1E3A5F]" />
+                  <div>
+                    <span className="block font-mono text-lg font-bold text-white">
+                      <AnimatedCounterValue value="30+" />
+                    </span>
+                    <span className="text-[11px] text-[#C5D0DC]">Brands</span>
+                  </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/about")}
+                  className="pts-btn-cyan text-xs"
+                >
+                  <span>Full Story</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={scrollToGallery}
+                  className="pts-btn-secondary-dark text-xs"
+                >
+                  <Images className="h-3.5 w-3.5 text-[#35E6FF]" />
+                  <span>Gallery</span>
+                </button>
               </div>
             </div>
           </div>
-        </motion.div>
+        </RevealBlock>
 
-        {/* 2. Asymmetric Monograph Split: Studio Desk / Film Switcher & Practice Thesis */}
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-6"
-          >
-            <div className="overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] shadow-[0_28px_72px_rgba(4,10,19,0.2)]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3A5F] bg-[#07111F] px-4 py-3">
-                <span className="font-mono text-xs font-semibold tracking-[0.06em] text-[#00D9FF]">
+        {/* Unified Single-Screen Executive Stage: Leadership Portrait + Studio Desk & Practice */}
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+          {/* Left: Rahul Pawar Portrait + Engineering Studio Media Switcher */}
+          <RevealBlock direction="left" className="lg:col-span-5">
+            <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#040A13] shadow-[0_24px_60px_rgba(4,10,19,0.28)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3A5F] bg-[#07111F] px-3.5 py-2.5">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#00D9FF]">
                   {storyMediaMode === "team"
-                    ? "Authentic PTS Studio Engineers"
+                    ? "Leadership & Engineering"
                     : storyMediaMode === "particles"
-                    ? "3D PTS Particle Identity"
-                    : "Illustrative Studio Environment Film"}
+                    ? "3D Particle Crest"
+                    : "Studio Environment Reel"}
                 </span>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setStoryMediaMode("team")}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                       storyMediaMode === "team"
                         ? "bg-[#00D9FF] text-[#071525]"
                         : "text-[#C5D0DC] hover:text-white"
                     }`}
                   >
-                    <Images className="h-3.5 w-3.5" />
-                    <span>Team Desk</span>
+                    <Images className="h-3 w-3" />
+                    <span>Studio &amp; MD</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setStoryMediaMode("particles")}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                       storyMediaMode === "particles"
                         ? "bg-[#00D9FF] text-[#071525]"
                         : "text-[#C5D0DC] hover:text-white"
                     }`}
                   >
-                    <Target className="h-3.5 w-3.5" />
+                    <Target className="h-3 w-3" />
                     <span>3D Crest</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setStoryMediaMode("video")}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                       storyMediaMode === "video"
                         ? "bg-[#00D9FF] text-[#071525]"
                         : "text-[#C5D0DC] hover:text-white"
                     }`}
                   >
-                    <Film className="h-3.5 w-3.5" />
-                    <span>Studio Film</span>
+                    <Film className="h-3 w-3" />
+                    <span>Film</span>
                   </button>
                 </div>
               </div>
@@ -231,49 +214,79 @@ const AboutSection = () => {
                 {storyMediaMode === "team" ? (
                   <motion.div
                     key="team"
-                    initial={{ opacity: 0 }}
+                    initial={prefersReduced ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0 }}
                     transition={{ duration: 0.22 }}
-                    className="grid grid-cols-1 gap-2 bg-[#040A13] p-2 sm:grid-cols-2"
+                    className="flex flex-1 flex-col justify-between p-3"
                   >
-                    <div className="group relative overflow-hidden rounded-xl border border-[#1E3A5F]">
-                      <ImageReveal
-                        src={MEDIA_PHOTOS.about.ptsCultureOne}
-                        alt="Pawar Technology Services software developer working on production codebase"
-                        aspectClassName="aspect-[4/5]"
-                        objectPosition="portrait"
-                        overlayClassName="bg-gradient-to-t from-[#040A13]/92 via-[#040A13]/45 to-transparent"
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {/* Authentic Portrait of Founder & Managing Director Rahul Pawar */}
+                      <CinematicMask
+                        direction="up"
+                        className="group relative h-[245px] overflow-hidden rounded-xl border border-[#00D9FF]/45 bg-[#071525]"
                       >
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5">
-                          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#00D9FF]">
+                        <img
+                          src={MEDIA_PHOTOS.about.rahulFounder}
+                          alt="Rahul Pawar — Founder & Managing Director at Pawar Technology Services"
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="pts-img-crisp h-full w-full object-cover object-[50%_15%] transition-transform duration-700 group-hover:scale-[1.04]"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/95 via-[#040A13]/25 to-transparent" />
+                        <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-2 p-3">
+                          <div>
+                            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                              Founder &amp; MD
+                            </p>
+                            <p className="font-display text-sm font-bold text-white">
+                              Rahul Pawar
+                            </p>
+                          </div>
+                          <a
+                            href="https://www.linkedin.com/company/pawar-technology-services/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Rahul Pawar LinkedIn profile"
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-[#00D9FF]/50 bg-[#040A13]/90 text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
+                          >
+                            <Linkedin className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
+                      </CinematicMask>
+
+                      {/* PTS Pune Engineering Desk */}
+                      <CinematicMask
+                        direction="up"
+                        delay={0.08}
+                        className="group relative h-[245px] overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525]"
+                      >
+                        <img
+                          src={MEDIA_PHOTOS.about.ptsCultureOne}
+                          alt="Pawar Technology Services software developer working on production codebase"
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="pts-img-crisp pts-img-portrait h-full w-full transition-transform duration-700 group-hover:scale-[1.04]"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/95 via-[#040A13]/25 to-transparent" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3">
+                          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                             Engineering Desk
                           </p>
-                          <p className="text-xs font-medium text-white">
-                            Application &amp; CRM Delivery
+                          <p className="font-display text-sm font-bold text-white">
+                            Full-Stack Delivery
                           </p>
                         </div>
-                      </ImageReveal>
+                      </CinematicMask>
                     </div>
 
-                    <div className="group relative overflow-hidden rounded-xl border border-[#1E3A5F]">
-                      <ImageReveal
-                        src={MEDIA_PHOTOS.about.ptsCultureTwo}
-                        alt="Pawar Technology Services engineer reviewing product release"
-                        aspectClassName="aspect-[4/5]"
-                        objectPosition="portrait"
-                        overlayClassName="bg-gradient-to-t from-[#040A13]/92 via-[#040A13]/45 to-transparent"
-                      >
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5">
-                          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#35E6FF]">
-                            Product QA &amp; Web
-                          </p>
-                          <p className="text-xs font-medium text-white">
-                            Full-Stack Sprint Execution
-                          </p>
-                        </div>
-                      </ImageReveal>
-                    </div>
+                    <blockquote className="mt-3 rounded-xl border border-[#14283D] bg-[#071525]/85 px-4 py-3">
+                      <p className="font-editorial text-sm italic leading-relaxed text-[#E2E8F0]">
+                        &ldquo;At PTS, we partner with ambitious teams to turn bold ideas into structured systems, reliable software, and sustained momentum.&rdquo;
+                      </p>
+                    </blockquote>
                   </motion.div>
                 ) : storyMediaMode === "particles" ? (
                   <motion.div
@@ -282,24 +295,24 @@ const AboutSection = () => {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.22 }}
-                    className="relative flex flex-col justify-between bg-[#040A13] p-4"
+                    className="relative flex flex-1 flex-col justify-between bg-[#040A13] p-4"
                   >
                     <SectionErrorBoundary
                       name="BrandParticleStage3D"
                       fallback={
-                        <div className="flex min-h-[280px] items-center justify-center font-display text-4xl font-bold text-[#35E6FF]">
+                        <div className="flex min-h-[250px] items-center justify-center font-display text-4xl font-bold text-[#35E6FF]">
                           PTS
                         </div>
                       }
                     >
                       <BrandParticleStage3D
                         formation={particleFormation}
-                        className="h-[300px]"
+                        className="h-[270px]"
                       />
                     </SectionErrorBoundary>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#14283D] pt-3">
                       <span className="font-mono text-xs text-[#94A3B8]">
-                        Morph Particle Field:
+                        Formation:
                       </span>
                       <div className="flex gap-1.5">
                         {(["pts", "constellation", "wave"] as const).map(
@@ -328,265 +341,179 @@ const AboutSection = () => {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.22 }}
-                    className="relative aspect-[16/10] w-full overflow-hidden bg-[#040A13]"
+                    className="relative min-h-[300px] flex-1 overflow-hidden bg-[#040A13]"
                   >
                     <CinematicVideoBackdrop
                       desktopSrc={HERO_VIDEO.collaborationSrc}
                       poster={HERO_VIDEO.collaborationPoster}
-                      posterAlt="Illustrative corporate workspace collaboration environment"
-                      overlayStyle="linear-gradient(to top, rgba(4,10,19,0.86) 0%, rgba(4,10,19,0.22) 55%, rgba(4,10,19,0.35) 100%)"
+                      posterAlt="Collaborative corporate workspace environment"
+                      overlayStyle="linear-gradient(to top, rgba(4,10,19,0.88) 0%, rgba(4,10,19,0.25) 60%, rgba(4,10,19,0.4) 100%)"
                       preload="auto"
                     />
-                    <div className="relative z-10 flex h-full flex-col justify-end p-6">
+                    <div className="relative z-10 flex h-full flex-col justify-end p-5">
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
-                        Illustrative Visual · Collaborative Delivery Culture
+                        Collaborative Delivery Culture
                       </p>
-                      <p className="mt-1.5 max-w-md text-sm font-medium text-[#F7F9FC]">
-                        Structured discovery, strategy alignment, UI design, and
-                        scalable full-stack engineering united under one team.
+                      <p className="mt-1 text-xs text-[#F7F9FC] sm:text-sm">
+                        Discovery, strategy, UI design, and scalable full-stack engineering united under one roof.
                       </p>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              <div className="flex items-center justify-between gap-4 border-t border-[#1E3A5F] bg-[#07111F] px-4 py-3 text-xs text-[#C5D0DC]">
-                <span>Boulevard Towers · Camp, Pune 411001</span>
-                <span className="font-mono text-xs font-semibold text-[#00D9FF]">
-                  EST. 2024
-                </span>
-              </div>
             </div>
-          </motion.div>
-
-          <RevealBlock direction="right" className="lg:col-span-6">
-            <h3 className="pts-subsection-title text-[#F7F9FC]">
-              One Accountable Partner Across{" "}
-              <span className="font-editorial font-normal italic text-[#35E6FF]">
-                Strategy, Code &amp; Growth.
-              </span>
-            </h3>
-
-            <p className="pts-lead mt-4 text-[#C5D0DC]">
-              Headquartered at{" "}
-              <strong className="font-semibold text-[#FFFFFF]">
-                Boulevard Towers in Camp, Pune
-              </strong>
-              , Pawar Technology Services unites company incorporation,
-              corporate branding, responsive web engineering, custom CRM/ERP
-              platforms, digital marketing, and hiring advisory into one cohesive
-              operating partner.
-            </p>
-
-            <div className="mt-7 overflow-hidden rounded-xl border border-[#1E3A5F]">
-              <div className="grid grid-cols-1 gap-px bg-[#1E3A5F] sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                {capabilities.map((cap) => {
-                  const Icon = cap.icon;
-                  return (
-                    <button
-                      key={cap.title}
-                      type="button"
-                      onClick={() => navigate("/about")}
-                      className="group flex min-h-[44px] w-full items-start gap-3.5 bg-[#091220] p-5 text-left transition-colors hover:bg-[#0D1A2E]"
-                    >
-                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors group-hover:border-[#00D9FF] group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
-                        <Icon className="h-4 w-4" strokeWidth={1.8} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-display text-sm font-bold text-[#F7F9FC] transition-colors group-hover:text-[#35E6FF]">
-                          {cap.title}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-[#C5D0DC]">
-                          {cap.description}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <blockquote className="pts-surface-charcoal mt-7 px-7 py-6">
-              <div className="mb-3 h-[2px] w-14 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-              <p className="font-editorial text-lg italic leading-relaxed text-[#F7F9FC] sm:text-xl">
-                &ldquo;Every line of code we write is aligned with your strategic
-                objectives, ensuring technology accelerates—not complicates—your
-                growth journey.&rdquo;
-              </p>
-            </blockquote>
           </RevealBlock>
-        </div>
 
-        {/* 3. Leadership Spotlight — Authentic Portrait of Founder & Managing Director Rahul Pawar */}
-        <RevealBlock delay={0.05} className="mt-10 lg:mt-12">
-          <SpotlightFrame
-            theme="dark"
-            className="pts-surface-charcoal relative overflow-hidden rounded-2xl border border-[#1E3A5F] p-6 sm:p-8 lg:p-10"
+          {/* Right: Interactive Practice Capabilities & Mission/Vision Toggle */}
+          <RevealBlock
+            direction="right"
+            className="flex flex-col justify-between lg:col-span-7"
           >
-            <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
-            <ArchitecturalCorners theme="dark" />
-
-            <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
-              <div className="mx-auto w-full max-w-[300px] lg:col-span-4 lg:max-w-none">
-                <div className="relative overflow-hidden rounded-2xl border border-[#00D9FF]/35 bg-[#040A13] shadow-[0_20px_50px_rgba(2,6,14,0.75)]">
-                  <ImageReveal
-                    src={MEDIA_PHOTOS.about.rahulFounder}
-                    alt="Rahul Pawar — Founder & Managing Director at Pawar Technology Services"
-                    aspectClassName="aspect-[4/5]"
-                    imgClassName="pts-img-crisp object-cover object-[50%_15%]"
-                    overlayClassName="bg-gradient-to-t from-[#040A13]/92 via-[#040A13]/20 to-transparent"
-                  >
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4">
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#35E6FF]">
-                        Founder &amp; Managing Director
-                      </p>
-                      <p className="mt-0.5 font-display text-lg font-bold text-[#F7F9FC]">
-                        Rahul Pawar
-                      </p>
-                    </div>
-                  </ImageReveal>
-                </div>
-              </div>
-
-              <div className="lg:col-span-8">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="h-px w-8 bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
-                    <span className="pts-eyebrow text-[#00D9FF]">
-                      Executive Leadership · Camp, Pune
-                    </span>
-                  </div>
-                  <a
-                    href="https://www.linkedin.com/company/pawar-technology-services/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Rahul Pawar LinkedIn profile"
-                    className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
-                  >
-                    <Linkedin className="h-3.5 w-3.5" />
-                    <span>Connect</span>
-                  </a>
-                </div>
-
-                <h3 className="pts-subsection-title mt-3.5 text-[#F7F9FC]">
-                  Rahul Pawar{" "}
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="pts-subsection-title text-[#F7F9FC]">
+                  One Partner Across{" "}
                   <span className="font-editorial font-normal italic text-[#35E6FF]">
-                    — Founder &amp; Managing Director
+                    Strategy, Code &amp; Growth.
                   </span>
                 </h3>
 
-                <p className="pts-lead mt-3 text-[#C5D0DC]">
-                  Leads business architecture, strategic consulting, and client
-                  delivery oversight across custom software, responsive web
-                  engineering, and 360° business transformation from Boulevard
-                  Towers, Camp, Pune.
-                </p>
-
-                <blockquote className="mt-5 rounded-xl border border-[#1E3A5F] bg-[#040A13]/85 px-5 py-4">
-                  <p className="font-editorial text-base italic leading-relaxed text-[#F7F9FC] sm:text-lg">
-                    &ldquo;At PTS, we partner with ambitious teams to turn bold
-                    ideas into structured systems, reliable software, and
-                    sustained market momentum.&rdquo;
-                  </p>
-                </blockquote>
-
-                <div className="mt-5 flex flex-wrap items-center gap-3.5">
+                <div className="flex items-center gap-1 rounded-xl border border-[#1E3A5F] bg-[#040A13] p-1">
                   <button
                     type="button"
-                    onClick={() => navigate("/about")}
-                    className="pts-btn-cyan text-xs"
+                    onClick={() => setRightPanelTab("practice")}
+                    className={`relative min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                      rightPanelTab === "practice"
+                        ? "bg-[#00D9FF] text-[#071525]"
+                        : "text-[#C5D0DC] hover:text-white"
+                    }`}
                   >
-                    <span>Read Our Narrative</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    Core Practice
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate("/team")}
-                    className="pts-btn-secondary-dark text-xs"
+                    onClick={() => setRightPanelTab("vision")}
+                    className={`relative min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                      rightPanelTab === "vision"
+                        ? "bg-[#00D9FF] text-[#071525]"
+                        : "text-[#C5D0DC] hover:text-white"
+                    }`}
                   >
-                    <span>Meet Full Leadership Team</span>
+                    Mission &amp; Vision
                   </button>
                 </div>
               </div>
+
+              <p className="mt-2.5 text-sm leading-relaxed text-[#C5D0DC]">
+                Headquartered at{" "}
+                <strong className="font-semibold text-white">
+                  Boulevard Towers, Camp, Pune
+                </strong>
+                , PTS unites incorporation, branding, custom software, CRM/ERP platforms, digital marketing, and hiring advisory under Rahul Pawar&apos;s leadership.
+              </p>
+
+              <AnimatePresence mode="wait">
+                {rightPanelTab === "practice" ? (
+                  <motion.div
+                    key="practice"
+                    initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="mt-4 overflow-hidden rounded-xl border border-[#1E3A5F]"
+                  >
+                    <div className="grid grid-cols-1 gap-px bg-[#1E3A5F] sm:grid-cols-2">
+                      {capabilities.map((cap) => {
+                        const Icon = cap.icon;
+                        return (
+                          <button
+                            key={cap.title}
+                            type="button"
+                            onClick={() => navigate("/about")}
+                            className="group flex min-h-[44px] w-full items-start gap-3 bg-[#091220] p-4 text-left transition-colors hover:bg-[#0D1A2E]"
+                          >
+                            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors group-hover:border-[#00D9FF] group-hover:bg-[#00D9FF] group-hover:text-[#071525]">
+                              <Icon className="h-4 w-4" strokeWidth={1.8} />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-display text-sm font-bold text-[#F7F9FC] transition-colors group-hover:text-[#35E6FF]">
+                                {cap.title}
+                              </p>
+                              <p className="mt-0.5 text-xs leading-relaxed text-[#C5D0DC]">
+                                {cap.description}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="vision"
+                    initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="mt-4 grid gap-3.5 sm:grid-cols-2"
+                  >
+                    <SpotlightFrame
+                      theme="dark"
+                      tilt
+                      className="bg-obsidian-cinema relative overflow-hidden rounded-xl border border-[#1E3A5F] p-5 text-[#F7F9FC]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                          <Target className="h-4 w-4" />
+                          <span>Our Mission</span>
+                        </span>
+                        <span className="font-editorial text-xl italic text-[#00D9FF]">
+                          01
+                        </span>
+                      </div>
+                      <h4 className="mt-3 font-display text-base font-bold leading-snug text-white">
+                        To deliver innovative digital-first solutions that empower businesses and support long-term growth.
+                      </h4>
+                    </SpotlightFrame>
+
+                    <SpotlightFrame
+                      theme="dark"
+                      tilt
+                      className="pts-surface-charcoal relative overflow-hidden rounded-xl p-5 text-[#F7F9FC]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                          <Eye className="h-4 w-4" />
+                          <span>Our Vision</span>
+                        </span>
+                        <span className="font-editorial text-xl italic text-[#35E6FF]">
+                          02
+                        </span>
+                      </div>
+                      <h4 className="mt-3 font-display text-base font-bold leading-snug text-white">
+                        To become a trusted partner for 360° business transformation.
+                      </h4>
+                    </SpotlightFrame>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-          </SpotlightFrame>
-        </RevealBlock>
 
-        {/* 4. Contrast Mission & Vision Dyad */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-12">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.5 }}
-          >
-            <SpotlightFrame
-              theme="dark"
-              tilt
-              className="bg-obsidian-cinema relative h-full overflow-hidden rounded-2xl border border-[#1E3A5F] p-8 text-[#F7F9FC] shadow-[0_24px_65px_rgba(4,10,19,0.45)] sm:p-10"
-            >
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan" />
-              <ArchitecturalCorners theme="dark" />
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
-                  <Target className="h-4 w-4" />
-                  <span>Our Mission</span>
-                </span>
-                <span className="font-editorial text-2xl italic text-[#00D9FF] tabular-nums">
-                  01
-                </span>
-              </div>
-              <h3 className="mt-6 font-display text-2xl font-bold leading-snug text-[#F7F9FC] sm:text-[26px]">
-                To deliver innovative digital-first solutions that empower
-                businesses and support long-term growth.
-              </h3>
-              <div className="mt-7 h-px w-24 bg-gradient-to-r from-[#00D9FF] to-transparent" />
-            </SpotlightFrame>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <SpotlightFrame
-              theme="dark"
-              tilt
-              className="pts-surface-charcoal relative h-full overflow-hidden p-8 text-[#F7F9FC] sm:p-10"
-            >
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px pts-hairline-cyan opacity-75" />
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#35E6FF]">
-                  <Eye className="h-4 w-4" />
-                  <span>Our Vision</span>
-                </span>
-                <span className="font-editorial text-2xl italic text-[#35E6FF] tabular-nums">
-                  02
-                </span>
-              </div>
-              <h3 className="mt-6 font-display text-2xl font-bold leading-snug text-[#F7F9FC] sm:text-[26px]">
-                To become a trusted partner for 360° business transformation.
-              </h3>
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E3A5F] pt-5">
+            <div className="pts-surface-charcoal mt-4 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+              <p className="font-editorial text-sm italic text-[#E2E8F0]">
+                &ldquo;Every line of code aligns with measurable strategic objectives.&rdquo;
+              </p>
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => navigate("/team")}
-                  className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold text-[#F7F9FC] transition-colors hover:text-[#35E6FF]"
+                  className="pts-link-underline text-xs font-semibold text-[#35E6FF]"
                 >
-                  <span>Meet Our Leadership Team</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#35E6FF]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/about")}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-[#35E6FF] hover:text-white"
-                >
-                  <span>Full Company Profile →</span>
+                  Meet Leadership →
                 </button>
               </div>
-            </SpotlightFrame>
-          </motion.div>
+            </div>
+          </RevealBlock>
         </div>
       </div>
     </section>

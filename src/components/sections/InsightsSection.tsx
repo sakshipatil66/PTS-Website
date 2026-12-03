@@ -48,10 +48,10 @@ export default function InsightsSection() {
           eyebrow="PTS Research & Perspective"
           title="Engineering Notes &"
           editorialAccent="Growth Insights."
-          description="Practical essays on enterprise CRM architecture, GST billing compliance, entity structuring, mobile commerce speed, and OWASP application security written by PTS delivery leads."
+          description="Practical essays on CRM architecture, GST billing compliance, entity structuring, mobile commerce speed, and OWASP security."
           theme="light"
           rightSlot={
-            <Link to="/blog" className="pts-btn-secondary-light text-sm">
+            <Link to="/blog" className="pts-btn-secondary-light text-xs">
               <BookOpen className="h-4 w-4 text-[#3478F6]" />
               <span>Read All Dispatches</span>
               <ArrowRight className="h-4 w-4 text-[#0077B6]" />
@@ -59,8 +59,8 @@ export default function InsightsSection() {
           }
         />
 
-        {/* Interactive Category Filter Row */}
-        <RevealBlock className="mb-8 flex flex-wrap items-center gap-2">
+        {/* Compact Category Filter Row */}
+        <RevealBlock className="mb-5 flex flex-wrap items-center gap-1.5">
           {categories.map((category) => {
             const active = selectedCategory === category;
             return (
@@ -69,7 +69,7 @@ export default function InsightsSection() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`min-h-[44px] rounded-lg border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
                     ? "border-[#07111F] bg-[#040A13] text-[#35E6FF] shadow-sm"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -88,7 +88,7 @@ export default function InsightsSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.25 }}
-            className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+            className="grid grid-cols-1 gap-5 lg:grid-cols-12"
           >
             {/* Featured Flagship Dispatch */}
             {featuredPost && (
@@ -103,7 +103,10 @@ export default function InsightsSection() {
                     to={`/blog/${featuredPost.slug}`}
                     className="block overflow-hidden"
                   >
-                    <CinematicMask direction="up" className="aspect-[16/10] w-full bg-[#040A13]">
+                    <CinematicMask
+                      direction="up"
+                      className="h-[210px] w-full bg-[#040A13] sm:h-[235px]"
+                    >
                       <img
                         src={featuredPost.image}
                         alt={featuredPost.title}
@@ -115,25 +118,25 @@ export default function InsightsSection() {
                     </CinematicMask>
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                     <div>
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         {featuredPost.category} · {featuredPost.readTime} ·{" "}
                         {featuredPost.date}
                       </p>
 
                       <Link to={`/blog/${featuredPost.slug}`}>
-                        <h3 className="pts-subsection-title mt-3 text-[#07111F] transition-colors group-hover:text-[#0077B6]">
+                        <h3 className="mt-2 font-display text-xl font-bold text-[#07111F] transition-colors group-hover:text-[#0077B6] sm:text-2xl">
                           {featuredPost.title}
                         </h3>
                       </Link>
 
-                      <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#475569] sm:text-sm">
                         {featuredPost.excerpt}
                       </p>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3.5">
                       <p className="text-xs font-medium text-[#475569]">
                         By{" "}
                         <span className="font-semibold text-[#07111F]">
@@ -143,7 +146,7 @@ export default function InsightsSection() {
 
                       <Link
                         to={`/blog/${featuredPost.slug}`}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-[#0077B6] transition-colors hover:text-[#07111F]"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0077B6] transition-colors hover:text-[#07111F]"
                       >
                         <span>Read Full Article</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -155,7 +158,7 @@ export default function InsightsSection() {
             )}
 
             {/* Secondary Editorial Reading Grid */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
               {(secondaryPosts.length > 0
                 ? secondaryPosts
                 : blogPosts.slice(1, 5)
@@ -168,7 +171,7 @@ export default function InsightsSection() {
                 >
                   <Link
                     to={`/blog/${post.slug}`}
-                    className="block aspect-[16/9] w-full overflow-hidden bg-[#040A13]"
+                    className="block h-[116px] w-full overflow-hidden bg-[#040A13] sm:h-[124px]"
                   >
                     <img
                       src={post.image}
@@ -180,20 +183,20 @@ export default function InsightsSection() {
                     />
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-5">
+                  <div className="flex flex-1 flex-col justify-between p-3.5">
                     <div>
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
                         {post.category} · {post.readTime}
                       </p>
 
                       <Link to={`/blog/${post.slug}`}>
-                        <h3 className="mt-2 font-display text-base font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
+                        <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
                           {post.title}
                         </h3>
                       </Link>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-3 text-xs text-[#475569]">
+                    <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] pt-2.5 text-xs text-[#475569]">
                       <span className="truncate font-medium text-[#07111F]">
                         {post.author}
                       </span>

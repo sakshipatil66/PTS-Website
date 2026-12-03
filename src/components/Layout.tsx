@@ -36,12 +36,19 @@ const Layout = ({ children }: LayoutProps) => {
 
   useEffect(() => {
     const onScroll = () => {
-      setShowScrollTop(window.scrollY > 520);
+      const distFromBottom =
+        document.documentElement.scrollHeight -
+        (window.scrollY + window.innerHeight);
+      setShowScrollTop(window.scrollY > 520 && distFromBottom > 380);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   const scrollToTop = () => {
     window.scrollTo({
@@ -99,7 +106,7 @@ const Layout = ({ children }: LayoutProps) => {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? undefined : { opacity: 0, y: 10 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-4 left-3.5 z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/45 bg-[#071525]/92 text-[#35E6FF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:bottom-7 sm:left-7"
+            className="fixed bottom-7 left-7 z-40 hidden h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/45 bg-[#071525]/92 text-[#35E6FF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:flex"
           >
             <ArrowUp className="h-4 w-4" />
           </motion.button>
