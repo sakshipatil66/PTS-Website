@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import Layout from "@/components/Layout";
@@ -118,6 +118,15 @@ const registrationProcess = [
 
 export default function CompanyRegistration() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isModalOpen]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     fullName: "",
@@ -477,6 +486,9 @@ export default function CompanyRegistration() {
       {/* Registration Enquiry Modal */}
       {isModalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Start Your Incorporation"
           className="fixed inset-0 z-[250] flex items-center justify-center bg-[#040A13]/85 p-4 backdrop-blur-md"
           onClick={() => setIsModalOpen(false)}
         >
@@ -515,10 +527,14 @@ export default function CompanyRegistration() {
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#35E6FF]">
+                  <label
+                    htmlFor="reg-full-name"
+                    className="mb-1.5 block text-xs font-medium text-[#35E6FF]"
+                  >
                     Full Name *
                   </label>
                   <input
+                    id="reg-full-name"
                     type="text"
                     name="fullName"
                     value={formData.fullName}
@@ -529,10 +545,14 @@ export default function CompanyRegistration() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#35E6FF]">
+                  <label
+                    htmlFor="reg-phone"
+                    className="mb-1.5 block text-xs font-medium text-[#35E6FF]"
+                  >
                     Phone Number *
                   </label>
                   <input
+                    id="reg-phone"
                     type="tel"
                     name="phone"
                     value={formData.phone}
@@ -545,10 +565,14 @@ export default function CompanyRegistration() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#35E6FF]">
+                <label
+                  htmlFor="reg-email"
+                  className="mb-1.5 block text-xs font-medium text-[#35E6FF]"
+                >
                   Email Address *
                 </label>
                 <input
+                  id="reg-email"
                   type="email"
                   name="email"
                   value={formData.email}
@@ -561,10 +585,14 @@ export default function CompanyRegistration() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#35E6FF]">
+                  <label
+                    htmlFor="reg-structure"
+                    className="mb-1.5 block text-xs font-medium text-[#35E6FF]"
+                  >
                     Business Structure *
                   </label>
                   <select
+                    id="reg-structure"
                     name="businessType"
                     value={formData.businessType}
                     onChange={handleInputChange}
@@ -579,10 +607,14 @@ export default function CompanyRegistration() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#35E6FF]">
+                  <label
+                    htmlFor="reg-company-name"
+                    className="mb-1.5 block text-xs font-medium text-[#35E6FF]"
+                  >
                     Proposed Company Name
                   </label>
                   <input
+                    id="reg-company-name"
                     type="text"
                     name="businessName"
                     value={formData.businessName}
@@ -594,10 +626,14 @@ export default function CompanyRegistration() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#35E6FF]">
+                <label
+                  htmlFor="reg-notes"
+                  className="mb-1.5 block text-xs font-medium text-[#35E6FF]"
+                >
                   Additional Notes
                 </label>
                 <textarea
+                  id="reg-notes"
                   name="message"
                   rows={3}
                   value={formData.message}

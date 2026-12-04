@@ -425,12 +425,14 @@ export default function InteractiveProductDemo({
                   <input
                     type="text"
                     required
+                    aria-label="Sample company or buyer name"
                     value={newLeadName}
                     onChange={(e) => setNewLeadName(e.target.value)}
                     placeholder="Enter sample company or buyer name..."
                     className="pts-input-dark text-xs"
                   />
                   <select
+                    aria-label="Sample lead sector"
                     value={newLeadSector}
                     onChange={(e) => setNewLeadSector(e.target.value)}
                     className="pts-input-dark text-xs"
@@ -757,10 +759,14 @@ export default function InteractiveProductDemo({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]">
+                    <label
+                      htmlFor="pts-demo-bill-client"
+                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]"
+                    >
                       Sample Customer Name
                     </label>
                     <input
+                      id="pts-demo-bill-client"
                       type="text"
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
@@ -768,10 +774,14 @@ export default function InteractiveProductDemo({
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]">
+                    <label
+                      htmlFor="pts-demo-bill-item"
+                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]"
+                    >
                       Line Item Label
                     </label>
                     <input
+                      id="pts-demo-bill-item"
                       type="text"
                       value={serviceLine}
                       onChange={(e) => setServiceLine(e.target.value)}
@@ -782,10 +792,14 @@ export default function InteractiveProductDemo({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]">
+                    <label
+                      htmlFor="pts-demo-bill-qty"
+                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]"
+                    >
                       Quantity / Units
                     </label>
                     <input
+                      id="pts-demo-bill-qty"
                       type="number"
                       min={1}
                       max={999}
@@ -795,10 +809,14 @@ export default function InteractiveProductDemo({
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]">
+                    <label
+                      htmlFor="pts-demo-bill-rate"
+                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.14em] text-[#C5D0DC]"
+                    >
                       Unit Rate (INR ₹)
                     </label>
                     <input
+                      id="pts-demo-bill-rate"
                       type="number"
                       min={100}
                       step={500}

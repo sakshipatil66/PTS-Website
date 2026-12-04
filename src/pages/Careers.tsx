@@ -185,6 +185,19 @@ const Careers = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  useEffect(() => {
+    if (!showApplicationModal && !showContactInfo) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowApplicationModal(false);
+        setSelectedJob(null);
+        setShowContactInfo(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showApplicationModal, showContactInfo]);
+
   const JobApplicationModal = ({
     onClose,
     job,
@@ -247,6 +260,9 @@ const Careers = () => {
 
     return (
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Apply for ${job.title}`}
         className="fixed inset-0 z-[200] flex items-center justify-center bg-[#071525]/85 p-3 backdrop-blur-sm sm:p-5"
         onClick={onClose}
       >
@@ -332,10 +348,14 @@ const Careers = () => {
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-job-name"
+                          className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                        >
                           Full Name *
                         </label>
                         <input
+                          id="career-job-name"
                           type="text"
                           required
                           value={formData.name}
@@ -347,10 +367,14 @@ const Careers = () => {
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-job-phone"
+                          className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                        >
                           Phone Number *
                         </label>
                         <input
+                          id="career-job-phone"
                           type="tel"
                           required
                           value={formData.phone}
@@ -364,10 +388,14 @@ const Careers = () => {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="career-job-email"
+                        className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      >
                         Email Address *
                       </label>
                       <input
+                        id="career-job-email"
                         type="email"
                         required
                         value={formData.email}
@@ -380,10 +408,16 @@ const Careers = () => {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="career-job-resume"
+                        className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      >
                         Resume *
                       </label>
-                      <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-dashed border-[#0077B6]/60 bg-[#FAFBFD] p-4 transition hover:border-[#0077B6]">
+                      <label
+                        htmlFor="career-job-resume"
+                        className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-dashed border-[#0077B6]/60 bg-[#FAFBFD] p-4 transition hover:border-[#0077B6]"
+                      >
                         <div className="flex min-w-0 items-center gap-3">
                           <FileText className="h-5 w-5 shrink-0 text-[#0077B6]" />
                           <div className="min-w-0">
@@ -399,6 +433,7 @@ const Careers = () => {
                           Browse
                         </span>
                         <input
+                          id="career-job-resume"
                           type="file"
                           required
                           accept=".pdf,.doc,.docx"
@@ -414,10 +449,14 @@ const Careers = () => {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="career-job-cover"
+                        className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      >
                         Cover Note
                       </label>
                       <textarea
+                        id="career-job-cover"
                         value={formData.coverLetter}
                         onChange={(e) =>
                           setFormData({ ...formData, coverLetter: e.target.value })
@@ -516,6 +555,9 @@ const Careers = () => {
 
     return (
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="General career application"
         className="fixed inset-0 z-[200] flex items-center justify-center bg-[#071525]/85 p-3 backdrop-blur-sm sm:p-5"
         onClick={onClose}
       >
@@ -598,10 +640,14 @@ const Careers = () => {
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-name"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           Candidate Name *
                         </label>
                         <input
+                          id="career-gen-name"
                           type="text"
                           required
                           value={formData.candidateName}
@@ -616,10 +662,14 @@ const Careers = () => {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-position"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           Position Interested In *
                         </label>
                         <input
+                          id="career-gen-position"
                           type="text"
                           required
                           value={formData.position}
@@ -634,10 +684,14 @@ const Careers = () => {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-email"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           Email Address *
                         </label>
                         <input
+                          id="career-gen-email"
                           type="email"
                           required
                           value={formData.email}
@@ -649,10 +703,14 @@ const Careers = () => {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-phone"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           Phone Number *
                         </label>
                         <input
+                          id="career-gen-phone"
                           type="tel"
                           required
                           value={formData.phone}
@@ -667,10 +725,14 @@ const Careers = () => {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-degree"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           Highest Degree *
                         </label>
                         <input
+                          id="career-gen-degree"
                           type="text"
                           required
                           value={formData.degree}
@@ -682,10 +744,14 @@ const Careers = () => {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-experience"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           Experience
                         </label>
                         <input
+                          id="career-gen-experience"
                           type="text"
                           value={formData.experience}
                           onChange={(e) =>
@@ -699,10 +765,14 @@ const Careers = () => {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-linkedin"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           LinkedIn URL
                         </label>
                         <input
+                          id="career-gen-linkedin"
                           type="url"
                           value={formData.linkedin}
                           onChange={(e) =>
@@ -713,10 +783,14 @@ const Careers = () => {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                        <label
+                          htmlFor="career-gen-portfolio"
+                          className="mb-1 block text-xs font-semibold text-[#07111F]"
+                        >
                           Portfolio / GitHub
                         </label>
                         <input
+                          id="career-gen-portfolio"
                           type="url"
                           value={formData.portfolio}
                           onChange={(e) =>
@@ -729,10 +803,16 @@ const Careers = () => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="career-gen-resume"
+                        className="mb-1 block text-xs font-semibold text-[#07111F]"
+                      >
                         Resume *
                       </label>
-                      <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-dashed border-[#0077B6]/60 bg-[#FAFBFD] p-4 transition hover:border-[#0077B6]">
+                      <label
+                        htmlFor="career-gen-resume"
+                        className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-dashed border-[#0077B6]/60 bg-[#FAFBFD] p-4 transition hover:border-[#0077B6]"
+                      >
                         <div className="flex min-w-0 items-center gap-3">
                           <FileText className="h-5 w-5 shrink-0 text-[#0077B6]" />
                           <p className="truncate text-xs font-semibold text-[#07111F]">
@@ -743,6 +823,7 @@ const Careers = () => {
                           Browse
                         </span>
                         <input
+                          id="career-gen-resume"
                           type="file"
                           required
                           accept=".pdf,.doc,.docx"
@@ -758,10 +839,14 @@ const Careers = () => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="career-gen-intro"
+                        className="mb-1 block text-xs font-semibold text-[#07111F]"
+                      >
                         Short Introduction
                       </label>
                       <textarea
+                        id="career-gen-intro"
                         value={formData.message}
                         onChange={(e) =>
                           setFormData({ ...formData, message: e.target.value })
@@ -854,9 +939,9 @@ const Careers = () => {
                       <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-4 w-4" />
                       </span>
-                      <h3 className="pts-card-title mt-4 text-[#07111F]">
+                      <h2 className="pts-card-title mt-4 text-[#07111F]">
                         {item.title}
-                      </h3>
+                      </h2>
                       <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                         {item.description}
                       </p>
@@ -1211,6 +1296,9 @@ const Careers = () => {
 
         {showContactInfo && (
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Recruitment Desk"
             className="fixed inset-0 z-[200] flex items-center justify-center bg-[#071525]/85 p-4 backdrop-blur-sm"
             onClick={() => setShowContactInfo(false)}
           >

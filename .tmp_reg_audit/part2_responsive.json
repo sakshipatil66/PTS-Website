@@ -1,0 +1,147 @@
+{
+  "viewportsTested": [
+    "1440x900",
+    "1280x800",
+    "768x1024",
+    "390x844",
+    "320x568"
+  ],
+  "routesPerViewport": 20,
+  "totalViewportChecks": 100,
+  "overflowIssuesCount": 5,
+  "overflowIssues": [
+    {
+      "viewport": "desktop_1440",
+      "route": "/",
+      "docOverflow": 0,
+      "offenders": [
+        "IMG.pts-img-crisp absolute inset-0 h-full w- right=1462/1440"
+      ]
+    },
+    {
+      "viewport": "desktop_1280",
+      "route": "/",
+      "docOverflow": 0,
+      "offenders": [
+        "IMG.pts-img-crisp absolute inset-0 h-full w- right=1353/1280",
+        "IMG.pts-img-crisp absolute inset-0 h-full w- right=1288/1280"
+      ]
+    },
+    {
+      "viewport": "tablet_768",
+      "route": "/",
+      "docOverflow": 0,
+      "offenders": [
+        "IMG.pointer-events-none absolute inset-0 h-f right=834/768"
+      ]
+    },
+    {
+      "viewport": "mobile_390",
+      "route": "/",
+      "docOverflow": 0,
+      "offenders": [
+        "IMG.pointer-events-none absolute inset-0 h-f right=418/390"
+      ]
+    },
+    {
+      "viewport": "mobile_320",
+      "route": "/",
+      "docOverflow": 0,
+      "offenders": [
+        "IMG.pointer-events-none absolute inset-0 h-f right=339/320"
+      ]
+    }
+  ],
+  "mobileDrawerResults": [
+    {
+      "viewport": "mobile_390",
+      "drawerOpened": true,
+      "navigatedTo": "/contact"
+    },
+    {
+      "viewport": "mobile_320",
+      "drawerOpened": true,
+      "navigatedTo": "/contact"
+    }
+  ],
+  "brokenOrClipped": [],
+  "consoleErrors": [],
+  "keyboardTabSample": [
+    {
+      "tag": "A",
+      "text": "Skip to main content",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "A",
+      "text": "",
+      "outline": "solid",
+      "boxShadow": true
+    },
+    {
+      "tag": "A",
+      "text": "Home",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "A",
+      "text": "About",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Services",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Products",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "A",
+      "text": "Industries",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "A",
+      "text": "Case Studies",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "A",
+      "text": "Insights",
+      "outline": "solid",
+      "boxShadow": false
+    },
+    {
+      "tag": "A",
+      "text": "Contact",
+      "outline": "solid",
+      "boxShadow": false
+    }
+  ],
+  "unlabeledInputsCount": 2,
+  "unlabeledInputs": [
+    {
+      "route": "/appointment",
+      "tag": "SELECT",
+      "type": null,
+      "placeholder": null
+    },
+    {
+      "route": "/appointment",
+      "tag": "SELECT",
+      "type": null,
+      "placeholder": null
+    }
+  ],
+  "reducedMotionBrandsGridRendered": true
+}

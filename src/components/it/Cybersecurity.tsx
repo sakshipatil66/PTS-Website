@@ -478,10 +478,14 @@ export default function Cybersecurity() {
                 <form onSubmit={handleAuditSubmit} className="space-y-5">
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="sec-audit-name"
+                        className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      >
                         Full Name *
                       </label>
                       <input
+                        id="sec-audit-name"
                         type="text"
                         required
                         value={formData.name}
@@ -491,10 +495,14 @@ export default function Cybersecurity() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="sec-audit-email"
+                        className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      >
                         Work Email *
                       </label>
                       <input
+                        id="sec-audit-email"
                         type="email"
                         required
                         value={formData.email}
@@ -507,10 +515,14 @@ export default function Cybersecurity() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="sec-audit-company"
+                        className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      >
                         Company
                       </label>
                       <input
+                        id="sec-audit-company"
                         type="text"
                         value={formData.company}
                         onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -519,10 +531,14 @@ export default function Cybersecurity() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                      <label
+                        htmlFor="sec-audit-url"
+                        className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                      >
                         Target Website / Portal URL
                       </label>
                       <input
+                        id="sec-audit-url"
                         type="url"
                         value={formData.websiteUrl}
                         onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
@@ -533,10 +549,14 @@ export default function Cybersecurity() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#07111F]">
+                    <label
+                      htmlFor="sec-audit-scope"
+                      className="mb-1.5 block text-xs font-semibold text-[#07111F]"
+                    >
                       Assessment Scope
                     </label>
                     <select
+                      id="sec-audit-scope"
                       value={formData.serviceType}
                       onChange={(e) => setFormData({ ...formData, serviceType: e.target.value })}
                       className="pts-input-light"

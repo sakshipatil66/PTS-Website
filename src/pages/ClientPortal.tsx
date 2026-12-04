@@ -243,10 +243,14 @@ export default function ClientPortal() {
 
               <form onSubmit={handleLogin} className="mt-6 space-y-4">
                 <div>
-                  <label className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]">
+                  <label
+                    htmlFor="portal-client-email"
+                    className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]"
+                  >
                     Work Email
                   </label>
                   <input
+                    id="portal-client-email"
                     type="email"
                     required
                     value={email}
@@ -257,10 +261,14 @@ export default function ClientPortal() {
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]">
+                  <label
+                    htmlFor="portal-access-code"
+                    className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]"
+                  >
                     Portal Access Code
                   </label>
                   <input
+                    id="portal-access-code"
                     type="password"
                     required
                     value={accessCode}

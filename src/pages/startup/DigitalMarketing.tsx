@@ -227,7 +227,7 @@ const DigitalMarketing = () => {
             eyebrow: "Product Launch",
             title: "MVP Development Studio",
             description: "Ship lean, investor-ready MVPs paired with analytics and early user onboarding.",
-            to: "/products/startup/mvp",
+            to: "/products/startup/mvp-development",
           },
           {
             eyebrow: "Growth Engines",

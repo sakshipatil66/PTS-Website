@@ -12,9 +12,14 @@ dist
 dist-ssr
 *.local
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
+
+# Credentials & Private Keys
+*.pem
+*.key
+credentials*.json
+*service-account*.json
 
 # Editor directories and files
 .vscode/*
@@ -30,5 +35,11 @@ build/
 *.zip
 desktop.ini
 vite.config.ts.timestamp-*.mjs
-/data/
 
+# Persistent runtime data, private uploads & temporary QA artifacts
+/data/
+data/
+data/uploads/
+uploads/
+.tmp_qa*/
+*.qa.json

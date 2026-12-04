@@ -69,12 +69,12 @@ function renderArticleContent(content: string) {
 
     if (line.startsWith("**") && line.endsWith("**") && line.length > 4) {
       elements.push(
-        <h3
-          key={`h3-${index}`}
+        <h2
+          key={`h2-${index}`}
           className="pts-subsection-title mt-9 mb-3 text-[#07111F]"
         >
           {line.slice(2, -2)}
-        </h3>
+        </h2>
       );
     } else if (line.length > 0) {
       elements.push(
@@ -301,9 +301,9 @@ const BlogDetail = () => {
                       <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#14283D] bg-[#0B1930]">
                         <Rocket className="h-4 w-4 text-[#35E6FF]" />
                       </span>
-                      <h3 className="pts-card-title mt-4 text-white">
+                      <h2 className="pts-card-title mt-4 text-white">
                         About Pawar Technology Services
-                      </h3>
+                      </h2>
                       <p className="mt-2.5 text-xs leading-6 text-[#C7D2DE]">
                         PTS partners with ambitious organizations to turn strategic
                         ideas into resilient web platforms, enterprise software, and
@@ -323,9 +323,9 @@ const BlogDetail = () => {
                   <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6">
                     <div className="mb-4 flex items-center gap-2 border-b border-[#E6ECF3] pb-3">
                       <BookOpen className="h-4 w-4 text-[#0077B6]" />
-                      <h3 className="pts-card-title text-[#07111F]">
+                      <h2 className="pts-card-title text-[#07111F]">
                         Recent Articles
-                      </h3>
+                      </h2>
                     </div>
 
                     <div className="divide-y divide-[#E6ECF3]">
@@ -361,9 +361,9 @@ const BlogDetail = () => {
                   <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6">
                     <div className="mb-3 flex items-center gap-2">
                       <Tag className="h-4 w-4 text-[#0077B6]" />
-                      <h3 className="pts-card-title text-[#07111F]">
+                      <h2 className="pts-card-title text-[#07111F]">
                         Topics Covered
-                      </h3>
+                      </h2>
                     </div>
                     <p className="text-xs leading-6 text-[#475569]">
                       {post.tags.join(" · ")}

@@ -470,9 +470,9 @@ const Appointment = () => {
                       <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF]">
                         <Icon className="h-4 w-4" />
                       </span>
-                      <h3 className="pts-card-title mt-4 text-[#F7F9FC]">
+                      <h2 className="pts-card-title mt-4 text-[#F7F9FC]">
                         {benefit.title}
-                      </h3>
+                      </h2>
                       <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
                         {benefit.description}
                       </p>
@@ -628,7 +628,10 @@ const Appointment = () => {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <Label className="text-xs font-semibold text-[#07111F]">
+                        <Label
+                          htmlFor="appointment-service"
+                          className="text-xs font-semibold text-[#07111F]"
+                        >
                           Service Interest *
                         </Label>
                         <Select
@@ -637,7 +640,10 @@ const Appointment = () => {
                             setFormData({ ...formData, service: value })
                           }
                         >
-                          <SelectTrigger className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0">
+                          <SelectTrigger
+                            id="appointment-service"
+                            className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0"
+                          >
                             <SelectValue placeholder="Select service" />
                           </SelectTrigger>
                           <SelectContent className="border-[#D5DEE8] bg-white text-[#07111F]">
@@ -655,7 +661,10 @@ const Appointment = () => {
                       </div>
 
                       <div>
-                        <Label className="text-xs font-semibold text-[#07111F]">
+                        <Label
+                          htmlFor="appointment-department"
+                          className="text-xs font-semibold text-[#07111F]"
+                        >
                           Department
                         </Label>
                         <Select
@@ -664,7 +673,10 @@ const Appointment = () => {
                             setFormData({ ...formData, department: value })
                           }
                         >
-                          <SelectTrigger className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0">
+                          <SelectTrigger
+                            id="appointment-department"
+                            className="mt-2 h-11 rounded-lg border-[#D5DEE8] bg-white px-3.5 text-sm text-[#07111F] focus:ring-0 focus:ring-offset-0"
+                          >
                             <SelectValue placeholder="Choose department" />
                           </SelectTrigger>
                           <SelectContent className="border-[#D5DEE8] bg-white text-[#07111F]">

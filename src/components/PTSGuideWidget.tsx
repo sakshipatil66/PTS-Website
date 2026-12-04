@@ -95,6 +95,10 @@ export default function PTSGuideWidget() {
 
   useEffect(() => {
     if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
     fetch("/api/ai/status")
       .then((res) => res.json())
       .then((data: { configured?: boolean; available?: boolean }) => {
@@ -105,6 +109,7 @@ export default function PTSGuideWidget() {
         setAiConfigured(false);
         setAiAvailable(false);
       });
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
   const searchResults = useMemo(() => {
@@ -219,6 +224,8 @@ export default function PTSGuideWidget() {
       <AnimatePresence>
         {open && (
           <motion.div
+            role="dialog"
+            aria-label="PTS Solution Navigator"
             initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
@@ -327,6 +334,7 @@ export default function PTSGuideWidget() {
                   <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#00D9FF]" />
                   <input
                     type="text"
+                    aria-label="Search PTS services, products, and pages"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search CRM, ERP, GST, Web, Portal..."
@@ -436,6 +444,7 @@ export default function PTSGuideWidget() {
                     <form onSubmit={handleAskSubmit} className="mt-2.5 flex gap-2">
                       <input
                         type="text"
+                        aria-label="Ask about PTS services or products"
                         value={question}
                         onChange={(e) => setQuestion(e.target.value)}
                         placeholder="Ask about PTS services or products..."

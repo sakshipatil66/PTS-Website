@@ -380,14 +380,14 @@ const CaseStudies = () => {
                               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6] tabular-nums">
                                 {String(idx + 1).padStart(2, "0")} · {study.industry}
                               </p>
-                              <h3 className="pts-card-title mt-1.5 text-[#07111F]">
+                              <h2 className="pts-card-title mt-1.5 text-[#07111F]">
                                 <Link
                                   to={`/case-studies/${study.id}`}
                                   className="transition-colors hover:text-[#0077B6]"
                                 >
                                   {study.title}
                                 </Link>
-                              </h3>
+                              </h2>
                               <p className="mt-1 text-xs font-semibold text-[#3478F6]">
                                 Client: {study.client}
                               </p>

@@ -1954,8 +1954,15 @@ export function AnimatedTimelineTrack({
       </div>
 
       <div
-        className="grid gap-2"
-        style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+        className={`grid gap-2 ${
+          count <= 1
+            ? "grid-cols-1"
+            : count === 2
+              ? "grid-cols-2"
+              : count === 3
+                ? "grid-cols-1 sm:grid-cols-3"
+                : "grid-cols-2 sm:grid-cols-4"
+        }`}
       >
         {steps.map((step, idx) => {
           const active = idx === activeIndex;

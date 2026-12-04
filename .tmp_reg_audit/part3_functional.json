@@ -1,0 +1,148 @@
+{
+  "passed": [
+    {
+      "name": "Navbar Services mega dropdown opens",
+      "detail": ""
+    },
+    {
+      "name": "Navbar Services dropdown link navigates",
+      "detail": ""
+    },
+    {
+      "name": "Navbar Products dropdown opens",
+      "detail": ""
+    },
+    {
+      "name": "Homepage Selected Portfolio carousel next button updates active project",
+      "detail": "Jewelskart India -> Shubh Interiors"
+    },
+    {
+      "name": "Homepage Products tab interaction",
+      "detail": ""
+    },
+    {
+      "name": "Footer newsletter live submission saves subscriber",
+      "detail": "Subscribed! Thank you for joining PTS updates."
+    },
+    {
+      "name": "/projects page loaded",
+      "detail": ""
+    },
+    {
+      "name": "/case-studies filter controls rendered",
+      "detail": ""
+    },
+    {
+      "name": "/blog search finds matching article",
+      "detail": ""
+    },
+    {
+      "name": "/contact empty submit triggers accessible field validation",
+      "detail": "Please enter your first name."
+    },
+    {
+      "name": "/contact Scope Estimator tab renders",
+      "detail": ""
+    },
+    {
+      "name": "/contact ROI Calculator tab renders interactive metrics",
+      "detail": ""
+    },
+    {
+      "name": "/contact FAQ accordion toggles open",
+      "detail": ""
+    },
+    {
+      "name": "/contact live lead submission saves via POST /api/leads",
+      "detail": "qa-lead-1796388324657@example.com"
+    },
+    {
+      "name": "/appointment loads live IST availability slots",
+      "detail": ""
+    },
+    {
+      "name": "/appointment live booking persists via POST /api/appointments",
+      "detail": ""
+    },
+    {
+      "name": "Protected Admin & Portal APIs reject unauthenticated requests with 401",
+      "detail": "[{\"ep\":\"GET /api/admin/overview\",\"status\":401},{\"ep\":\"GET /api/admin/leads\",\"status\":401},{\"ep\":\"GET /api/admin/leads/export\",\"status\":401},{\"ep\":\"GET /api/admin/clients\",\"status\":401},{\"ep\":\"GET /api/portal/dashboard\",\"status\":401},{\"ep\":\"POST /api/portal/tickets\",\"status\":401}]"
+    },
+    {
+      "name": "POST /api/newsletter rejects invalid email with 400",
+      "detail": "status=400"
+    },
+    {
+      "name": "/admin auth/claim opens Admin Dashboard & Lead CRM",
+      "detail": "claimed"
+    },
+    {
+      "name": "/admin Overview & Analytics renders live KPIs",
+      "detail": ""
+    },
+    {
+      "name": "/admin Lead CRM shows newly submitted QA lead",
+      "detail": ""
+    },
+    {
+      "name": "/admin Appointments tab lists newly booked QA appointment",
+      "detail": ""
+    },
+    {
+      "name": "/admin Subscribers tab lists QA newsletter subscriber",
+      "detail": ""
+    },
+    {
+      "name": "/admin creates Client Portal account & issues access code",
+      "detail": "qa-client-1796388340085@example.com"
+    },
+    {
+      "name": "/admin creates Client Portal project",
+      "detail": ""
+    },
+    {
+      "name": "/admin Audit Log records administrative events",
+      "detail": ""
+    },
+    {
+      "name": "Authenticated CSV export returns 200 text/csv with QA lead",
+      "detail": "status=200"
+    },
+    {
+      "name": "Admin logout revokes session token immediately (returns 401)",
+      "detail": "status=401"
+    },
+    {
+      "name": "/admin Lock button locks console and clears client session",
+      "detail": ""
+    },
+    {
+      "name": "/portal authenticates client and loads assigned project",
+      "detail": ""
+    },
+    {
+      "name": "/portal Project Communication Timeline posts update",
+      "detail": ""
+    },
+    {
+      "name": "/portal Activity & Updates tab renders",
+      "detail": ""
+    },
+    {
+      "name": "/portal Sign Out returns to login form cleanly",
+      "detail": ""
+    },
+    {
+      "name": "Production refuses to start without valid SESSION_SECRET",
+      "detail": "exit=1; msg=Failed to start server: Error: FATAL: SESSION_SECRET (minimum 16 characters; 32+ random bytes recommended) must be configured when NODE_ENV=production. Refusing to fall back to an ephemeral session signing key."
+    },
+    {
+      "name": "Zero runtime console/page errors across all interactive flows",
+      "detail": "[]"
+    }
+  ],
+  "failed": [],
+  "notes": [
+    "Cleaned up QA data files: appointments.json, audit.json, auth.json, leads.json, newsletter.json, portal.json, revoked_tokens.json"
+  ]
+}

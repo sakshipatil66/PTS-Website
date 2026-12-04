@@ -650,7 +650,7 @@ export default function LeadSalesGeneration() {
             eyebrow: "Search Visibility",
             title: "Technical & Local SEO",
             description: "Capture sustained high-intent search queries alongside active sales outreach.",
-            to: "/products/growth/seo",
+            to: "/products/growth/seo-services",
           },
         ]}
       />

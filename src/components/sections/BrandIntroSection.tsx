@@ -73,7 +73,7 @@ export default function BrandIntroSection() {
           <div
             role="tablist"
             aria-label="Practice thesis or comparison view"
-            className="flex w-fit items-center gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
+            className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
           >
             {[
               { id: "thesis" as const, label: "4 Integrated Disciplines" },

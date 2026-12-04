@@ -776,10 +776,14 @@ export default function AdminDashboard() {
 
               <form onSubmit={handleAuthSubmit} className="mt-6 space-y-4">
                 <div>
-                  <label className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]">
+                  <label
+                    htmlFor="admin-passcode"
+                    className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]"
+                  >
                     {bootstrap?.requiresSetup ? "New Admin Passcode" : "Admin Passcode"}
                   </label>
                   <input
+                    id="admin-passcode"
                     type="password"
                     required
                     minLength={8}
@@ -792,10 +796,14 @@ export default function AdminDashboard() {
 
                 {bootstrap?.requiresSetup && (
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]">
+                    <label
+                      htmlFor="admin-confirm-passcode"
+                      className="block font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C7D2DE]"
+                    >
                       Confirm Passcode
                     </label>
                     <input
+                      id="admin-confirm-passcode"
                       type="password"
                       required
                       minLength={8}
