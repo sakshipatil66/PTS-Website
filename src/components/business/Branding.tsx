@@ -14,6 +14,7 @@ import {
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import BookingModal from "@/components/BookingModal";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import {
   ArrowRight,
@@ -88,7 +89,7 @@ const brandingServices = [
     title: "Branded Invoice Formats",
     category: "Finance Documents",
     icon: Layers3,
-    image: "/image/branding/service-invoice.jpg",
+    image: MEDIA_PHOTOS.products.billingPreview,
     description:
       "Clean GST-compliant billing and quotation layouts designed for clarity and financial trust.",
     features: [
@@ -169,7 +170,7 @@ const portfolioItems = [
   {
     title: "GST Invoice System",
     category: "Finance Template",
-    image: "/image/branding/service-invoice.jpg",
+    image: MEDIA_PHOTOS.products.billingPreview,
   },
   {
     title: "Staff Identity Badge",
@@ -196,12 +197,14 @@ export default function Branding() {
 
       <SubpageHero
         variant="split"
+        tone="indigo"
         eyebrow="Corporate Identity Studio"
         title="Corporate"
         accentTitle="Branding."
         description="Build unmistakable visual recognition and institutional credibility across digital interfaces, pitch decks, and printed business collateral."
         image={MEDIA_PHOTOS.services.branding}
         imageAlt="Brand identity architecture and visual design workshop"
+        imageCaption="PTS Brand Studio · Identity & Stationery"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Services", to: "/services" },
@@ -489,6 +492,38 @@ export default function Branding() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        chapter="05"
+        railLabel="Connected Capabilities"
+        title="Pair Your Identity With"
+        accentTitle="Launch Execution."
+        description="Turn your new corporate identity system into an interactive website, compliant entity, and lead pipeline."
+        theme="light"
+        items={[
+          {
+            eyebrow: "Digital Flagship",
+            title: "Website & Web App Engineering",
+            description: "Translate your logo, palette, and typography directly into a fast, conversion-focused website.",
+            to: "/business/website-development",
+            ctaLabel: "Explore Web Engineering",
+          },
+          {
+            eyebrow: "Entity Setup",
+            title: "Company Registration",
+            description: "Private Limited, LLP, and proprietorship registration aligned with your official corporate name.",
+            to: "/business/company-registration",
+            ctaLabel: "View Registration Options",
+          },
+          {
+            eyebrow: "Demand Generation",
+            title: "Digital Marketing & SEO",
+            description: "Launch unified campaigns and search authority once your brand system goes live.",
+            to: "/business/digital-marketing",
+            ctaLabel: "Explore Marketing",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

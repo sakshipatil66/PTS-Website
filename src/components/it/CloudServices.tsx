@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   MagneticButton,
@@ -79,12 +80,14 @@ const CloudServices = () => {
 
       <SubpageHero
         variant="split"
+        tone="indigo"
         eyebrow="IT & Cloud Infrastructure"
         title="Resilient Cloud"
         accentTitle="Architecture."
         description="Design, migrate, and operate high-availability AWS, Google Cloud, and hybrid workloads with predictable costs and audited security."
         image={MEDIA_PHOTOS.services.cloud}
         imageAlt="Enterprise cloud data center infrastructure"
+        imageCaption="AWS · Google Cloud · Managed Databases"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Services", to: "/services" },
@@ -267,6 +270,34 @@ const CloudServices = () => {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="04"
+        railLabel="IT Engineering Practices"
+        title="Explore Sibling"
+        accentTitle="Infrastructure Practices"
+        items={[
+          {
+            eyebrow: "Release Automation",
+            title: "DevOps & CI/CD Pipelines",
+            description: "Automated test gates, containerized releases, and zero-downtime deployment workflows.",
+            to: "/it/devops",
+          },
+          {
+            eyebrow: "Security & QA",
+            title: "Cybersecurity & OWASP Audits",
+            description: "Application penetration testing, RBAC hardening, and API security assessments.",
+            to: "/it/cybersecurity",
+          },
+          {
+            eyebrow: "Full Architecture",
+            title: "Production Technology Stack",
+            description: "Inspect every framework, cloud runtime, and database engine backed by PTS.",
+            to: "/tech-stack",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

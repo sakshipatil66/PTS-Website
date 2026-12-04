@@ -14,6 +14,7 @@ import {
   StaggerGrid,
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { submitLead } from "@/lib/submissions";
 import {
@@ -188,12 +189,14 @@ export default function CompanyRegistration() {
 
       <SubpageHero
         variant="split"
+        tone="amber"
         eyebrow="Business Incorporation Desk"
         title="Company"
         accentTitle="Registration."
         description="Launch your legal entity with structured guidance—from choosing the right corporate structure to digital filings and certificate handover."
         image={MEDIA_PHOTOS.services.registration}
         imageAlt="Company incorporation and business registration advisory"
+        imageCaption="Incorporation Desk · Pvt Ltd, LLP & Proprietorship"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Services", to: "/services" },
@@ -438,6 +441,38 @@ export default function CompanyRegistration() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        chapter="04"
+        railLabel="Post-Incorporation Roadmap"
+        title="What Founders Build"
+        accentTitle="After Incorporation."
+        description="Move cleanly from registration certificates to brand collateral, funding readiness, and business credit."
+        theme="dark"
+        items={[
+          {
+            eyebrow: "Visual Identity",
+            title: "Corporate Branding Suite",
+            description: "Logo marks, official letterheads, GST invoice masters, and company profile decks.",
+            to: "/business/branding",
+            ctaLabel: "Explore Branding",
+          },
+          {
+            eyebrow: "Capital Access",
+            title: "Business Loan Support",
+            description: "Documentation and project-report preparation for MSME credit and working capital.",
+            to: "/business/loan-support",
+            ctaLabel: "Explore Loan Advisory",
+          },
+          {
+            eyebrow: "Founder Launchpad",
+            title: "Startup Business Planning",
+            description: "3–5 year financial models and go-to-market roadmaps ready for partner & investor review.",
+            to: "/products/startup/business-planning",
+            ctaLabel: "View Planning Track",
+          },
+        ]}
+      />
 
       {/* Registration Enquiry Modal */}
       {isModalOpen && (

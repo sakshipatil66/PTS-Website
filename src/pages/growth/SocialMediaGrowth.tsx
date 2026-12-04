@@ -100,12 +100,14 @@ const SocialMediaGrowth = () => {
 
       <SubpageHero
         variant="split"
+        tone="indigo"
         eyebrow="Social Brand Engine"
         title="Social Media"
         accentTitle="Growth."
         description="Amplify brand recall across LinkedIn, Instagram, and Meta with editorial creative systems that turn engagement into qualified inquiries."
         image={MEDIA_PHOTOS.services.branding}
         imageAlt="Creative direction and social media campaign planning"
+        imageCaption="Social Brand Engine · LinkedIn & Meta"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

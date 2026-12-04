@@ -95,7 +95,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     id: "manufacturing",
     name: "Manufacturing",
     tagline: "ERP · Procurement · Inventory",
-    image: "/image/ERP.png",
+    image: "/media/generated/pts-industrial-mfg.jpg",
     caseStudyClient: "PTS Enterprise ERP & Billing QA",
     caseStudyRoute: "/case-studies#pts-billing-system-audit",
     summary:
@@ -120,7 +120,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     id: "healthcare",
     name: "Healthcare",
     tagline: "Patient Portals · Security · Scheduling",
-    image: "/media/photos/services/cybersecurity-ops.jpg",
+    image: "/media/generated/pts-healthcare-digital.jpg",
     caseStudyClient: "PTS Security & OWASP Audit Benchmark",
     caseStudyRoute: "/case-studies#pts-crm-security-qa",
     summary:
@@ -145,7 +145,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     id: "education",
     name: "Education & EdTech",
     tagline: "LMS · Admissions · Digital Growth",
-    image: "/media/photos/office/coworking-collaboration.jpg",
+    image: "/media/generated/pts-edtech-campus.jpg",
     summary:
       "Structured learning management portals, student admission funnels, corporate training platforms, and digital acquisition for academies and institutions.",
     challenges: [
@@ -168,7 +168,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     id: "finance-consulting",
     name: "Finance & Advisory",
     tagline: "Compliance · Loan Support · Billing",
-    image: "/media/photos/services/business-consulting.jpg",
+    image: "/media/generated/pts-banking-advisory.jpg",
     summary:
       "Digital credibility, incorporation consulting, corporate collateral, and structured client portals for financial advisors, CAs, and business consultancies.",
     challenges: [

@@ -124,6 +124,12 @@ const CaseStudies = () => {
           image={MEDIA_PHOTOS.portfolio.boardroom}
           imageAlt="Pawar Technology Services client engagements"
           variant="cinematic"
+          tone="indigo"
+          highlights={[
+            { label: "Delivery Scale", value: "50+ Projects Shipped" },
+            { label: "Client Portfolio", value: "30+ Active Brands" },
+            { label: "Dossier Depth", value: "Overview to Live Site" },
+          ]}
           breadcrumbs={[{ label: "Home", to: "/" }, { label: "Case Studies" }]}
           actions={
             <>

@@ -16,6 +16,8 @@ import {
 } from "@/components/common/MotionPrimitives";
 import { MEDIA_PHOTOS, PRODUCT_WALKTHROUGH_VIDEOS } from "@/data/mediaAssets";
 import InteractiveProductDemo from "@/components/products/InteractiveProductDemo";
+import ProductSuiteSwitcher from "@/components/products/ProductSuiteSwitcher";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import RequestDemoModal from "@/components/RequestDemoModal";
 import BookingModal from "@/components/BookingModal";
 import {
@@ -85,10 +87,10 @@ const ERP = () => {
 
   const benefits = [
     "Unify sales, inventory, and finance into one ledger",
-    "Real-time visibility across branches and warehouses",
-    "Improve operational efficiency by up to 35%",
-    "Reduce manual data-entry errors by 90%",
-    "Role-scoped approvals and complete audit logs",
+    "Real-time stock visibility across branches and warehouses",
+    "Automate GST accounting, procurement approvals, and HR payroll",
+    "Replace fragmented spreadsheets with structured role permissions",
+    "Maintain complete approval trails and financial audit logs",
     "Cloud-hosted reliability with mobile browser access",
   ];
 
@@ -117,6 +119,7 @@ const ERP = () => {
       />
       <SubpageHero
         variant="split"
+        tone="electric"
         eyebrow="Enterprise Resource Planning"
         title="Unified Business Operations on"
         accentTitle="One Ledger"
@@ -124,6 +127,7 @@ const ERP = () => {
         image={MEDIA_PHOTOS.products.erpPreview}
         imageAlt="PTS Enterprise Resource Planning software interface"
         imageFit="contain"
+        imageCaption="PTS ERP Workspace · Inventory, GST Finance & HR"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },
@@ -153,24 +157,26 @@ const ERP = () => {
         rightSlot={
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div>
-              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">35%</p>
-              <p className="text-xs text-[#C7D2DE]">Efficiency Lift</p>
+              <p className="font-mono text-lg font-bold text-[#35E6FF]">Multi-Branch</p>
+              <p className="text-xs text-[#C7D2DE]">Warehouse Sync</p>
             </div>
             <div>
-              <p className="font-mono text-lg font-bold text-white tabular-nums">25%</p>
-              <p className="text-xs text-[#C7D2DE]">Cost Reduction</p>
+              <p className="font-mono text-lg font-bold text-white">GST-Ready</p>
+              <p className="text-xs text-[#C7D2DE]">Accounting Ledgers</p>
             </div>
             <div>
-              <p className="font-mono text-lg font-bold text-white tabular-nums">90%</p>
-              <p className="text-xs text-[#C7D2DE]">Fewer Manual Errors</p>
+              <p className="font-mono text-lg font-bold text-white">HR &amp; Payroll</p>
+              <p className="text-xs text-[#C7D2DE]">Staff Attendance</p>
             </div>
             <div>
-              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">6–12 mo</p>
-              <p className="text-xs text-[#C7D2DE]">Typical ROI</p>
+              <p className="font-mono text-lg font-bold text-[#35E6FF]">Modular</p>
+              <p className="text-xs text-[#C7D2DE]">Phased Rollout</p>
             </div>
           </div>
         }
       />
+
+      <ProductSuiteSwitcher current="erp" />
 
       {/* Chapter 01: Official PTS ERP Walkthrough Video Showcase — Charcoal Atelier */}
       <section className="pts-section-tight bg-charcoal-atelier relative overflow-x-clip border-b border-[#1E3A5F]/60 text-white">
@@ -508,6 +514,38 @@ const ERP = () => {
           </StaggerGrid>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        chapter="05"
+        railLabel="Integrated Suite"
+        title="Connect Your ERP With"
+        accentTitle="Sales & Billing."
+        description="Unify customer pipelines, GST invoicing, and hardened infrastructure alongside your ERP rollout."
+        theme="dark"
+        items={[
+          {
+            eyebrow: "Sales Pipeline",
+            title: "PTS CRM Suite",
+            description: "Route website and enterprise RFQ inquiries directly into your ERP order workflow.",
+            to: "/products/crm",
+            ctaLabel: "Explore CRM Suite",
+          },
+          {
+            eyebrow: "Receivables & Tax",
+            title: "Billing & Invoice System (BIS)",
+            description: "Automate GST tax rules, recurring retainers, and one-click UPI payment links.",
+            to: "/products/billing",
+            ctaLabel: "Explore Billing System",
+          },
+          {
+            eyebrow: "Hardened Hosting",
+            title: "Cybersecurity & Cloud",
+            description: "Protect financial ledgers and employee portals with OWASP audits and private VPCs.",
+            to: "/it/cybersecurity",
+            ctaLabel: "Explore Security Practice",
+          },
+        ]}
+      />
 
       <RequestDemoModal
         isOpen={demoOpen}

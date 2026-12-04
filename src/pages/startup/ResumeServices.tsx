@@ -74,12 +74,19 @@ const ResumeServices = () => {
 
       <SubpageHero
         variant="split"
+        tone="cyan"
         eyebrow="Career & Executive Positioning"
         title="Executive Resume &"
         accentTitle="Profile Studio."
         description="Structured ATS-optimized resumes, cohesive LinkedIn profiles, and portfolio narratives built to represent senior technologists, operators, and graduates clearly."
         image={MEDIA_PHOTOS.services.hiring}
         imageAlt="Executive career review and hiring interview"
+        imageCaption="Career Positioning · ATS & LinkedIn Studio"
+        highlights={[
+          { label: "Formatting", value: "ATS Verified" },
+          { label: "Scope", value: "CV, LinkedIn & Cover" },
+          { label: "Reviews", value: "1-on-1 Iterations" },
+        ]}
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

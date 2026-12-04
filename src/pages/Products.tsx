@@ -259,12 +259,14 @@ const Products = () => {
 
       <SubpageHero
         variant="split"
+        tone="electric"
         eyebrow="PTS Software Suite"
         title="CRM, ERP & Billing Systems Built to"
         accentTitle="Scale Operations"
         description="Customizable CRM, ERP, Billing & Invoice (BIS), and LMS software engineered by our Pune product team to replace fragmented spreadsheets with measurable control."
         image={MEDIA_PHOTOS.products.suiteBanner}
         imageAlt="Pawar Technology Services software engineering environment"
+        imageCaption="Custom Software Platforms · Built in Pune"
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Products" }]}
         actions={
           <>
@@ -491,6 +493,68 @@ const Products = () => {
             })}
           </motion.div>
           </AnimatePresence>
+
+          {/* Responsive Suite Comparison Matrix */}
+          <div
+            id="suite-matrix"
+            className="mt-14 scroll-mt-28 overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_38px_rgba(4,10,19,0.05)]"
+          >
+            <div className="pts-hairline-cyan h-[2px] w-full" />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECF3] px-6 py-5 sm:px-8">
+              <div>
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
+                  Platform Comparison Matrix
+                </p>
+                <h3 className="pts-subsection-title mt-1 text-[#07111F]">
+                  Match Each Suite to Your Operational Need
+                </h3>
+              </div>
+              <Link to="/contact?tab=estimator" className="pts-btn-secondary-light text-xs">
+                Estimate Custom Scope
+              </Link>
+            </div>
+
+            <div className="pts-table-wrap overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="border-b border-[#D5DEE8] bg-[#FAFBFD] font-mono text-xs uppercase tracking-[0.1em] text-[#0077B6]">
+                  <tr>
+                    <th className="px-6 py-3.5">Platform</th>
+                    <th className="px-6 py-3.5">Primary Focus</th>
+                    <th className="px-6 py-3.5">Target Teams</th>
+                    <th className="px-6 py-3.5">Starting Investment</th>
+                    <th className="px-6 py-3.5 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E6ECF3] text-[#475569]">
+                  {products.map((p) => (
+                    <tr key={`row-${p.shortName}`} className="transition-colors hover:bg-[#FAFBFD]">
+                      <td className="px-6 py-4 font-display font-bold text-[#07111F]">
+                        {p.shortName} · <span className="font-sans text-xs font-medium text-[#475569]">{p.category}</span>
+                      </td>
+                      <td className="px-6 py-4 text-xs leading-relaxed">
+                        {p.benefits[0]} &amp; {p.benefits[1].toLowerCase()}
+                      </td>
+                      <td className="px-6 py-4 text-xs font-medium text-[#07111F]">
+                        {p.useCases}
+                      </td>
+                      <td className="px-6 py-4 font-mono text-xs font-bold text-[#0077B6] tabular-nums">
+                        {p.pricing}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <Link
+                          to={p.href}
+                          className="inline-flex min-h-[38px] items-center gap-1 font-mono text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                        >
+                          <span>Inspect {p.shortName}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 

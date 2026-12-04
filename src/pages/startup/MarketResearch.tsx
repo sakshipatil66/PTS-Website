@@ -63,12 +63,19 @@ const MarketResearch = () => {
 
       <SubpageHero
         variant="split"
+        tone="indigo"
         eyebrow="Startup Validation"
         title="Evidence-Led"
         accentTitle="Market Research."
         description="De-risk product launches with primary market sizing, competitor positioning teardowns, and structured customer insight."
         image={MEDIA_PHOTOS.services.digitalMarketing}
         imageAlt="Market analytics and customer research review"
+        imageCaption="Primary Validation · Market & Competitor Audit"
+        highlights={[
+          { label: "Coverage", value: "TAM · SAM · SOM" },
+          { label: "Teardowns", value: "Competitor Matrix" },
+          { label: "Handover", value: "Executive Deck" },
+        ]}
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

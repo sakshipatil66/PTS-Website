@@ -97,12 +97,14 @@ const LeadGeneration = () => {
 
       <SubpageHero
         variant="split"
+        tone="electric"
         eyebrow="Pipeline Engineering"
         title="Qualified Lead"
         accentTitle="Generation."
         description="Build predictable demand engines combining targeted campaigns, high-converting landing pages, and automated CRM qualification."
         image={MEDIA_PHOTOS.services.leadGen}
         imageAlt="Sales and demand generation strategy meeting"
+        imageCaption="Pipeline Engineering · Funnels & CRM Routing"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

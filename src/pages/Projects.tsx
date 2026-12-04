@@ -97,12 +97,18 @@ const Projects = () => {
 
       <SubpageHero
         variant="cinematic"
+        tone="electric"
         eyebrow="Selected Work & Portfolio"
         title="Software, Web & Security"
         accentTitle="Deployments"
         description="Real-world platforms engineered, audited, and shipped across real estate, e-commerce, hospitality, enterprise SaaS, and cybersecurity."
         image={MEDIA_PHOTOS.portfolio.banner}
         imageAlt="Technology engineering workspace at Pawar Technology Services"
+        highlights={[
+          { label: "Deployments", value: `${PTS_PROJECTS.length} Documented Cases` },
+          { label: "Industries", value: "7 Active Verticals" },
+          { label: "Verification", value: "QA & OWASP Reviewed" },
+        ]}
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Projects" }]}
         rightSlot={
           <div className="pts-glass-dark rounded-xl p-5">

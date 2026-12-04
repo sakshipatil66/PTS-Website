@@ -72,7 +72,7 @@ const industries = [
     description:
       "Patient appointment portals, digital records systems, and accessible clinic web platforms.",
     services: ["EMR", "Apps", "Portals"],
-    image: MEDIA_PHOTOS.services.cybersecurity,
+    image: MEDIA_PHOTOS.generated.healthcareDigital,
   },
   {
     icon: ShoppingBag,
@@ -88,7 +88,7 @@ const industries = [
     description:
       "Custom ERP modules, vendor tracking, and production workflow automation.",
     services: ["ERP", "Operations", "Automation"],
-    image: MEDIA_PHOTOS.products.erpPreview,
+    image: MEDIA_PHOTOS.generated.industrialMfg,
   },
   {
     icon: GraduationCap,
@@ -104,7 +104,7 @@ const industries = [
     description:
       "Security-hardened financial portals, loan workflows, and client advisory dashboards.",
     services: ["Advisory", "Payments", "Security"],
-    image: MEDIA_PHOTOS.services.consulting,
+    image: MEDIA_PHOTOS.generated.bankingAdvisory,
   },
   {
     icon: Shirt,
@@ -145,6 +145,12 @@ const TrustedBusinessPartners = () => {
           image={MEDIA_PHOTOS.office.ctaTower}
           imageAlt="Trusted Business Partners of Pawar Technology Services"
           variant="cinematic"
+          tone="indigo"
+          highlights={[
+            { label: "Partner Logos", value: "25+ Active Brands" },
+            { label: "Industry Fit", value: "8 Core Verticals" },
+            { label: "Collaboration", value: "Long-Term Support" },
+          ]}
           breadcrumbs={[
             { label: "Home", to: "/" },
             { label: "Trusted Partners" },

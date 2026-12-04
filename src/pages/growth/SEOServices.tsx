@@ -95,12 +95,14 @@ const SEOServices = () => {
 
       <SubpageHero
         variant="split"
+        tone="emerald"
         eyebrow="Organic Growth Suite"
         title="Search Engine"
         accentTitle="Optimization."
         description="Boost search visibility and capture compounding organic demand with technical SEO, local authority, and conversion-focused content."
         image={MEDIA_PHOTOS.services.digitalMarketing}
         imageAlt="SEO analytics and organic search performance monitoring"
+        imageCaption="Technical SEO · Local & Organic Authority"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

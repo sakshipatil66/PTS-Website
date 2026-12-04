@@ -39,13 +39,20 @@ export default function Industries() {
 
       <SubpageHero
         variant="split"
+        tone="indigo"
         eyebrow="Industry Verticals"
         title="Domain-Engineered Solutions"
         accentTitle="For Growing Sectors."
         description="Every sector carries distinct operational bottlenecks, compliance steps, and buyer expectations. PTS adapts custom software, branding, and consulting to match your industry workflow."
-        image={MEDIA_PHOTOS.office.careersHub}
+        image={MEDIA_PHOTOS.generated.industrialMfg}
         imageAlt="Pawar Technology Services serving clients across multiple industries"
+        imageCaption="8 Industry Verticals · Tailored PTS Stacks"
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Industries" }]}
+        highlights={[
+          { label: "Covered Verticals", value: "8 Core Sectors" },
+          { label: "Product Suites", value: "CRM · ERP · BIS · LMS" },
+          { label: "Delivery Hub", value: "Camp, Pune" },
+        ]}
         actions={
           <>
             <button
@@ -150,22 +157,42 @@ export default function Industries() {
               >
                 <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr]">
                   <div className="flex flex-col justify-between border-b border-[#D5DEE8] bg-[#040A13] lg:border-b-0 lg:border-r">
-                    <ImageReveal
-                      key={active.id}
-                      src={active.image}
-                      alt={active.name}
-                      fit={active.image.startsWith("/media/") ? "cover" : "contain"}
-                      aspectClassName="aspect-[16/10] w-full flex-1"
-                      objectPosition="center"
-                      className="bg-[#040A13]"
-                      imgClassName={active.image.startsWith("/media/") ? "" : "p-3"}
-                      kenBurns={active.image.startsWith("/media/")}
-                      overlayClassName={
-                        active.image.startsWith("/media/")
-                          ? "bg-gradient-to-t from-[#071525]/55 via-transparent to-transparent"
-                          : "hidden"
-                      }
-                    />
+                    {active.image.startsWith("/media/") ? (
+                      <ImageReveal
+                        key={active.id}
+                        src={active.image}
+                        alt={`${active.name} — PTS Industry Architecture`}
+                        fit="cover"
+                        aspectClassName="aspect-[16/10] w-full flex-1"
+                        objectPosition="center"
+                        className="bg-[#040A13]"
+                        kenBurns
+                        overlayClassName="bg-gradient-to-t from-[#071525]/70 via-transparent to-transparent"
+                      />
+                    ) : (
+                      <div className="flex flex-1 flex-col justify-center bg-gradient-to-br from-[#071525] via-[#0B1930] to-[#040A13] p-4 sm:p-5">
+                        <div className="overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#040A13] shadow-2xl">
+                          <div className="flex items-center justify-between border-b border-[#14283D] bg-[#0B1930] px-3.5 py-2">
+                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#35E6FF]">
+                              PTS Live Client Showcase
+                            </span>
+                            <span className="font-mono text-[11px] text-[#94A3B8]">
+                              {active.name}
+                            </span>
+                          </div>
+                          <ImageReveal
+                            key={active.id}
+                            src={active.image}
+                            alt={`${active.name} — PTS Client Deployment`}
+                            fit="cover"
+                            objectPosition="top"
+                            aspectClassName="aspect-[16/9] w-full"
+                            className="bg-[#040A13]"
+                            overlayClassName="bg-gradient-to-t from-[#040A13]/30 via-transparent to-transparent"
+                          />
+                        </div>
+                      </div>
+                    )}
                     <div className="border-t border-[#14283D] bg-[#071525] px-6 py-5 text-[#F7F9FC]">
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF]">
                         {active.tagline}
@@ -289,45 +316,69 @@ export default function Industries() {
             chapter="02"
             label="Complete Sector Directory"
             theme="dark"
+            rightLabel="Click Any Sector to Load Blueprint"
           />
 
           <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {INDUSTRY_VERTICALS.map((ind) => (
-              <StaggerItem key={ind.id} className="h-full">
-                <article className="pts-glass-dark flex h-full flex-col justify-between p-6 transition hover:-translate-y-1 hover:border-[#00D9FF]/70">
-                  <div>
-                    <h3 className="pts-card-title text-[#F7F9FC]">{ind.name}</h3>
-                    <p className="mt-1 font-mono text-xs font-medium text-[#00D9FF]">
-                      {ind.tagline}
-                    </p>
-                    <p className="mt-3 text-sm leading-6 text-[#C7D2DE]">
-                      {ind.summary}
-                    </p>
-                  </div>
+            {INDUSTRY_VERTICALS.map((ind) => {
+              const isSelected = ind.id === active.id;
+              return (
+                <StaggerItem key={ind.id} className="h-full">
+                  <article
+                    className={`pts-glass-dark group flex h-full flex-col justify-between overflow-hidden transition hover:-translate-y-1 ${
+                      isSelected
+                        ? "border-[#00D9FF] shadow-[0_18px_40px_-18px_rgba(0,217,255,0.35)]"
+                        : "hover:border-[#00D9FF]/70"
+                    }`}
+                  >
+                    <div>
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#14283D] bg-[#040A13]">
+                        <img
+                          src={ind.image}
+                          alt={ind.name}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className={`pts-img-crisp h-full w-full object-cover ${
+                            ind.image.startsWith("/media/") ? "object-center" : "object-top"
+                          } transition-transform duration-500 group-hover:scale-[1.04]`}
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/80 via-transparent to-transparent" />
+                      </div>
+                      <div className="p-6 pb-2">
+                        <h3 className="pts-card-title text-[#F7F9FC]">{ind.name}</h3>
+                        <p className="mt-1 font-mono text-xs font-medium text-[#00D9FF]">
+                          {ind.tagline}
+                        </p>
+                        <p className="mt-3 text-sm leading-6 text-[#C7D2DE]">
+                          {ind.summary}
+                        </p>
+                      </div>
+                    </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[#14283D] pt-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedId(ind.id);
-                        document
-                          .getElementById("industry-explorer")
-                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }}
-                      className="inline-flex min-h-[44px] items-center text-xs font-bold text-[#35E6FF] transition hover:text-[#00D9FF]"
-                    >
-                      Inspect Blueprint →
-                    </button>
-                    <Link
-                      to={ind.primaryServiceRoute}
-                      className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#35E6FF] hover:underline"
-                    >
-                      Service Page
-                    </Link>
-                  </div>
-                </article>
-              </StaggerItem>
-            ))}
+                    <div className="mx-6 mb-5 mt-4 flex items-center justify-between border-t border-[#14283D] pt-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedId(ind.id);
+                          document
+                            .getElementById("industry-explorer")
+                            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
+                        className="inline-flex min-h-[44px] items-center text-xs font-bold text-[#35E6FF] transition hover:text-[#00D9FF]"
+                      >
+                        {isSelected ? "Active Blueprint" : "Inspect Blueprint →"}
+                      </button>
+                      <Link
+                        to={ind.primaryServiceRoute}
+                        className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#C7D2DE] hover:text-white hover:underline"
+                      >
+                        Service Page
+                      </Link>
+                    </div>
+                  </article>
+                </StaggerItem>
+              );
+            })}
           </StaggerGrid>
         </div>
       </section>

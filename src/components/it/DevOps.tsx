@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   MagneticButton,
@@ -79,12 +80,14 @@ const DevOps = () => {
 
       <SubpageHero
         variant="split"
+        tone="cyan"
         eyebrow="IT & Release Engineering"
         title="Automated DevOps &"
         accentTitle="CI/CD Pipelines."
         description="Ship software faster and more reliably with automated testing gates, container orchestration, Infrastructure as Code, and proactive production monitoring."
         image={MEDIA_PHOTOS.services.devops}
         imageAlt="Server rack and DevOps automation infrastructure"
+        imageCaption="CI/CD · Docker · Automated Observability"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Services", to: "/services" },
@@ -267,6 +270,34 @@ const DevOps = () => {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="04"
+        railLabel="IT Engineering Practices"
+        title="Explore Sibling"
+        accentTitle="Infrastructure Practices"
+        items={[
+          {
+            eyebrow: "Cloud Architecture",
+            title: "Cloud Infrastructure Practice",
+            description: "High-availability AWS, GCP & Azure infrastructure with FinOps cost optimization.",
+            to: "/it/cloud",
+          },
+          {
+            eyebrow: "Security & QA",
+            title: "Cybersecurity & OWASP Audits",
+            description: "Application penetration testing, RBAC hardening, and API security assessments.",
+            to: "/it/cybersecurity",
+          },
+          {
+            eyebrow: "Custom Software",
+            title: "Full-Stack Software Solutions",
+            description: "See how our engineering team ships CRM, ERP, billing, and portal workloads.",
+            to: "/business/software-development",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

@@ -95,12 +95,14 @@ const ContentStrategy = () => {
 
       <SubpageHero
         variant="split"
+        tone="amber"
         eyebrow="Editorial & Growth Copy"
         title="Strategic Content"
         accentTitle="Systems."
         description="Publish authoritative content that earns executive trust, ranks across search, and turns reader attention into measurable pipeline."
         image={MEDIA_PHOTOS.about.brightOffice}
         imageAlt="Content strategists reviewing editorial roadmap"
+        imageCaption="Editorial Growth · SEO & Executive Copy"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

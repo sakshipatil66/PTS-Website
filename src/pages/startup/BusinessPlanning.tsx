@@ -75,12 +75,14 @@ const BusinessPlanning = () => {
 
       <SubpageHero
         variant="split"
+        tone="amber"
         eyebrow="Startup Advisory"
         title="Strategic Business"
         accentTitle="Planning."
         description="Transform early founder concepts into structured, investor-ready business models with disciplined unit economics and actionable execution milestones."
         image={MEDIA_PHOTOS.services.consulting}
         imageAlt="Startup business planning and executive strategy review"
+        imageCaption="Founder Launchpad · Financial & GTM Plan"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

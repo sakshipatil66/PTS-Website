@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   ImageReveal,
@@ -16,7 +17,6 @@ import {
 } from "@/components/common/MotionPrimitives";
 import BookingModal from "@/components/BookingModal";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
-import realEstateLoanBanner from "@/assets/real-estate-loan-support.png";
 import {
   ArrowRight,
   Banknote,
@@ -75,7 +75,7 @@ const services = [
       "Relationship manager desk coordination",
       "Transparent processing fee evaluation",
     ],
-    image: "/image/bank-referrals.jpg",
+    image: MEDIA_PHOTOS.services.loans,
   },
   {
     title: "Financial Planning & Strategy",
@@ -507,10 +507,11 @@ export default function RealEstate() {
 
             <RevealBlock direction="right" delay={0.08} className="space-y-6 lg:col-span-6">
               <ImageReveal
-                src={realEstateLoanBanner}
-                alt="PTS real estate and loan evaluation overview"
-                aspectClassName="aspect-[16/9] w-full"
-                className="rounded-2xl border border-[#D5DEE8] bg-white"
+                src={MEDIA_PHOTOS.services.loans}
+                alt="PTS commercial property advisory and project finance consultation suite"
+                aspectClassName="aspect-[16/10] w-full"
+                kenBurns
+                className="rounded-2xl border border-[#D5DEE8] bg-[#040A13]"
               />
 
               <div className="pts-surface-light relative bg-white p-6">
@@ -661,6 +662,34 @@ export default function RealEstate() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="06"
+        railLabel="Expansion Advisory"
+        title="Connected Advisory for"
+        accentTitle="Growing Businesses"
+        items={[
+          {
+            eyebrow: "Banking & Credit",
+            title: "Dedicated Loan Support Practice",
+            description: "Explore structured working capital, LAP, and project finance readiness advisory.",
+            to: "/business/loan-support",
+          },
+          {
+            eyebrow: "Entity Setup",
+            title: "Company Registration & Compliance",
+            description: "Form Private Limited, LLP, or Proprietorship entities aligned with banking standards.",
+            to: "/business/company-registration",
+          },
+          {
+            eyebrow: "Sector Blueprints",
+            title: "Real Estate Industry Stack",
+            description: "See how PTS builds property portals, CRM lead flows, and WhatsApp pipelines for developers.",
+            to: "/industries",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

@@ -290,6 +290,7 @@ const Services = () => {
 
       <SubpageHero
         variant="cinematic"
+        tone="electric"
         eyebrow="360° Capabilities"
         title="Technology & Business Services"
         accentTitle="Built for Real Growth."
@@ -297,6 +298,11 @@ const Services = () => {
         image={MEDIA_PHOTOS.services.consulting}
         imageAlt="Pawar Technology Services project strategy consulting"
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Services" }]}
+        highlights={[
+          { label: "Business Practices", value: "7 Core Disciplines" },
+          { label: "IT & Security", value: "Cloud · DevOps · QA" },
+          { label: "Engagement", value: "Fixed Scope or Retainer" },
+        ]}
         actions={
           <>
             <button
@@ -311,6 +317,35 @@ const Services = () => {
               Browse All Services
             </a>
           </>
+        }
+        rightSlot={
+          <div className="pts-surface-dark p-5 sm:p-6">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
+              Unified Delivery Desk · Pune
+            </p>
+            <p className="mt-1.5 font-display text-lg font-bold text-white">
+              Custom Scope Bundle Builder
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-[#C7D2DE]">
+              Combine incorporation, branding, custom software, or growth marketing below using{" "}
+              <span className="font-semibold text-[#35E6FF]">Add to Scope</span>{" "}
+              to generate an integrated project quotation.
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-[#14283D] pt-3.5 text-left">
+              <div>
+                <p className="font-mono text-xs font-bold text-white">Web &amp; App</p>
+                <p className="text-[11px] text-[#94A3B8]">React · Next.js</p>
+              </div>
+              <div>
+                <p className="font-mono text-xs font-bold text-[#35E6FF]">CRM / ERP</p>
+                <p className="text-[11px] text-[#94A3B8]">GST · RBAC</p>
+              </div>
+              <div>
+                <p className="font-mono text-xs font-bold text-white">Advisory</p>
+                <p className="text-[11px] text-[#94A3B8]">Setup · Hiring</p>
+              </div>
+            </div>
+          </div>
         }
       />
 
@@ -430,15 +465,10 @@ const Services = () => {
                     <ImageReveal
                       src={service.image}
                       alt={service.title}
-                      fit={service.title === "Corporate Branding" ? "contain" : "cover"}
-                      aspectClassName={
-                        service.title === "Corporate Branding"
-                          ? "mx-auto aspect-[4/3] w-full max-w-[380px] rounded-xl"
-                          : "aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[340px] w-full rounded-xl"
-                      }
+                      fit="cover"
+                      aspectClassName="aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[340px] w-full rounded-xl"
                       className="bg-[#040A13]"
-                      imgClassName={service.title === "Corporate Branding" ? "p-4" : ""}
-                      overlayClassName={service.title === "Corporate Branding" ? "hidden" : "bg-gradient-to-t from-[#040A13]/35 via-transparent to-transparent"}
+                      overlayClassName="bg-gradient-to-t from-[#040A13]/40 via-transparent to-transparent"
                     />
                   </div>
 
@@ -583,11 +613,10 @@ const Services = () => {
                   <ImageReveal
                     src={it.image}
                     alt={it.title}
-                    fit={it.title === "Cloud Infrastructure" ? "contain" : "cover"}
+                    fit="cover"
                     aspectClassName="aspect-[16/10] w-full"
                     className="border-b border-[#14283D] bg-[#040A13]"
-                    imgClassName={it.title === "Cloud Infrastructure" ? "p-2" : ""}
-                    overlayClassName={it.title === "Cloud Infrastructure" ? "hidden" : undefined}
+                    overlayClassName="bg-gradient-to-t from-[#040A13]/55 via-transparent to-transparent"
                   />
                   <div className="p-6">
                     <div className="grid h-10 w-10 place-items-center rounded-xl border border-[#00D9FF]/35 bg-[#071525] text-[#00D9FF]">

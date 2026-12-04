@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   ImageReveal,
@@ -299,6 +300,34 @@ export default function LoanSupport() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="04"
+        railLabel="Commercial & Advisory"
+        title="Explore Related"
+        accentTitle="Advisory Services"
+        items={[
+          {
+            eyebrow: "Office & Leasing",
+            title: "Real Estate & Office Expansion",
+            description: "Pair capital planning with Pune commercial office search and lease negotiation.",
+            to: "/business/real-estate",
+          },
+          {
+            eyebrow: "Legal Foundation",
+            title: "Company Registration Practice",
+            description: "Ensure clean entity incorporation and documentation required by banking desks.",
+            to: "/business/company-registration",
+          },
+          {
+            eyebrow: "Financial Systems",
+            title: "PTS Billing & ERP",
+            description: "Maintain GST-compliant invoicing and clean financial ledgers across your growth stage.",
+            to: "/products/billing",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

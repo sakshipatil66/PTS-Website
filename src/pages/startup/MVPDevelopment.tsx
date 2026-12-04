@@ -74,12 +74,14 @@ const MVPDevelopment = () => {
 
       <SubpageHero
         variant="split"
+        tone="electric"
         eyebrow="Startup Product Studio"
         title="Production-Ready"
         accentTitle="MVP Launches."
         description="Validate your startup thesis rapidly with lean, scalable minimum viable products engineered to attract early paying customers and investor confidence."
         image={MEDIA_PHOTOS.products.mobilePlatform}
         imageAlt="MVP application design and product engineering"
+        imageCaption="8-Week MVP Studio · Full-Stack Delivery"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },

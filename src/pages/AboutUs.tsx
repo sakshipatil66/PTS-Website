@@ -303,7 +303,7 @@ const AboutUs = () => {
       />
 
       {/* 1. Cinematic Obsidian About Hero */}
-      <section className="relative flex min-h-[68svh] items-end overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-12 pt-28 text-[#F7F9FC] sm:pb-16 sm:pt-32 lg:pb-16">
+      <section className="relative flex min-h-[430px] lg:min-h-[500px] items-center overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-12 pt-28 text-[#F7F9FC] sm:pb-14 sm:pt-32 lg:pb-16 lg:pt-36">
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden"
           aria-hidden="true"

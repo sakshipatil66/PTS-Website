@@ -13,6 +13,7 @@ import {
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import BookingModal from "@/components/BookingModal";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { submitLead } from "@/lib/submissions";
 import toast from "react-hot-toast";
@@ -198,12 +199,14 @@ export default function Cybersecurity() {
 
       <SubpageHero
         variant="split"
+        tone="cyan"
         eyebrow="IT Security & Compliance"
         title="Protect Critical"
         accentTitle="Systems & Data."
         description="End-to-end cybersecurity assessments, penetration testing, OWASP source audits, and production hardening for web portals, mobile backends, and ERP software."
         image={MEDIA_PHOTOS.services.cybersecurity}
         imageAlt="Cybersecurity operations and system vulnerability monitoring"
+        imageCaption="Application Security · VAPT & Cloud Hardening"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Services", to: "/services" },
@@ -560,6 +563,38 @@ export default function Cybersecurity() {
           </div>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        chapter="05"
+        railLabel="Connected Infrastructure"
+        title="Adjacent Engineering &"
+        accentTitle="Cloud Practices."
+        description="Pair application security audits with hardened cloud environments and automated release governance."
+        theme="light"
+        items={[
+          {
+            eyebrow: "Infrastructure",
+            title: "Cloud Migration & Hardening",
+            description: "Private VPCs, encrypted storage, IAM policies, and disaster recovery planning.",
+            to: "/it/cloud",
+            ctaLabel: "Explore Cloud Services",
+          },
+          {
+            eyebrow: "Release Safety",
+            title: "DevOps & CI/CD Pipelines",
+            description: "Automated dependency checks, container isolation, and zero-downtime deployment controls.",
+            to: "/it/devops",
+            ctaLabel: "Explore DevOps",
+          },
+          {
+            eyebrow: "Platform Audits",
+            title: "Custom Software & ERP",
+            description: "Review how PTS hardens enterprise CRM, ERP, and Billing APIs from day one.",
+            to: "/business/software-development",
+            ctaLabel: "View Software Practice",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

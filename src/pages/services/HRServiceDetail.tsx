@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   ImageReveal,
@@ -293,6 +294,34 @@ const HRServiceDetail = () => {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="04"
+        railLabel="Talent & Compliance"
+        title="Pair People Operations With"
+        accentTitle="PTS Services"
+        items={[
+          {
+            eyebrow: "Recruitment Desk",
+            title: "Hiring Support Practice",
+            description: "Source, screen, and schedule vetted technical and commercial hires at 5% CTC.",
+            to: "/business/support-hiring",
+          },
+          {
+            eyebrow: "Staff Training",
+            title: "PTS LMS Platform",
+            description: "Deliver structured compliance SOPs and onboarding tracks to every new hire.",
+            to: "/products/lms",
+          },
+          {
+            eyebrow: "Entity Setup",
+            title: "Company Registration",
+            description: "Establish Private Limited, LLP, or Proprietorship compliance cleanly from day one.",
+            to: "/business/company-registration",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

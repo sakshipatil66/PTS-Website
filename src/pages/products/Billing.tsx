@@ -16,6 +16,8 @@ import {
 } from "@/components/common/MotionPrimitives";
 import { MEDIA_PHOTOS, PRODUCT_WALKTHROUGH_VIDEOS } from "@/data/mediaAssets";
 import InteractiveProductDemo from "@/components/products/InteractiveProductDemo";
+import ProductSuiteSwitcher from "@/components/products/ProductSuiteSwitcher";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import RequestDemoModal from "@/components/RequestDemoModal";
 import BookingModal from "@/components/BookingModal";
 import {
@@ -106,6 +108,7 @@ const Billing = () => {
       />
       <SubpageHero
         variant="split"
+        tone="emerald"
         eyebrow="Finance & Billing Suite"
         title="Automated Invoicing &"
         accentTitle="Faster Collections"
@@ -113,6 +116,7 @@ const Billing = () => {
         image={MEDIA_PHOTOS.products.billingPreview}
         imageAlt="PTS Billing and Invoice System application showcase"
         imageFit="contain"
+        imageCaption="PTS QuickBill · GST & UPI Settlement Suite"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },
@@ -161,6 +165,8 @@ const Billing = () => {
           </div>
         }
       />
+
+      <ProductSuiteSwitcher current="billing" />
 
       {/* Chapter 01: Official PTS Billing Walkthrough Video Showcase — Charcoal Atelier */}
       <section className="pts-section-tight bg-charcoal-atelier relative overflow-x-clip border-b border-[#1E3A5F]/60 text-white">
@@ -527,6 +533,38 @@ const Billing = () => {
           </StaggerGrid>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        chapter="05"
+        railLabel="Integrated Suite"
+        title="Pair Automated Billing With"
+        accentTitle="CRM & Operations."
+        description="Link invoicing tightly to client follow-ups, multi-branch stock ledgers, and branded stationary."
+        theme="dark"
+        items={[
+          {
+            eyebrow: "Back-Office Hub",
+            title: "Enterprise Resource Planning",
+            description: "Sync invoices automatically with warehouse stock, vendor payables, and monthly accounting.",
+            to: "/products/erp",
+            ctaLabel: "Explore ERP Suite",
+          },
+          {
+            eyebrow: "Deal Pipelines",
+            title: "Customer Relationship Management",
+            description: "Trigger quotation creation and invoice schedules the moment a proposal closes.",
+            to: "/products/crm",
+            ctaLabel: "Explore CRM Suite",
+          },
+          {
+            eyebrow: "Finance Collateral",
+            title: "Corporate Branding Suite",
+            description: "Pair your live billing templates with matching letterheads and executive identity.",
+            to: "/business/branding",
+            ctaLabel: "Explore Branding",
+          },
+        ]}
+      />
 
       <RequestDemoModal
         isOpen={demoOpen}

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   MagneticButton,
@@ -39,7 +40,7 @@ const services = [
       "Pipeline stage rules & follow-up alerts",
       "Real-time revenue analytics dashboards",
     ],
-    image: MEDIA_PHOTOS.services.leadGen,
+    image: MEDIA_PHOTOS.products.crmPreview,
   },
   {
     title: "ERP Systems",
@@ -150,7 +151,7 @@ const processSteps = [
     title: "Iterative Engineering",
     description:
       "Ship tested functional sprints with automated checks, clean code reviews, and stakeholder demos.",
-    image: MEDIA_PHOTOS.products.suiteBanner,
+    image: MEDIA_PHOTOS.portfolio.banner,
     deliverables: ["Working Builds", "QA Reports", "Code Reviews"],
   },
   {
@@ -475,6 +476,34 @@ export default function SoftwareDevelopment() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="light"
+        chapter="05"
+        railLabel="Software Ecosystem"
+        title="Inspect Live"
+        accentTitle="PTS Software Suites"
+        items={[
+          {
+            eyebrow: "Sales & Pipeline",
+            title: "PTS CRM Platform",
+            description: "Explore our customizable CRM for enquiry capture, deal stages, and team follow-ups.",
+            to: "/products/crm",
+          },
+          {
+            eyebrow: "Operations & Inventory",
+            title: "PTS Enterprise ERP",
+            description: "Unify finance, inventory, procurement, and HR workflows on one ledger.",
+            to: "/products/erp",
+          },
+          {
+            eyebrow: "GST & Collections",
+            title: "PTS Billing & Invoicing",
+            description: "Automate GST tax calculation, recurring retainers, and ledger reconciliation.",
+            to: "/products/billing",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

@@ -16,6 +16,8 @@ import {
 } from "@/components/common/MotionPrimitives";
 import { MEDIA_PHOTOS, PRODUCT_WALKTHROUGH_VIDEOS } from "@/data/mediaAssets";
 import InteractiveProductDemo from "@/components/products/InteractiveProductDemo";
+import ProductSuiteSwitcher from "@/components/products/ProductSuiteSwitcher";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import RequestDemoModal from "@/components/RequestDemoModal";
 import BookingModal from "@/components/BookingModal";
 import {
@@ -125,6 +127,7 @@ const CRM = () => {
 
       <SubpageHero
         variant="split"
+        tone="cyan"
         eyebrow="Customer Relationship Management"
         title="Manage Every Lead & Client"
         accentTitle="With Clarity"
@@ -132,6 +135,7 @@ const CRM = () => {
         image={MEDIA_PHOTOS.products.crmPreview}
         imageAlt="PTS CRM Platform dashboard preview"
         imageFit="contain"
+        imageCaption="PTS CRM Workspace · Pipeline & Account Hub"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },
@@ -176,6 +180,8 @@ const CRM = () => {
           </div>
         }
       />
+
+      <ProductSuiteSwitcher current="crm" />
 
       {/* Chapter 01: Official PTS CRM Walkthrough Video Showcase — Charcoal Atelier */}
       <section className="pts-section-tight bg-charcoal-atelier relative overflow-x-clip border-b border-[#1E3A5F]/60 text-white">
@@ -411,6 +417,38 @@ const CRM = () => {
           </div>
         </RevealBlock>
       </section>
+
+      <RelatedSolutionsBand
+        chapter="04"
+        railLabel="Integrated Suite"
+        title="Extend Your CRM"
+        accentTitle="Across Operations."
+        description="Connect sales wins seamlessly to automated GST invoicing, back-office ERP, and conversion websites."
+        theme="dark"
+        items={[
+          {
+            eyebrow: "Finance Automation",
+            title: "Billing & Invoice System (BIS)",
+            description: "Convert closed deals into GST invoices with instant UPI & payment gateway checkout links.",
+            to: "/products/billing",
+            ctaLabel: "Explore Billing System",
+          },
+          {
+            eyebrow: "Back-Office Sync",
+            title: "Enterprise Resource Planning",
+            description: "Coordinate stock allocation, procurement batches, and ledger updates from one operational hub.",
+            to: "/products/erp",
+            ctaLabel: "Explore ERP Suite",
+          },
+          {
+            eyebrow: "Pipeline Capture",
+            title: "Lead & Sales Generation",
+            description: "Feed qualified website, Search, and Meta inquiries directly into your CRM queues.",
+            to: "/business/lead-sales-generation",
+            ctaLabel: "Explore Pipeline Funnels",
+          },
+        ]}
+      />
 
       <RequestDemoModal
         isOpen={demoOpen}

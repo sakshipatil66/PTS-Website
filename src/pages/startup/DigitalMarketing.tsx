@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   ImageReveal,
@@ -10,7 +12,7 @@ import {
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import { Card, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
-import { CheckCircle, TrendingUp, Globe, Target, BarChart3, Mail, PenTool } from "lucide-react";
+import { ArrowRight, CheckCircle, TrendingUp, Globe, Target, BarChart3, Mail, PenTool } from "lucide-react";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 
 const DigitalMarketing = () => {
@@ -62,22 +64,38 @@ const DigitalMarketing = () => {
         description="Full-funnel digital marketing, SEO, PPC, and content strategy built for early-stage and scaling startups."
         path="/products/startup/digital-marketing"
       />
-      {/* Hero Section */}
-      <section className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-16 pt-28 sm:pb-20 sm:pt-32">
-        <AmbientCyanField intensity="subtle" />
-        <RevealBlock className="pts-container relative z-10 text-center">
-          <p className="pts-eyebrow mb-4 text-[#00D9FF]">
-            Startup Growth Program
-          </p>
-          <h1 className="pts-page-title mb-6 text-[#F7F9FC]">
-            Digital <span className="font-editorial font-normal italic text-[#35E6FF]">Marketing</span>
-          </h1>
-          <p className="pts-lead mx-auto text-[#C7D2DE]">
-            Transform your startup with comprehensive digital marketing strategies that drive growth,
-            build brand awareness, and convert prospects into loyal customers.
-          </p>
-        </RevealBlock>
-      </section>
+      <SubpageHero
+        variant="split"
+        tone="electric"
+        eyebrow="Startup Growth Program"
+        title="Startup Digital"
+        accentTitle="Marketing."
+        description="Transform your startup with comprehensive digital marketing strategies that drive growth, build brand awareness, and convert prospects into loyal customers."
+        image={MEDIA_PHOTOS.services.digitalMarketing}
+        imageAlt="PTS Startup Digital Marketing & Campaign Analytics Studio"
+        imageCaption="SEO · Paid Acquisition · Funnel Attribution"
+        breadcrumbs={[
+          { label: "Home", to: "/" },
+          { label: "Startup Launchpad", to: "/services" },
+          { label: "Digital Marketing" },
+        ]}
+        highlights={[
+          { label: "Acquisition Channels", value: "SEO · Meta · Google" },
+          { label: "Funnel Focus", value: "MQL & Pipeline Speed" },
+          { label: "Reporting", value: "Monthly ROI Briefs" },
+        ]}
+        actions={
+          <>
+            <Link to="/appointment" className="pts-btn-cyan">
+              <span>Start Your Campaign</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/contact" className="pts-btn-secondary-dark">
+              Request Growth Audit
+            </Link>
+          </>
+        }
+      />
 
       {/* Services Grid */}
       <section className="pts-section relative overflow-x-clip bg-[#071525]">
@@ -167,6 +185,34 @@ const DigitalMarketing = () => {
           </Link>
         </RevealBlock>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="03"
+        railLabel="Startup & Growth Programs"
+        title="Next Steps for"
+        accentTitle="Startup Scale"
+        items={[
+          {
+            eyebrow: "Product Launch",
+            title: "MVP Development Studio",
+            description: "Ship lean, investor-ready MVPs paired with analytics and early user onboarding.",
+            to: "/products/startup/mvp",
+          },
+          {
+            eyebrow: "Growth Engines",
+            title: "Qualified Lead Generation",
+            description: "Turn campaign traffic into CRM-tracked pipeline calls with clear conversion paths.",
+            to: "/products/growth/lead-generation",
+          },
+          {
+            eyebrow: "Brand Authority",
+            title: "Corporate Branding Practice",
+            description: "Align landing pages, pitch decks, and product creative before scaling paid media.",
+            to: "/business/branding",
+          },
+        ]}
+      />
     </Layout>
   );
 };

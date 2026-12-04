@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   MagneticButton,
@@ -57,7 +58,7 @@ const services = [
       "Preliminary screening interviews",
       "Reference & background verification",
     ],
-    image: "/image/hiring-process.jpg",
+    image: MEDIA_PHOTOS.services.hiring,
   },
   {
     title: "Interview Coordination",
@@ -71,7 +72,7 @@ const services = [
       "Technical assignment follow-ups",
       "Drop-off prevention check-ins",
     ],
-    image: "/image/branding/interview.png",
+    image: MEDIA_PHOTOS.office.contactBriefing,
   },
   {
     title: "Offer & Onboarding Support",
@@ -85,7 +86,7 @@ const services = [
       "Pre-joining engagement touchpoints",
       "90-day retention & replacement shield",
     ],
-    image: "/image/branding/offer.png",
+    image: MEDIA_PHOTOS.about.brightOffice,
   },
 ];
 
@@ -250,7 +251,6 @@ export default function SupportHiring() {
           <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
             {services.map((service) => {
               const Icon = service.icon;
-              const isGraphic = service.image.startsWith("/image/");
               return (
                 <StaggerItem key={service.title}>
                   <SpotlightFrame
@@ -258,17 +258,13 @@ export default function SupportHiring() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
                       <img
                         src={service.image}
                         alt={service.title}
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
-                          isGraphic
-                            ? "object-contain p-2 group-hover:scale-[1.02]"
-                            : "object-cover object-center group-hover:scale-[1.03]"
-                        }`}
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
@@ -429,6 +425,34 @@ export default function SupportHiring() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="04"
+        railLabel="People & Operations"
+        title="Support Every Stage of"
+        accentTitle="Team Growth"
+        items={[
+          {
+            eyebrow: "HR Advisory",
+            title: "Strategic HR & Policy Operations",
+            description: "Establish compliant employee handbooks, onboarding workflows, and appraisal clarity.",
+            to: "/services/hr-service",
+          },
+          {
+            eyebrow: "Learning Suite",
+            title: "PTS LMS Training Platform",
+            description: "Train and certify newly hired cohorts using structured modules inside PTS LMS.",
+            to: "/products/lms",
+          },
+          {
+            eyebrow: "Join PTS",
+            title: "Explore Open Roles at PTS",
+            description: "View engineering, design, and growth career opportunities in our Pune team.",
+            to: "/careers",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

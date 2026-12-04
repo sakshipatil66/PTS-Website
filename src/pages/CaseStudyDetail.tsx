@@ -77,6 +77,7 @@ const CaseStudyDetail = () => {
 
       <SubpageHero
         variant="cinematic"
+        tone="electric"
         eyebrow={`${study.industry} · Client Case Study`}
         title={study.client}
         accentTitle={study.category}
@@ -85,6 +86,11 @@ const CaseStudyDetail = () => {
           isPhotography ? study.image : MEDIA_PHOTOS.portfolio.boardroom
         }
         imageAlt={`${study.client} case study banner`}
+        highlights={[
+          { label: "Industry", value: study.industry },
+          { label: "Core Stack", value: study.technologyUsed.slice(0, 2).join(" · ") },
+          { label: "Practice", value: study.recommendedBookingService },
+        ]}
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Case Studies", to: "/case-studies" },

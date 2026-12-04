@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   MagneticButton,
@@ -61,7 +62,7 @@ const services = [
       "Payment gateway & KYC integration",
       "Store deployment & lifecycle maintenance",
     ],
-    image: MEDIA_PHOTOS.services.uiuxDesign,
+    image: MEDIA_PHOTOS.products.mobilePlatform,
   },
 ];
 
@@ -144,16 +145,23 @@ export default function WebsiteDevelopment() {
 
       <SubpageHero
         variant="split"
+        tone="cyan"
         eyebrow="Web & Mobile Engineering"
         title="Website & App"
         accentTitle="Development."
         description="From high-converting corporate websites to scalable full-stack portals and mobile applications, we engineer digital products built to grow with your business."
         image={MEDIA_PHOTOS.services.websiteDev}
         imageAlt="Full-stack web and mobile application engineering"
+        imageCaption="React · Next.js · Node.js · Mobile Web"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Services", to: "/services" },
           { label: "Website Development" },
+        ]}
+        highlights={[
+          { label: "Core Stack", value: "React · TypeScript" },
+          { label: "Architecture", value: "SEO & OWASP Hardened" },
+          { label: "Delivery", value: "Sprint Milestones" },
         ]}
         actions={
           <>
@@ -421,6 +429,34 @@ export default function WebsiteDevelopment() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="light"
+        chapter="05"
+        railLabel="Connected Engineering"
+        title="Pair Your Platform With"
+        accentTitle="PTS Practices"
+        items={[
+          {
+            eyebrow: "Business Software",
+            title: "Custom CRM, ERP & APIs",
+            description: "Connect public websites directly to internal lead pipelines, billing, and customer portals.",
+            to: "/business/software-development",
+          },
+          {
+            eyebrow: "Identity & UI",
+            title: "Corporate Branding Practice",
+            description: "Establish unified brand kits, company profiles, and visual design systems.",
+            to: "/business/branding",
+          },
+          {
+            eyebrow: "Managed Hosting",
+            title: "Cloud Infrastructure & Security",
+            description: "Deploy on high-availability AWS/GCP setups with automated SSL, backups, and QA audits.",
+            to: "/it/cloud",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

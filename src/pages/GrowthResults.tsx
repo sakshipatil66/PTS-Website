@@ -110,6 +110,12 @@ const GrowthResults = () => {
           image="/media/generated/pts-network-environment.jpg"
           imageAlt="Digital marketing analytics and lead attribution dashboard"
           variant="cinematic"
+          tone="emerald"
+          highlights={[
+            { label: "Attribution", value: "Search, Meta & Direct" },
+            { label: "Lead Flow", value: "CRM Connected" },
+            { label: "Visibility", value: "Monthly ROI Reporting" },
+          ]}
           breadcrumbs={[
             { label: "Home", to: "/" },
             { label: "Growth Results" },

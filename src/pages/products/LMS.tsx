@@ -14,6 +14,8 @@ import {
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import ProductSuiteSwitcher from "@/components/products/ProductSuiteSwitcher";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import RequestDemoModal from "@/components/RequestDemoModal";
 import BookingModal from "@/components/BookingModal";
 import {
@@ -75,10 +77,10 @@ const LMS = () => {
   ];
 
   const benefits = [
-    "Reduce institutional training delivery costs by up to 60%",
-    "Scale smoothly from single batches to enterprise cohorts",
-    "Achieve up to 75% higher learner engagement",
-    "Track attendance and assessment mastery in real time",
+    "Consolidate institutional courses, assignments, and video delivery",
+    "Scale smoothly from single cohorts to multi-department teams",
+    "Combine structured lessons, timed quizzes, and digital certificates",
+    "Track batch attendance and assessment scores in real time",
     "Mobile-responsive web experience across every screen",
     "Multi-language UI support for regional audiences",
   ];
@@ -134,12 +136,14 @@ const LMS = () => {
       />
       <SubpageHero
         variant="split"
+        tone="indigo"
         eyebrow="Learning Management System"
         title="Deliver Structured Learning at"
         accentTitle="Enterprise Scale"
         description="Purpose-built LMS infrastructure for educational institutions and corporate L&D departments—combining adaptive media streaming, automated assessments, and live cohort tracking."
         image={MEDIA_PHOTOS.products.lmsPreview}
         imageAlt="PTS Learning Management System platform interface"
+        imageCaption="PTS LMS · Institutions & Corporate L&D"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Products", to: "/products" },
@@ -165,20 +169,22 @@ const LMS = () => {
         rightSlot={
           <div className="grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
             <div>
-              <p className="font-mono text-lg font-bold text-white tabular-nums">10,000+</p>
-              <p className="text-xs text-[#C7D2DE]">Active Learners</p>
+              <p className="font-mono text-lg font-bold text-white">Adaptive</p>
+              <p className="text-xs text-[#C7D2DE]">HD Video Playback</p>
             </div>
             <div>
-              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">95%</p>
-              <p className="text-xs text-[#C7D2DE]">Completion Rate</p>
+              <p className="font-mono text-lg font-bold text-[#35E6FF]">Quizzes</p>
+              <p className="text-xs text-[#C7D2DE]">Auto Credentials</p>
             </div>
             <div>
-              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">98%</p>
-              <p className="text-xs text-[#C7D2DE]">Satisfaction Score</p>
+              <p className="font-mono text-lg font-bold text-[#35E6FF]">White-Label</p>
+              <p className="text-xs text-[#C7D2DE]">Custom Domain</p>
             </div>
           </div>
         }
       />
+
+      <ProductSuiteSwitcher current="lms" />
 
       {/* Chapter 01: Core Features — Ivory Editorial */}
       <section className="pts-section bg-ivory-editorial relative overflow-x-clip border-b border-[#D5DEE8]">
@@ -261,45 +267,42 @@ const LMS = () => {
               <div className="pts-hairline-cyan h-[2px] w-full" />
               <div className="p-8">
                 <h3 className="pts-subsection-title text-white">
-                  Platform Telemetry Benchmarks
+                  Deployment Architecture Highlights
                 </h3>
                 <p className="mt-1.5 text-xs text-[#35E6FF]">
-                  Observed across deployed academic and corporate training cohorts
+                  Included across every academic &amp; corporate training instance
                 </p>
-                <div className="mt-7 space-y-6">
+                <div className="mt-6 space-y-4">
                   {[
                     {
-                      label: "Course Completion",
-                      value: "95%",
-                      width: "95%",
-                      color: "bg-gradient-to-r from-[#0077B6] to-[#00D9FF]",
+                      code: "01 · ROLE ACCESS",
+                      title: "Admin, Instructor & Learner Views",
+                      detail: "Dedicated dashboards with permission boundaries per campus or batch.",
                     },
                     {
-                      label: "Learner Engagement",
-                      value: "88%",
-                      width: "88%",
-                      color: "bg-gradient-to-r from-[#3478F6] to-[#35E6FF]",
+                      code: "02 · EXAM ENGINE",
+                      title: "Timed Assessments & Certificate Issuing",
+                      detail: "Auto-graded MCQ banks with instant downloadable verification credentials.",
                     },
                     {
-                      label: "Mobile Browser Usage",
-                      value: "72%",
-                      width: "72%",
-                      color: "bg-[#00D9FF]",
+                      code: "03 · MOBILE WEB",
+                      title: "Responsive Video & PDF Study Portal",
+                      detail: "Optimized playback across desktop classrooms and low-bandwidth smartphones.",
                     },
-                  ].map((metric) => (
-                    <div key={metric.label}>
-                      <div className="mb-2 flex justify-between text-sm">
-                        <span className="text-[#C7D2DE]/85">{metric.label}</span>
-                        <span className="font-mono font-bold text-white tabular-nums">
-                          {metric.value}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-sm bg-[#071525]">
-                        <div
-                          className={`h-1.5 rounded-sm ${metric.color}`}
-                          style={{ width: metric.width }}
-                        />
-                      </div>
+                  ].map((item) => (
+                    <div
+                      key={item.code}
+                      className="rounded-xl border border-[#14283D] bg-[#071525] p-4"
+                    >
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#00D9FF]">
+                        {item.code}
+                      </p>
+                      <h4 className="mt-1 text-sm font-bold text-white">
+                        {item.title}
+                      </h4>
+                      <p className="mt-1 text-xs leading-relaxed text-[#C7D2DE]">
+                        {item.detail}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -452,6 +455,38 @@ const LMS = () => {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        chapter="05"
+        railLabel="Integrated Suite"
+        title="Pair Learning Delivery With"
+        accentTitle="Admissions & Ops."
+        description="Combine institutional course hosting with student inquiry pipelines and fee invoicing."
+        theme="light"
+        items={[
+          {
+            eyebrow: "Admissions Funnel",
+            title: "PTS CRM Suite",
+            description: "Track student leads, counselor callbacks, and enrollment conversions cleanly.",
+            to: "/products/crm",
+            ctaLabel: "Explore CRM Suite",
+          },
+          {
+            eyebrow: "Fee Automation",
+            title: "Billing & Invoice System (BIS)",
+            description: "Automate batch fee receipts, installments, and tax-ready financial summaries.",
+            to: "/products/billing",
+            ctaLabel: "Explore Billing System",
+          },
+          {
+            eyebrow: "Custom Portals",
+            title: "Website & App Engineering",
+            description: "Launch a companion institutional website connecting directly to your LMS cohorts.",
+            to: "/business/website-development",
+            ctaLabel: "Explore Web Engineering",
+          },
+        ]}
+      />
 
       <RequestDemoModal
         isOpen={demoOpen}

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   MagneticButton,
@@ -39,7 +40,7 @@ const services = [
     title: "Predictive Lead Scoring",
     category: "Qualification",
     icon: Target,
-    image: "/image/prediction.png",
+    image: MEDIA_PHOTOS.generated.growthPipeline,
     description:
       "Behavioral scoring models prioritizing high-intent prospects so sales executives focus effort where close probability is highest.",
     features: [
@@ -53,7 +54,7 @@ const services = [
     title: "Account-Based Outreach",
     category: "Enterprise ABM",
     icon: MessageSquare,
-    image: "/image/outreach.png",
+    image: MEDIA_PHOTOS.office.contactBriefing,
     description:
       "Multi-touch outreach across LinkedIn, personalized email, and phone sequences built around decision-maker pain points.",
     features: [
@@ -67,7 +68,7 @@ const services = [
     title: "Sales Intelligence Architecture",
     category: "Pipeline Ops",
     icon: Database,
-    image: MEDIA_PHOTOS.services.digitalMarketing,
+    image: MEDIA_PHOTOS.services.softwareDev,
     description:
       "Enriched account intelligence combining firmographics, buying triggers, and clean CRM hygiene in one workspace.",
     features: [
@@ -81,7 +82,7 @@ const services = [
     title: "Funnel & Conversion Optimization",
     category: "Revenue Ops",
     icon: BarChart3,
-    image: "/image/performance.png",
+    image: MEDIA_PHOTOS.generated.digitalStudio,
     description:
       "Continuous A/B testing across outreach copy, landing pages, and discovery booking flows to lift conversion velocity.",
     features: [
@@ -309,7 +310,6 @@ export default function LeadSalesGeneration() {
           <StaggerGrid className="grid grid-cols-1 gap-7 lg:grid-cols-2">
             {services.map((service) => {
               const Icon = service.icon;
-              const isGraphic = service.image.startsWith("/image/");
               return (
                 <StaggerItem key={service.title}>
                   <SpotlightFrame
@@ -317,18 +317,14 @@ export default function LeadSalesGeneration() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
                       <img
                         src={service.image}
                         alt={service.title}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
-                          isGraphic
-                            ? "object-contain p-2 group-hover:scale-[1.02]"
-                            : "object-cover object-center group-hover:scale-[1.03]"
-                        }`}
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6 sm:p-7">
@@ -630,6 +626,34 @@ export default function LeadSalesGeneration() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="06"
+        railLabel="Growth Architecture"
+        title="Connect Outbound With"
+        accentTitle="PTS Suites"
+        items={[
+          {
+            eyebrow: "Inbound Growth",
+            title: "Digital Marketing Practice",
+            description: "Unify SEO, Google Ads, and Meta paid funnels with B2B outbound pipeline operations.",
+            to: "/business/digital-marketing",
+          },
+          {
+            eyebrow: "Pipeline Engine",
+            title: "PTS CRM Platform",
+            description: "Route qualified leads directly into automated deal stages and follow-up schedules.",
+            to: "/products/crm",
+          },
+          {
+            eyebrow: "Search Visibility",
+            title: "Technical & Local SEO",
+            description: "Capture sustained high-intent search queries alongside active sales outreach.",
+            to: "/products/growth/seo",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
+import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import {
   AmbientCyanField,
   ImageReveal,
@@ -57,7 +58,7 @@ const services = [
       "Short-form reels & carousel design",
       "Community moderation & response workflows",
     ],
-    image: "/image/content-calendar.jpg",
+    image: MEDIA_PHOTOS.office.careersHub,
   },
   {
     title: "Content Marketing",
@@ -71,7 +72,7 @@ const services = [
       "SEO articles & visual infographics",
       "Case studies & sales enablement assets",
     ],
-    image: "/image/branding/content.png",
+    image: MEDIA_PHOTOS.portfolio.brandingProfile,
   },
   {
     title: "Meta Ads Management",
@@ -85,7 +86,7 @@ const services = [
       "Meta Pixel & Conversion API setup",
       "Retargeting funnels & budget pacing",
     ],
-    image: "/image/branding/meta.png",
+    image: MEDIA_PHOTOS.services.leadGen,
   },
   {
     title: "Google Business Optimization",
@@ -307,7 +308,6 @@ export default function DigitalMarketing() {
           <StaggerGrid className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => {
               const Icon = service.icon;
-              const isGraphic = service.image.startsWith("/image/");
               return (
                 <StaggerItem key={service.title}>
                   <SpotlightFrame
@@ -315,18 +315,14 @@ export default function DigitalMarketing() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]">
                       <img
                         src={service.image}
                         alt={service.title}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
-                          isGraphic
-                            ? "object-contain p-2 group-hover:scale-[1.02]"
-                            : "object-cover object-center group-hover:scale-[1.03]"
-                        }`}
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
@@ -485,12 +481,11 @@ export default function DigitalMarketing() {
 
             <RevealBlock direction="right" delay={0.08} className="space-y-6 lg:col-span-6">
               <ImageReveal
-                src="/image/marketing-dashboard.png"
-                alt="PTS digital marketing performance analytics dashboard"
-                aspectClassName="aspect-[2/1] w-full"
-                fit="contain"
-                overlayClassName="hidden"
-                className="rounded-2xl border border-[#D5DEE8] bg-[#1D093B]"
+                src={MEDIA_PHOTOS.generated.growthPipeline}
+                alt="PTS digital marketing attribution and campaign telemetry studio"
+                aspectClassName="aspect-[16/10] w-full"
+                kenBurns
+                className="rounded-2xl border border-[#D5DEE8] bg-[#040A13]"
               />
 
               <div className="pts-surface-light relative bg-white p-6">
@@ -614,6 +609,34 @@ export default function DigitalMarketing() {
           </RevealBlock>
         </div>
       </section>
+
+      <RelatedSolutionsBand
+        theme="dark"
+        chapter="06"
+        railLabel="Growth & Conversion Stack"
+        title="Expand Your"
+        accentTitle="Demand Engine"
+        items={[
+          {
+            eyebrow: "Outbound Pipeline",
+            title: "Lead & Sales Generation",
+            description: "Pair inbound marketing with structured B2B prospecting and automated pipeline qualification.",
+            to: "/business/lead-sales-generation",
+          },
+          {
+            eyebrow: "Brand Systems",
+            title: "Corporate Branding Practice",
+            description: "Sharpen conversion lift across landing pages and ad creatives with coherent brand design.",
+            to: "/business/branding",
+          },
+          {
+            eyebrow: "Lead Routing",
+            title: "PTS CRM Platform",
+            description: "Capture campaign enquiries automatically with stage rules and instant WhatsApp/email alerts.",
+            to: "/products/crm",
+          },
+        ]}
+      />
 
       <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </Layout>

@@ -25,6 +25,7 @@ import {
   ArrowUpRight,
   Calculator,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Instagram,
   Linkedin,
@@ -63,6 +64,64 @@ const TIMELINE_OPTIONS = [
   "3–6 Months",
 ];
 
+const SUBMISSION_STEPS = [
+  {
+    step: "01",
+    title: "Brief Review",
+    description:
+      "Your service track, budget tier, and project goals are reviewed directly by our Pune engineering and advisory desk.",
+  },
+  {
+    step: "02",
+    title: "Discovery Call",
+    description:
+      "Align on requirements, sample demos (CRM, ERP, BIS, LMS), or site audit findings via Phone, Meet, or office visit.",
+  },
+  {
+    step: "03",
+    title: "Scoped Proposal",
+    description:
+      "Receive a structured milestone breakdown, integration checklist, and realistic delivery schedule.",
+  },
+  {
+    step: "04",
+    title: "Execution Kickoff",
+    description:
+      "Start sprint execution or platform onboarding with transparent communication and portal tracking.",
+  },
+];
+
+const CONTACT_FAQS = [
+  {
+    question: "Where is Pawar Technology Services located and can we schedule an office meeting?",
+    answer:
+      "Our corporate office is at Office No. A1002, Boulevard Towers, Sadhu Vaswani Chowk, Camp, Pune, Maharashtra 411001. We meet clients in person Monday to Saturday between 9:30 AM and 6:30 PM IST, and host virtual consultations for teams across India and globally.",
+  },
+  {
+    question: "How can I estimate a project budget before requesting a formal call?",
+    answer:
+      "Select the interactive Scope Estimator or ROI Calculator tab right above the enquiry form to pick deliverables and timeline ranges. Clicking Apply adds the generated summary straight into your message brief.",
+  },
+  {
+    question: "Can we combine multiple PTS services or software platforms in a single engagement?",
+    answer:
+      "Yes. Many clients pair Corporate Websites with PTS CRM, Billing & Invoice System (BIS), SEO, or Corporate Branding. Choose General / Multi-Service Enquiry or list everything in Project Details.",
+  },
+  {
+    question: "How do I reach PTS directly if I already have an RFP or urgent requirement?",
+    answer:
+      "You can call or message us on WhatsApp at +91 90966 49556 during working hours, or email RFPs and supporting documents to Pawartechnologyservices@gmail.com.",
+  },
+];
+
+type ContactFieldKey =
+  | "firstName"
+  | "lastName"
+  | "email"
+  | "phone"
+  | "subject"
+  | "message";
+
 const Contact = () => {
   const { hash } = useLocation();
   const [searchParams] = useSearchParams();
@@ -86,6 +145,8 @@ const Contact = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<ContactFieldKey, string>>>({});
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [submittedRecord, setSubmittedRecord] = useState<{
     status: "saved" | "fallback";
     name: string;
@@ -194,6 +255,13 @@ const Contact = () => {
       ...prev,
       [id]: value,
     }));
+    if (id in fieldErrors) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[id as ContactFieldKey];
+        return next;
+      });
+    }
   };
 
   const handleApplyEstimate = (payload: EstimatorPayload) => {
@@ -225,38 +293,46 @@ const Contact = () => {
     const subject = formData.subject.trim();
     const message = formData.message.trim();
 
-    if (!firstName || !lastName) {
-      toast.error("Please enter both first and last name.", {
-        position: "bottom-center",
-      });
-      return;
+    const errors: Partial<Record<ContactFieldKey, string>> = {};
+    if (!firstName) {
+      errors.firstName = "Please enter your first name.";
+    }
+    if (!lastName) {
+      errors.lastName = "Please enter your last name.";
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
-      toast.error("Please enter a valid email address.", {
-        position: "bottom-center",
-      });
-      return;
+      errors.email = "Please enter a valid work or personal email address.";
+    }
+
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (!phone || phoneDigits.length < 7) {
+      errors.phone = "Please provide a valid phone or WhatsApp number.";
     }
 
     if (!subject) {
-      toast.error("Please specify a subject for your enquiry.", {
+      errors.subject = "Please add a short subject line for your enquiry.";
+    }
+
+    if (!message || message.length < 10) {
+      errors.message = "Please describe your project goals or questions (at least 10 characters).";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      toast.error("Please review the highlighted fields before sending.", {
         position: "bottom-center",
       });
+      const firstErrorField = Object.keys(errors)[0];
+      if (firstErrorField) {
+        const el = document.getElementById(firstErrorField);
+        el?.focus();
+      }
       return;
     }
 
-    if (!message || message.length < 5) {
-      toast.error(
-        "Please provide your project details (at least 5 characters).",
-        {
-          position: "bottom-center",
-        }
-      );
-      return;
-    }
-
+    setFieldErrors({});
     setIsSubmitting(true);
 
     try {
@@ -348,7 +424,13 @@ const Contact = () => {
           image={MEDIA_PHOTOS.office.contactBriefing}
           imageAlt="Pawar Technology Services Pune office collaboration"
           variant="cinematic"
+          tone="cyan"
           breadcrumbs={[{ label: "Home", to: "/" }, { label: "Contact" }]}
+          highlights={[
+            { label: "Pune HQ", value: "Boulevard Towers, Camp" },
+            { label: "Working Hours", value: "Mon–Sat · 9:30 AM – 6:30 PM" },
+            { label: "Direct Channels", value: "Phone, Email & WhatsApp" },
+          ]}
           actions={
             <>
               <MagneticButton>
@@ -365,6 +447,46 @@ const Contact = () => {
                 <span>Email Our Team</span>
               </a>
             </>
+          }
+          rightSlot={
+            <div className="pts-glass-dark overflow-hidden rounded-2xl border border-[#1E3A5F] p-6">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#35E6FF]">
+                Advisory &amp; Scoping Desk
+              </p>
+              <h2 className="mt-2 font-display text-xl font-bold text-white">
+                Choose Your Fastest Path
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#C7D2DE]">
+                Submit a tailored brief below, calculate indicative scope ranges, or connect directly with our Camp, Pune office.
+              </p>
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <a
+                  href="#contact-hub-tabs"
+                  onClick={() => setActiveTab("estimator")}
+                  className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#14283D] bg-[#040A13]/90 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Calculator className="h-3.5 w-3.5 text-[#00D9FF]" />
+                    <span>Open Scope Estimator</span>
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={getWhatsAppUrl(
+                    "Hello Pawar Technology Services, I would like to discuss a project."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#14283D] bg-[#040A13]/90 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <MessageCircle className="h-3.5 w-3.5 text-[#35E6FF]" />
+                    <span>WhatsApp Desk</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
           }
         />
 
@@ -557,7 +679,7 @@ const Contact = () => {
                           </div>
                         )}
 
-                      <form className="space-y-5" onSubmit={handleSubmit}>
+                      <form className="space-y-5" onSubmit={handleSubmit} noValidate>
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div>
                             <Label
@@ -569,12 +691,19 @@ const Contact = () => {
                             <Input
                               id="firstName"
                               type="text"
-                              className={fieldClass}
+                              className={`${fieldClass} ${fieldErrors.firstName ? "border-rose-500 focus:border-rose-600" : ""}`}
                               placeholder="Enter your first name"
                               value={formData.firstName}
                               onChange={handleInputChange}
+                              aria-invalid={Boolean(fieldErrors.firstName)}
+                              aria-describedby={fieldErrors.firstName ? "error-firstName" : undefined}
                               required
                             />
+                            {fieldErrors.firstName && (
+                              <p id="error-firstName" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                                {fieldErrors.firstName}
+                              </p>
+                            )}
                           </div>
 
                           <div>
@@ -587,12 +716,19 @@ const Contact = () => {
                             <Input
                               id="lastName"
                               type="text"
-                              className={fieldClass}
+                              className={`${fieldClass} ${fieldErrors.lastName ? "border-rose-500 focus:border-rose-600" : ""}`}
                               placeholder="Enter your last name"
                               value={formData.lastName}
                               onChange={handleInputChange}
+                              aria-invalid={Boolean(fieldErrors.lastName)}
+                              aria-describedby={fieldErrors.lastName ? "error-lastName" : undefined}
                               required
                             />
+                            {fieldErrors.lastName && (
+                              <p id="error-lastName" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                                {fieldErrors.lastName}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -607,12 +743,19 @@ const Contact = () => {
                             <Input
                               id="email"
                               type="email"
-                              className={fieldClass}
+                              className={`${fieldClass} ${fieldErrors.email ? "border-rose-500 focus:border-rose-600" : ""}`}
                               placeholder="you@company.com"
                               value={formData.email}
                               onChange={handleInputChange}
+                              aria-invalid={Boolean(fieldErrors.email)}
+                              aria-describedby={fieldErrors.email ? "error-email" : undefined}
                               required
                             />
+                            {fieldErrors.email && (
+                              <p id="error-email" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                                {fieldErrors.email}
+                              </p>
+                            )}
                           </div>
 
                           <div>
@@ -625,12 +768,19 @@ const Contact = () => {
                             <Input
                               id="phone"
                               type="tel"
-                              className={fieldClass}
+                              className={`${fieldClass} ${fieldErrors.phone ? "border-rose-500 focus:border-rose-600" : ""}`}
                               placeholder="+91 90966 49556"
                               value={formData.phone}
                               onChange={handleInputChange}
+                              aria-invalid={Boolean(fieldErrors.phone)}
+                              aria-describedby={fieldErrors.phone ? "error-phone" : undefined}
                               required
                             />
+                            {fieldErrors.phone && (
+                              <p id="error-phone" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                                {fieldErrors.phone}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -738,12 +888,19 @@ const Contact = () => {
                             <Input
                               id="subject"
                               type="text"
-                              className={fieldClass}
+                              className={`${fieldClass} ${fieldErrors.subject ? "border-rose-500 focus:border-rose-600" : ""}`}
                               placeholder="What can we help you build?"
                               value={formData.subject}
                               onChange={handleInputChange}
+                              aria-invalid={Boolean(fieldErrors.subject)}
+                              aria-describedby={fieldErrors.subject ? "error-subject" : undefined}
                               required
                             />
+                            {fieldErrors.subject && (
+                              <p id="error-subject" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                                {fieldErrors.subject}
+                              </p>
+                            )}
                           </div>
 
                           <div>
@@ -772,12 +929,23 @@ const Contact = () => {
                           </Label>
                           <Textarea
                             id="message"
-                            className="mt-2 min-h-[135px] w-full resize-none rounded-lg border border-[#D5DEE8] bg-white px-3.5 py-3 text-sm text-[#07111F] shadow-none outline-none transition placeholder:text-[#475569]/75 focus:border-[#0077B6] focus:ring-0 focus-visible:ring-0"
+                            className={`mt-2 min-h-[135px] w-full resize-none rounded-lg border bg-white px-3.5 py-3 text-sm text-[#07111F] shadow-none outline-none transition placeholder:text-[#475569]/75 focus:ring-0 focus-visible:ring-0 ${
+                              fieldErrors.message
+                                ? "border-rose-500 focus:border-rose-600"
+                                : "border-[#D5DEE8] focus:border-[#0077B6]"
+                            }`}
                             placeholder="Share your scope, goals, and timeline..."
                             value={formData.message}
                             onChange={handleInputChange}
+                            aria-invalid={Boolean(fieldErrors.message)}
+                            aria-describedby={fieldErrors.message ? "error-message" : undefined}
                             required
                           />
+                          {fieldErrors.message && (
+                            <p id="error-message" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                              {fieldErrors.message}
+                            </p>
+                          )}
                         </div>
 
                         <button
@@ -918,6 +1086,46 @@ const Contact = () => {
                 </div>
               </RevealBlock>
             </div>
+
+            {/* Post-Submission Engagement Timeline */}
+            <div className="mt-14 border-t border-[#D5DEE8] pt-12">
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
+                    Engagement Workflow
+                  </p>
+                  <h3 className="pts-subsection-title mt-1 text-[#07111F]">
+                    What Happens After You{" "}
+                    <span className="font-editorial font-normal italic text-[#0077B6]">
+                      Submit
+                    </span>
+                  </h3>
+                </div>
+                <span className="font-mono text-xs text-[#475569]">
+                  4-Step Consultative Process
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {SUBMISSION_STEPS.map((item) => (
+                  <article
+                    key={item.step}
+                    className="relative rounded-2xl border border-[#D5DEE8] bg-white p-6 shadow-sm transition hover:border-[#0077B6]"
+                  >
+                    <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
+                    <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6] tabular-nums">
+                      Step {item.step}
+                    </span>
+                    <h4 className="mt-3 font-display text-lg font-bold text-[#07111F]">
+                      {item.title}
+                    </h4>
+                    <p className="mt-2 text-sm leading-6 text-[#475569]">
+                      {item.description}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1005,6 +1213,67 @@ const Contact = () => {
               </div>
             </div>
             </RevealBlock>
+          </div>
+        </section>
+
+        {/* Chapter 03: Frequently Asked Questions — Ivory Editorial */}
+        <section className="pts-section bg-ivory-editorial relative overflow-x-clip border-t border-[#D5DEE8] text-[#07111F]">
+          <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
+          <div className="pts-container relative z-10">
+            <SectionIndexRail
+              chapter="03"
+              label="Common Questions"
+              theme="light"
+              rightLabel="Pune Desk & Onboarding"
+            />
+            <SectionHeader
+              eyebrow="Support & Planning"
+              title="Frequently Asked"
+              editorialAccent="Questions."
+              description="Quick answers covering our Pune office location, scoping tools, and multi-service engagement workflow."
+              theme="light"
+            />
+
+            <div className="mx-auto max-w-4xl space-y-3">
+              {CONTACT_FAQS.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={faq.question}
+                    className={`overflow-hidden rounded-2xl border transition-colors ${
+                      isOpen
+                        ? "border-[#0077B6] bg-white shadow-[0_12px_32px_rgba(7,21,37,0.06)]"
+                        : "border-[#D5DEE8] bg-white/95 hover:border-[#0077B6]/50"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`contact-faq-panel-${idx}`}
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      className="flex min-h-[56px] w-full items-center justify-between gap-4 px-6 py-4 text-left"
+                    >
+                      <span className="font-display text-base font-bold text-[#07111F] sm:text-lg">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`h-5 w-5 shrink-0 text-[#0077B6] transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div
+                        id={`contact-faq-panel-${idx}`}
+                        className="border-t border-[#E6ECF3] px-6 py-4 text-sm leading-7 text-[#475569]"
+                      >
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       </div>

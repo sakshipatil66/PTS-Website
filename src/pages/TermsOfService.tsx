@@ -1,13 +1,13 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
+import SubpageHero from "@/components/common/SubpageHero";
 import {
-  AmbientCyanField,
   RevealBlock,
   SectionIndexRail,
 } from "@/components/common/MotionPrimitives";
-import { ArrowLeft, FileText } from "lucide-react";
+import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import { FileText } from "lucide-react";
 
 const TermsOfService = () => {
   useEffect(() => {
@@ -22,37 +22,36 @@ const TermsOfService = () => {
         path="/terms"
       />
       <div className="bg-ivory-editorial overflow-x-clip text-[#07111F]">
-        <section className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-14 pt-32 text-white">
-          <AmbientCyanField />
-          <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-45" />
-          <div className="pts-hairline-cyan absolute inset-x-0 bottom-0 h-[1px]" />
-          <div className="pts-container relative z-10 max-w-4xl">
-            <Link
-              to="/"
-              className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#35E6FF] transition hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Home</span>
-            </Link>
-
-            <div className="mt-4 flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#0B1930]">
+        <SubpageHero
+          variant="cinematic"
+          compact
+          tone="cyan"
+          eyebrow="Legal & Terms"
+          title="Terms of"
+          accentTitle="Service"
+          description="Pawar Technology Services (PTS) · Pune, Maharashtra, India"
+          image={MEDIA_PHOTOS.office.ctaTower}
+          imageAlt="Pawar Technology Services Engagement & Legal Terms"
+          breadcrumbs={[
+            { label: "Home", to: "/" },
+            { label: "Terms of Service" },
+          ]}
+          rightSlot={
+            <div className="flex items-center gap-3 rounded-xl border border-[#14283D] bg-[#040A13]/90 p-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#1E3A5F] bg-[#0B1930]">
                 <FileText className="h-5 w-5 text-[#35E6FF]" />
               </span>
-              <p className="pts-eyebrow text-[#00D9FF]">Legal &amp; Terms</p>
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#00D9FF]">
+                  Pune Jurisdiction Charter
+                </p>
+                <p className="mt-0.5 text-xs text-[#C7D2DE]">
+                  Engagement deliverables and IP governed by signed service proposals.
+                </p>
+              </div>
             </div>
-
-            <h1 className="pts-page-title mt-4 text-white">
-              Terms of{" "}
-              <span className="font-editorial italic font-normal text-[#35E6FF]">
-                Service
-              </span>
-            </h1>
-            <p className="mt-3 text-sm text-[#C7D2DE]">
-              Pawar Technology Services (PTS) · Pune, Maharashtra, India
-            </p>
-          </div>
-        </section>
+          }
+        />
 
         <section className="pts-section">
           <div className="pts-container max-w-4xl">
