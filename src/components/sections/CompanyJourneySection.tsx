@@ -177,7 +177,7 @@ export default function CompanyJourneySection() {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                       {current.phase} · {current.period}
                     </p>
-                    <h3 className="font-display text-lg font-bold text-white sm:text-xl">
+                    <h3 className="pts-subsection-title text-white">
                       {current.title}
                     </h3>
                   </div>
@@ -198,7 +198,7 @@ export default function CompanyJourneySection() {
                         )
                       }
                       aria-label="Previous milestone phase"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#07111F] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-white"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#07111F] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-white"
                     >
                       <ArrowLeft className="h-4 w-4" />
                     </button>
@@ -208,7 +208,7 @@ export default function CompanyJourneySection() {
                         setActiveIndex((prev) => (prev + 1) % MILESTONES.length)
                       }
                       aria-label="Next milestone phase"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#07111F] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-white"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#07111F] text-[#C5D0DC] transition hover:border-[#00D9FF] hover:text-white"
                     >
                       <ArrowRight className="h-4 w-4" />
                     </button>

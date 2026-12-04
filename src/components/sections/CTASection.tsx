@@ -61,13 +61,10 @@ const CTASection = () => {
       >
         {/* Full-Width Architectural Tech Campus Background + Obsidian Scrim */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <img
-            src={MEDIA_PHOTOS.office.ctaTower}
-            alt="Modern glass commercial office architecture"
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="pts-img-crisp pts-ken-burns h-full w-full object-cover object-center opacity-20"
+          <div
+            role="presentation"
+            style={{ backgroundImage: `url("${MEDIA_PHOTOS.office.ctaTower}")` }}
+            className="pts-ken-burns h-full w-full bg-cover bg-center opacity-20"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#040A13]/92 via-[#07111F]/85 to-[#040A13]" />
         </div>
@@ -217,7 +214,7 @@ const CTASection = () => {
                       </div>
 
                       <div>
-                        <h3 className="font-display text-sm font-bold text-[#F7F9FC]">
+                        <h3 className="pts-card-title text-[#F7F9FC]">
                           {feature.title}
                         </h3>
                         <p className="mt-0.5 text-xs leading-snug text-[#C5D0DC]">

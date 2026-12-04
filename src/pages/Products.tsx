@@ -320,14 +320,19 @@ const Products = () => {
             editorialAccent="Systems"
             description="Each suite deploys independently or integrates cleanly with your website lead forms, accounting, and cloud infrastructure."
             rightSlot={
-              <div className="flex flex-wrap gap-2">
+              <div
+                role="tablist"
+                aria-label="Filter PTS software platforms"
+                className="flex flex-wrap gap-2"
+              >
                 {PRODUCT_FILTERS.map((cat) => {
                   const active = activeFilter === cat;
                   return (
                     <button
                       key={cat}
                       type="button"
-                      aria-pressed={active}
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setActiveFilter(cat)}
                       className={`relative min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                         active
@@ -595,9 +600,9 @@ const Products = () => {
 
           <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div>
-              <h3 className="pts-eyebrow mb-4 text-[#35E6FF]">
+              <p className="pts-eyebrow mb-4 text-[#35E6FF]">
                 01. Startup Launch Tracks
-              </h3>
+              </p>
               <StaggerGrid className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {startupSolutions.map((solution) => {
                   const Icon = solution.icon;
@@ -612,9 +617,9 @@ const Products = () => {
                           <Icon className="h-5 w-5 text-[#00D9FF]" />
                           <ArrowUpRight className="h-4 w-4 text-[#64748B] transition-colors group-hover:text-[#35E6FF]" />
                         </div>
-                        <h4 className="pts-card-title mt-4 text-white transition-colors group-hover:text-[#35E6FF]">
+                        <h3 className="pts-card-title mt-4 text-white transition-colors group-hover:text-[#35E6FF]">
                           {solution.title}
-                        </h4>
+                        </h3>
                         <p className="mt-1.5 text-sm leading-6 text-[#C7D2DE]">
                           {solution.description}
                         </p>
@@ -627,9 +632,9 @@ const Products = () => {
             </div>
 
             <div>
-              <h3 className="pts-eyebrow mb-4 text-[#35E6FF]">
+              <p className="pts-eyebrow mb-4 text-[#35E6FF]">
                 02. Digital Growth Programs
-              </h3>
+              </p>
               <StaggerGrid className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {growthSolutions.map((solution) => {
                   const Icon = solution.icon;
@@ -644,9 +649,9 @@ const Products = () => {
                           <Icon className="h-5 w-5 text-[#35E6FF]" />
                           <ArrowUpRight className="h-4 w-4 text-[#64748B] transition-colors group-hover:text-[#35E6FF]" />
                         </div>
-                        <h4 className="pts-card-title mt-4 text-white transition-colors group-hover:text-[#35E6FF]">
+                        <h3 className="pts-card-title mt-4 text-white transition-colors group-hover:text-[#35E6FF]">
                           {solution.title}
-                        </h4>
+                        </h3>
                         <p className="mt-1.5 text-sm leading-6 text-[#C7D2DE]">
                           {solution.description}
                         </p>

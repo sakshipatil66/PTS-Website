@@ -344,9 +344,9 @@ const ProjectDetail = () => {
 
                     {objectives.length > 0 && (
                       <div className="mt-6 border-t border-[#E6ECF3] pt-6">
-                        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#64748B]">
+                        <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#64748B]">
                           Project Objectives
-                        </h3>
+                        </p>
                         <ul className="mt-3 space-y-2.5">
                           {objectives.map((item) => (
                             <li
@@ -363,9 +363,9 @@ const ProjectDetail = () => {
 
                     {project.verifiedOutcomes && project.verifiedOutcomes.length > 0 && (
                       <div className="mt-6 border-t border-[#E6ECF3] pt-6">
-                        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
+                        <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
                           Verified Delivery Outcomes
-                        </h3>
+                        </p>
                         <ul className="mt-3 space-y-2.5">
                           {project.verifiedOutcomes.map((outcome) => (
                             <li
@@ -433,15 +433,15 @@ const ProjectDetail = () => {
                       <ShieldCheck className="h-4 w-4" />
                       <span>Security &amp; QA Assessment</span>
                     </div>
-                    <h2 className="mt-2 font-display text-2xl font-bold text-[#07111F]">
+                    <h2 className="pts-subsection-title mt-2 text-[#07111F]">
                       Audit Findings &amp; Remediation Matrix
                     </h2>
 
                     {project.details.tools && (
                       <div className="mt-6">
-                        <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#475569]">
+                        <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#475569]">
                           Auditing Toolset
-                        </h3>
+                        </p>
                         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                           {project.details.tools.map((tool) => (
                             <div
@@ -462,9 +462,9 @@ const ProjectDetail = () => {
 
                     {project.details.riskAssessment && (
                       <div className="mt-8">
-                        <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#475569]">
+                        <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#475569]">
                           Control Verification
-                        </h3>
+                        </p>
                         <div className="mt-3 overflow-hidden rounded-xl border border-[#D5DEE8]">
                           {project.details.riskAssessment.map((item) => (
                             <div
@@ -491,7 +491,7 @@ const ProjectDetail = () => {
             <aside className="space-y-6">
               <RevealBlock direction="right">
                 <div className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_8px_24px_rgba(7,21,37,0.04)]">
-                  <h3 className="font-display text-lg font-bold text-[#07111F]">
+                  <h3 className="pts-card-title text-[#07111F]">
                     Engagement Summary
                   </h3>
                   <dl className="mt-5 space-y-4 text-sm">
@@ -541,7 +541,7 @@ const ProjectDetail = () => {
 
                 {project.relatedServices && project.relatedServices.length > 0 && (
                   <div className="rounded-2xl border border-[#D5DEE8] bg-white p-7 shadow-[0_8px_24px_rgba(7,21,37,0.04)]">
-                    <h3 className="font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="pts-card-title text-[#07111F]">
                       Related PTS Services
                     </h3>
                     <p className="mt-1.5 text-xs leading-5 text-[#475569]">
@@ -552,7 +552,7 @@ const ProjectDetail = () => {
                         <Link
                           key={svc.to}
                           to={svc.to}
-                          className="flex items-center justify-between rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] px-4 py-3 text-xs font-semibold text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6]"
+                          className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#D5DEE8] bg-[#FAFBFD] px-4 py-3 text-xs font-semibold text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6]"
                         >
                           <span>{svc.label}</span>
                           <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
@@ -566,7 +566,7 @@ const ProjectDetail = () => {
                   <AmbientCyanField />
                   <div className="pts-hairline-cyan relative z-10 h-[2px] w-full" />
                   <div className="relative z-10 p-7">
-                    <h3 className="font-display text-lg font-bold">
+                    <h3 className="pts-card-title">
                       Planning a Similar Launch?
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
@@ -631,7 +631,7 @@ const ProjectDetail = () => {
                         <ArrowLeft className="h-3.5 w-3.5" />
                         <span>Previous Project</span>
                       </span>
-                      <h3 className="mt-1.5 truncate font-display text-lg font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                      <h3 className="pts-card-title mt-1.5 truncate text-[#07111F] group-hover:text-[#0077B6]">
                         {prevProject.title}
                       </h3>
                       <p className="mt-0.5 truncate text-xs text-[#475569]">
@@ -648,7 +648,7 @@ const ProjectDetail = () => {
                         <span>Next Project</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>
-                      <h3 className="mt-1.5 truncate font-display text-lg font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                      <h3 className="pts-card-title mt-1.5 truncate text-[#07111F] group-hover:text-[#0077B6]">
                         {nextProject.title}
                       </h3>
                       <p className="mt-0.5 truncate text-xs text-[#475569]">

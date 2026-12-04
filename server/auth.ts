@@ -14,7 +14,20 @@ const TOKEN_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
 const revokedTokenIds = new Set<string>();
 
 function getSigningSecret(): string {
-  return process.env.PTS_SESSION_SECRET?.trim() || EPHEMERAL_SECRET;
+  const primary = process.env.SESSION_SECRET?.trim();
+  if (primary && primary.length >= 16) {
+    return primary;
+  }
+  const legacy = process.env.PTS_SESSION_SECRET?.trim();
+  if (legacy && legacy.length >= 16) {
+    return legacy;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "SESSION_SECRET (minimum 16 characters) is required in production; ephemeral fallback is disabled."
+    );
+  }
+  return EPHEMERAL_SECRET;
 }
 
 export function hashPassword(password: string): string {

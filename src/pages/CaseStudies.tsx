@@ -200,14 +200,19 @@ const CaseStudies = () => {
             {/* Filter, Search, Client Quick-Jump & View Mode Bar */}
             <div className="mb-8 space-y-4 border-b border-[#D5DEE8] pb-6">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex flex-wrap gap-2">
+                <div
+                  role="tablist"
+                  aria-label="Filter case studies by discipline"
+                  className="flex flex-wrap gap-2"
+                >
                   {filters.map((filter) => {
                     const active = filter === activeFilter;
                     return (
                       <button
                         key={filter}
                         type="button"
-                        aria-pressed={active}
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setActiveFilter(filter)}
                         className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                           active
@@ -375,7 +380,7 @@ const CaseStudies = () => {
                               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6] tabular-nums">
                                 {String(idx + 1).padStart(2, "0")} · {study.industry}
                               </p>
-                              <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-[#07111F]">
+                              <h3 className="pts-card-title mt-1.5 text-[#07111F]">
                                 <Link
                                   to={`/case-studies/${study.id}`}
                                   className="transition-colors hover:text-[#0077B6]"
@@ -476,27 +481,27 @@ const CaseStudies = () => {
 
                         <div className="mt-6 space-y-5">
                           <div>
-                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                               01 · Client Introduction
-                            </h3>
+                            </p>
                             <p className="mt-1.5 text-sm leading-7 text-[#475569]">
                               {study.clientIntroduction}
                             </p>
                           </div>
 
                           <div>
-                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                               02 · Business Challenge
-                            </h3>
+                            </p>
                             <p className="mt-1.5 text-sm leading-7 text-[#475569]">
                               {study.challenge}
                             </p>
                           </div>
 
                           <div>
-                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                               03 · PTS Strategy
-                            </h3>
+                            </p>
                             <ul className="mt-2 space-y-2">
                               {study.strategy.map((item) => (
                                 <li
@@ -511,9 +516,9 @@ const CaseStudies = () => {
                           </div>
 
                           <div>
-                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                               04 · Solution Implemented
-                            </h3>
+                            </p>
                             <p className="mt-1.5 text-sm leading-7 text-[#475569]">
                               {study.solutionImplemented}
                             </p>
@@ -557,7 +562,7 @@ const CaseStudies = () => {
                               className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
                                 study.image.startsWith("/media/")
                                   ? "object-cover object-center hover:scale-[1.03]"
-                                  : "object-contain p-1 hover:scale-[1.02]"
+                                  : "object-contain p-2 hover:scale-[1.02]"
                               }`}
                             />
                           </CinematicMask>

@@ -290,12 +290,12 @@ export default function ProcessSection() {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF] tabular-nums">
                       Stage {current.step} · {current.subtitle}
                     </p>
-                    <h3 className="font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
+                    <h3 className="pts-subsection-title text-[#F7F9FC]">
                       {current.title}
                     </h3>
                   </div>
                 </div>
-                <p className="max-w-2xl text-sm leading-relaxed text-[#C5D0DC]">
+                <p className="pts-body max-w-2xl text-[#C5D0DC]">
                   {current.description}
                 </p>
               </div>

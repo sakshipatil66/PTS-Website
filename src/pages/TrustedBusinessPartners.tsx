@@ -228,7 +228,7 @@ const TrustedBusinessPartners = () => {
               theme="dark"
             />
 
-            <StaggerGrid className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:auto-rows-[220px] lg:grid-cols-4">
+            <StaggerGrid className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:auto-rows-[260px] lg:grid-cols-4">
               {industries.map((industry, index) => {
                 const Icon = industry.icon;
                 const layoutClass =
@@ -241,9 +241,9 @@ const TrustedBusinessPartners = () => {
                 return (
                   <StaggerItem
                     key={industry.name}
-                    className={`min-h-[230px] lg:min-h-0 ${layoutClass}`}
+                    className={`min-h-[240px] lg:min-h-0 ${layoutClass}`}
                   >
-                    <article className="group relative h-full min-h-[230px] overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] transition-colors hover:border-[#00D9FF]/70 lg:min-h-0">
+                    <article className="group relative h-full min-h-[240px] overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] transition-colors hover:border-[#00D9FF]/70 lg:min-h-0">
                       <img
                         src={industry.image}
                         alt={industry.name}
@@ -263,8 +263,8 @@ const TrustedBusinessPartners = () => {
                           <Icon className="h-4 w-4" />
                         </span>
                         <h3
-                          className={`font-display font-bold text-white ${
-                            index === 0 ? "text-2xl sm:text-3xl" : "text-xl"
+                          className={`text-white ${
+                            index === 0 ? "pts-subsection-title" : "pts-card-title"
                           }`}
                         >
                           {industry.name}

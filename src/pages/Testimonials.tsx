@@ -102,7 +102,7 @@ export default function Testimonials() {
                           alt={item.client}
                           loading="lazy"
                           decoding="async"
-                          className="pts-img-crisp h-11 w-11 shrink-0 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] object-contain p-1"
+                          className="pts-img-crisp h-11 w-[72px] shrink-0 rounded-lg border border-[#1E3A5F] bg-[#040A13] object-contain p-1"
                           referrerPolicy="no-referrer"
                         />
                         <div className="min-w-0">
@@ -146,7 +146,7 @@ export default function Testimonials() {
           />
           <RevealBlock>
             <p className="pts-eyebrow text-[#00D9FF]">Long-Term Engineering Care</p>
-            <h2 className="pts-subsection-title mt-3 text-white">
+            <h2 className="pts-section-title mt-3 text-white">
               Every Delivery Backed by{" "}
               <span className="font-editorial italic font-normal text-[#35E6FF]">
                 Continuous Support.

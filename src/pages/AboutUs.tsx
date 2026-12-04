@@ -308,15 +308,10 @@ const AboutUs = () => {
           className="pointer-events-none absolute inset-0 overflow-hidden"
           aria-hidden="true"
         >
-          <motion.img
-            initial={{ scale: 1.04 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 1.0, ease: "easeOut" }}
-            src={MEDIA_PHOTOS.about.brightOffice}
-            alt="Pawar Technology Services conference and advisory workspace in Pune"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="pts-img-crisp pts-ken-burns h-full w-full object-cover object-center"
+          <div
+            role="presentation"
+            className="pts-ken-burns h-full w-full bg-cover bg-center"
+            style={{ backgroundImage: `url("${MEDIA_PHOTOS.about.brightOffice}")` }}
           />
 
           <div
@@ -751,14 +746,19 @@ const AboutUs = () => {
               theme="light"
             />
 
-            <div className="flex flex-wrap gap-2">
+            <div
+              role="tablist"
+              aria-label="Filter PTS team by department"
+              className="flex flex-wrap gap-2"
+            >
               {TEAM_FILTERS.map((cat) => {
                 const active = teamFilter === cat;
                 return (
                   <button
                     key={cat}
                     type="button"
-                    aria-pressed={active}
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => setTeamFilter(cat)}
                     className={`relative min-h-[44px] rounded-lg border px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
@@ -860,7 +860,7 @@ const AboutUs = () => {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         {member.designation}
                       </p>
-                      <h3 className="mt-1 font-display text-lg font-bold text-[#07111F]">
+                      <h3 className="pts-card-title mt-1 text-[#07111F]">
                         {member.name}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-[#475569]">
@@ -907,7 +907,7 @@ const AboutUs = () => {
                     <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#00D9FF]/40 bg-[#040A13] text-[#35E6FF]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="font-display text-xl font-bold text-[#F7F9FC]">
+                    <h3 className="pts-subsection-title text-[#F7F9FC]">
                       {group.title}
                     </h3>
                   </div>

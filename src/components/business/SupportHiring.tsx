@@ -336,7 +336,7 @@ export default function SupportHiring() {
                         STEP {step.step}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-white">
+                    <h3 className="pts-card-title mt-5 text-white">
                       {step.title}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
@@ -365,7 +365,7 @@ export default function SupportHiring() {
                       <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <h3 className="mt-4 font-display text-lg font-bold text-white">
+                      <h3 className="pts-card-title mt-4 text-white">
                         {item.title}
                       </h3>
                       <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">

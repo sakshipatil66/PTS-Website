@@ -94,14 +94,19 @@ const Blog = () => {
 
             {/* Interactive Search & Category Filter */}
             <div className="mb-10 flex flex-col gap-4 border-b border-[#D5DEE8] pb-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap gap-2">
+              <div
+                role="tablist"
+                aria-label="Filter articles by topic"
+                className="flex flex-wrap gap-2"
+              >
                 {categories.map((cat) => {
                   const active = activeCategory === cat;
                   return (
                     <button
                       key={cat}
                       type="button"
-                      aria-pressed={active}
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setActiveCategory(cat)}
                       className={`relative min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                         active
@@ -153,10 +158,10 @@ const Blog = () => {
                 >
                   <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                   <article className="grid grid-cols-1 lg:grid-cols-12">
-                    <CinematicMask className="relative overflow-hidden border-b border-[#E6ECF3] bg-[#071525] lg:col-span-5 lg:border-b-0 lg:border-r">
+                    <CinematicMask className="relative flex items-center justify-center overflow-hidden border-b border-[#E6ECF3] bg-[#071525] p-4 sm:p-5 lg:col-span-5 lg:border-b-0 lg:border-r">
                       <Link
                         to={`/blog/${featuredPost.slug}`}
-                        className="block aspect-[16/10] h-full w-full overflow-hidden"
+                        className="block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#1E3A5F]"
                       >
                         <img
                           src={featuredPost.image}

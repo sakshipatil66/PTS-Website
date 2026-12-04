@@ -143,6 +143,7 @@ const LMS = () => {
         description="Purpose-built LMS infrastructure for educational institutions and corporate L&D departments—combining adaptive media streaming, automated assessments, and live cohort tracking."
         image={MEDIA_PHOTOS.products.lmsPreview}
         imageAlt="PTS Learning Management System platform interface"
+        imageFit="contain"
         imageCaption="PTS LMS · Institutions & Corporate L&D"
         breadcrumbs={[
           { label: "Home", to: "/" },
@@ -297,10 +298,10 @@ const LMS = () => {
                       <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#00D9FF]">
                         {item.code}
                       </p>
-                      <h4 className="mt-1 text-sm font-bold text-white">
+                      <h4 className="pts-card-title mt-1 text-white">
                         {item.title}
                       </h4>
-                      <p className="mt-1 text-xs leading-relaxed text-[#C7D2DE]">
+                      <p className="mt-1 text-sm leading-relaxed text-[#C7D2DE]">
                         {item.detail}
                       </p>
                     </div>
@@ -353,7 +354,7 @@ const LMS = () => {
                       Recommended · Most Popular
                     </p>
                   )}
-                  <h3 className="font-display text-2xl font-bold">{plan.name}</h3>
+                  <h3 className="pts-subsection-title">{plan.name}</h3>
                   <p
                     className={`mt-2 text-sm ${
                       plan.popular ? "text-[#C7D2DE]/85" : "text-[#475569]"

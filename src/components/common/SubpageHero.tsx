@@ -271,7 +271,11 @@ export default function SubpageHero({
           className="pointer-events-none absolute inset-0 overflow-hidden"
           aria-hidden="true"
         >
-          {renderHeroImage("opacity-[0.22] pts-ken-burns")}
+          <div
+            role="presentation"
+            style={{ backgroundImage: `url("${image}")` }}
+            className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.22] pts-ken-burns"
+          />
           <div className="absolute inset-0 bg-[#040A13]/45" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#040A13]/95 via-[#040A13]/85 to-[#07111F]/65" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#040A13] via-[#040A13]/35 to-[#040A13]/88" />

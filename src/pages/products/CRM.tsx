@@ -375,7 +375,7 @@ const CRM = () => {
                         {item.step}
                       </span>
                       <div>
-                        <h4 className="text-sm font-bold text-white">
+                        <h4 className="pts-card-title text-white">
                           {item.title}
                         </h4>
                         <p className="mt-1 text-sm leading-6 text-[#C7D2DE]">

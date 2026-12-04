@@ -444,18 +444,18 @@ const ProductsSection = () => {
                     {activeProduct.tag}
                   </p>
 
-                  <h3 className="mb-1.5 font-display text-lg font-bold text-[#07111F] sm:text-xl">
+                  <h3 className="pts-subsection-title mb-1.5 text-[#07111F]">
                     {activeProduct.title}
                   </h3>
 
-                  <p className="mb-3 text-xs leading-relaxed text-[#475569]">
+                  <p className="mb-3 text-sm leading-relaxed text-[#475569]">
                     {activeProduct.details.info}
                   </p>
 
                   <div className="mb-3 border-t border-[#E2E8F0] pt-2.5">
-                    <h4 className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#07111F]">
+                    <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#07111F]">
                       Key Modules
-                    </h4>
+                    </p>
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                       {activeProduct.features.map((feature, idx) => (
                         <motion.div
@@ -476,9 +476,9 @@ const ProductsSection = () => {
 
                   <div className="mb-3 grid grid-cols-1 gap-2.5 border-t border-[#E2E8F0] pt-2.5 sm:grid-cols-2">
                     <div>
-                      <h4 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3478F6]">
+                      <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3478F6]">
                         Business Use Cases
-                      </h4>
+                      </p>
                       <ul className="space-y-1 text-xs leading-snug text-[#475569]">
                         {activeProduct.useCases.map((uc) => (
                           <li key={uc} className="flex items-start gap-1.5">
@@ -490,9 +490,9 @@ const ProductsSection = () => {
                     </div>
 
                     <div>
-                      <h4 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                      <p className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
                         Operational Benefits
-                      </h4>
+                      </p>
                       <ul className="space-y-1 text-xs leading-snug text-[#475569]">
                         {activeProduct.benefits.map((b) => (
                           <li key={b} className="flex items-start gap-1.5">
@@ -544,9 +544,11 @@ const ProductsSection = () => {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1">
+                  <div role="tablist" aria-label="Product stage view mode" className="flex flex-wrap items-center gap-1">
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected={previewMode === "video"}
                       onClick={() => setPreviewMode("video")}
                       className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                         previewMode === "video"
@@ -558,6 +560,8 @@ const ProductsSection = () => {
                     </button>
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected={previewMode === "interactive"}
                       onClick={() => setPreviewMode("interactive")}
                       className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                         previewMode === "interactive"
@@ -569,6 +573,8 @@ const ProductsSection = () => {
                     </button>
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected={previewMode === "3d"}
                       onClick={() => setPreviewMode("3d")}
                       className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                         previewMode === "3d"
@@ -580,6 +586,8 @@ const ProductsSection = () => {
                     </button>
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected={previewMode === "screen"}
                       onClick={() => setPreviewMode("screen")}
                       className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                         previewMode === "screen"
@@ -622,7 +630,7 @@ const ProductsSection = () => {
                             controls
                             playsInline
                             preload="metadata"
-                            className="h-full w-full bg-[#040B14] object-cover"
+                            className="h-full w-full bg-[#040B14] object-contain"
                           />
                         </div>
 
@@ -674,7 +682,7 @@ const ProductsSection = () => {
                               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
                                 Illustrative Interactive Workspace
                               </p>
-                              <h4 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
+                              <h4 className="pts-card-title text-[#F7F9FC]">
                                 {activeProduct.title}
                               </h4>
                             </div>
@@ -870,7 +878,7 @@ const ProductsSection = () => {
                         />
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#14283D] bg-[#040A13]/95 px-5 py-3">
                           <div>
-                            <h4 className="font-display text-base font-bold text-[#F7F9FC] sm:text-lg">
+                            <h4 className="pts-card-title text-[#F7F9FC]">
                               {activeProduct.title}
                             </h4>
                             <p className="mt-0.5 text-xs text-[#C5D0DC]">
@@ -956,7 +964,7 @@ const ProductsSection = () => {
                   playsInline
                   className="mb-6 max-h-[55vh] w-full rounded-xl border border-[#1E3A5F] bg-[#040B14] object-contain"
                 />
-                <h3 className="mb-2 font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
+                <h3 className="pts-subsection-title mb-2 text-[#F7F9FC]">
                   {activeProduct.title}
                 </h3>
                 <p className="mb-6 max-w-2xl text-sm text-[#C5D0DC]">

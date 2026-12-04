@@ -106,14 +106,19 @@ export default function Industries() {
 
           {/* Industry Selector Buttons */}
           <RevealBlock delay={0.05}>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            <div
+              role="tablist"
+              aria-label="Industry sectors"
+              className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8"
+            >
               {INDUSTRY_VERTICALS.map((ind) => {
                 const isSelected = ind.id === active.id;
                 return (
                   <button
                     key={ind.id}
                     type="button"
-                    aria-pressed={isSelected}
+                    role="tab"
+                    aria-selected={isSelected}
                     onClick={() => setSelectedId(ind.id)}
                     className={`relative flex min-h-[78px] flex-col items-start justify-between rounded-xl border p-3.5 text-left transition-colors ${
                       isSelected
@@ -184,11 +189,12 @@ export default function Industries() {
                             key={active.id}
                             src={active.image}
                             alt={`${active.name} — PTS Client Deployment`}
-                            fit="cover"
-                            objectPosition="top"
+                            fit="contain"
+                            objectPosition="center"
                             aspectClassName="aspect-[16/9] w-full"
+                            imgClassName="p-2"
                             className="bg-[#040A13]"
-                            overlayClassName="bg-gradient-to-t from-[#040A13]/30 via-transparent to-transparent"
+                            overlayClassName="hidden"
                           />
                         </div>
                       </div>
@@ -197,7 +203,7 @@ export default function Industries() {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#00D9FF]">
                         {active.tagline}
                       </p>
-                      <h3 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
+                      <h3 className="pts-subsection-title mt-1.5">
                         {active.name}
                       </h3>
                       {active.caseStudyClient && (
@@ -338,8 +344,10 @@ export default function Industries() {
                           alt={ind.name}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className={`pts-img-crisp h-full w-full object-cover ${
-                            ind.image.startsWith("/media/") ? "object-center" : "object-top"
+                          className={`pts-img-crisp h-full w-full ${
+                            ind.image.startsWith("/media/")
+                              ? "object-cover object-center"
+                              : "object-contain object-center p-2"
                           } transition-transform duration-500 group-hover:scale-[1.04]`}
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040A13]/80 via-transparent to-transparent" />

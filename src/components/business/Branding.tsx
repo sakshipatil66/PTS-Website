@@ -374,7 +374,7 @@ export default function Branding() {
                         STEP {step.step}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-white">
+                    <h3 className="pts-card-title mt-5 text-white">
                       {step.title}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
@@ -434,7 +434,7 @@ export default function Branding() {
                     <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
                       {item.category}
                     </p>
-                    <h3 className="mt-1.5 font-display text-base font-bold text-[#07111F]">
+                    <h3 className="pts-card-title mt-1.5 text-[#07111F]">
                       {item.title}
                     </h3>
                   </div>

@@ -134,7 +134,7 @@ const ProjectsShowcase = () => {
               type="button"
               onClick={handlePrev}
               aria-label="Previous featured project"
-              className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white"
+              className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -142,7 +142,7 @@ const ProjectsShowcase = () => {
               type="button"
               onClick={handleNext}
               aria-label="Next featured project"
-              className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#0B1930]"
+              className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#0B1930]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -289,7 +289,7 @@ const ProjectsShowcase = () => {
                     </span>
                   </div>
 
-                  <h3 className="mt-2 font-display text-xl font-bold leading-tight tracking-[-0.02em] text-[#F7F9FC] sm:text-2xl">
+                  <h3 className="pts-subsection-title mt-2 text-[#F7F9FC]">
                     {current.name}
                   </h3>
 

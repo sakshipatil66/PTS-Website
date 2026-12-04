@@ -205,7 +205,7 @@ const CaseStudiesSection = () => {
                         </span>
                       </div>
 
-                      <h3 className="mt-1.5 font-display text-base font-bold text-[#07111F]">
+                      <h3 className="pts-card-title mt-1.5 text-[#07111F]">
                         {study.title}
                       </h3>
 
@@ -336,7 +336,7 @@ const CaseStudiesSection = () => {
               <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#00D9FF]">
                 {selectedStudy.industry} · Client: {selectedStudy.client}
               </p>
-              <h3 className="mt-2 pr-10 font-display text-2xl font-bold text-white sm:text-3xl">
+              <h3 className="pts-subsection-title mt-2 pr-10 text-white">
                 {selectedStudy.title}
               </h3>
 
@@ -347,9 +347,9 @@ const CaseStudiesSection = () => {
                   decoding="async"
                   referrerPolicy="no-referrer"
                   className={`pts-img-crisp h-full w-full ${
-                    selectedStudy.id === "pts-crm-security-qa"
+                    selectedStudy.image.startsWith("/media/")
                       ? "object-cover object-center"
-                      : "object-contain p-1.5"
+                      : "object-contain p-2"
                   }`}
                 />
               </div>

@@ -382,7 +382,7 @@ export default function CompanyRegistration() {
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-lg font-bold text-white">
+                    <h3 className="pts-card-title mt-5 text-white">
                       {step.title}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">

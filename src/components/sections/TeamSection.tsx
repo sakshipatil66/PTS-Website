@@ -180,7 +180,7 @@ export default function TeamSection() {
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="truncate font-display text-base font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-lg">
+                            <h3 className="pts-card-title truncate text-[#F7F9FC]">
                               {founder.name}
                             </h3>
 
@@ -263,9 +263,9 @@ export default function TeamSection() {
                     />
                   </div>
                   <div className="mt-2.5 w-full">
-                    <h4 className="truncate font-display text-xs font-bold text-[#F7F9FC] sm:text-sm">
+                    <p className="truncate font-display text-sm font-bold text-[#F7F9FC]">
                       {member.name}
-                    </h4>
+                    </p>
                     <p className="mt-0.5 truncate text-[11px] font-medium text-[#35E6FF]">
                       {member.designation}
                     </p>

@@ -118,11 +118,11 @@ export default function GrowthPreview() {
                   </span>
                 </div>
 
-                <h3 className="font-display text-2xl font-bold leading-none tracking-[-0.025em] text-[#F7F9FC] sm:text-[28px] tabular-nums">
+                <p className="font-display text-2xl font-bold leading-none tracking-[-0.025em] text-[#F7F9FC] sm:text-[28px] tabular-nums">
                   <AnimatedCounterValue value={item.value} />
-                </h3>
+                </p>
 
-                <p className="mt-1 text-xs text-[#C5D0DC]">{item.label}</p>
+                <p className="mt-1.5 text-xs font-medium text-[#C5D0DC]">{item.label}</p>
               </SpotlightFrame>
             </motion.article>
           ))}
@@ -141,7 +141,7 @@ export default function GrowthPreview() {
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                   Lead Performance
                 </p>
-                <h3 className="font-display mt-0.5 text-base font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-lg">
+                <h3 className="pts-card-title mt-0.5 text-[#F7F9FC]">
                   Qualified Leads Generated
                 </h3>
               </div>
@@ -259,7 +259,7 @@ export default function GrowthPreview() {
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                     Acquisition
                   </p>
-                  <h3 className="font-display mt-0.5 text-base font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-lg">
+                  <h3 className="pts-card-title mt-0.5 text-[#F7F9FC]">
                     Lead Sources
                   </h3>
                 </div>

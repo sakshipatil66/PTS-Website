@@ -983,7 +983,7 @@ const Contact = () => {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                       WhatsApp Direct
                     </p>
-                    <h3 className="mt-1 font-display text-xl font-bold text-[#07111F] tabular-nums">
+                    <h3 className="pts-card-title mt-1 text-[#07111F] tabular-nums">
                       +91 90966 49556
                     </h3>
                     <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0077B6]">
@@ -1004,7 +1004,7 @@ const Contact = () => {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                       Email Desk
                     </p>
-                    <h3 className="mt-1 break-all font-display text-lg font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                    <h3 className="pts-card-title mt-1 break-all text-[#07111F] group-hover:text-[#0077B6]">
                       Pawartechnologyservices@gmail.com
                     </h3>
                     <p className="mt-1 text-xs text-[#475569]">
@@ -1022,7 +1022,7 @@ const Contact = () => {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         Headquarters
                       </p>
-                      <h3 className="mt-1 font-display text-lg font-bold text-[#07111F]">
+                      <h3 className="pts-card-title mt-1 text-[#07111F]">
                         Pune Corporate Office
                       </h3>
                       <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
@@ -1042,7 +1042,7 @@ const Contact = () => {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         Business Hours
                       </p>
-                      <h3 className="mt-1 font-display text-lg font-bold text-[#07111F]">
+                      <h3 className="pts-card-title mt-1 text-[#07111F]">
                         Monday – Saturday
                       </h3>
                       <p className="mt-1 text-sm text-[#475569]">
@@ -1116,7 +1116,7 @@ const Contact = () => {
                     <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6] tabular-nums">
                       Step {item.step}
                     </span>
-                    <h4 className="mt-3 font-display text-lg font-bold text-[#07111F]">
+                    <h4 className="pts-card-title mt-3 text-[#07111F]">
                       {item.title}
                     </h4>
                     <p className="mt-2 text-sm leading-6 text-[#475569]">
@@ -1167,7 +1167,7 @@ const Contact = () => {
                   <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#0B1930]">
                     <MapPin className="h-5 w-5 text-[#35E6FF]" />
                   </span>
-                  <h3 className="mt-5 font-display text-2xl font-bold text-white">
+                  <h3 className="pts-subsection-title mt-5 text-white">
                     Pawar Technology Services
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-[#C7D2DE]">
@@ -1253,7 +1253,7 @@ const Contact = () => {
                       onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                       className="flex min-h-[56px] w-full items-center justify-between gap-4 px-6 py-4 text-left"
                     >
-                      <span className="font-display text-base font-bold text-[#07111F] sm:text-lg">
+                      <span className="pts-card-title text-[#07111F]">
                         {faq.question}
                       </span>
                       <ChevronDown

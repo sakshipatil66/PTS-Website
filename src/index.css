@@ -54,18 +54,18 @@
 
     /* Fluid Responsive Typography Scale (320px -> 1920px+) */
     --pts-fs-hero: clamp(1.95rem, 1.35rem + 2.5vw, 3.85rem);
-    --pts-fs-page-h1: clamp(1.85rem, 1.25rem + 2.25vw, 3.2rem);
-    --pts-fs-section-h2: clamp(1.45rem, 1.08rem + 1.6vw, 2.5rem);
-    --pts-fs-subsection-h3: clamp(1.15rem, 0.96rem + 0.72vw, 1.55rem);
-    --pts-fs-card-title: clamp(1.03rem, 0.96rem + 0.25vw, 1.18rem);
-    --pts-fs-lead: clamp(0.93rem, 0.88rem + 0.22vw, 1.06rem);
-    --pts-fs-body: clamp(0.92rem, 0.88rem + 0.12vw, 1rem);
+    --pts-fs-page-h1: clamp(1.95rem, 1.35rem + 2.35vw, 3.35rem);
+    --pts-fs-section-h2: clamp(1.5rem, 1.12rem + 1.55vw, 2.5rem);
+    --pts-fs-subsection-h3: clamp(1.2rem, 1rem + 0.68vw, 1.65rem);
+    --pts-fs-card-title: clamp(1.125rem, 1.02rem + 0.32vw, 1.35rem);
+    --pts-fs-lead: clamp(0.98rem, 0.92rem + 0.2vw, 1.125rem);
+    --pts-fs-body: clamp(0.95rem, 0.91rem + 0.14vw, 1.025rem);
     --pts-fs-sm: 0.875rem;
     --pts-fs-label: 0.75rem;
 
     /* Unified Layout & Elevation Tokens */
-    --pts-container-max: 1380px;
-    --pts-section-y: clamp(2.25rem, 3.4vw, 3.35rem);
+    --pts-container-max: 1280px;
+    --pts-section-y: clamp(3.75rem, 5vw, 5.25rem);
     --pts-radius-card: 16px;
     --pts-radius-panel: 12px;
     --pts-radius-control: 10px;
@@ -178,6 +178,17 @@
     padding-bottom: clamp(1.75rem, 2.5vw, 2.5rem);
   }
 
+  /* Lock Homepage Hero & Trusted Brands Marquee to Original Width & Lead Scale */
+  #hero .pts-container,
+  #trusted-client-brands .pts-container {
+    max-width: 1380px;
+  }
+
+  #hero .pts-lead {
+    font-size: clamp(0.93rem, 0.88rem + 0.22vw, 1.06rem);
+    line-height: 1.68;
+  }
+
   /* Editorial Display & Structural Typography Scale */
   .pts-hero-title {
     font-family: var(--pts-font-display);
@@ -190,10 +201,10 @@
 
   .pts-editorial-display {
     font-family: var(--pts-font-display);
-    font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3.45rem);
+    font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.75rem);
     font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.028em;
+    line-height: 1.12;
+    letter-spacing: -0.024em;
     text-wrap: balance;
   }
 
@@ -210,7 +221,7 @@
     font-family: var(--pts-font-display);
     font-size: var(--pts-fs-section-h2);
     font-weight: 700;
-    line-height: 1.14;
+    line-height: 1.15;
     letter-spacing: -0.022em;
     text-wrap: balance;
   }
@@ -219,7 +230,7 @@
     font-family: var(--pts-font-display);
     font-size: var(--pts-fs-subsection-h3);
     font-weight: 700;
-    line-height: 1.24;
+    line-height: 1.25;
     letter-spacing: -0.018em;
     text-wrap: balance;
   }
@@ -247,6 +258,11 @@
     max-width: 65ch;
     font-size: var(--pts-fs-body);
     line-height: 1.72;
+  }
+
+  .pts-meta {
+    font-size: var(--pts-fs-sm);
+    line-height: 1.55;
   }
 
   .pts-eyebrow {

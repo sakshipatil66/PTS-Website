@@ -145,14 +145,19 @@ const Projects = () => {
               </h2>
             </div>
 
-            <div className="flex w-full flex-wrap items-center gap-1.5 rounded-xl border border-[#D5DEE8] bg-white p-1.5 shadow-sm sm:inline-flex sm:w-auto">
+            <div
+              role="tablist"
+              aria-label="Filter projects by category"
+              className="flex w-full flex-wrap items-center gap-1.5 rounded-xl border border-[#D5DEE8] bg-white p-1.5 shadow-sm sm:inline-flex sm:w-auto"
+            >
               {filters.map((filter) => {
                 const active = activeFilter === filter.key;
                 return (
                   <button
                     key={filter.key}
                     type="button"
-                    aria-pressed={active}
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => {
                       setActiveFilter(filter.key);
                       setVisibleCount(9);
@@ -178,7 +183,11 @@ const Projects = () => {
           </div>
 
           {/* Industry Filter Bar */}
-          <div className="mt-5 flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Filter projects by industry"
+            className="mt-5 flex flex-wrap items-center gap-2"
+          >
             <span className="mr-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
               Industry:
             </span>
@@ -188,12 +197,13 @@ const Projects = () => {
                 <button
                   key={industry}
                   type="button"
-                  aria-pressed={active}
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => {
                     setIndustryFilter(industry);
                     setVisibleCount(9);
                   }}
-                  className={`relative min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`relative min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "border-[#0077B6] text-white"
                       : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -249,24 +259,26 @@ const Projects = () => {
                     >
                       <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px]" />
                       <article className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
-                        <ImageReveal
-                          src={featuredProject.image}
-                          alt={featuredProject.title}
-                          fit={featuredProject.image.startsWith("/media/") ? "cover" : "contain"}
-                          aspectClassName="aspect-[16/10] w-full lg:h-full lg:min-h-[380px]"
-                          className="bg-[#040A13]"
-                          imgClassName={
-                            featuredProject.image.startsWith("/media/")
-                              ? "object-center"
-                              : "p-3 sm:p-4"
-                          }
-                          kenBurns={featuredProject.image.startsWith("/media/")}
-                          overlayClassName={
-                            featuredProject.image.startsWith("/media/")
-                              ? "bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
-                              : "hidden"
-                          }
-                        />
+                        <div className="flex items-center justify-center bg-[#040A13] p-4 sm:p-6">
+                          <ImageReveal
+                            src={featuredProject.image}
+                            alt={featuredProject.title}
+                            fit={featuredProject.image.startsWith("/media/") ? "cover" : "contain"}
+                            aspectClassName="aspect-[16/10] w-full"
+                            className="w-full rounded-xl bg-[#040A13]"
+                            imgClassName={
+                              featuredProject.image.startsWith("/media/")
+                                ? "object-center"
+                                : "p-2 sm:p-3"
+                            }
+                            kenBurns={featuredProject.image.startsWith("/media/")}
+                            overlayClassName={
+                              featuredProject.image.startsWith("/media/")
+                                ? "bg-gradient-to-t from-[#071525]/35 via-transparent to-transparent"
+                                : "hidden"
+                            }
+                          />
+                        </div>
 
                         <div className="flex flex-col justify-between p-7 sm:p-10">
                           <div>

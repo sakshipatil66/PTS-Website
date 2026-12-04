@@ -86,7 +86,7 @@ export const MEDIA_PHOTOS = {
   },
   services: {
     branding: "/media/photos/services/uiux-design.jpg",
-    cloud: "/media/photos/services/cloud-datacenter.jpg",
+    cloud: "/media/photos/office/server-infrastructure.jpg",
     consulting: "/media/photos/services/business-consulting.jpg",
     cybersecurity: "/media/photos/services/cybersecurity-ops.jpg",
     devops: "/media/photos/office/server-infrastructure.jpg",

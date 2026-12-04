@@ -360,7 +360,6 @@ const Team = () => {
             <StaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {officeGallery.slice(1).map((photo) => {
                 const isPortraitDesk =
-                  photo.src === MEDIA_PHOTOS.about.ptsCultureOne ||
                   photo.src === MEDIA_PHOTOS.about.ptsCultureTwo;
                 return (
                   <StaggerItem key={photo.src}>
@@ -368,11 +367,11 @@ const Team = () => {
                       src={photo.src}
                       alt={photo.alt}
                       priority
-                      fit="cover"
+                      fit={isPortraitDesk ? "contain" : "cover"}
                       objectPosition={isPortraitDesk ? "portrait" : "center"}
-                      aspectClassName="aspect-[4/4.2] w-full"
+                      aspectClassName="aspect-[16/10] w-full"
                       className="rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
-                      imgClassName="hover:scale-[1.03]"
+                      imgClassName={isPortraitDesk ? "" : "hover:scale-[1.03]"}
                       overlayClassName="hidden"
                     />
                   </StaggerItem>

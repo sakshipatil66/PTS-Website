@@ -278,11 +278,11 @@ export default function EcosystemShowcase() {
                   <span>{selectedNode.subtitle}</span>
                 </div>
 
-                <h3 className="mt-1 font-display text-lg font-bold tracking-[-0.02em] text-[#F7F9FC] sm:text-xl">
+                <h3 className="pts-subsection-title mt-1 text-[#F7F9FC]">
                   {selectedNode.title}
                 </h3>
 
-                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#C5D0DC]">
+                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#C5D0DC]">
                   {selectedNode.description}
                 </p>
 

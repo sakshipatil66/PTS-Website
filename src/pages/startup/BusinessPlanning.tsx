@@ -224,8 +224,8 @@ const BusinessPlanning = () => {
                       className="pts-glass-dark p-4 transition hover:border-[#00D9FF]/70"
                     >
                       <Icon className="h-5 w-5 text-[#35E6FF]" />
-                      <h3 className="mt-2.5 text-sm font-bold text-white">{card.title}</h3>
-                      <p className="mt-1 text-xs text-[#C7D2DE]">{card.desc}</p>
+                      <h3 className="pts-card-title mt-2.5 text-white">{card.title}</h3>
+                      <p className="mt-1 text-sm text-[#C7D2DE]">{card.desc}</p>
                     </div>
                   );
                 })}

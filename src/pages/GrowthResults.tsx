@@ -173,7 +173,7 @@ const GrowthResults = () => {
                           {item.number}
                         </span>
                       </div>
-                      <h3 className="mt-5 font-display text-lg font-bold text-[#07111F]">
+                      <h3 className="pts-card-title mt-5 text-[#07111F]">
                         {item.title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-[#475569]">
@@ -217,7 +217,7 @@ const GrowthResults = () => {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                       PTS Digital Performance Console
                     </p>
-                    <h3 className="mt-1 font-display text-xl font-bold text-white">
+                    <h3 className="pts-subsection-title mt-1 text-white">
                       Overall Funnel &amp; Lead Telemetry (Illustrative Benchmark)
                     </h3>
                   </div>
@@ -236,9 +236,9 @@ const GrowthResults = () => {
                             {item.change}
                           </span>
                         </div>
-                        <h4 className="mt-3 font-display text-2xl font-bold text-white tabular-nums">
+                        <p className="mt-3 font-display text-2xl font-bold text-white tabular-nums">
                           <AnimatedCounterValue value={item.value} />
-                        </h4>
+                        </p>
                       </article>
                     </StaggerItem>
                   ))}
@@ -251,7 +251,7 @@ const GrowthResults = () => {
                         <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                           Lead Velocity
                         </p>
-                        <h4 className="mt-1 font-display text-lg font-bold text-white">
+                        <h4 className="pts-card-title mt-1 text-white">
                           Monthly Lead Growth
                         </h4>
                       </div>
@@ -329,7 +329,7 @@ const GrowthResults = () => {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                       Acquisition Channels
                     </p>
-                    <h4 className="mt-1 font-display text-lg font-bold text-white">
+                    <h4 className="pts-card-title mt-1 text-white">
                       Channel Contribution
                     </h4>
 
@@ -423,7 +423,7 @@ const GrowthResults = () => {
                           <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                             {story.industry}
                           </p>
-                          <h3 className="mt-2 font-display text-2xl font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                          <h3 className="pts-subsection-title mt-2 text-[#07111F] group-hover:text-[#0077B6]">
                             {story.company}
                           </h3>
                           <p className="mt-1 text-xs font-semibold text-[#0077B6]">

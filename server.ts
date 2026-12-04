@@ -15,6 +15,7 @@ import {
   PORTAL_FILE,
   UPLOADS_DIR,
   appendAuditEntry,
+  assertProductionSessionSecret,
   enqueueWrite,
   ensureDataDir,
   ensureUploadsDir,
@@ -434,6 +435,7 @@ const uploadRateLimiter = createEndpointRateLimiter({
 });
 
 async function startServer(): Promise<void> {
+  assertProductionSessionSecret();
   await ensureDataDir();
   await ensureUploadsDir();
   await loadRevokedTokens();
@@ -2940,6 +2942,18 @@ async function startServer(): Promise<void> {
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`PTS server listening on http://0.0.0.0:${PORT}`);
+    if (!IS_PRODUCTION) {
+      if (getConfiguredSessionSecretSource() === "ephemeral") {
+        console.log(
+          "[PTS Dev] SESSION_SECRET not set: using in-memory per-process session key (tokens reset on server restart; SESSION_SECRET is mandatory when NODE_ENV=production)."
+        );
+      }
+      if (!process.env.ADMIN_PASSCODE?.trim()) {
+        console.log(
+          "[PTS Dev] ADMIN_PASSCODE not set: one-time Admin claim/bootstrap flow at /admin is enabled."
+        );
+      }
+    }
   });
 }
 

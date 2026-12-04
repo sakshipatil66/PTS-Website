@@ -66,7 +66,7 @@ const PrivacyPolicy = () => {
               <div className="pts-hairline-cyan h-[2px] w-full" />
               <div className="pts-prose space-y-7 p-6 text-sm leading-7 text-[#475569] sm:p-10">
                 <section>
-                  <h2 className="font-display text-lg font-bold text-[#07111F]">
+                  <h2 className="pts-subsection-title text-[#07111F]">
                     1. Information We Collect
                   </h2>
                   <p className="mt-2">
@@ -75,7 +75,7 @@ const PrivacyPolicy = () => {
                 </section>
 
                 <section>
-                  <h2 className="font-display text-lg font-bold text-[#07111F]">
+                  <h2 className="pts-subsection-title text-[#07111F]">
                     2. How We Use Your Information
                   </h2>
                   <p className="mt-2">
@@ -84,7 +84,7 @@ const PrivacyPolicy = () => {
                 </section>
 
                 <section>
-                  <h2 className="font-display text-lg font-bold text-[#07111F]">
+                  <h2 className="pts-subsection-title text-[#07111F]">
                     3. Data Storage &amp; Security
                   </h2>
                   <p className="mt-2">
@@ -93,7 +93,7 @@ const PrivacyPolicy = () => {
                 </section>
 
                 <section>
-                  <h2 className="font-display text-lg font-bold text-[#07111F]">
+                  <h2 className="pts-subsection-title text-[#07111F]">
                     4. Third-Party Links &amp; Services
                   </h2>
                   <p className="mt-2">
@@ -102,7 +102,7 @@ const PrivacyPolicy = () => {
                 </section>
 
                 <section>
-                  <h2 className="font-display text-lg font-bold text-[#07111F]">
+                  <h2 className="pts-subsection-title text-[#07111F]">
                     5. Contact &amp; Data Requests
                   </h2>
                   <p className="mt-2">

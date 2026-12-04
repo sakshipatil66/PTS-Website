@@ -311,7 +311,7 @@ export default function GrowthJourneySection() {
                     </div>
                   </div>
 
-                  <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-[#475569] sm:text-sm">
+                  <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#475569]">
                     {current.summary}
                   </p>
 

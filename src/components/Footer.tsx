@@ -146,7 +146,7 @@ const Footer = () => {
             <p className="pts-eyebrow text-[#00D9FF]">
               Pawar Technology Services · Pune Global Headquarters
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#FFFFFF] sm:text-3xl">
+            <h2 className="pts-section-title mt-1.5 text-[#FFFFFF]">
               Building Tomorrow.{" "}
               <span className="font-editorial italic font-normal text-[#35E6FF]">
                 Transforming Business Today.
@@ -425,7 +425,7 @@ const Footer = () => {
               © {new Date().getFullYear()} Pawar Technology Services. All rights reserved.
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
               <Link
                 to="/privacy"
                 className="text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"

@@ -313,6 +313,11 @@ export default function AdminDashboard() {
       setAuthSubmitting(true);
       try {
         const res = await claimAdminWorkspace(passcodeInput.trim());
+        setBootstrap((prev) =>
+          prev
+            ? { ...prev, claimed: true, requiresSetup: false }
+            : { envConfigured: false, claimed: true, requiresSetup: false }
+        );
         setToken(res.token);
         setPasscodeInput("");
         setConfirmPasscode("");
@@ -342,6 +347,9 @@ export default function AdminDashboard() {
     }
     setToken(null);
     setOverview(null);
+    void getAdminBootstrapStatus()
+      .then((status) => setBootstrap(status))
+      .catch(() => {});
   };
 
   const todayIso = useMemo(() => {
@@ -882,7 +890,11 @@ export default function AdminDashboard() {
               </div>
 
               {/* Navigation Tabs */}
-              <div className="flex flex-wrap gap-2.5 border-b border-[#14283D] pb-4">
+              <div
+                role="tablist"
+                aria-label="Admin dashboard sections"
+                className="flex flex-wrap gap-2.5 border-b border-[#14283D] pb-4"
+              >
                 {[
                   { id: "overview" as const, label: "Overview & Analytics", icon: Activity },
                   {
@@ -913,6 +925,8 @@ export default function AdminDashboard() {
                     <button
                       key={tab.id}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setActiveTab(tab.id)}
                       className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
                         active
@@ -1058,7 +1072,7 @@ export default function AdminDashboard() {
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <div className="pts-glass-dark relative overflow-hidden p-6">
                       <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-60" />
-                      <h2 className="font-display text-base font-bold text-[#F7F9FC]">
+                      <h2 className="pts-card-title text-[#F7F9FC]">
                         Recent Daily Activity
                       </h2>
                       <p className="mt-1 text-xs text-[#C7D2DE]">
@@ -1112,7 +1126,7 @@ export default function AdminDashboard() {
 
                     <div className="pts-glass-dark relative overflow-hidden p-6">
                       <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-60" />
-                      <h2 className="font-display text-base font-bold text-[#F7F9FC]">
+                      <h2 className="pts-card-title text-[#F7F9FC]">
                         6-Month Enquiry &amp; Conversion Trends
                       </h2>
                       <p className="mt-1 text-xs text-[#C7D2DE]">
@@ -1169,7 +1183,7 @@ export default function AdminDashboard() {
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     {/* Lead Pipeline Funnel */}
                     <div className="pts-glass-dark p-6">
-                      <h3 className="font-display text-base font-bold text-[#F7F9FC]">
+                      <h3 className="pts-card-title text-[#F7F9FC]">
                         Lead Conversion Pipeline
                       </h3>
                       <div className="mt-4 space-y-2">
@@ -1189,7 +1203,7 @@ export default function AdminDashboard() {
 
                     {/* Appointment Analytics */}
                     <div className="pts-glass-dark p-6 space-y-4">
-                      <h3 className="font-display text-base font-bold text-[#F7F9FC]">
+                      <h3 className="pts-card-title text-[#F7F9FC]">
                         Appointment Analytics
                       </h3>
                       <div className="space-y-2">
@@ -1231,7 +1245,7 @@ export default function AdminDashboard() {
 
                     {/* Project & Support Ticket Analytics */}
                     <div className="pts-glass-dark p-6 space-y-4">
-                      <h3 className="font-display text-base font-bold text-[#F7F9FC]">
+                      <h3 className="pts-card-title text-[#F7F9FC]">
                         Projects &amp; Support SLA
                       </h3>
                       <div className="rounded-lg border border-[#14283D] bg-[#071525] p-3.5 text-xs space-y-2">
@@ -1456,7 +1470,7 @@ export default function AdminDashboard() {
                               <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#00D9FF]">
                                 {selectedLead.type.replace("_", " ")} · {selectedLead.source}
                               </p>
-                              <h2 className="mt-1 font-display text-xl font-bold text-[#F7F9FC]">
+                              <h2 className="pts-subsection-title mt-1 text-[#F7F9FC]">
                                 {selectedLead.name}
                               </h2>
                               <p className="text-xs text-[#C7D2DE]">
@@ -1637,9 +1651,9 @@ export default function AdminDashboard() {
 
                           {/* Communication Log */}
                           <div className="border-t border-[#14283D] pt-4">
-                            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
                               Communication Log
-                            </h3>
+                            </p>
 
                             <form onSubmit={handleAddNote} className="mt-2.5 flex flex-wrap gap-2">
                               <select
@@ -1815,7 +1829,7 @@ export default function AdminDashboard() {
                               {selectedAppointment.bookingRef} ·{" "}
                               {selectedAppointment.consultationType.replace("_", " ")}
                             </p>
-                            <h2 className="mt-1 font-display text-xl font-bold text-[#F7F9FC]">
+                            <h2 className="pts-subsection-title mt-1 text-[#F7F9FC]">
                               {selectedAppointment.name}
                             </h2>
                             <p className="text-xs text-[#C7D2DE]">
@@ -1967,7 +1981,7 @@ export default function AdminDashboard() {
                       <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                       <div className="flex items-center gap-2.5">
                         <UserPlus className="h-4 w-4 text-[#00D9FF]" />
-                        <h2 className="font-display text-lg font-bold text-[#F7F9FC]">
+                        <h2 className="pts-card-title text-[#F7F9FC]">
                           Provision Client Portal Account
                         </h2>
                       </div>
@@ -2050,7 +2064,7 @@ export default function AdminDashboard() {
                       <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
                       <div className="flex items-center gap-2.5">
                         <FolderPlus className="h-4 w-4 text-[#35E6FF]" />
-                        <h2 className="font-display text-lg font-bold text-[#F7F9FC]">
+                        <h2 className="pts-card-title text-[#F7F9FC]">
                           Create Client Project Workspace
                         </h2>
                       </div>
@@ -2119,7 +2133,7 @@ export default function AdminDashboard() {
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <div className="pts-glass-dark p-6 space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F7F9FC]">
+                        <h3 className="pts-card-title flex items-center gap-2 text-[#F7F9FC]">
                           <Users className="h-4 w-4 text-[#00D9FF]" />
                           Client Projects ({projects.length})
                         </h3>
@@ -2342,18 +2356,18 @@ export default function AdminDashboard() {
                                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#00D9FF]">
                                   Project Communication Timeline ({(selectedProject.timeline || []).length})
                                 </p>
-                                <form onSubmit={handlePostAdminTimeline} className="flex gap-2">
+                                <form onSubmit={handlePostAdminTimeline} className="flex flex-col gap-2 sm:flex-row">
                                   <input
                                     type="text"
                                     value={projTimelineDraft}
                                     onChange={(e) => setProjTimelineDraft(e.target.value)}
                                     placeholder="Publish sprint update to client timeline..."
-                                    className="h-8 flex-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs text-white"
+                                    className="h-10 min-w-0 flex-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs text-white"
                                   />
                                   <button
                                     type="submit"
                                     disabled={savingProject}
-                                    className="inline-flex h-8 items-center gap-1 rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525]"
+                                    className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525]"
                                   >
                                     <Send className="h-3 w-3" /> Post
                                   </button>
@@ -2377,7 +2391,7 @@ export default function AdminDashboard() {
                     </div>
 
                     <div className="pts-glass-dark p-6">
-                      <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#F7F9FC]">
+                      <h3 className="pts-card-title flex items-center gap-2 text-[#F7F9FC]">
                         <MessageSquare className="h-4 w-4 text-[#35E6FF]" />
                         Client Support Tickets ({tickets.length})
                       </h3>
@@ -2442,7 +2456,7 @@ export default function AdminDashboard() {
                 <div className="pts-glass-dark p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="font-display text-lg font-bold text-[#F7F9FC]">
+                      <h2 className="pts-card-title text-[#F7F9FC]">
                         Executive Dispatch Subscribers
                       </h2>
                       <p className="text-xs text-[#C7D2DE]">
@@ -2474,10 +2488,10 @@ export default function AdminDashboard() {
                       subscribers.map((sub) => (
                         <div
                           key={sub.id}
-                          className="flex items-center justify-between gap-4 py-3 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
                         >
-                          <div>
-                            <p className="font-semibold text-[#F7F9FC]">{sub.email}</p>
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-[#F7F9FC]">{sub.email}</p>
                             <p className="font-mono text-xs text-[#C7D2DE]">
                               Source: {sub.source} ·{" "}
                               {new Date(sub.subscribedAt).toLocaleString("en-IN")}
@@ -2506,7 +2520,7 @@ export default function AdminDashboard() {
               {/* AUDIT LOG TAB */}
               {activeTab === "audit" && (
                 <div className="pts-glass-dark p-6">
-                  <h2 className="font-display text-lg font-bold text-[#F7F9FC]">
+                  <h2 className="pts-card-title text-[#F7F9FC]">
                     System Audit Log
                   </h2>
                   <p className="mt-1 text-xs text-[#C7D2DE]">

@@ -396,7 +396,7 @@ export default function LeadSalesGeneration() {
                         STEP {step.step}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-white">
+                    <h3 className="pts-card-title mt-5 text-white">
                       {step.title}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-[#C7D2DE]">
@@ -493,7 +493,7 @@ export default function LeadSalesGeneration() {
                     <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0077B6]">
                       {pillar.label}
                     </p>
-                    <h3 className="mt-2 font-display text-lg font-bold text-[#07111F]">
+                    <h3 className="pts-card-title mt-2 text-[#07111F]">
                       {pillar.title}
                     </h3>
                     <p className="mt-3 text-sm leading-7 text-[#475569]">

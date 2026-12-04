@@ -393,7 +393,11 @@ export default function ClientPortal() {
               </div>
 
               {/* Tab Switcher */}
-              <div className="flex flex-wrap gap-2.5 border-b border-[#14283D] pb-4">
+              <div
+                role="tablist"
+                aria-label="Client portal sections"
+                className="flex flex-wrap gap-2.5 border-b border-[#14283D] pb-4"
+              >
                 {[
                   { id: "projects" as const, label: "Projects & Milestones" },
                   { id: "tickets" as const, label: "Support Requests" },
@@ -402,8 +406,10 @@ export default function ClientPortal() {
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                    className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
                       activeTab === tab.id
                         ? "bg-[#00D9FF] text-[#071525] shadow-[0_8px_22px_rgba(0,217,255,0.28)]"
                         : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/60 hover:text-white"
@@ -436,7 +442,11 @@ export default function ClientPortal() {
                       <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
                         Filter Milestones
                       </span>
-                      <div className="flex flex-wrap gap-2">
+                      <div
+                        role="tablist"
+                        aria-label="Filter milestones by status"
+                        className="flex flex-wrap gap-2"
+                      >
                         {(
                           [
                             { id: "all", label: "All" },
@@ -448,8 +458,10 @@ export default function ClientPortal() {
                           <button
                             key={opt.id}
                             type="button"
+                            role="tab"
+                            aria-selected={milestoneFilter === opt.id}
                             onClick={() => setMilestoneFilter(opt.id)}
-                            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                               milestoneFilter === opt.id
                                 ? "bg-[#00D9FF] text-[#071525]"
                                 : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/50"
@@ -495,7 +507,7 @@ export default function ClientPortal() {
                                   {project.serviceCategory} · Lead: {project.leadName}
                                 </p>
                               </div>
-                              <h2 className="mt-1.5 font-display text-xl font-bold text-[#F7F9FC] sm:text-2xl">
+                              <h2 className="pts-subsection-title mt-1.5 text-[#F7F9FC]">
                                 {project.title}
                               </h2>
                               {project.summary && (
@@ -545,9 +557,9 @@ export default function ClientPortal() {
                           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                             <div className="rounded-xl border border-[#14283D] bg-[#071525] p-5">
                               <div className="flex items-center justify-between gap-2">
-                                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                                   Delivery Milestones
-                                </h3>
+                                </p>
                                 <span className="font-mono text-[11px] text-[#94A3B8]">
                                   {visibleMilestones.length} shown
                                 </span>
@@ -601,9 +613,9 @@ export default function ClientPortal() {
 
                             <div className="rounded-xl border border-[#14283D] bg-[#071525] p-5">
                               <div className="flex items-center justify-between gap-2">
-                                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                                   Project Documents &amp; Deliverables
-                                </h3>
+                                </p>
                                 <span className="font-mono text-[11px] text-[#94A3B8]">
                                   {project.documents.length} files
                                 </span>
@@ -647,9 +659,9 @@ export default function ClientPortal() {
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                               <div className="flex items-center gap-2">
                                 <MessageSquare className="h-4 w-4 text-[#00D9FF]" />
-                                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                                   Project Communication Timeline
-                                </h3>
+                                </p>
                               </div>
                               <span className="font-mono text-[11px] text-[#94A3B8]">
                                 {timelineEntries.length} updates
@@ -741,7 +753,7 @@ export default function ClientPortal() {
                     className="pts-glass-dark relative h-fit overflow-hidden p-6"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-75" />
-                    <h2 className="font-display text-lg font-bold text-[#F7F9FC]">
+                    <h2 className="pts-card-title text-[#F7F9FC]">
                       Submit Support Request
                     </h2>
                     <p className="mt-1 text-xs text-[#C7D2DE]">
@@ -839,7 +851,11 @@ export default function ClientPortal() {
                       <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
                         Ticket Status
                       </span>
-                      <div className="flex flex-wrap gap-2">
+                      <div
+                        role="tablist"
+                        aria-label="Filter support tickets by status"
+                        className="flex flex-wrap gap-2"
+                      >
                         {(
                           [
                             { id: "all", label: `All (${dashboard.tickets.length})` },
@@ -866,8 +882,10 @@ export default function ClientPortal() {
                           <button
                             key={opt.id}
                             type="button"
+                            role="tab"
+                            aria-selected={ticketStatusFilter === opt.id}
                             onClick={() => setTicketStatusFilter(opt.id)}
-                            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                               ticketStatusFilter === opt.id
                                 ? "bg-[#00D9FF] text-[#071525]"
                                 : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE]"
@@ -900,7 +918,7 @@ export default function ClientPortal() {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <h3 className="font-display text-base font-bold text-[#F7F9FC]">
+                              <h3 className="pts-card-title text-[#F7F9FC]">
                                 {ticket.subject}
                               </h3>
                               <p className="mt-0.5 font-mono text-xs uppercase text-[#C7D2DE]">
@@ -976,7 +994,7 @@ export default function ClientPortal() {
 
               {activeTab === "notifications" && (
                 <div className="pts-glass-dark p-6">
-                  <h2 className="font-display text-lg font-bold text-[#F7F9FC]">
+                  <h2 className="pts-card-title text-[#F7F9FC]">
                     Workspace Notifications
                   </h2>
                   {dashboard.notifications.length === 0 ? (

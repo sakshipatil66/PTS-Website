@@ -71,7 +71,7 @@ function renderArticleContent(content: string) {
       elements.push(
         <h3
           key={`h3-${index}`}
-          className="mt-9 mb-3 font-display text-xl font-bold tracking-tight text-[#07111F] sm:text-2xl"
+          className="pts-subsection-title mt-9 mb-3 text-[#07111F]"
         >
           {line.slice(2, -2)}
         </h3>
@@ -301,7 +301,7 @@ const BlogDetail = () => {
                       <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#14283D] bg-[#0B1930]">
                         <Rocket className="h-4 w-4 text-[#35E6FF]" />
                       </span>
-                      <h3 className="mt-4 font-display text-lg font-bold text-white">
+                      <h3 className="pts-card-title mt-4 text-white">
                         About Pawar Technology Services
                       </h3>
                       <p className="mt-2.5 text-xs leading-6 text-[#C7D2DE]">
@@ -323,7 +323,7 @@ const BlogDetail = () => {
                   <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6">
                     <div className="mb-4 flex items-center gap-2 border-b border-[#E6ECF3] pb-3">
                       <BookOpen className="h-4 w-4 text-[#0077B6]" />
-                      <h3 className="font-display text-base font-bold text-[#07111F]">
+                      <h3 className="pts-card-title text-[#07111F]">
                         Recent Articles
                       </h3>
                     </div>
@@ -346,9 +346,9 @@ const BlogDetail = () => {
                             />
                           </div>
                           <div className="min-w-0">
-                            <h4 className="line-clamp-2 text-xs font-semibold leading-snug text-[#07111F] transition-colors group-hover:text-[#0077B6]">
+                            <p className="line-clamp-2 text-xs font-semibold leading-snug text-[#07111F] transition-colors group-hover:text-[#0077B6]">
                               {recentPost.title}
-                            </h4>
+                            </p>
                             <p className="mt-1 font-mono text-xs text-[#64748B]">
                               {recentPost.category} · {recentPost.date}
                             </p>
@@ -361,7 +361,7 @@ const BlogDetail = () => {
                   <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6">
                     <div className="mb-3 flex items-center gap-2">
                       <Tag className="h-4 w-4 text-[#0077B6]" />
-                      <h3 className="font-display text-base font-bold text-[#07111F]">
+                      <h3 className="pts-card-title text-[#07111F]">
                         Topics Covered
                       </h3>
                     </div>
@@ -444,7 +444,7 @@ const BlogDetail = () => {
                         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0077B6]">
                           Continue Reading
                         </p>
-                        <h2 className="mt-1 font-display text-2xl font-bold text-[#07111F]">
+                        <h2 className="pts-subsection-title mt-1 text-[#07111F]">
                           Related Perspectives
                         </h2>
                       </div>
@@ -478,7 +478,7 @@ const BlogDetail = () => {
                             <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
                               {related.category}
                             </p>
-                            <h3 className="mt-1.5 line-clamp-2 font-display text-base font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                            <h3 className="pts-card-title mt-1.5 line-clamp-2 text-[#07111F] group-hover:text-[#0077B6]">
                               {related.title}
                             </h3>
                             <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0077B6]">
@@ -508,7 +508,7 @@ const BlogDetail = () => {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         Reader Notes
                       </p>
-                      <h3 className="mt-1 font-display text-xl font-bold text-[#07111F]">
+                      <h3 className="pts-subsection-title mt-1 text-[#07111F]">
                         Leave a Comment
                       </h3>
                       <p className="mt-1 text-sm text-[#475569]">

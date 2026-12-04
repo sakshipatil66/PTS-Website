@@ -189,10 +189,10 @@ export default function BrandIntroSection() {
                               </span>
                             </div>
 
-                            <h3 className="font-display text-base font-bold text-[#07111F]">
+                            <h3 className="pts-card-title text-[#07111F]">
                               {pillar.title}
                             </h3>
-                            <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                            <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                               {pillar.detail}
                             </p>
                           </div>

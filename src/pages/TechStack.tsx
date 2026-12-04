@@ -174,14 +174,19 @@ export default function TechStack() {
           />
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap gap-2">
+            <div
+              role="tablist"
+              aria-label="Filter technologies by engineering layer"
+              className="flex flex-wrap gap-2"
+            >
               {CATEGORIES.map((cat) => {
                 const active = category === cat;
                 return (
                   <button
                     key={cat}
                     type="button"
-                    aria-pressed={active}
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => setCategory(cat)}
                     className={`relative min-h-[44px] rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                       active
@@ -236,7 +241,7 @@ export default function TechStack() {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
                         Selected Layer · {activeInspector.category}
                       </p>
-                      <h3 className="font-display text-2xl font-bold text-white">
+                      <h3 className="pts-subsection-title text-white">
                         {activeInspector.name}
                       </h3>
                     </div>
@@ -334,12 +339,12 @@ export default function TechStack() {
                                     {tech.symbol}
                                   </span>
                                   <div>
-                                    <h3 className="pts-card-title text-[#07111F]">
+                                    <span className="pts-card-title block text-[#07111F]">
                                       {tech.name}
-                                    </h3>
-                                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0077B6]">
+                                    </span>
+                                    <span className="block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0077B6]">
                                       {tech.category}
-                                    </p>
+                                    </span>
                                   </div>
                                 </div>
                                 {isSelected && (
@@ -349,9 +354,9 @@ export default function TechStack() {
                                 )}
                               </div>
 
-                              <p className="mt-4 text-sm leading-6 text-[#475569]">
+                              <span className="mt-4 block text-sm leading-6 text-[#475569]">
                                 {tech.purpose}
-                              </p>
+                              </span>
                             </div>
 
                             <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-4">

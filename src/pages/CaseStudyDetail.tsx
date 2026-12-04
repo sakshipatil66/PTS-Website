@@ -317,7 +317,7 @@ const CaseStudyDetail = () => {
                   </p>
                   <div className="mt-3 flex items-start gap-3">
                     <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[#00D9FF]" />
-                    <p className="font-display text-lg font-bold leading-snug text-white sm:text-xl">
+                    <p className="pts-subsection-title text-white">
                       {study.outcome}
                     </p>
                   </div>
@@ -341,7 +341,7 @@ const CaseStudyDetail = () => {
             <aside className="space-y-6 lg:col-span-4">
               <RevealBlock direction="right">
                 <div className="rounded-2xl border border-[#D5DEE8] bg-white p-6 shadow-sm">
-                  <h3 className="font-display text-lg font-bold text-[#07111F]">
+                  <h3 className="pts-card-title text-[#07111F]">
                     Related PTS Services
                   </h3>
                   <p className="mt-1.5 text-xs leading-5 text-[#475569]">
@@ -368,7 +368,7 @@ const CaseStudyDetail = () => {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                       Next Step
                     </p>
-                    <h3 className="mt-2 font-display text-lg font-bold">
+                    <h3 className="pts-card-title mt-2">
                       Planning a Similar Engagement?
                     </h3>
                     <p className="mt-2 text-xs leading-6 text-[#C7D2DE]">
@@ -435,7 +435,7 @@ const CaseStudyDetail = () => {
                     <ArrowLeft className="h-3.5 w-3.5" />
                     <span>Previous Case Study</span>
                   </span>
-                  <h3 className="mt-1.5 truncate font-display text-lg font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                  <h3 className="pts-card-title mt-1.5 truncate text-[#07111F] group-hover:text-[#0077B6]">
                     {prevStudy.client}
                   </h3>
                   <p className="mt-0.5 line-clamp-1 text-xs text-[#475569]">
@@ -453,7 +453,7 @@ const CaseStudyDetail = () => {
                     <span>Next Case Study</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
-                  <h3 className="mt-1.5 truncate font-display text-lg font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                  <h3 className="pts-card-title mt-1.5 truncate text-[#07111F] group-hover:text-[#0077B6]">
                     {nextStudy.client}
                   </h3>
                   <p className="mt-0.5 line-clamp-1 text-xs text-[#475569]">

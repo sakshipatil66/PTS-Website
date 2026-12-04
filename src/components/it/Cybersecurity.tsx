@@ -445,7 +445,7 @@ export default function Cybersecurity() {
                 </a>
                 <Link
                   to="/projects"
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#35E6FF] hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#35E6FF] hover:underline"
                 >
                   <span>Browse Audited Security Case Entries</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -460,7 +460,7 @@ export default function Cybersecurity() {
                   <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#071525] text-[#35E6FF]">
                     <CheckCircle2 className="h-7 w-7" />
                   </div>
-                  <h3 className="mt-4 font-display text-2xl font-bold text-[#07111F]">
+                  <h3 className="pts-subsection-title mt-4 text-[#07111F]">
                     Audit Request Received
                   </h3>
                   <p className="mt-2 max-w-md text-sm text-[#475569]">

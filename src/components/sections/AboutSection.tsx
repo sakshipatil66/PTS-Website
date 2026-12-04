@@ -165,7 +165,11 @@ const AboutSection = () => {
                     : "Studio Environment Reel"}
                 </span>
 
-                <div className="flex flex-wrap items-center gap-1">
+                <div
+                  role="tablist"
+                  aria-label="Studio media mode"
+                  className="flex flex-wrap items-center gap-1"
+                >
                   {[
                     { id: "team" as const, label: "Studio & MD", icon: Images },
                     { id: "particles" as const, label: "3D Crest", icon: Target },
@@ -177,6 +181,8 @@ const AboutSection = () => {
                       <button
                         key={modeTab.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setStoryMediaMode(modeTab.id)}
                         className={`relative inline-flex min-h-[40px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                           active
@@ -375,7 +381,11 @@ const AboutSection = () => {
                   </span>
                 </h3>
 
-                <div className="flex items-center gap-1 rounded-xl border border-[#1E3A5F] bg-[#040A13] p-1">
+                <div
+                  role="tablist"
+                  aria-label="Core practice or mission and vision"
+                  className="flex items-center gap-1 rounded-xl border border-[#1E3A5F] bg-[#040A13] p-1"
+                >
                   {[
                     { id: "practice" as const, label: "Core Practice" },
                     { id: "vision" as const, label: "Mission & Vision" },
@@ -385,6 +395,8 @@ const AboutSection = () => {
                       <button
                         key={tab.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setRightPanelTab(tab.id)}
                         className={`relative min-h-[40px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                           active
@@ -480,7 +492,7 @@ const AboutSection = () => {
                           01
                         </span>
                       </div>
-                      <h4 className="mt-3 font-display text-base font-bold leading-snug text-white">
+                      <h4 className="pts-card-title mt-3 leading-snug text-white">
                         To deliver innovative digital-first solutions that empower businesses and support long-term growth.
                       </h4>
                     </SpotlightFrame>
@@ -499,7 +511,7 @@ const AboutSection = () => {
                           02
                         </span>
                       </div>
-                      <h4 className="mt-3 font-display text-base font-bold leading-snug text-white">
+                      <h4 className="pts-card-title mt-3 leading-snug text-white">
                         To become a trusted partner for 360° business transformation.
                       </h4>
                     </SpotlightFrame>

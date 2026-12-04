@@ -401,7 +401,11 @@ export default function SolutionFinderSection() {
             <div>
               {/* Wizard Step Toggle Header */}
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#14283D] pb-2">
-                <div className="flex items-center gap-1 rounded-xl border border-[#14283D] bg-[#040A13] p-1">
+                <div
+                  role="tablist"
+                  aria-label="Assessment steps"
+                  className="flex flex-wrap items-center gap-1 rounded-xl border border-[#14283D] bg-[#040A13] p-1"
+                >
                   {[
                     { id: 1 as const, label: "Step 1 · Profile & Bottleneck" },
                     { id: 2 as const, label: "Step 2 · Capabilities & Timeline" },
@@ -411,8 +415,10 @@ export default function SolutionFinderSection() {
                       <button
                         key={tab.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setWizardStep(tab.id)}
-                        className={`relative min-h-[30px] rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                        className={`relative min-h-[38px] sm:min-h-[34px] rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"
@@ -463,7 +469,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => setBusinessType(item)}
-                              className={`min-h-[30px] rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
+                              className={`min-h-[38px] sm:min-h-[34px] rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
                                 active
                                   ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                   : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -491,7 +497,7 @@ export default function SolutionFinderSection() {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setStage(item)}
-                                className={`flex min-h-[28px] w-full items-center justify-between rounded-lg border px-2.5 py-0.5 text-left text-xs font-semibold transition-colors ${
+                                className={`flex min-h-[38px] sm:min-h-[32px] w-full items-center justify-between rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
                                   active
                                     ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                     : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -517,7 +523,7 @@ export default function SolutionFinderSection() {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setMaturityIndex(idx)}
-                                className={`flex min-h-[28px] w-full items-center justify-between rounded-lg border px-2.5 py-0.5 text-left text-xs font-semibold transition-colors ${
+                                className={`flex min-h-[38px] sm:min-h-[32px] w-full items-center justify-between rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
                                   active
                                     ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                     : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -546,7 +552,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => setChallenge(item)}
-                              className={`flex min-h-[28px] w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-0.5 text-left text-[11px] font-medium transition-colors ${
+                              className={`flex min-h-[38px] sm:min-h-[32px] w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-left text-xs font-medium transition-colors ${
                                 isLast ? "sm:col-span-2" : ""
                               } ${
                                 active
@@ -715,7 +721,7 @@ export default function SolutionFinderSection() {
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="font-display text-sm font-bold text-white"
+                        className="pts-card-title text-white"
                       >
                         {readinessSummary.tier}
                       </motion.h3>
@@ -762,9 +768,9 @@ export default function SolutionFinderSection() {
                           <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                             {rec.category}
                           </span>
-                          <h4 className="truncate font-display text-xs font-bold text-white group-hover:text-[#35E6FF]">
+                          <p className="truncate font-display text-xs font-bold text-white group-hover:text-[#35E6FF] sm:text-sm">
                             {rec.title}
-                          </h4>
+                          </p>
                         </div>
                         <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </Link>

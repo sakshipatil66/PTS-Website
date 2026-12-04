@@ -368,10 +368,10 @@ export default function TechStackSection() {
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.2 }}
                       >
-                        <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F]">
+                        <h3 className="pts-subsection-title mt-1.5 text-[#07111F]">
                           {active.headline}
                         </h3>
-                        <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                           {active.description}
                         </p>
 
@@ -407,7 +407,7 @@ export default function TechStackSection() {
                                     <Cloud className="h-3.5 w-3.5 text-[#3478F6]" />
                                   )}
                                 </div>
-                                <h4 className="font-display text-sm font-bold text-[#07111F]">
+                                <h4 className="pts-card-title text-[#07111F]">
                                   {item.name}
                                 </h4>
                                 <p className="text-[11px] font-semibold text-[#3478F6]">

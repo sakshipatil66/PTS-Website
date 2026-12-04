@@ -189,9 +189,9 @@ const GrowthCaseStudy = () => {
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-3 font-display text-2xl font-bold text-white tabular-nums sm:text-3xl">
+                    <p className="mt-3 font-display text-2xl font-bold text-white tabular-nums sm:text-3xl">
                       {result.value}
-                    </h3>
+                    </p>
                   </article>
                 </StaggerItem>
               ))}
@@ -207,7 +207,7 @@ const GrowthCaseStudy = () => {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                         Performance Trend
                       </p>
-                      <h3 className="mt-1 font-display text-xl font-bold text-white">
+                      <h3 className="pts-card-title mt-1 text-white">
                         Monthly Leads Generated
                       </h3>
                     </div>
@@ -247,7 +247,7 @@ const GrowthCaseStudy = () => {
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                     Channel Mix
                   </p>
-                  <h3 className="mt-1 font-display text-xl font-bold text-white">
+                  <h3 className="pts-card-title mt-1 text-white">
                     Lead Sources
                   </h3>
 

@@ -260,13 +260,19 @@ export default function EcosystemGallerySection({
           description="Authentic glimpses of our Pune studio team, live CRM/ERP/Billing software recordings, client flagships, and brand work."
           theme={isDark ? "dark" : "light"}
           rightSlot={
-            <div className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <div
+              role="tablist"
+              aria-label="Visual archive categories"
+              className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+            >
               {CATEGORIES.map((category) => {
                 const isSelected = category === activeCategory;
                 return (
                   <button
                     key={category}
                     type="button"
+                    role="tab"
+                    aria-selected={isSelected}
                     onClick={() => {
                       setActiveCategory(category);
                       setSelectedIndex(null);
@@ -386,20 +392,20 @@ export default function EcosystemGallerySection({
                         <span>{item.authenticityNote}</span>
                       </span>
                     </div>
-                    <h3
-                      className={`mt-1 line-clamp-1 font-display text-sm font-bold leading-snug ${
+                    <span
+                      className={`pts-card-title mt-1.5 block line-clamp-2 ${
                         isDark ? "text-[#F7F9FC]" : "text-[#07111F]"
                       }`}
                     >
                       {item.title}
-                    </h3>
-                    <p
-                      className={`mt-0.5 line-clamp-1 text-xs leading-snug ${
+                    </span>
+                    <span
+                      className={`mt-1 block line-clamp-2 text-xs leading-relaxed ${
                         isDark ? "text-[#C5D0DC]" : "text-[#475569]"
                       }`}
                     >
                       {item.caption}
-                    </p>
+                    </span>
                   </div>
                 </div>
               </motion.button>
@@ -462,7 +468,7 @@ export default function EcosystemGallerySection({
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                     {activeItem.category} · {activeItem.authenticityNote}
                   </p>
-                  <h3 className="truncate font-display text-base font-bold sm:text-lg">
+                  <h3 className="pts-subsection-title truncate">
                     {activeItem.title}
                   </h3>
                 </div>

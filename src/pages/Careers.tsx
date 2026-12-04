@@ -915,7 +915,7 @@ const Careers = () => {
                           {String(index + 1).padStart(2, "0")} · {job.department}
                         </p>
 
-                        <h3 className="mt-2 font-display text-2xl font-bold text-[#F7F9FC]">
+                        <h3 className="pts-subsection-title mt-2 text-[#F7F9FC]">
                           {job.title}
                         </h3>
 
@@ -944,9 +944,9 @@ const Careers = () => {
 
                         <div className="mt-6 grid gap-6 rounded-xl border border-[#1C3452] bg-[#040A13]/85 p-5 md:grid-cols-2">
                           <div>
-                            <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                               Key Responsibilities
-                            </h4>
+                            </p>
                             <ul className="mt-3 space-y-2">
                               {job.responsibilities.map((resp) => (
                                 <li
@@ -961,9 +961,9 @@ const Careers = () => {
                           </div>
 
                           <div>
-                            <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
                               Requirements
-                            </h4>
+                            </p>
                             <ul className="mt-3 space-y-2">
                               {job.requirements.map((req) => (
                                 <li
@@ -1084,7 +1084,7 @@ const Careers = () => {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF]">
                         Learn · Build · Grow
                       </p>
-                      <h3 className="mt-1 font-display text-2xl font-bold text-white">
+                      <h3 className="pts-subsection-title mt-1 text-white">
                         PTS Internship Program
                       </h3>
                       <div className="mt-4 divide-y divide-[#14283D] text-xs">

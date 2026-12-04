@@ -397,7 +397,7 @@ const ServicesSection = () => {
                         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#00D9FF] tabular-nums">
                           Capability {active.number}
                         </p>
-                        <h3 className="mt-0.5 font-display text-lg font-bold text-[#F7F9FC] sm:text-xl">
+                        <h3 className="pts-subsection-title mt-0.5 text-[#F7F9FC]">
                           {active.title}
                         </h3>
                       </div>
@@ -418,7 +418,7 @@ const ServicesSection = () => {
                       <p className="font-editorial text-sm italic text-[#35E6FF] sm:text-base">
                         {active.tagline}
                       </p>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC] sm:text-sm">
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#C5D0DC]">
                         {active.description}
                       </p>
 

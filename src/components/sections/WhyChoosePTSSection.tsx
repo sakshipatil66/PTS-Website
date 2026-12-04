@@ -123,10 +123,10 @@ export default function WhyChoosePTSSection() {
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                     Pune Engineering &amp; Consulting Hub
                   </p>
-                  <h3 className="mt-1 font-display text-base font-bold leading-snug text-[#F7F9FC] sm:text-lg">
+                  <h3 className="pts-subsection-title mt-1 text-[#F7F9FC]">
                     Accountable execution from architecture blueprint to rollout.
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#C5D0DC]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#C5D0DC]">
                     Collaborate directly with our engineers, designers, and growth leads inside Boulevard Towers, Camp, Pune.
                   </p>
                 </div>
@@ -162,10 +162,10 @@ export default function WhyChoosePTSSection() {
                         </span>
                       </div>
 
-                      <h3 className="mb-1 font-display text-sm font-bold leading-snug text-[#07111F] sm:text-base">
+                      <h3 className="pts-card-title mb-1.5 text-[#07111F]">
                         {pillar.title}
                       </h3>
-                      <p className="text-xs leading-relaxed text-[#475569]">
+                      <p className="text-sm leading-relaxed text-[#475569]">
                         {pillar.description}
                       </p>
                     </div>

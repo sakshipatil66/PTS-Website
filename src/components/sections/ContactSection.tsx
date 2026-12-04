@@ -239,7 +239,7 @@ export default function ContactSection() {
                   <MapPin className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
+                  <h3 className="pts-card-title text-[#F7F9FC]">
                     Pune Headquarters
                   </h3>
                   <p className="mt-0.5 text-xs leading-relaxed text-[#C5D0DC]">
@@ -253,7 +253,7 @@ export default function ContactSection() {
                   <Phone className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
+                  <h3 className="pts-card-title text-[#F7F9FC]">
                     Phone &amp; WhatsApp
                   </h3>
                   <a
@@ -270,7 +270,7 @@ export default function ContactSection() {
                   <Mail className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
+                  <h3 className="pts-card-title text-[#F7F9FC]">
                     Email
                   </h3>
                   <a
@@ -287,7 +287,7 @@ export default function ContactSection() {
                   <Clock className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#F7F9FC] sm:text-base">
+                  <h3 className="pts-card-title text-[#F7F9FC]">
                     Working Hours
                   </h3>
                   <p className="text-xs text-[#C5D0DC] sm:text-sm">
@@ -308,7 +308,7 @@ export default function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS LinkedIn"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Linkedin className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>LinkedIn</span>
@@ -319,7 +319,7 @@ export default function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS Instagram"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Instagram className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>Instagram</span>
@@ -367,7 +367,7 @@ export default function ContactSection() {
                       <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                     )}
                     <div>
-                      <h3 className="mb-1 font-display text-base font-bold text-[#07111F] sm:text-lg">
+                      <h3 className="pts-card-title mb-1 text-[#07111F]">
                         {submitState === "saved"
                           ? "Enquiry Received"
                           : "Send Directly to Our Team"}

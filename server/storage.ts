@@ -431,8 +431,9 @@ export function timingSafeEqualPlaintext(input: string, expected: string): boole
   return crypto.timingSafeEqual(digestA, digestB);
 }
 
-// Per-process ephemeral fallback when SESSION_SECRET isn't configured in env.
-// Never uses a static literal secret.
+// Per-process in-memory ephemeral fallback for local development when
+// SESSION_SECRET isn't configured in env. Never uses a static literal secret,
+// and is disabled in production so sessions cannot silently use an ephemeral key.
 const PROCESS_EPHEMERAL_SECRET = crypto.randomBytes(32);
 
 export function getConfiguredSessionSecretSource():
@@ -450,6 +451,17 @@ export function getConfiguredSessionSecretSource():
   return "ephemeral";
 }
 
+export function assertProductionSessionSecret(): void {
+  if (
+    process.env.NODE_ENV === "production" &&
+    getConfiguredSessionSecretSource() === "ephemeral"
+  ) {
+    throw new Error(
+      "FATAL: SESSION_SECRET (minimum 16 characters; 32+ random bytes recommended) must be configured when NODE_ENV=production. Refusing to fall back to an ephemeral session signing key."
+    );
+  }
+}
+
 function getSigningKey(): Buffer {
   const primary = process.env.SESSION_SECRET?.trim();
   if (primary && primary.length >= 16) {
@@ -458,6 +470,11 @@ function getSigningKey(): Buffer {
   const legacy = process.env.PTS_SESSION_SECRET?.trim();
   if (legacy && legacy.length >= 16) {
     return crypto.createHash("sha256").update(legacy).digest();
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "SESSION_SECRET (minimum 16 characters) is required in production; ephemeral fallback is disabled."
+    );
   }
   return PROCESS_EPHEMERAL_SECRET;
 }

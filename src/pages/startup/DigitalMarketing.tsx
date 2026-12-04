@@ -7,11 +7,12 @@ import {
   AmbientCyanField,
   ImageReveal,
   RevealBlock,
+  SectionHeader,
   SectionIndexRail,
+  SpotlightFrame,
   StaggerGrid,
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
-import { Card, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
 import { ArrowRight, CheckCircle, TrendingUp, Globe, Target, BarChart3, Mail, PenTool } from "lucide-react";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 
@@ -97,40 +98,48 @@ const DigitalMarketing = () => {
         }
       />
 
-      {/* Services Grid */}
-      <section className="pts-section relative overflow-x-clip bg-[#071525]">
+      {/* Services Grid — Ivory Editorial */}
+      <section className="pts-section bg-ivory-editorial relative overflow-x-clip border-b border-[#D5DEE8] text-[#07111F]">
+        <div className="bg-ivory-grid pointer-events-none absolute inset-0 opacity-60" />
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="01"
             label="Growth Channels"
-            theme="dark"
+            theme="light"
             rightLabel="6 Startup Levers"
           />
-          <RevealBlock className="mb-12 text-center sm:mb-16">
-            <h2 className="pts-section-title mb-4 text-[#F7F9FC]">Our Digital Marketing Services</h2>
-            <p className="pts-lead mx-auto text-[#C7D2DE]">
-              Comprehensive digital solutions tailored for startups
-            </p>
-          </RevealBlock>
+          <SectionHeader
+            theme="light"
+            align="center"
+            eyebrow="Acquisition Levers"
+            title="Our Digital Marketing"
+            editorialAccent="Services"
+            description="Comprehensive digital solutions tailored for startups"
+          />
 
           <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {services.map((service, index) => (
-              <StaggerItem key={index}>
-                <Card className="pts-glass-dark h-full border-[#1E3A5F] bg-[#040A13]/90 transition-colors hover:border-[#00D9FF]/60">
-                  <CardHeader>
-                    <service.icon className="mb-4 h-9 w-9 text-[#00D9FF]" />
-                    <CardTitle className="pts-card-title text-[#F7F9FC]">{service.title}</CardTitle>
-                    <CardDescription className="text-sm text-[#C7D2DE]">{service.description}</CardDescription>
-                  </CardHeader>
-                </Card>
+            {services.map((service) => (
+              <StaggerItem key={service.title}>
+                <SpotlightFrame
+                  theme="light"
+                  className="pts-surface-light relative h-full bg-white p-7 transition hover:-translate-y-1 hover:border-[#0077B6]"
+                >
+                  <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
+                  <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#071525] text-[#35E6FF]">
+                    <service.icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="pts-card-title mt-5 text-[#07111F]">{service.title}</h3>
+                  <p className="mt-2.5 text-sm leading-6 text-[#475569]">{service.description}</p>
+                </SpotlightFrame>
               </StaggerItem>
             ))}
           </StaggerGrid>
         </div>
       </section>
 
-      {/* Benefits Section */}
-      <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-t border-[#14283D]">
+      {/* Benefits Section — Obsidian Cinema */}
+      <section className="pts-section bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] text-white">
+        <AmbientCyanField intensity="subtle" />
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
@@ -140,12 +149,18 @@ const DigitalMarketing = () => {
           />
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12">
             <RevealBlock direction="left">
-              <h2 className="pts-section-title mb-6 text-[#F7F9FC]">Why Choose Our Digital Marketing?</h2>
+              <p className="pts-eyebrow text-[#00D9FF]">Why Partner With PTS</p>
+              <h2 className="pts-section-title mt-3 mb-6 text-[#F7F9FC]">
+                Why Choose Our{" "}
+                <span className="font-editorial font-normal italic text-[#35E6FF]">
+                  Digital Marketing?
+                </span>
+              </h2>
               <div className="space-y-4">
                 {benefits.map((benefit, index) => (
-                  <div key={index} className="flex items-center gap-3">
-                    <CheckCircle className="h-5 w-5 shrink-0 text-[#00D9FF]" />
-                    <span className="text-[#C7D2DE]">{benefit}</span>
+                  <div key={index} className="pts-glass-dark flex items-start gap-3 p-4 text-sm text-[#F7F9FC]">
+                    <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#00D9FF]" />
+                    <span>{benefit}</span>
                   </div>
                 ))}
               </div>
@@ -153,7 +168,8 @@ const DigitalMarketing = () => {
                 to="/appointment"
                 className="pts-btn-cyan mt-8 min-h-[44px]"
               >
-                Start Your Campaign
+                <span>Start Your Campaign</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </RevealBlock>
             <RevealBlock direction="right">
@@ -162,27 +178,41 @@ const DigitalMarketing = () => {
                 alt="PTS Digital Marketing Analytics and Campaign Studio"
                 aspectClassName="aspect-[16/10] w-full"
                 kenBurns
-                className="rounded-xl border border-[#1E3A5F] bg-[#0B1930]"
+                className="rounded-xl border border-[#1E3A5F] bg-[#0B1930] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
               />
             </RevealBlock>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="pts-section relative overflow-x-clip border-t border-[#14283D] bg-[#071525]">
-        <AmbientCyanField intensity="subtle" />
+      {/* CTA Section — Ivory Editorial */}
+      <section className="pts-section bg-ivory-editorial relative overflow-x-clip text-[#07111F]">
         <RevealBlock className="pts-container relative z-10 text-center">
-          <h2 className="pts-section-title mb-4 text-[#F7F9FC]">Ready to Transform Your Marketing?</h2>
-          <p className="pts-lead mx-auto mb-8 text-[#C7D2DE]">
+          <p className="pts-eyebrow text-[#0077B6]">Growth Strategy Workshop</p>
+          <h2 className="pts-section-title mt-3 mb-4 text-[#07111F]">
+            Ready to Transform{" "}
+            <span className="font-editorial font-normal italic text-[#0077B6]">
+              Your Marketing?
+            </span>
+          </h2>
+          <p className="pts-lead mx-auto mb-8 max-w-2xl text-[#475569]">
             Let&apos;s create a digital marketing strategy that drives real results for your startup.
           </p>
-          <Link
-            to="/appointment"
-            className="pts-btn-cyan min-h-[44px]"
-          >
-            Get Free Marketing Audit
-          </Link>
+          <div className="flex flex-wrap justify-center gap-3.5">
+            <Link
+              to="/appointment"
+              className="pts-btn-cyan min-h-[44px]"
+            >
+              <span>Get Free Marketing Audit</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/contact"
+              className="pts-btn-secondary-light min-h-[44px]"
+            >
+              Contact Strategy Desk
+            </Link>
+          </div>
         </RevealBlock>
       </section>
 

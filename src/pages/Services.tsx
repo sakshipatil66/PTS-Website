@@ -370,14 +370,15 @@ const Services = () => {
             theme="light"
             rightSlot={
               <div className="flex flex-col gap-3 sm:items-end">
-                <div className="flex flex-wrap gap-2">
+                <div role="tablist" aria-label="Service categories" className="flex flex-wrap gap-2">
                   {categories.map((cat) => {
                     const active = selectedCategory === cat;
                     return (
                       <button
                         key={cat}
                         type="button"
-                        aria-pressed={active}
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setSelectedCategory(cat)}
                         className={`relative min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                           active
@@ -466,7 +467,7 @@ const Services = () => {
                       src={service.image}
                       alt={service.title}
                       fit="cover"
-                      aspectClassName="aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[340px] w-full rounded-xl"
+                      aspectClassName="aspect-[16/10] w-full rounded-xl"
                       className="bg-[#040A13]"
                       overlayClassName="bg-gradient-to-t from-[#040A13]/40 via-transparent to-transparent"
                     />

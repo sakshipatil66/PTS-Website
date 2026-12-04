@@ -60,14 +60,16 @@ export default function InsightsSection() {
         />
 
         {/* Compact Category Filter Row */}
-        <RevealBlock className="mb-5 flex flex-wrap items-center gap-2">
+        <RevealBlock className="mb-5 flex flex-wrap items-center gap-2" >
+          <div role="tablist" aria-label="Insights category filter" className="flex flex-wrap items-center gap-2">
           {categories.map((category) => {
             const active = selectedCategory === category;
             return (
               <button
                 key={category}
                 type="button"
-                aria-pressed={active}
+                role="tab"
+                aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
                 className={`relative min-h-[38px] overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
@@ -86,6 +88,7 @@ export default function InsightsSection() {
               </button>
             );
           })}
+          </div>
         </RevealBlock>
 
         <AnimatePresence mode="wait">
@@ -133,7 +136,7 @@ export default function InsightsSection() {
                       </p>
 
                       <Link to={`/blog/${featuredPost.slug}`}>
-                        <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F] transition-colors group-hover:text-[#0077B6] sm:text-xl">
+                        <h3 className="pts-subsection-title mt-1.5 text-[#07111F] transition-colors group-hover:text-[#0077B6]">
                           {featuredPost.title}
                         </h3>
                       </Link>
@@ -202,7 +205,7 @@ export default function InsightsSection() {
                         </p>
 
                         <Link to={`/blog/${post.slug}`}>
-                          <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
+                          <h3 className="mt-1 line-clamp-2 font-display text-[17px] font-bold leading-snug text-[#07111F] transition-colors group-hover:text-[#3478F6]">
                             {post.title}
                           </h3>
                         </Link>

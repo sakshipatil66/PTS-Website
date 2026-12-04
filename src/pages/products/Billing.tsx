@@ -365,10 +365,10 @@ const Billing = () => {
                         {item.step}
                       </span>
                       <div>
-                        <h4 className="text-sm font-bold text-white">
+                        <h4 className="pts-card-title text-white">
                           {item.title}
                         </h4>
-                        <p className="mt-1 text-xs leading-5 text-[#35E6FF]">
+                        <p className="mt-1 text-sm leading-6 text-[#C7D2DE]">
                           {item.desc}
                         </p>
                       </div>
@@ -482,7 +482,7 @@ const Billing = () => {
                       Recommended · Most Popular
                     </p>
                   )}
-                  <h3 className="font-display text-2xl font-bold">{tier.name}</h3>
+                  <h3 className="pts-subsection-title">{tier.name}</h3>
                   <p
                     className={`mt-2 text-sm ${
                       tier.featured ? "text-[#C7D2DE]/85" : "text-[#475569]"

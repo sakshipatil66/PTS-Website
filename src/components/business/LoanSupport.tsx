@@ -233,19 +233,19 @@ export default function LoanSupport() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="pts-glass-dark p-5 transition hover:border-[#00D9FF]/50">
                   <FileCheck2 className="h-5 w-5 text-[#00D9FF]" />
-                  <h3 className="mt-3 text-sm font-bold text-white">
+                  <h3 className="pts-card-title mt-3 text-white">
                     Pre-Sanction Scrutiny
                   </h3>
-                  <p className="mt-1 text-xs leading-5 text-[#C7D2DE]">
+                  <p className="mt-1.5 text-sm leading-6 text-[#C7D2DE]">
                     Flag ratio or GST mismatches internally before formal bank login.
                   </p>
                 </div>
                 <div className="pts-glass-dark p-5 transition hover:border-[#00D9FF]/50">
                   <ShieldCheck className="h-5 w-5 text-[#00D9FF]" />
-                  <h3 className="mt-3 text-sm font-bold text-white">
+                  <h3 className="pts-card-title mt-3 text-white">
                     Confidential Handling
                   </h3>
-                  <p className="mt-1 text-xs leading-5 text-[#C7D2DE]">
+                  <p className="mt-1.5 text-sm leading-6 text-[#C7D2DE]">
                     Controlled financial record sharing strictly with authorized desks.
                   </p>
                 </div>

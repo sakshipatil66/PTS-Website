@@ -379,7 +379,7 @@ export default function IndustriesSection() {
                           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF] tabular-nums">
                             Vertical {active.code} · Active Dossier
                           </p>
-                          <h3 className="font-display text-lg font-bold text-[#F7F9FC] sm:text-xl">
+                          <h3 className="pts-subsection-title text-[#F7F9FC]">
                             {active.name}
                           </h3>
                         </div>
@@ -394,7 +394,7 @@ export default function IndustriesSection() {
                       {active.headline}
                     </p>
 
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#C5D0DC]">
                       {active.summary}
                     </p>
 

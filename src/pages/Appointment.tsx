@@ -470,7 +470,7 @@ const Appointment = () => {
                       <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF]">
                         <Icon className="h-4 w-4" />
                       </span>
-                      <h3 className="mt-4 font-display text-base font-bold text-[#F7F9FC]">
+                      <h3 className="pts-card-title mt-4 text-[#F7F9FC]">
                         {benefit.title}
                       </h3>
                       <p className="mt-1.5 text-xs leading-relaxed text-[#C5D0DC]">
@@ -797,7 +797,7 @@ const Appointment = () => {
                                     disabled={!slot.available}
                                     onClick={() => setSelectedTime(slot.time)}
                                     className={cn(
-                                      "rounded-lg border px-2.5 py-2 text-xs font-semibold transition-all text-center",
+                                      "min-h-[44px] rounded-lg border px-2.5 py-2 text-xs font-semibold transition-all text-center",
                                       !slot.available
                                         ? "border-[#E6ECF3] bg-[#F1F5F9] text-[#94A3B8] line-through cursor-not-allowed"
                                         : picked
@@ -969,7 +969,7 @@ const Appointment = () => {
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                     What to Expect
                   </p>
-                  <h3 className="mt-1 font-display text-xl font-bold text-[#07111F]">
+                  <h3 className="pts-card-title mt-1 text-[#07111F]">
                     A Focused First Conversation
                   </h3>
                   <div className="mt-5 space-y-3">
@@ -1003,7 +1003,7 @@ const Appointment = () => {
                     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
                       Need Immediate Assistance?
                     </p>
-                    <h3 className="mt-1 font-display text-xl font-bold text-white">
+                    <h3 className="pts-card-title mt-1 text-white">
                       Talk to Us Directly
                     </h3>
                     <p className="mt-2 text-xs leading-6 text-[#C7D2DE]">
@@ -1049,7 +1049,7 @@ const Appointment = () => {
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#0077B6]">
                         Office Hours
                       </p>
-                      <h3 className="mt-1 font-display text-lg font-bold text-[#07111F]">
+                      <h3 className="pts-card-title mt-1 text-[#07111F]">
                         Indian Standard Time (IST)
                       </h3>
                     </div>

@@ -257,7 +257,7 @@ const TestimonialsSection = () => {
                   </motion.div>
 
                   <div>
-                    <h3 className="font-display text-base font-bold text-[#07111F] sm:text-lg">
+                    <h3 className="pts-card-title text-[#07111F]">
                       {currentTestimonial.company}
                     </h3>
                     <p className="mt-0.5 text-xs font-medium text-[#475569] sm:text-sm">
