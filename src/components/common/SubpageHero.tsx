@@ -63,22 +63,25 @@ export default function SubpageHero({
       typeof window !== "undefined" && window.innerWidth < 768;
 
     const ctx = gsap.context(() => {
-      gsap.from(".subhero-stagger", {
-        y: isMobile ? 14 : 22,
-        opacity: 0,
-        duration: isMobile ? 0.55 : 0.72,
-        stagger: 0.07,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      });
+      gsap.fromTo(
+        ".subhero-stagger",
+        { y: isMobile ? 8 : 12 },
+        {
+          y: 0,
+          duration: isMobile ? 0.45 : 0.6,
+          stagger: 0.05,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
 
       if (bgImgRef.current) {
         gsap.fromTo(
           bgImgRef.current,
-          { scale: isMobile ? 1.04 : 1.08 },
+          { scale: isMobile ? 1.03 : 1.06 },
           {
             scale: 1,
-            duration: isMobile ? 1.0 : 1.35,
+            duration: isMobile ? 0.9 : 1.2,
             ease: "power2.out",
             clearProps: "transform",
           }
@@ -118,7 +121,7 @@ export default function SubpageHero({
         src={image}
         alt={imageAlt}
         loading="eager"
-        decoding="async"
+        decoding="sync"
         className={`pts-img-crisp h-full w-full ${
           imageFit === "contain"
             ? "object-contain object-center p-2.5 sm:p-3"
@@ -142,7 +145,7 @@ export default function SubpageHero({
     return (
       <section
         ref={heroRef}
-        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-12 pt-24 text-[#F7F9FC] sm:pb-14 sm:pt-28 lg:pb-16 lg:pt-32"
+        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-12 pt-28 text-[#F7F9FC] sm:pb-14 sm:pt-32 lg:pb-16 lg:pt-36"
       >
         <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-65" />
         <div className="pts-grain pointer-events-none absolute inset-0 opacity-60" />
@@ -212,7 +215,7 @@ export default function SubpageHero({
     return (
       <section
         ref={heroRef}
-        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-12 pt-24 text-[#F7F9FC] sm:pb-14 sm:pt-28 lg:pb-16 lg:pt-32"
+        className="bg-obsidian-cinema relative overflow-x-clip border-b border-[#14283D] pb-12 pt-28 text-[#F7F9FC] sm:pb-14 sm:pt-32 lg:pb-16 lg:pt-36"
       >
         <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-45" />
         <div className="pts-grain pointer-events-none absolute inset-0 opacity-50" />
@@ -280,7 +283,7 @@ export default function SubpageHero({
   return (
     <section
       ref={heroRef}
-      className="relative overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-12 pt-24 text-[#F7F9FC] sm:pb-14 sm:pt-28 lg:pb-16 lg:pt-32"
+      className="relative overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-12 pt-28 text-[#F7F9FC] sm:pb-14 sm:pt-32 lg:pb-16 lg:pt-36"
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {renderHeroImage("opacity-30 pts-ken-burns")}

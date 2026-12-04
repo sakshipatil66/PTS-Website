@@ -137,7 +137,7 @@ export default function LoanSupport() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Financing Instruments"
+            label="Capital Advisory"
             theme="light"
             rightLabel="Term · CC/OD · MSME"
           />
@@ -183,7 +183,7 @@ export default function LoanSupport() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Underwriting Hygiene"
+            label="Sanction Readiness"
             theme="dark"
             rightLabel="Partner Bank Desk"
           />

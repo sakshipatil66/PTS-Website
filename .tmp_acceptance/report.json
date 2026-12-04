@@ -1,0 +1,103 @@
+{
+  "gemini": {
+    "health": {
+      "status": 200,
+      "aiConfigured": true,
+      "aiAvailable": false,
+      "aiModel": "gemini-4-hydrogen",
+      "aiReason": "invalid_api_key"
+    },
+    "aiStatusProbe": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "configured": true,
+        "available": false,
+        "model": "gemini-4-hydrogen",
+        "reason": "invalid_api_key"
+      }
+    },
+    "assistantFallback": {
+      "status": 503,
+      "body": {
+        "ok": false,
+        "configured": true,
+        "fallback": true,
+        "reason": "invalid_api_key",
+        "error": "Live AI assistant is temporarily offline due to API key validation. Use Smart Search or contact our Pune team directly."
+      }
+    }
+  },
+  "adminPortal": {
+    "preBootstrap": {
+      "ok": true,
+      "envConfigured": false,
+      "claimed": false,
+      "requiresSetup": true,
+      "sessionPersistent": false
+    },
+    "unauthAdminOverviewStatus": 401,
+    "unauthPortalDashStatus": 401,
+    "setupHeading": "Initialize Admin Console",
+    "postBootstrap": {
+      "ok": true,
+      "envConfigured": false,
+      "claimed": true,
+      "requiresSetup": false,
+      "sessionPersistent": false
+    },
+    "dupClaimStatus": 409,
+    "badLoginStatus": 401,
+    "validLoginStatus": 200,
+    "leadCreateStatus": 201,
+    "leadPatchStatus": 200,
+    "leadNoteStatus": 201,
+    "leadCsvStatus": 200,
+    "leadsTabVisible": true,
+    "leadDeleteStatus": 200,
+    "clientProvisionedAccessCodeLength": 10,
+    "projectPatchStatus": 200,
+    "apptPatchStatus": 200,
+    "subscriberLifecycle": {
+      "create": 201,
+      "delete": 200
+    },
+    "clientTimelineStatus": 201,
+    "clientTicketStatus": 201,
+    "adminTicketReplyStatus": 200,
+    "auditEntryCount": 17,
+    "portalLogoutRevocation": {
+      "logout": 200,
+      "meAfter": 401
+    },
+    "adminLogoutRevocation": {
+      "logout": 200,
+      "meAfter": 401
+    }
+  },
+  "regression51Routes": {
+    "totalChecked": 51,
+    "failures": [],
+    "pageErrors": []
+  },
+  "responsiveChecks": [
+    {
+      "viewport": "tablet",
+      "routesChecked": 10,
+      "maxOverflow": 0,
+      "totalBroken": 0
+    },
+    {
+      "viewport": "mobile",
+      "routesChecked": 10,
+      "maxOverflow": 0,
+      "totalBroken": 0
+    }
+  ],
+  "interactiveChecks": {
+    "navDropdownOpen": true,
+    "caseStudyModalOpen": true,
+    "apptWeekdaySlots": 1,
+    "blogCommentSaved": true
+  }
+}

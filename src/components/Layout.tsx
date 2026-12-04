@@ -80,9 +80,9 @@ const Layout = ({ children }: LayoutProps) => {
       <main id="main-content" className="relative">
         <motion.div
           key={pathname}
-          initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
         >
           {children}
         </motion.div>

@@ -127,7 +127,7 @@ const BusinessPlanning = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Framework Pillars"
+            label="Launch Strategy"
             theme="light"
             rightLabel="Unit Economics & GTM"
           />
@@ -173,7 +173,7 @@ const BusinessPlanning = () => {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Commercial Clarity"
+            label="Financial Viability"
             theme="dark"
             rightLabel="Investor Readiness"
           />

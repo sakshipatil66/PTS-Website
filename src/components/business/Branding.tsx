@@ -251,7 +251,7 @@ export default function Branding() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Brand Building Suite"
+            label="Identity Catalog"
             theme="light"
             rightLabel="Identity & Stationery"
           />
@@ -267,6 +267,7 @@ export default function Branding() {
           <StaggerGrid className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
             {brandingServices.map((service) => {
               const Icon = service.icon;
+              const isCollateral = service.image.startsWith("/image/");
               return (
                 <StaggerItem key={service.title}>
                   <SpotlightFrame
@@ -274,14 +275,18 @@ export default function Branding() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="h-52 overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
                       <img
                         src={service.image}
                         alt={service.title}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                          isCollateral
+                            ? "object-contain p-2 group-hover:scale-[1.02]"
+                            : "object-cover object-center group-hover:scale-[1.03]"
+                        }`}
                       />
                     </div>
 
@@ -338,7 +343,7 @@ export default function Branding() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Studio Workflow"
+            label="Design Process"
             theme="dark"
             rightLabel="Four-Stage Design"
           />
@@ -385,7 +390,7 @@ export default function Branding() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="03"
-            label="Selected Collateral"
+            label="Specimen Gallery"
             theme="light"
             rightLabel="Production Specimens"
           />
@@ -399,21 +404,27 @@ export default function Branding() {
           />
 
           <StaggerGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {portfolioItems.map((item) => (
+            {portfolioItems.map((item) => {
+              const isCollateral = item.image.startsWith("/image/");
+              return (
               <StaggerItem key={item.title}>
                 <SpotlightFrame
                   theme="light"
                   className="group pts-surface-light relative h-full overflow-hidden bg-white p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                 >
                   <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                  <div className="h-48 overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
+                  <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
                     <img
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                      className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                        isCollateral
+                          ? "object-contain p-2 group-hover:scale-[1.02]"
+                          : "object-cover object-center group-hover:scale-[1.03]"
+                      }`}
                     />
                   </div>
                   <div className="p-5">
@@ -426,7 +437,8 @@ export default function Branding() {
                   </div>
                 </SpotlightFrame>
               </StaggerItem>
-            ))}
+              );
+            })}
           </StaggerGrid>
         </div>
       </section>

@@ -760,10 +760,16 @@ export function FloatingTechElements({
       </svg>
 
       <div
-        className={`hidden lg:block absolute bottom-16 left-8 h-3 w-3 rotate-45 border ${
-          theme === "dark" ? "border-[#00D9FF]/30" : "border-[#0077B6]/20"
-        } ${prefersReduced ? "" : "pts-float-slow"}`}
-      />
+        className={`hidden lg:block absolute bottom-16 left-8 ${
+          prefersReduced ? "" : "pts-float-slow"
+        }`}
+      >
+        <div
+          className={`h-3 w-3 rotate-45 border ${
+            theme === "dark" ? "border-[#00D9FF]/30" : "border-[#0077B6]/20"
+          }`}
+        />
+      </div>
     </div>
   );
 }
@@ -1760,7 +1766,7 @@ export function AmbientCursorGlow() {
  */
 export function AnimatedCounterValue({
   value,
-  duration = 1150,
+  duration = 700,
   className = "",
 }: {
   value: string;
@@ -1773,6 +1779,7 @@ export function AnimatedCounterValue({
   const trimmed = value.trim();
   const isYear = /^\d{4}$/.test(trimmed);
   const numericMatch = trimmed.match(/([\d,]+)(.*)/);
+  const hasNumericMatch = Boolean(numericMatch);
   const targetNum = numericMatch
     ? parseInt(numericMatch[1].replace(/,/g, ""), 10)
     : 0;
@@ -1783,7 +1790,7 @@ export function AnimatedCounterValue({
   );
 
   useEffect(() => {
-    if (isYear || !revealed || prefersReduced || !numericMatch) {
+    if (isYear || !revealed || prefersReduced || !hasNumericMatch) {
       setDisplayNum(targetNum);
       return;
     }
@@ -1800,9 +1807,9 @@ export function AnimatedCounterValue({
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [revealed, targetNum, duration, isYear, prefersReduced]);
+  }, [revealed, targetNum, duration, isYear, prefersReduced, hasNumericMatch]);
 
-  if (isYear || !numericMatch) {
+  if (isYear || !hasNumericMatch) {
     return (
       <span ref={ref} className={`tabular-nums ${className}`}>
         {value}
@@ -2152,7 +2159,19 @@ export function ArchitectureNodeDiagram({
           return (
             <g
               key={node.id}
+              role={onSelect ? "button" : undefined}
+              tabIndex={onSelect ? 0 : undefined}
+              aria-label={onSelect ? `Inspect ${node.label} stack layer` : undefined}
+              aria-pressed={onSelect ? isActive : undefined}
               onClick={() => onSelect?.(node.id)}
+              onKeyDown={(e) => {
+                if (!onSelect) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(node.id);
+                }
+              }}
+              className="focus:outline-none"
               style={{ cursor: onSelect ? "pointer" : "default" }}
             >
               <rect

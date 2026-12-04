@@ -126,7 +126,7 @@ const MVPDevelopment = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="MVP Methodology"
+            label="Product Scoping"
             theme="light"
             rightLabel="Lean Full-Stack Delivery"
           />
@@ -241,7 +241,7 @@ const MVPDevelopment = () => {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="03"
-            label="Execution Cadence"
+            label="Delivery Timeline"
             theme="light"
             rightLabel="8-Week Sprint Blueprint"
           />

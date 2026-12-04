@@ -60,6 +60,7 @@ export default function ClientPortal() {
   // Reply state per ticket
   const [replyTextMap, setReplyTextMap] = useState<Record<string, string>>({});
   const [replySendingId, setReplySendingId] = useState<string | null>(null);
+  const [replyErrorMap, setReplyErrorMap] = useState<Record<string, string>>({});
 
   // Phase 2 filters & project timeline message state
   const [milestoneFilter, setMilestoneFilter] = useState<
@@ -149,12 +150,23 @@ export default function ClientPortal() {
     const text = (replyTextMap[ticketId] || "").trim();
     if (text.length < 2) return;
     setReplySendingId(ticketId);
+    setReplyErrorMap((prev) => {
+      const next = { ...prev };
+      delete next[ticketId];
+      return next;
+    });
     try {
       await replyClientSupportTicket(token, ticketId, text);
       setReplyTextMap((prev) => ({ ...prev, [ticketId]: "" }));
       await loadDashboard(token);
-    } catch {
-      // handled in UI reload
+    } catch (err) {
+      setReplyErrorMap((prev) => ({
+        ...prev,
+        [ticketId]:
+          err instanceof Error
+            ? err.message
+            : "Unable to send reply right now. Please try again.",
+      }));
     } finally {
       setReplySendingId(null);
     }
@@ -437,7 +449,7 @@ export default function ClientPortal() {
                             key={opt.id}
                             type="button"
                             onClick={() => setMilestoneFilter(opt.id)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                               milestoneFilter === opt.id
                                 ? "bg-[#00D9FF] text-[#071525]"
                                 : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/50"
@@ -551,7 +563,7 @@ export default function ClientPortal() {
                                   {visibleMilestones.map((ms) => (
                                     <div
                                       key={ms.id}
-                                      className="flex items-center justify-between gap-3 rounded-lg border border-[#14283D] bg-[#0B1930] px-3.5 py-2.5 text-xs"
+                                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#14283D] bg-[#0B1930] px-3.5 py-2.5 text-xs sm:flex-nowrap"
                                     >
                                       <div className="flex min-w-0 items-center gap-2.5">
                                         {ms.status === "completed" ? (
@@ -559,7 +571,7 @@ export default function ClientPortal() {
                                         ) : (
                                           <Clock className="h-4 w-4 shrink-0 text-[#35E6FF]" />
                                         )}
-                                        <span className="truncate font-medium text-[#F7F9FC]">
+                                        <span className="break-words font-medium text-[#F7F9FC] sm:truncate">
                                           {ms.title}
                                         </span>
                                       </div>
@@ -855,7 +867,7 @@ export default function ClientPortal() {
                             key={opt.id}
                             type="button"
                             onClick={() => setTicketStatusFilter(opt.id)}
-                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                               ticketStatusFilter === opt.id
                                 ? "bg-[#00D9FF] text-[#071525]"
                                 : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE]"
@@ -924,6 +936,15 @@ export default function ClientPortal() {
                             ))}
                           </div>
 
+                          {replyErrorMap[ticket.id] && (
+                            <p
+                              role="alert"
+                              className="mt-3 rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-2 text-xs text-red-200"
+                            >
+                              {replyErrorMap[ticket.id]}
+                            </p>
+                          )}
+
                           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                             <input
                               type="text"
@@ -943,7 +964,7 @@ export default function ClientPortal() {
                               onClick={() => void handleTicketReply(ticket.id)}
                               className="pts-btn-cyan text-xs disabled:opacity-60"
                             >
-                              Reply
+                              {replySendingId === ticket.id ? "Sending..." : "Reply"}
                             </button>
                           </div>
                         </article>

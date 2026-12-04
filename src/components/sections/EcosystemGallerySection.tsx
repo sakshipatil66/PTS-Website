@@ -47,10 +47,10 @@ const GALLERY_ITEMS: GalleryItem[] = [
     category: "PTS Team & Studio",
     type: "image",
     src: MEDIA_PHOTOS.about.ptsTeamGroup,
-    title: "Pawar Technology Services · Pune Studio Workspace",
+    title: "Pawar Technology Services · Pune Studio Team",
     caption:
-      "Collaboration and briefing workspace serving engineering, design, and advisory sessions in Pune.",
-    authenticityNote: "PTS Workspace Photo",
+      "Full team photograph uniting engineering, product design, operations, and digital growth in Pune.",
+    authenticityNote: "Authentic PTS Team Photo",
     objectPosition: "center",
   },
   {
@@ -329,7 +329,6 @@ export default function EcosystemGallerySection({
                       <img
                         src={item.poster ?? MEDIA_PHOTOS.products.suiteBanner}
                         alt={item.title}
-                        loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
@@ -344,16 +343,17 @@ export default function EcosystemGallerySection({
                     <img
                       src={item.src}
                       alt={item.title}
-                      loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className={`pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
-                        item.category === "Client Work"
-                          ? "object-top"
+                      className={`pts-img-crisp h-full w-full transition-transform duration-700 group-hover:scale-[1.03] ${
+                        item.category === "Client Work" ||
+                        item.id === "pts-team-group" ||
+                        item.id === "branding-logo"
+                          ? "bg-[#040A13] object-contain object-center p-2"
                           : item.id === "pts-desk-1" ||
                             item.id === "pts-desk-2"
-                          ? "object-[50%_20%]"
-                          : "object-center"
+                          ? "object-cover object-[50%_15%]"
+                          : "object-cover object-center"
                       }`}
                     />
                   )}

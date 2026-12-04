@@ -177,18 +177,23 @@ const CaseStudiesSection = () => {
               >
                 <div className="flex h-full flex-1 flex-col justify-between">
                   <div>
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#07111F]">
+                    <Link
+                      to={`/case-studies/${study.id}`}
+                      className="relative block aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]"
+                    >
                       <img
                         src={study.image}
                         alt={`${study.client} — ${study.title}`}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className={`pts-img-crisp h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
-                          study.id.startsWith("pts-") ? "object-center" : "object-top"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-500 ease-out ${
+                          study.image.startsWith("/media/")
+                            ? "object-cover object-center group-hover:scale-[1.03]"
+                            : "object-contain p-2.5 group-hover:scale-[1.02]"
                         }`}
                       />
-                    </div>
+                    </Link>
 
                     <div className="p-4 sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -225,36 +230,45 @@ const CaseStudiesSection = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedStudy(study)}
-                      className="pts-link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6]"
+                  <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3">
+                    <Link
+                      to={`/case-studies/${study.id}`}
+                      className="pts-link-underline inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6]"
                     >
-                      <span>Inspect Dossier</span>
+                      <span>Case Study</span>
                       <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
-                    </button>
+                    </Link>
 
-                    {study.liveUrl ? (
-                      <a
-                        href={study.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
-                      >
-                        <span>Live Site</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
+                    <div className="flex items-center gap-3">
                       <button
                         type="button"
-                        onClick={() => openConsultationForStudy(study)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                        onClick={() => setSelectedStudy(study)}
+                        className="min-h-[38px] text-xs font-semibold text-[#475569] hover:text-[#07111F]"
                       >
-                        <span>Book Consult</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        Quick View
                       </button>
-                    )}
+
+                      {study.liveUrl ? (
+                        <a
+                          href={study.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                        >
+                          <span>Live</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openConsultationForStudy(study)}
+                          className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                        >
+                          <span>Consult</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </SpotlightFrame>

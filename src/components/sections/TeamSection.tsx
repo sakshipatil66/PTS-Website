@@ -81,14 +81,14 @@ export default function TeamSection() {
             <ArchitecturalCorners theme="dark" />
             <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 z-20 h-[1.5px]" />
 
-            <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#1E3A5F] bg-[#040A13]">
+            <div className="relative aspect-[12/5] w-full overflow-hidden border-b border-[#1E3A5F] bg-[#040A13]">
               <img
                 src={MEDIA_PHOTOS.about.ptsTeamGroup}
                 alt="Pawar Technology Services leadership and engineering team in Pune"
                 loading="eager"
                 decoding="sync"
                 referrerPolicy="no-referrer"
-                className="pts-img-crisp h-full w-full object-cover object-[center_20%]"
+                className="pts-img-crisp h-full w-full object-cover object-center"
               />
             </div>
 
@@ -184,7 +184,7 @@ export default function TeamSection() {
                               {founder.name}
                             </h3>
 
-                            <p className="mt-0.5 truncate font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                            <p className="mt-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.11em] text-[#35E6FF]">
                               {founder.designation}
                             </p>
                           </div>
@@ -195,9 +195,9 @@ export default function TeamSection() {
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`${founder.name} LinkedIn profile`}
-                              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/60 bg-[#071525] text-[#35E6FF] transition-colors duration-200 hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
+                              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/60 bg-[#071525] text-[#35E6FF] transition-colors duration-200 hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
                             >
-                              <Linkedin className="h-3.5 w-3.5" />
+                              <Linkedin className="h-4 w-4" />
                             </a>
                           )}
                         </div>
@@ -247,7 +247,7 @@ export default function TeamSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${member.name} LinkedIn`}
-                      className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-md border border-[#00D9FF]/45 bg-[#040A13]/90 text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
+                      className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-md border border-[#00D9FF]/45 bg-[#040A13]/90 text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
                     >
                       <Linkedin className="h-3.5 w-3.5" />
                     </a>

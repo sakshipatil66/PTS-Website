@@ -147,7 +147,7 @@ const SEOServices = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Search Architecture"
+            label="Organic Visibility"
             theme="light"
             rightLabel="Technical & Local SEO"
           />
@@ -193,7 +193,7 @@ const SEOServices = () => {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Commercial ROI"
+            label="Pipeline Economics"
             theme="dark"
             rightLabel="Organic Pipeline"
           />

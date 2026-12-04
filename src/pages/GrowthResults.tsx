@@ -138,7 +138,7 @@ const GrowthResults = () => {
           <div className="pts-container">
             <SectionIndexRail
               chapter="01"
-              label="Performance Discipline"
+              label="Measurement Framework"
               theme="light"
               rightLabel="Attribution & Conversion Funnel"
             />
@@ -187,7 +187,7 @@ const GrowthResults = () => {
           <div className="pts-container relative z-10">
             <SectionIndexRail
               chapter="02"
-              label="Growth Visibility"
+              label="Telemetry Overview"
               theme="dark"
               rightLabel="Illustrative Benchmark Console"
             />

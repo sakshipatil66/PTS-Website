@@ -43,12 +43,12 @@ const partnerLogos: Array<{
   { name: "Zarinova Event", logo: "/image/brand/11.png", tone: "dark" },
   { name: "Dharma", logo: "/image/brand/12_removebg.png", tone: "dark" },
   { name: "Samarth Bags", logo: "/image/brand/samarth_logo.png", tone: "dark" },
-  { name: "MMX Design", logo: "/image/brand/14_removebg.png", tone: "dark" },
+  { name: "MMX Design", logo: "/image/brand/14.png", tone: "light" },
   { name: "Payal Decor", logo: "/image/brand/15_removebg.png", tone: "dark" },
   { name: "Laxmi Paan (RS Battul)", logo: "/image/brand/16_removebg.png", tone: "light" },
   { name: "Shree Omkar Infocom Pvt Ltd", logo: "/image/brand/17_removebg.png", tone: "dark" },
   { name: "Delight Properties & Consultant", logo: "/image/brand/18.png", tone: "dark" },
-  { name: "GlowDigitaly", logo: "/image/brand/19_removebg.png", tone: "dark" },
+  { name: "GlowDigitaly", logo: "/image/brand/19.png", tone: "light" },
   { name: "Kirti Nail Studio & Academy", logo: "/image/brand/20_removebg.png", tone: "dark" },
   { name: "Security 360 Plus", logo: "/image/brand/21_removebg.png", tone: "dark" },
   { name: "Kalcon", logo: "/image/brand/kalcon_logo_removebg.png", tone: "dark" },
@@ -210,7 +210,7 @@ const TrustedBusinessPartners = () => {
           <div className="pts-container relative z-10">
             <SectionIndexRail
               chapter="02"
-              label="Domain Coverage"
+              label="Industry Matrix"
               theme="dark"
               rightLabel="8 Specialized Sectors"
             />

@@ -1,13 +1,13 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { useInView } from "react-intersection-observer";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import AboutCharts from "@/components/AboutCharts";
 import EcosystemGallerySection from "@/components/sections/EcosystemGallerySection";
 import {
   AmbientCyanField,
+  AnimatedCounterValue,
   ImageReveal,
   MagneticButton,
   RevealBlock,
@@ -44,61 +44,6 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-
-const AnimatedCounter = ({
-  end,
-  duration = 1400,
-}: {
-  end: string;
-  duration?: number;
-}) => {
-  const isYear = /^\d{4}$/.test(end.trim());
-  const [count, setCount] = useState(0);
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.15 });
-  const animationRef = useRef<number>();
-  const startTimeRef = useRef<number>();
-
-  const endNumber = parseInt(end.replace(/[^0-9]/g, ""), 10) || 0;
-  const suffix = end.replace(/[0-9]/g, "");
-
-  useEffect(() => {
-    if (isYear || !inView) return;
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      setCount(endNumber);
-      return;
-    }
-
-    const animate = (ts: number) => {
-      if (!startTimeRef.current) startTimeRef.current = ts;
-      const raw = Math.min((ts - startTimeRef.current) / duration, 1);
-      const eased = 1 - Math.pow(1 - raw, 3);
-      setCount(Math.round(eased * endNumber));
-      if (raw < 1) {
-        animationRef.current = requestAnimationFrame(animate);
-      } else {
-        setCount(endNumber);
-      }
-    };
-    animationRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
-    };
-  }, [inView, endNumber, duration, isYear]);
-
-  if (isYear) {
-    return <span className="tabular-nums">{end}</span>;
-  }
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {count}
-      {suffix}
-    </span>
-  );
-};
 
 const stats = [
   { icon: Rocket, value: "50+", label: "Projects Delivered" },
@@ -364,10 +309,10 @@ const AboutUs = () => {
           aria-hidden="true"
         >
           <motion.img
-            initial={{ scale: 1.07, opacity: 0.7 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-            src={MEDIA_PHOTOS.about.ptsTeamGroup}
+            initial={{ scale: 1.04 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 1.0, ease: "easeOut" }}
+            src={MEDIA_PHOTOS.about.brightOffice}
             alt="Pawar Technology Services conference and advisory workspace in Pune"
             decoding="async"
             referrerPolicy="no-referrer"
@@ -508,7 +453,7 @@ const AboutUs = () => {
                     >
                       <Icon className="h-4 w-4 text-[#0077B6]" />
                       <div className="mt-2 font-display text-2xl font-extrabold text-[#07111F]">
-                        <AnimatedCounter end={stat.value} />
+                        <AnimatedCounterValue value={stat.value} />
                       </div>
                       <p className="mt-0.5 text-xs text-[#475569]">
                         {stat.label}
@@ -618,6 +563,8 @@ const AboutUs = () => {
                               aspectClassName={
                                 chap.isPortraitCard
                                   ? "aspect-[4/5]"
+                                  : chap.id === "narrative-beginning"
+                                  ? "aspect-[12/5]"
                                   : "aspect-[16/10]"
                               }
                               objectPosition={chap.objectPosition}
@@ -627,7 +574,8 @@ const AboutUs = () => {
                                   : ""
                               }
                               overlayClassName={
-                                chap.id === "narrative-impact"
+                                chap.id === "narrative-impact" ||
+                                chap.id === "narrative-beginning"
                                   ? "hidden"
                                   : "bg-gradient-to-t from-[#040A13]/35 via-transparent to-transparent"
                               }
@@ -832,6 +780,27 @@ const AboutUs = () => {
             </div>
           </div>
 
+          <RevealBlock className="mb-8">
+            <div className="overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_16px_44px_rgba(7,17,31,0.08)]">
+              <div className="aspect-[12/5] w-full overflow-hidden bg-[#040A13]">
+                <img
+                  src={MEDIA_PHOTOS.about.ptsTeamGroup}
+                  alt="Pawar Technology Services team gathered together in Pune"
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="pts-img-crisp h-full w-full object-cover object-center"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#14283D] bg-[#071525] px-5 py-3 text-xs text-[#C7D2DE]">
+                <span className="font-mono font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                  Pawar Technology Services · Complete Pune Studio Team
+                </span>
+                <span>Leadership, Software, Design &amp; Digital Growth</span>
+              </div>
+            </div>
+          </RevealBlock>
+
           <motion.div
             layout
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
@@ -854,9 +823,9 @@ const AboutUs = () => {
                   className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#0077B6] hover:shadow-[0_18px_48px_rgba(7,17,31,0.1)]"
                 >
                   <div
-                    className={`relative h-[310px] overflow-hidden ${
+                    className={`relative aspect-[4/4.2] overflow-hidden ${
                       member.isCutout
-                        ? "border-b border-[#E2E8F0] bg-white"
+                        ? "border-b border-[#E2E8F0] bg-[#FAFBFD]"
                         : "bg-[#071525]"
                     }`}
                   >

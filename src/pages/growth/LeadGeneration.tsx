@@ -149,7 +149,7 @@ const LeadGeneration = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Acquisition Stack"
+            label="Funnel Practice"
             theme="light"
             rightLabel="Full-Funnel Systems"
           />
@@ -195,7 +195,7 @@ const LeadGeneration = () => {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Revenue Mechanics"
+            label="Conversion Impact"
             theme="dark"
             rightLabel="Booked Pipeline"
           />

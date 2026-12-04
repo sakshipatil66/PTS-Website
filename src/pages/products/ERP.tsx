@@ -253,7 +253,7 @@ const ERP = () => {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Modular Architecture"
+            label="Department Suites"
             theme="light"
             rightLabel="6 Operational Suites"
           />

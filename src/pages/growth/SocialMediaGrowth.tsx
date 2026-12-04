@@ -152,7 +152,7 @@ const SocialMediaGrowth = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Channel Execution"
+            label="Social Playbooks"
             theme="light"
             rightLabel="LinkedIn · Instagram · Meta"
           />

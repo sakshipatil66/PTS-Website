@@ -61,7 +61,7 @@ const services = [
       "Payment gateway & KYC integration",
       "Store deployment & lifecycle maintenance",
     ],
-    image: MEDIA_PHOTOS.products.mobilePlatform,
+    image: MEDIA_PHOTOS.services.uiuxDesign,
   },
 ];
 
@@ -199,7 +199,7 @@ export default function WebsiteDevelopment() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="What We Engineer"
+            label="Web Architecture"
             theme="light"
             rightLabel="Web · Portals · Mobile"
           />
@@ -222,7 +222,7 @@ export default function WebsiteDevelopment() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="h-52 overflow-hidden border-b border-[#D5DEE8]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8]">
                       <img
                         src={service.image}
                         alt={service.title}
@@ -276,7 +276,7 @@ export default function WebsiteDevelopment() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Technology Stack"
+            label="Core Frameworks"
             theme="dark"
             rightLabel="Production Frameworks"
           />
@@ -314,7 +314,7 @@ export default function WebsiteDevelopment() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="03"
-            label="Delivery Lifecycle"
+            label="QA & Rollout"
             theme="light"
             rightLabel="Six-Stage Execution"
           />
@@ -335,7 +335,7 @@ export default function WebsiteDevelopment() {
                   className="group pts-surface-light relative h-full overflow-hidden p-0 transition hover:border-[#0077B6]"
                 >
                   <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                  <div className="h-44 overflow-hidden border-b border-[#D5DEE8]">
+                  <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8]">
                     <img
                       src={step.image}
                       alt={step.title}

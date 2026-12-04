@@ -108,8 +108,8 @@ const Team = () => {
         accentTitle="Pawar Technology Services."
         description="Based in Camp, Pune, our leadership and multidisciplinary delivery squads combine engineering rigor, clear design thinking, and practical business advisory."
         image={MEDIA_PHOTOS.about.ptsTeamGroup}
-        imageAlt="Pawar Technology Services conference and delivery workspace in Pune"
-        imageFit="cover"
+        imageAlt="Pawar Technology Services full leadership, engineering, and delivery team in Pune"
+        imageFit="contain"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "About", to: "/about" },
@@ -220,9 +220,9 @@ const Team = () => {
                   className="group h-full overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white transition hover:-translate-y-1 hover:border-[#0077B6] hover:shadow-lg"
                 >
                   <div
-                    className={`relative h-72 overflow-hidden ${
+                    className={`relative aspect-[4/4.2] overflow-hidden ${
                       member.isCutout
-                        ? "border-b border-[#E2E8F0] bg-white"
+                        ? "border-b border-[#E2E8F0] bg-[#FAFBFD]"
                         : "bg-[#071525]"
                     }`}
                   >
@@ -336,27 +336,50 @@ const Team = () => {
             }
           />
 
-          <StaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {officeGallery.map((photo) => (
-              <StaggerItem key={photo.src}>
-                <ImageReveal
-                  src={photo.src}
-                  alt={photo.alt}
-                  fit="cover"
-                  objectPosition={
-                    photo.src === MEDIA_PHOTOS.about.ptsCultureOne ||
-                    photo.src === MEDIA_PHOTOS.about.ptsCultureTwo
-                      ? "portrait"
-                      : "center"
-                  }
-                  aspectClassName="aspect-[4/3] w-full"
-                  className="rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
-                  imgClassName="hover:scale-[1.03]"
-                  overlayClassName="hidden"
-                />
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
+          <div className="space-y-6">
+            <RevealBlock>
+              <div className="overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_14px_38px_rgba(7,17,31,0.08)]">
+                <div className="aspect-[12/5] w-full overflow-hidden bg-[#040A13]">
+                  <img
+                    src={officeGallery[0].src}
+                    alt={officeGallery[0].alt}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#14283D] bg-[#071525] px-5 py-3 text-xs text-[#C7D2DE]">
+                  <span className="font-mono font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                    Pawar Technology Services · Pune Team
+                  </span>
+                  <span>Boulevard Towers, Camp, Pune</span>
+                </div>
+              </div>
+            </RevealBlock>
+
+            <StaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+              {officeGallery.slice(1).map((photo) => {
+                const isPortraitDesk =
+                  photo.src === MEDIA_PHOTOS.about.ptsCultureOne ||
+                  photo.src === MEDIA_PHOTOS.about.ptsCultureTwo;
+                return (
+                  <StaggerItem key={photo.src}>
+                    <ImageReveal
+                      src={photo.src}
+                      alt={photo.alt}
+                      priority
+                      fit="cover"
+                      objectPosition={isPortraitDesk ? "portrait" : "center"}
+                      aspectClassName="aspect-[4/4.2] w-full"
+                      className="rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
+                      imgClassName="hover:scale-[1.03]"
+                      overlayClassName="hidden"
+                    />
+                  </StaggerItem>
+                );
+              })}
+            </StaggerGrid>
+          </div>
 
           <RevealBlock className="pts-glass-dark relative mt-14 flex flex-col items-start justify-between gap-6 overflow-hidden p-8 text-white sm:flex-row sm:items-center sm:p-10">
             <div className="pts-hairline-cyan pts-hairline-sweep pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />

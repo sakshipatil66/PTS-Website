@@ -600,6 +600,66 @@ const ProjectDetail = () => {
               </RevealBlock>
             </aside>
           </div>
+          {/* Sequential Previous / Next Project Navigation */}
+          {(() => {
+            const pIndex = PTS_PROJECTS.findIndex((p) => p.id === project.id);
+            const totalP = PTS_PROJECTS.length;
+            if (pIndex < 0 || totalP < 2) return null;
+            const prevProject = PTS_PROJECTS[(pIndex - 1 + totalP) % totalP];
+            const nextProject = PTS_PROJECTS[(pIndex + 1) % totalP];
+            return (
+              <div className="mt-14 border-t border-[#D5DEE8] pt-10">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#0077B6]">
+                    Navigate Portfolio ({String(pIndex + 1).padStart(2, "0")} / {String(totalP).padStart(2, "0")})
+                  </p>
+                  <Link
+                    to="/projects"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                  >
+                    <span>All Delivered Projects</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <Link
+                    to={`/projects/${prevProject.id}`}
+                    className="group flex items-center justify-between gap-4 rounded-2xl border border-[#D5DEE8] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#0077B6] hover:shadow-md"
+                  >
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Previous Project</span>
+                      </span>
+                      <h3 className="mt-1.5 truncate font-display text-lg font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                        {prevProject.title}
+                      </h3>
+                      <p className="mt-0.5 truncate text-xs text-[#475569]">
+                        {prevProject.client} · {prevProject.industry}
+                      </p>
+                    </div>
+                  </Link>
+                  <Link
+                    to={`/projects/${nextProject.id}`}
+                    className="group flex items-center justify-between gap-4 rounded-2xl border border-[#D5DEE8] bg-white p-6 text-right transition hover:-translate-y-0.5 hover:border-[#0077B6] hover:shadow-md"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-flex items-center justify-end gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                        <span>Next Project</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                      <h3 className="mt-1.5 truncate font-display text-lg font-bold text-[#07111F] group-hover:text-[#0077B6]">
+                        {nextProject.title}
+                      </h3>
+                      <p className="mt-0.5 truncate text-xs text-[#475569]">
+                        {nextProject.client} · {nextProject.industry}
+                      </p>
+                    </div>
+                  </Link>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 

@@ -18,9 +18,7 @@ function shouldPlayInitialIntro(): boolean {
 }
 
 export default function EntranceSplash() {
-  const [mounted, setMounted] = useState<boolean>(() =>
-    shouldPlayInitialIntro()
-  );
+  const [mounted, setMounted] = useState<boolean>(false);
   const [exiting, setExiting] = useState(false);
 
   const dismiss = useCallback(() => {
@@ -55,11 +53,11 @@ export default function EntranceSplash() {
     }
     const timer = window.setTimeout(() => {
       dismiss();
-    }, 2600);
+    }, 2000);
     const hardStopTimer = window.setTimeout(() => {
       setMounted(false);
       setExiting(false);
-    }, 3400);
+    }, 2600);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") dismiss();
     };

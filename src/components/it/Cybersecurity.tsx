@@ -250,7 +250,7 @@ export default function Cybersecurity() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Security Capabilities"
+            label="Defense Practice"
             theme="light"
             rightLabel="VAPT & Hardening"
           />
@@ -296,7 +296,7 @@ export default function Cybersecurity() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Auditing Stack"
+            label="Compliance & Tooling"
             theme="dark"
             rightLabel="Standard Frameworks"
           />
@@ -342,7 +342,7 @@ export default function Cybersecurity() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="03"
-            label="Remediation Records"
+            label="Audit Casework"
             theme="light"
             rightLabel="Internal & Client Audits"
           />

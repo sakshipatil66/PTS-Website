@@ -147,7 +147,7 @@ const ContentStrategy = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Content Architecture"
+            label="Editorial Practice"
             theme="light"
             rightLabel="Research-Led Copy"
           />

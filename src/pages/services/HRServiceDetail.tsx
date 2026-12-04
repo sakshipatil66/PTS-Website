@@ -141,7 +141,7 @@ const HRServiceDetail = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Practice Scope"
+            label="People Operations"
             theme="light"
             rightLabel="6 People Pillars"
           />
@@ -187,7 +187,7 @@ const HRServiceDetail = () => {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Operational Impact"
+            label="Workforce Governance"
             theme="dark"
             rightLabel="Governance & Retention"
           />
@@ -197,9 +197,9 @@ const HRServiceDetail = () => {
               <ImageReveal
                 src={MEDIA_PHOTOS.about.ptsTeamGroup}
                 alt="Pawar Technology Services collaborative office team"
-                aspectClassName="aspect-[16/11] w-full"
-                kenBurns
-                className="rounded-2xl border border-[#1E3A5F] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
+                aspectClassName="aspect-[12/5] w-full"
+                overlayClassName="hidden"
+                className="rounded-2xl border border-[#1E3A5F] bg-[#040A13] shadow-[0_24px_60px_rgba(2,6,14,0.65)]"
               />
             </RevealBlock>
 

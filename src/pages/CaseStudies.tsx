@@ -36,12 +36,15 @@ const CaseStudies = () => {
   const { hash } = useLocation();
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"stack" | "matrix">("stack");
+  const [viewMode, setViewMode] = useState<"stack" | "matrix">(() =>
+    hash ? "stack" : "matrix"
+  );
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingService, setBookingService] = useState("");
 
   useEffect(() => {
     if (hash) {
+      setViewMode("stack");
       const targetId = hash.replace(/^#/, "");
       const timer = window.setTimeout(() => {
         const el = document.getElementById(targetId);
@@ -50,7 +53,7 @@ const CaseStudies = () => {
           return;
         }
         window.scrollTo(0, 0);
-      }, 220);
+      }, 240);
       return () => window.clearTimeout(timer);
     }
     window.scrollTo(0, 0);
@@ -220,13 +223,13 @@ const CaseStudies = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="relative min-w-0 w-full sm:w-auto sm:min-w-[240px]">
+                  <div className="relative min-w-0 w-full sm:w-auto sm:min-w-[250px]">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
                     <input
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search client, tech, outcome..."
+                      placeholder="Search client or tech..."
                       aria-label="Search case studies"
                       className="min-h-[40px] w-full rounded-xl border border-[#D5DEE8] bg-white py-1.5 pl-9 pr-8 text-xs text-[#07111F] placeholder:text-[#64748B] focus:border-[#0077B6] focus:outline-none"
                     />
@@ -249,29 +252,9 @@ const CaseStudies = () => {
                   >
                     <button
                       type="button"
-                      onClick={() => setViewMode("stack")}
-                      aria-pressed={viewMode === "stack"}
-                      className={`relative inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                        viewMode === "stack"
-                          ? "text-[#35E6FF]"
-                          : "text-[#475569] hover:text-[#07111F]"
-                      }`}
-                    >
-                      {viewMode === "stack" && (
-                        <motion.span
-                          layoutId="caseStudyViewModePill"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-[#071525]"
-                        />
-                      )}
-                      <List className="relative z-10 h-3.5 w-3.5" />
-                      <span className="relative z-10">Dossiers</span>
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => setViewMode("matrix")}
                       aria-pressed={viewMode === "matrix"}
-                      className={`relative inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         viewMode === "matrix"
                           ? "text-[#35E6FF]"
                           : "text-[#475569] hover:text-[#07111F]"
@@ -285,7 +268,27 @@ const CaseStudies = () => {
                         />
                       )}
                       <LayoutGrid className="relative z-10 h-3.5 w-3.5" />
-                      <span className="relative z-10">Matrix</span>
+                      <span className="relative z-10">Cards Grid</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("stack")}
+                      aria-pressed={viewMode === "stack"}
+                      className={`relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        viewMode === "stack"
+                          ? "text-[#35E6FF]"
+                          : "text-[#475569] hover:text-[#07111F]"
+                      }`}
+                    >
+                      {viewMode === "stack" && (
+                        <motion.span
+                          layoutId="caseStudyViewModePill"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-[#071525]"
+                        />
+                      )}
+                      <List className="relative z-10 h-3.5 w-3.5" />
+                      <span className="relative z-10">Full Dossiers</span>
                     </button>
                   </div>
                 </div>
@@ -294,17 +297,16 @@ const CaseStudies = () => {
               {filteredCaseStudies.length > 0 && (
                 <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pt-1">
                   <span className="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
-                    Jump To:
+                    Open Case Study:
                   </span>
                   {filteredCaseStudies.map((study, idx) => (
-                    <button
+                    <Link
                       key={`jump-${study.id}`}
-                      type="button"
-                      onClick={() => jumpToDossier(study.id)}
-                      className="shrink-0 rounded-lg border border-[#D5DEE8] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6] whitespace-nowrap"
+                      to={`/case-studies/${study.id}`}
+                      className="inline-flex min-h-[38px] shrink-0 items-center rounded-lg border border-[#D5DEE8] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6] whitespace-nowrap"
                     >
                       {String(idx + 1).padStart(2, "0")} · {study.client}
-                    </button>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -345,31 +347,45 @@ const CaseStudies = () => {
                           className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_36px_rgba(7,21,37,0.05)] transition hover:-translate-y-0.5 hover:border-[#0077B6]"
                         >
                           <div>
-                            <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#07111F]">
+                            <Link
+                              to={`/case-studies/${study.id}`}
+                              className="relative block aspect-[16/9] w-full overflow-hidden border-b border-[#D5DEE8] bg-[#040A13]"
+                            >
                               <img
                                 src={study.image}
                                 alt={`${study.client} project preview`}
                                 loading="lazy"
                                 decoding="async"
                                 referrerPolicy="no-referrer"
-                                className={`pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
-                                  study.id.startsWith("pts-") ? "object-center" : "object-top"
+                                className={`pts-img-crisp h-full w-full transition-transform duration-500 ${
+                                  study.image.startsWith("/media/")
+                                    ? "object-cover object-center group-hover:scale-[1.03]"
+                                    : "object-contain p-2.5 group-hover:scale-[1.02]"
                                 }`}
                               />
-                            </div>
+                            </Link>
 
-                            <div className="p-5">
+                            <div className="p-5 sm:p-6">
                               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0077B6] tabular-nums">
                                 {String(idx + 1).padStart(2, "0")} · {study.industry}
                               </p>
-                              <h3 className="mt-1.5 font-display text-lg font-bold text-[#07111F]">
-                                {study.title}
+                              <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-[#07111F]">
+                                <Link
+                                  to={`/case-studies/${study.id}`}
+                                  className="transition-colors hover:text-[#0077B6]"
+                                >
+                                  {study.title}
+                                </Link>
                               </h3>
-                              <p className="mt-0.5 text-xs font-semibold text-[#3478F6]">
+                              <p className="mt-1 text-xs font-semibold text-[#3478F6]">
                                 Client: {study.client}
                               </p>
-                              <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#475569]">
-                                <strong className="text-[#07111F]">Outcome: </strong>
+                              <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#475569]">
+                                <strong className="text-[#07111F]">Challenge: </strong>
+                                {study.challenge}
+                              </p>
+                              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#475569]">
+                                <strong className="text-[#07111F]">Result: </strong>
                                 {study.outcome}
                               </p>
                               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -386,36 +402,33 @@ const CaseStudies = () => {
                           </div>
 
                           <div className="flex items-center justify-between gap-2 border-t border-[#E6ECF3] bg-[#FAFBFD] px-5 py-3">
-                            <button
-                              type="button"
-                              onClick={() => jumpToDossier(study.id)}
-                              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                            <Link
+                              to={`/case-studies/${study.id}`}
+                              className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
                             >
-                              <span>Full 9-Part Dossier</span>
+                              <span>Read Case Study</span>
                               <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
-                            </button>
-                            {study.liveUrl ? (
-                              <a
-                                href={study.liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline"
-                              >
-                                <span>Live Site</span>
-                                <ArrowUpRight className="h-3.5 w-3.5" />
-                              </a>
-                            ) : (
+                            </Link>
+                            <div className="flex items-center gap-3">
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setBookingService(study.recommendedBookingService);
-                                  setBookingOpen(true);
-                                }}
-                                className="min-h-[36px] text-xs font-semibold text-[#3478F6] hover:underline"
+                                onClick={() => jumpToDossier(study.id)}
+                                className="min-h-[40px] text-xs font-semibold text-[#475569] hover:text-[#07111F]"
                               >
-                                Book Consult
+                                Full Dossier
                               </button>
-                            )}
+                              {study.liveUrl && (
+                                <a
+                                  href={study.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline"
+                                >
+                                  <span>Live</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5" />
+                                </a>
+                              )}
+                            </div>
                           </div>
                         </article>
                       </StaggerItem>
@@ -579,12 +592,19 @@ const CaseStudies = () => {
                             09 · Consultation CTA
                           </p>
                           <div className="flex flex-wrap gap-3">
+                            <Link
+                              to={`/case-studies/${study.id}`}
+                              className="pts-btn-cyan !min-h-[44px] !px-4 !text-xs"
+                            >
+                              <span>Standalone Case View</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
                             {study.liveUrl && (
                               <a
                                 href={study.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="pts-btn-cyan !min-h-[44px] !px-4 !text-xs"
+                                className="pts-btn-secondary-dark !min-h-[44px] !px-4 !text-xs"
                               >
                                 <span>Visit Live Site</span>
                                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -598,7 +618,7 @@ const CaseStudies = () => {
                               }}
                               className="pts-btn-secondary-dark !min-h-[44px] !px-4 !text-xs"
                             >
-                              <span>Book Similar Consultation</span>
+                              <span>Book Consult</span>
                             </button>
                           </div>
                         </div>

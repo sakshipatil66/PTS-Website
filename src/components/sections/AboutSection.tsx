@@ -138,21 +138,14 @@ const AboutSection = () => {
               </div>
             </div>
 
-            <div className="group relative aspect-[16/10] w-full overflow-hidden border-t border-[#1E3A5F] bg-[#071525] lg:col-span-7 lg:aspect-auto lg:min-h-[280px] lg:border-l lg:border-t-0">
+            <div className="group relative aspect-[12/5] w-full self-center overflow-hidden border-t border-[#1E3A5F] bg-[#040A13] lg:col-span-7 lg:border-l lg:border-t-0">
               <img
                 src={MEDIA_PHOTOS.about.ptsTeamGroup}
                 alt="Pawar Technology Services Pune team together at company gathering"
                 loading="eager"
                 decoding="sync"
                 referrerPolicy="no-referrer"
-                className="pts-img-crisp h-full w-full object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(90deg, rgba(4,10,19,0.55) 0%, rgba(4,10,19,0.06) 24%, transparent 60%)",
-                }}
+                className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               />
             </div>
           </div>
@@ -185,7 +178,7 @@ const AboutSection = () => {
                         key={modeTab.id}
                         type="button"
                         onClick={() => setStoryMediaMode(modeTab.id)}
-                        className={`relative inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        className={`relative inline-flex min-h-[40px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"
@@ -252,9 +245,9 @@ const AboutSection = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Rahul Pawar LinkedIn profile"
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-[#00D9FF]/50 bg-[#071525] text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
+                            className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#00D9FF]/50 bg-[#071525] text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
                           >
-                            <Linkedin className="h-3.5 w-3.5" />
+                            <Linkedin className="h-4 w-4" />
                           </a>
                         </div>
                       </div>
@@ -393,7 +386,7 @@ const AboutSection = () => {
                         key={tab.id}
                         type="button"
                         onClick={() => setRightPanelTab(tab.id)}
-                        className={`relative min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                        className={`relative min-h-[40px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"

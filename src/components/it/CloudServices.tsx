@@ -131,7 +131,7 @@ const CloudServices = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Cloud Engineering"
+            label="Infrastructure Practice"
             theme="light"
             rightLabel="Multi-Cloud Practice"
           />

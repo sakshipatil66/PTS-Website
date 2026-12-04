@@ -61,7 +61,7 @@ export default function Testimonials() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="01"
-            label="Direct Partner Statements"
+            label="Client Endorsements"
             theme="light"
             rightLabel={`${VERIFIED_ENDORSEMENTS.length} Partner Statements`}
           />

@@ -14,6 +14,7 @@ import {
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Target,
@@ -37,8 +38,6 @@ const GrowthCaseStudy = () => {
     ...story.monthlyPerformance.map((item) => item.leads),
     1
   );
-
-  const otherStories = growthStories.filter((item) => item.slug !== story.slug);
 
   return (
     <Layout>
@@ -166,7 +165,7 @@ const GrowthCaseStudy = () => {
           <div className="pts-container relative z-10">
             <SectionIndexRail
               chapter="03"
-              label="Campaign Results & Telemetry"
+              label="Acquisition Telemetry"
               theme="dark"
               rightLabel="6-Month Velocity"
             />
@@ -292,53 +291,71 @@ const GrowthCaseStudy = () => {
           </div>
         </section>
 
-        {/* Chapter 04: Other Stories — Ivory Editorial */}
-        {otherStories.length > 0 && (
-          <section className="pts-section bg-ivory-editorial border-b border-[#D5DEE8]">
-            <div className="pts-container">
-              <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                <div>
-                  <p className="pts-eyebrow text-[#0077B6]">
-                    Explore More Growth Work
-                  </p>
-                  <h2 className="pts-subsection-title mt-1 text-[#07111F]">
-                    More Client Growth Stories
-                  </h2>
-                </div>
-                <Link
-                  to="/growth-results"
-                  className="pts-link-underline inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#0077B6]"
-                >
-                  <span>View all stories</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-2">
-                {otherStories.slice(0, 2).map((item) => (
+        {/* Chapter 04: Sequential Growth Story Navigation — Ivory Editorial */}
+        {growthStories.length > 1 && (() => {
+          const curIdx = growthStories.findIndex((item) => item.slug === story.slug);
+          const prevStory =
+            growthStories[(curIdx - 1 + growthStories.length) % growthStories.length];
+          const nextStory = growthStories[(curIdx + 1) % growthStories.length];
+          return (
+            <section className="pts-section bg-ivory-editorial border-b border-[#D5DEE8]">
+              <div className="pts-container">
+                <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                  <div>
+                    <p className="pts-eyebrow text-[#0077B6]">
+                      Navigate Growth Dossiers ({String(curIdx + 1).padStart(2, "0")} /{" "}
+                      {String(growthStories.length).padStart(2, "0")})
+                    </p>
+                    <h2 className="pts-subsection-title mt-1 text-[#07111F]">
+                      Continue Exploring Growth Work
+                    </h2>
+                  </div>
                   <Link
-                    key={item.slug}
-                    to={`/growth-results/${item.slug}`}
-                    className="group flex items-center justify-between gap-5 rounded-2xl border border-[#D5DEE8] bg-white p-6 transition hover:border-[#0077B6]"
+                    to="/growth-results"
+                    className="pts-link-underline inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#0077B6]"
+                  >
+                    <span>View all growth stories</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-2">
+                  <Link
+                    to={`/growth-results/${prevStory.slug}`}
+                    className="group flex items-center justify-between gap-5 rounded-2xl border border-[#D5DEE8] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#0077B6] hover:shadow-md"
                   >
                     <div>
-                      <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
-                        {item.industry}
+                      <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Previous Story · {prevStory.industry}</span>
                       </p>
                       <h3 className="pts-card-title mt-1.5 text-[#07111F] group-hover:text-[#0077B6]">
-                        {item.company}
+                        {prevStory.company}
                       </h3>
-                      <p className="mt-1 text-sm text-[#475569]">{item.focus}</p>
+                      <p className="mt-1 text-sm text-[#475569]">{prevStory.focus}</p>
                     </div>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#35E6FF]">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
                   </Link>
-                ))}
+
+                  <Link
+                    to={`/growth-results/${nextStory.slug}`}
+                    className="group flex items-center justify-between gap-5 rounded-2xl border border-[#D5DEE8] bg-white p-6 text-right transition hover:-translate-y-0.5 hover:border-[#0077B6] hover:shadow-md"
+                  >
+                    <div className="flex-1">
+                      <p className="inline-flex items-center justify-end gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0077B6]">
+                        <span>Next Story · {nextStory.industry}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </p>
+                      <h3 className="pts-card-title mt-1.5 text-[#07111F] group-hover:text-[#0077B6]">
+                        {nextStory.company}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#475569]">{nextStory.focus}</p>
+                    </div>
+                  </Link>
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })()}
 
         {/* Bottom CTA — Obsidian Cinema */}
         <section className="pts-section bg-obsidian-cinema relative overflow-x-clip text-center text-[#F7F9FC]">

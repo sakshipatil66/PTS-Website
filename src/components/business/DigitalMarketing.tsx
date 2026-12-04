@@ -291,7 +291,7 @@ export default function DigitalMarketing() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Growth Stack"
+            label="Channel Practice"
             theme="light"
             rightLabel="SEO · Paid · Analytics"
           />
@@ -307,6 +307,7 @@ export default function DigitalMarketing() {
           <StaggerGrid className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => {
               const Icon = service.icon;
+              const isGraphic = service.image.startsWith("/image/");
               return (
                 <StaggerItem key={service.title}>
                   <SpotlightFrame
@@ -314,14 +315,18 @@ export default function DigitalMarketing() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="h-52 overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
                       <img
                         src={service.image}
                         alt={service.title}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                          isGraphic
+                            ? "object-contain p-2 group-hover:scale-[1.02]"
+                            : "object-cover object-center group-hover:scale-[1.03]"
+                        }`}
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
@@ -373,7 +378,7 @@ export default function DigitalMarketing() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Operating Rhythm"
+            label="Delivery Cadence"
             theme="dark"
             rightLabel="Campaign Governance"
           />
@@ -450,7 +455,7 @@ export default function DigitalMarketing() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="03"
-            label="Measurable Telemetry"
+            label="Analytics & ROI"
             theme="light"
             rightLabel="Attribution & Benchmarks"
           />
@@ -482,9 +487,10 @@ export default function DigitalMarketing() {
               <ImageReveal
                 src="/image/marketing-dashboard.png"
                 alt="PTS digital marketing performance analytics dashboard"
-                aspectClassName="aspect-[16/10] w-full"
-                className="rounded-2xl border border-[#D5DEE8] bg-white"
-                kenBurns
+                aspectClassName="aspect-[2/1] w-full"
+                fit="contain"
+                overlayClassName="hidden"
+                className="rounded-2xl border border-[#D5DEE8] bg-[#1D093B]"
               />
 
               <div className="pts-surface-light relative bg-white p-6">
@@ -522,7 +528,7 @@ export default function DigitalMarketing() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="04"
-            label="Client Impact"
+            label="Partner Feedback"
             theme="dark"
             rightLabel="Selected Partnerships"
           />

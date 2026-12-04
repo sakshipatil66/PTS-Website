@@ -110,7 +110,7 @@ const ResumeServices = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Studio Services"
+            label="Career Positioning"
             theme="light"
             rightLabel="ATS & Executive Narrative"
           />

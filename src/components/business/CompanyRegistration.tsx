@@ -243,7 +243,7 @@ export default function CompanyRegistration() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Entity Structures"
+            label="Corporate Forms"
             theme="light"
             rightLabel="Pvt Ltd · LLP · Prop"
           />
@@ -259,6 +259,7 @@ export default function CompanyRegistration() {
           <StaggerGrid className="grid grid-cols-1 gap-7 lg:grid-cols-3">
             {businessTypes.map((type) => {
               const Icon = type.icon;
+              const isGraphic = type.image.startsWith("/image/");
               return (
                 <StaggerItem key={type.code}>
                   <SpotlightFrame
@@ -266,14 +267,18 @@ export default function CompanyRegistration() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="relative h-56 overflow-hidden border-b border-[#D5DEE8]">
+                    <div className="relative aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
                       <img
                         src={type.image}
                         alt={type.title}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                          isGraphic
+                            ? "object-contain p-2 group-hover:scale-[1.02]"
+                            : "object-cover object-center group-hover:scale-[1.03]"
+                        }`}
                       />
                     </div>
 
@@ -345,7 +350,7 @@ export default function CompanyRegistration() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Incorporation Roadmap"
+            label="Filing Sequence"
             theme="dark"
             rightLabel="Auditable Filing"
           />

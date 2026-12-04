@@ -234,7 +234,7 @@ export default function SupportHiring() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="End-to-End Recruitment"
+            label="Talent Practice"
             theme="light"
             rightLabel="5% CTC Success Fee"
           />
@@ -250,6 +250,7 @@ export default function SupportHiring() {
           <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
             {services.map((service) => {
               const Icon = service.icon;
+              const isGraphic = service.image.startsWith("/image/");
               return (
                 <StaggerItem key={service.title}>
                   <SpotlightFrame
@@ -257,13 +258,17 @@ export default function SupportHiring() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="h-48 overflow-hidden border-b border-[#D5DEE8]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
                       <img
                         src={service.image}
                         alt={service.title}
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                          isGraphic
+                            ? "object-contain p-2 group-hover:scale-[1.02]"
+                            : "object-cover object-center group-hover:scale-[1.03]"
+                        }`}
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
@@ -307,7 +312,7 @@ export default function SupportHiring() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Recruitment Journey"
+            label="Hiring Workflow"
             theme="dark"
             rightLabel="Five-Step Cadence"
           />

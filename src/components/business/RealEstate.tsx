@@ -308,7 +308,7 @@ export default function RealEstate() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Expansion Support"
+            label="Advisory Practice"
             theme="light"
             rightLabel="Workspace & Capital"
           />
@@ -324,6 +324,7 @@ export default function RealEstate() {
           <StaggerGrid className="grid grid-cols-1 gap-7 lg:grid-cols-2">
             {services.map((service) => {
               const Icon = service.icon;
+              const isGraphic = service.image.startsWith("/image/");
               return (
                 <StaggerItem key={service.title}>
                   <SpotlightFrame
@@ -331,14 +332,18 @@ export default function RealEstate() {
                     className="group pts-surface-light relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-1 hover:border-[#0077B6]"
                   >
                     <div className="pts-hairline-cyan absolute inset-x-0 top-0 z-10 h-px opacity-80" />
-                    <div className="h-56 overflow-hidden border-b border-[#D5DEE8]">
+                    <div className="aspect-[16/10] overflow-hidden border-b border-[#D5DEE8] bg-[#FAFBFD]">
                       <img
                         src={service.image}
                         alt={service.title}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                        className={`pts-img-crisp h-full w-full transition-transform duration-700 ${
+                          isGraphic
+                            ? "object-contain p-2 group-hover:scale-[1.02]"
+                            : "object-cover object-center group-hover:scale-[1.03]"
+                        }`}
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6 sm:p-7">
@@ -390,7 +395,7 @@ export default function RealEstate() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="02"
-            label="Execution Roadmap"
+            label="Delivery Workflow"
             theme="dark"
             rightLabel="Closing Discipline"
           />
@@ -457,7 +462,7 @@ export default function RealEstate() {
         <div className="pts-container">
           <SectionIndexRail
             chapter="03"
-            label="Measurable Clarity"
+            label="Lending Network"
             theme="light"
             rightLabel="Banking Partners"
           />
@@ -504,9 +509,8 @@ export default function RealEstate() {
               <ImageReveal
                 src={realEstateLoanBanner}
                 alt="PTS real estate and loan evaluation overview"
-                aspectClassName="aspect-[16/10] w-full"
+                aspectClassName="aspect-[16/9] w-full"
                 className="rounded-2xl border border-[#D5DEE8] bg-white"
-                kenBurns
               />
 
               <div className="pts-surface-light relative bg-white p-6">
@@ -544,7 +548,7 @@ export default function RealEstate() {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="04"
-            label="Advisory Retainers"
+            label="Commercial Packages"
             theme="dark"
             rightLabel="Support Scopes"
           />

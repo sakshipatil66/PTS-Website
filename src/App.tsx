@@ -19,6 +19,7 @@ import AboutUs from "./pages/AboutUs";
 import Services from "./pages/Services";
 import Products from "./pages/Products";
 import CaseStudies from "./pages/CaseStudies";
+import CaseStudyDetail from "./pages/CaseStudyDetail";
 import Blog from "./pages/Blog";
 import BlogDetail from "./pages/BlogDetail";
 import TrustedBusinessPartners from "./pages/TrustedBusinessPartners";
@@ -161,6 +162,7 @@ const App = () => {
 
             {/* CASE STUDIES, INDUSTRIES, TECH STACK, WORKSPACES, BLOG, PARTNERS, CAREERS, CONTACT */}
             <Route path="/case-studies" element={<CaseStudies />} />
+            <Route path="/case-studies/:id" element={<CaseStudyDetail />} />
             <Route path="/industries" element={<Industries />} />
             <Route path="/tech-stack" element={<TechStack />} />
             <Route path="/testimonials" element={<Testimonials />} />

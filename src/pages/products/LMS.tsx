@@ -186,7 +186,7 @@ const LMS = () => {
         <div className="pts-container relative z-10">
           <SectionIndexRail
             chapter="01"
-            label="Platform Capabilities"
+            label="Institutional Modules"
             theme="light"
             rightLabel="6 Institutional Modules"
           />

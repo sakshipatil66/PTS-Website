@@ -131,7 +131,7 @@ const DevOps = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Delivery Automation"
+            label="Release Engineering"
             theme="light"
             rightLabel="CI/CD & Containers"
           />

@@ -99,7 +99,7 @@ const MarketResearch = () => {
         <div className="pts-container">
           <SectionIndexRail
             chapter="01"
-            label="Research Scope"
+            label="Market Intelligence"
             theme="light"
             rightLabel="Primary Validation"
           />
