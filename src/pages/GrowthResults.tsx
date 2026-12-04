@@ -107,7 +107,7 @@ const GrowthResults = () => {
           title="Marketing Built for"
           accentTitle="Measurable Growth."
           description="Explore how Pawar Technology Services structures performance marketing, attribution tracking, and multi-channel acquisition around clear campaign accountability."
-          image="/image/analytics.jpeg"
+          image="/media/generated/pts-network-environment.jpg"
           imageAlt="Digital marketing analytics and lead attribution dashboard"
           variant="cinematic"
           breadcrumbs={[

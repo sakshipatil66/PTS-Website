@@ -112,6 +112,19 @@ const BlogDetail = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     setSubmittedComments([]);
+    if (!slug) return;
+    const controller = new AbortController();
+    fetch(`/api/blog/${encodeURIComponent(slug)}/comments`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ok?: boolean; comments?: SubmittedComment[] } | null) => {
+        if (data?.ok && Array.isArray(data.comments)) {
+          setSubmittedComments(data.comments);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
   }, [slug]);
 
   if (!post) {
@@ -180,30 +193,44 @@ const BlogDetail = () => {
     const createdAt = new Date().toISOString();
 
     try {
-      if (database) {
-        try {
-          await push(ref(database, `blog_comments/${post.slug}`), {
-            name,
-            email,
-            comment,
-            createdAt,
-          });
-        } catch (err) {
-          console.warn("Firebase comment write skipped:", err);
+      const response = await fetch(
+        `/api/blog/${encodeURIComponent(post.slug)}/comments`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, comment }),
         }
+      );
+      const data: {
+        ok?: boolean;
+        comment?: SubmittedComment;
+        error?: string;
+      } = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.ok || !data.comment) {
+        toast.error(
+          data.error || "Unable to post comment right now. Please try again.",
+          { position: "bottom-center" }
+        );
+        return;
       }
 
-      setSubmittedComments((prev) => [
-        {
-          id: `${Date.now()}`,
+      if (database) {
+        void push(ref(database, `blog_comments/${post.slug}`), {
           name,
+          email,
           comment,
-          createdAt: "Just now",
-        },
-        ...prev,
-      ]);
+          createdAt,
+        }).catch(() => {});
+      }
+
+      setSubmittedComments((prev) => [data.comment!, ...prev]);
       setCommentForm({ name: "", email: "", comment: "" });
       toast.success("Thank you — your comment has been shared.", {
+        position: "bottom-center",
+      });
+    } catch {
+      toast.error("Unable to post comment right now. Please try again.", {
         position: "bottom-center",
       });
     } finally {
@@ -308,14 +335,14 @@ const BlogDetail = () => {
                           to={`/blog/${recentPost.slug}`}
                           className="group flex gap-3 py-3 first:pt-0 last:pb-0"
                         >
-                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#D5DEE8] bg-[#071525] p-0.5">
+                          <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-[#D5DEE8] bg-[#071525]">
                             <img
                               src={recentPost.image}
                               alt={recentPost.title}
                               loading="lazy"
                               decoding="async"
                               referrerPolicy="no-referrer"
-                              className="pts-img-crisp h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                              className="pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                           </div>
                           <div className="min-w-0">
@@ -437,14 +464,14 @@ const BlogDetail = () => {
                           to={`/blog/${related.slug}`}
                           className="group overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white transition-colors hover:border-[#0077B6]"
                         >
-                          <div className="h-56 overflow-hidden border-b border-[#E6ECF3] bg-[#071525] p-2.5">
+                          <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#E6ECF3] bg-[#071525]">
                             <img
                               src={related.image}
                               alt={related.title}
                               loading="lazy"
                               decoding="async"
                               referrerPolicy="no-referrer"
-                              className="pts-img-crisp h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                              className="pts-img-crisp h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                             />
                           </div>
                           <div className="p-5">
@@ -502,7 +529,13 @@ const BlogDetail = () => {
                               {item.name}
                             </span>
                             <span className="font-mono text-xs text-[#64748B]">
-                              {item.createdAt}
+                              {Number.isNaN(Date.parse(item.createdAt))
+                                ? item.createdAt
+                                : new Date(item.createdAt).toLocaleDateString("en-IN", {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  })}
                             </span>
                           </div>
                           <p className="mt-1.5 text-sm text-[#475569]">

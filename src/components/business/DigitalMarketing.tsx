@@ -99,7 +99,7 @@ const services = [
       "Geo-grid tracking & local citations",
       "Weekly updates & service catalog sync",
     ],
-    image: "/image/branding/google.png",
+    image: MEDIA_PHOTOS.office.contactBriefing,
   },
   {
     title: "Analytics & Attribution",
@@ -113,7 +113,7 @@ const services = [
       "Channel-level cost per lead telemetry",
       "Monthly optimization review sessions",
     ],
-    image: "/image/branding/ana.png",
+    image: MEDIA_PHOTOS.office.whyPtsWorkspace,
   },
 ];
 
@@ -205,9 +205,9 @@ const performanceBars = [
 const clientProof = [
   {
     quote:
-      "Their SEO and Google Ads work increased our online orders. Reports are clear, practical, and easy to act on.",
+      "Their SEO and Google Ads work improved our campaign clarity and online enquiries. Reports are clear, practical, and easy to act on.",
     name: "Zarinova",
-    role: "Online Fashion & Lifestyle Store",
+    role: "Events & Entertainment Platform",
   },
   {
     quote:
@@ -490,7 +490,7 @@ export default function DigitalMarketing() {
               <div className="pts-surface-light relative bg-white p-6">
                 <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-80" />
                 <h3 className="font-display text-lg font-bold text-[#07111F]">
-                  Campaign Performance Benchmarks
+                  Illustrative Campaign Benchmarks
                 </h3>
                 <div className="mt-5 space-y-4">
                   {performanceBars.map((item) => (

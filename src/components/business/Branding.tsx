@@ -32,7 +32,7 @@ const brandingServices = [
     title: "Logo Design & Mark Systems",
     category: "Brand Identity",
     icon: Palette,
-    image: "/image/branding/portfolio-logo-design.jpg",
+    image: "/image/branding/logo-design.png",
     description:
       "Distinctive logo marks built for instant recall across digital products, signage, and executive collateral.",
     features: [
@@ -46,7 +46,7 @@ const brandingServices = [
     title: "Company Profile Decks",
     category: "Corporate Design",
     icon: FileText,
-    image: "/image/branding/portfolio-company-profile.jpg",
+    image: "/media/photos/services/uiux-design.jpg",
     description:
       "Persuasive 8–12 page corporate profiles articulating leadership, capabilities, and project credentials.",
     features: [
@@ -60,7 +60,7 @@ const brandingServices = [
     title: "Executive Visiting Cards",
     category: "Print Collateral",
     icon: IdCard,
-    image: "/image/branding/portfolio-visiting-card.jpg",
+    image: "/image/branding/portfolio-visiting-card.png",
     description:
       "Refined visiting cards balancing tactile paper specs, crisp typography, and QR contact integration.",
     features: [
@@ -74,7 +74,7 @@ const brandingServices = [
     title: "Official Letterheads",
     category: "Business Stationery",
     icon: FileText,
-    image: "/image/branding/portfolio-letterhead.jpg",
+    image: "/image/branding/portfolio-letterhead.png",
     description:
       "Cohesive letterhead templates for official proposals, contracts, and executive correspondence.",
     features: [
@@ -149,22 +149,22 @@ const portfolioItems = [
   {
     title: "Logo Identity Suite",
     category: "Brand Mark",
-    image: "/image/branding/portfolio-logo-design.jpg",
+    image: "/image/branding/logo-design.png",
   },
   {
     title: "Corporate Profile",
     category: "Editorial Print",
-    image: "/image/branding/portfolio-company-profile.jpg",
+    image: "/media/photos/services/uiux-design.jpg",
   },
   {
     title: "Executive Business Card",
     category: "Stationery",
-    image: "/image/branding/portfolio-visiting-card.jpg",
+    image: "/image/branding/portfolio-visiting-card.png",
   },
   {
     title: "Official Letterhead",
     category: "Correspondence",
-    image: "/image/branding/portfolio-letterhead.jpg",
+    image: "/image/branding/portfolio-letterhead.png",
   },
   {
     title: "GST Invoice System",
@@ -177,9 +177,9 @@ const portfolioItems = [
     image: "/image/branding/portfolio-id-card.png",
   },
   {
-    title: "Customer Loyalty Card",
-    category: "Retail Collateral",
-    image: "/image/branding/portfolio-loyalty-card.jpg",
+    title: "Commercial Office Identity",
+    category: "Workspace Collateral",
+    image: MEDIA_PHOTOS.about.brightOffice,
   },
 ];
 

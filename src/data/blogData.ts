@@ -26,7 +26,7 @@ export const blogPosts: BlogPost[] = [
     tags: ["CRM", "Sales Operations", "Automation", "Pune"],
     author: "Rahul Pawar",
     date: "March 18, 2025",
-    image: "/image/blog/blog.jpg",
+    image: "/media/photos/products/software-code.jpg",
     metaTitle: "Custom CRM vs Spreadsheets for Growing Businesses | PTS Journal",
     metaDescription:
       "Learn how growing teams replace fragmented spreadsheets with structured CRM pipelines, SLA reminders, and conversion visibility.",
@@ -52,7 +52,7 @@ Large legacy enterprise CRMs often overwhelm lean teams with dozens of unused mo
     tags: ["GST Billing", "FinTech", "ERP", "Compliance"],
     author: "Kunal Pawar",
     date: "March 04, 2025",
-    image: "/image/blog/blog2.jpg",
+    image: "/media/photos/office/desktop-workstation.jpg",
     metaTitle: "GST-Ready Billing Automation for Indian Businesses | PTS Journal",
     metaDescription:
       "Discover how automated CGST/SGST/IGST calculation, sequential numbering, and payment reconciliation streamline monthly accounting.",
@@ -78,7 +78,7 @@ When a deal closes in your CRM or inventory dispatches from your ERP, generating
     tags: ["Company Registration", "Startups", "Compliance", "India"],
     author: "Chetan Pawar",
     date: "February 19, 2025",
-    image: "/image/blog/blog3.jpg",
+    image: "/media/photos/services/company-registration.jpg",
     metaTitle: "Private Limited vs LLP vs Proprietorship in India | PTS Journal",
     metaDescription:
       "Compare Private Limited, LLP, and Sole Proprietorship company registration options in India for startups and growing enterprises.",
@@ -104,7 +104,7 @@ Registration is step one. Securing GST, MSME/Udyam registration, current banking
     tags: ["E-Commerce", "React", "UI/UX", "Conversion"],
     author: "Swapnil Gunake",
     date: "February 06, 2025",
-    image: "/image/blog/blog4.jpg",
+    image: "/media/photos/services/web-engineering.jpg",
     metaTitle: "High-Trust E-Commerce UX Architecture | PTS Journal",
     metaDescription:
       "Architectural lessons from building fast mobile e-commerce storefronts for jewellery and retail brands.",
@@ -130,7 +130,7 @@ Clean API validation, HTTPS enforcement, and audited checkout flows protect both
     tags: ["Cybersecurity", "OWASP", "Node.js", "API Security"],
     author: "Faizan Sheikh",
     date: "January 24, 2025",
-    image: "/image/blog/blog5.jpg",
+    image: "/media/photos/services/cybersecurity-ops.jpg",
     metaTitle: "OWASP Security Checklist for Modern Web Apps | PTS Journal",
     metaDescription:
       "Key authentication, input validation, and access-control checks every production React and Express application should pass.",
@@ -155,7 +155,7 @@ Many fast-built web applications ship with silent vulnerabilities: client-side o
     tags: ["Digital Marketing", "Google Ads", "Meta Ads", "Attribution"],
     author: "Tushar Goswami",
     date: "January 11, 2025",
-    image: "/image/blog/blog6.jpg",
+    image: "/media/photos/services/data-analytics.jpg",
     metaTitle: "Measurable Lead Attribution for Digital Marketing | PTS Journal",
     metaDescription:
       "How connecting performance ads with landing pages and CRM qualification stages improves return on ad spend.",

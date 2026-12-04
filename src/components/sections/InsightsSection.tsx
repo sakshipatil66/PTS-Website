@@ -112,7 +112,7 @@ export default function InsightsSection() {
                   >
                     <CinematicMask
                       direction="up"
-                      className="h-[240px] w-full bg-[#EFF4FA] p-3 sm:h-[275px]"
+                      className="aspect-[16/10] w-full bg-[#071525]"
                     >
                       <img
                         src={featuredPost.image}
@@ -120,7 +120,7 @@ export default function InsightsSection() {
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full rounded-xl object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                     </CinematicMask>
                   </Link>
@@ -183,7 +183,7 @@ export default function InsightsSection() {
                   >
                     <Link
                       to={`/blog/${post.slug}`}
-                      className="block h-[165px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF4FA] p-2.5 sm:h-[180px]"
+                      className="block aspect-[16/10] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#071525]"
                     >
                       <img
                         src={post.image}
@@ -191,7 +191,7 @@ export default function InsightsSection() {
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="pts-img-crisp h-full w-full rounded-lg object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     </Link>
 

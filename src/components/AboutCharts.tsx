@@ -60,7 +60,7 @@ const AboutCharts = () => {
             </span>
           </CardTitle>
           <CardDescription className="text-xs text-[#C7D2DE] sm:text-sm">
-            How our multidisciplinary engineering, design, and advisory teams balance client engagements
+            Illustrative delivery capability mix showing how our multidisciplinary engineering, design, and advisory teams balance client engagements
           </CardDescription>
         </CardHeader>
         <CardContent className="px-1 sm:px-4">
@@ -135,6 +135,9 @@ const AboutCharts = () => {
           </Card>
         ))}
       </div>
+      <p className="mt-4 text-center font-mono text-[11px] text-[#94A3B8]">
+        Note: Percentage breakdown reflects illustrative practice allocation across typical multidisciplinary PTS engagements.
+      </p>
     </div>
   );
 };

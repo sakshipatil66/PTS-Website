@@ -36,7 +36,7 @@ const businessTypes = [
     shortTitle: "LLP",
     description:
       "Ideal for professional services firms and multi-partner businesses wanting limited liability with partnership flexibility.",
-    image: "/image/llp-registration.jpg",
+    image: "/media/photos/about/conference-glass.jpg",
     bestFor: "Professional firms, consulting agencies, multi-partner ventures",
     icon: Scale,
     highlights: [
@@ -51,7 +51,7 @@ const businessTypes = [
     shortTitle: "Proprietorship",
     description:
       "The streamlined structure for individual founders and consultants seeking fast registration and direct operational control.",
-    image: "/image/proprietorship-registration.jpg",
+    image: "/media/photos/services/business-consulting.jpg",
     bestFor: "Individual consultants, boutique traders, solo founders",
     icon: FileText,
     highlights: [

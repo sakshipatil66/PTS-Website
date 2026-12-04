@@ -43,7 +43,7 @@ const services = [
       "Salary band market benchmarking",
       "Brand-aligned employer messaging",
     ],
-    image: "/image/branding/job.png",
+    image: MEDIA_PHOTOS.services.consulting,
   },
   {
     title: "Candidate Sourcing & Screening",
@@ -261,7 +261,6 @@ export default function SupportHiring() {
                       <img
                         src={service.image}
                         alt={service.title}
-                        loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="pts-img-crisp h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"

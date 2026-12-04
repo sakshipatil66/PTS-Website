@@ -78,7 +78,7 @@ const products = [
     image: PRODUCT_WALKTHROUGH_VIDEOS.crm.poster,
     video: PRODUCT_WALKTHROUGH_VIDEOS.crm.src,
     tag: "Sales & Pipeline · Enterprise Suite",
-    link: "https://pts-crm-system.netlify.app/",
+    link: "",
     productPage: "/products/crm",
     details: {
       info: "Our CRM platform centralizes lead acquisition, follow-up reminders, deal stages, and team accountability inside a clear interface built for high-trust client relationships.",
@@ -244,7 +244,7 @@ const products = [
     image: "/image/Billing.jpg",
     video: PRODUCT_WALKTHROUGH_VIDEOS.bs.src,
     tag: "Finance & Tax Automation · Enterprise Suite",
-    link: "https://pts-billing-system.netlify.app/",
+    link: "",
     productPage: "/products/billing",
     details: {
       info: "Built to remove manual billing friction, PTS BIS handles tax rules, recurring schedules, branded PDF invoices, and real-time settlement status.",
@@ -636,15 +636,26 @@ const ProductsSection = () => {
                             </p>
                           </div>
                           <div className="flex items-center gap-3">
-                            <a
-                              href={activeProduct.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
-                            >
-                              <span>Open Demo Sandbox</span>
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
+                            {activeProduct.link ? (
+                              <a
+                                href={activeProduct.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                              >
+                                <span>Open Demo Sandbox</span>
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setIsRequestDemoOpen(true)}
+                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                              >
+                                <span>Book Guided Demo</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => setIsPreviewModalOpen(true)}
@@ -667,15 +678,26 @@ const ProductsSection = () => {
                                 {activeProduct.title}
                               </h4>
                             </div>
-                            <a
-                              href={activeProduct.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
-                            >
-                              <span>Open Demo Sandbox</span>
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
+                            {activeProduct.link ? (
+                              <a
+                                href={activeProduct.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                              >
+                                <span>Open Demo Sandbox</span>
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setIsRequestDemoOpen(true)}
+                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                              >
+                                <span>Book Guided Demo</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
 
                           <div className="mt-3 rounded-xl border border-[#14283D] bg-[#07111F] p-3.5">
@@ -808,15 +830,26 @@ const ProductsSection = () => {
                             Interactive WebGL architecture stack for PTS{" "}
                             {activeProduct.shortTitle}.
                           </span>
-                          <a
-                            href={activeProduct.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
-                          >
-                            <span>Open Demo Sandbox</span>
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
+                          {activeProduct.link ? (
+                            <a
+                              href={activeProduct.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                            >
+                              <span>Open Demo Sandbox</span>
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setIsRequestDemoOpen(true)}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                            >
+                              <span>Book Guided Demo</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     ) : (
@@ -841,19 +874,35 @@ const ProductsSection = () => {
                               {activeProduct.title}
                             </h4>
                             <p className="mt-0.5 text-xs text-[#C5D0DC]">
-                              Click to inspect modal or open live sandbox
+                              {activeProduct.link
+                                ? "Click to inspect modal or open live sandbox"
+                                : "Click to inspect walkthrough modal or request guided demo"}
                             </p>
                           </div>
-                          <a
-                            href={activeProduct.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="pts-btn-cyan text-xs"
-                          >
-                            <span>Live Sandbox</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </a>
+                          {activeProduct.link ? (
+                            <a
+                              href={activeProduct.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="pts-btn-cyan text-xs"
+                            >
+                              <span>Live Sandbox</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setIsRequestDemoOpen(true);
+                              }}
+                              className="pts-btn-cyan text-xs"
+                            >
+                              <span>Guided Demo</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}

@@ -15,7 +15,7 @@ export default function SeoHead({
   title,
   description,
   path = "/",
-  image = "/image/Cover-Image.jpg",
+  image = "/media/generated/pts-tower-hero.jpg",
   type = "website",
   noIndex = false,
 }: SeoHeadProps) {

@@ -25,32 +25,36 @@ import {
 } from "lucide-react";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 
-const partnerLogos = [
-  { name: "Jewelskart India", logo: "/image/brand/1.png" },
-  { name: "Tiksha's Wedding Attire & Rentals", logo: "/image/brand/2.png" },
-  { name: "Swami Vivekananda English Medium School", logo: "/image/brand/3.png" },
-  { name: "Risepac LLP", logo: "/image/brand/4.png" },
-  { name: "Pawar Wealth Solutions", logo: "/image/brand/5.jpg" },
-  { name: "Celeb Fashion", logo: "/image/brand/6.jpg" },
-  { name: "Pawar Realty & Infrastructure", logo: "/image/brand/7.jpg" },
-  { name: "Edera", logo: "/image/brand/8.jpg" },
-  { name: "AIT — Artificial Intelligence Technology", logo: "/image/brand/9.jpg" },
-  { name: "SK Shilpakar Interior Design", logo: "/image/brand/10.jpg" },
-  { name: "Zarinova Event", logo: "/image/brand/11.png" },
-  { name: "Dharma", logo: "/image/brand/12_removebg.png" },
-  { name: "Samarth Bags", logo: "/image/brand/samarth_bags.png" },
-  { name: "MMX Design", logo: "/image/brand/14_removebg.png" },
-  { name: "Payal Decor", logo: "/image/brand/15_removebg.png" },
-  { name: "Laxmi Paan (RS Battul)", logo: "/image/brand/16_removebg.png" },
-  { name: "Shree Omkar Infocom Pvt Ltd", logo: "/image/brand/17_removebg.png" },
-  { name: "Delight Properties & Consultant", logo: "/image/brand/18_removebg.png" },
-  { name: "GlowDigitaly", logo: "/image/brand/19_removebg.png" },
-  { name: "Kirti Nail Studio & Academy", logo: "/image/brand/20_removebg.png" },
-  { name: "Security 360 Plus", logo: "/image/brand/21_removebg.png" },
-  { name: "Kalcon", logo: "/image/brand/kalcon_logo_removebg.png" },
-  { name: "GRROL", logo: "/image/brand/23.png" },
-  { name: "MH Unisex Salon", logo: "/image/brand/24.png" },
-  { name: "RS Dental Studio", logo: "/image/brand/25.png" },
+const partnerLogos: Array<{
+  name: string;
+  logo: string;
+  tone: "light" | "dark";
+}> = [
+  { name: "Jewelskart India", logo: "/image/brand/1.png", tone: "dark" },
+  { name: "Tiksha's Wedding Attire & Rentals", logo: "/image/brand/2.png", tone: "dark" },
+  { name: "Swami Vivekananda English Medium School", logo: "/image/brand/3.png", tone: "light" },
+  { name: "Risepac LLP", logo: "/image/brand/4.png", tone: "dark" },
+  { name: "Pawar Wealth Solutions", logo: "/image/brand/5.jpg", tone: "dark" },
+  { name: "Celeb Fashion", logo: "/image/brand/6.jpg", tone: "dark" },
+  { name: "Pawar Realty & Infrastructure", logo: "/image/brand/7.jpg", tone: "dark" },
+  { name: "Edera", logo: "/image/brand/8.jpg", tone: "dark" },
+  { name: "AIT — Artificial Intelligence Technology", logo: "/image/brand/9.jpg", tone: "dark" },
+  { name: "SK Shilpakar Interior Design", logo: "/image/brand/10.jpg", tone: "dark" },
+  { name: "Zarinova Event", logo: "/image/brand/11.png", tone: "dark" },
+  { name: "Dharma", logo: "/image/brand/12_removebg.png", tone: "dark" },
+  { name: "Samarth Bags", logo: "/image/brand/samarth_logo.png", tone: "dark" },
+  { name: "MMX Design", logo: "/image/brand/14_removebg.png", tone: "dark" },
+  { name: "Payal Decor", logo: "/image/brand/15_removebg.png", tone: "dark" },
+  { name: "Laxmi Paan (RS Battul)", logo: "/image/brand/16_removebg.png", tone: "light" },
+  { name: "Shree Omkar Infocom Pvt Ltd", logo: "/image/brand/17_removebg.png", tone: "dark" },
+  { name: "Delight Properties & Consultant", logo: "/image/brand/18.png", tone: "dark" },
+  { name: "GlowDigitaly", logo: "/image/brand/19_removebg.png", tone: "dark" },
+  { name: "Kirti Nail Studio & Academy", logo: "/image/brand/20_removebg.png", tone: "dark" },
+  { name: "Security 360 Plus", logo: "/image/brand/21_removebg.png", tone: "dark" },
+  { name: "Kalcon", logo: "/image/brand/kalcon_logo_removebg.png", tone: "dark" },
+  { name: "GRROL", logo: "/image/brand/23.png", tone: "light" },
+  { name: "MH Unisex Salon", logo: "/image/brand/24.png", tone: "dark" },
+  { name: "RS Dental Studio", logo: "/image/brand/25.png", tone: "light" },
 ];
 
 const industries = [
@@ -177,8 +181,12 @@ const TrustedBusinessPartners = () => {
               {partnerLogos.map((partner, index) => (
                 <StaggerItem key={`${partner.name}-${index}`}>
                   <SpotlightFrame
-                    theme="dark"
-                    className="group flex h-32 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#071525] p-4 shadow-[0_12px_28px_rgba(7,21,37,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/70"
+                    theme={partner.tone}
+                    className={`group flex h-32 items-center justify-center rounded-xl border p-4 transition-all duration-300 hover:-translate-y-0.5 ${
+                      partner.tone === "light"
+                        ? "border-[#D5DEE8] bg-white shadow-[0_12px_28px_rgba(7,21,37,0.08)] hover:border-[#0077B6]"
+                        : "border-[#1E3A5F] bg-[#071525] shadow-[0_12px_28px_rgba(7,21,37,0.14)] hover:border-[#00D9FF]/70"
+                    }`}
                   >
                     <img
                       src={partner.logo}

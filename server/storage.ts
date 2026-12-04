@@ -13,6 +13,17 @@ export const PORTAL_FILE = path.join(DATA_DIR, "portal.json");
 export const AUDIT_FILE = path.join(DATA_DIR, "audit.json");
 export const APPOINTMENTS_FILE = path.join(DATA_DIR, "appointments.json");
 export const REVOKED_TOKENS_FILE = path.join(DATA_DIR, "revoked_tokens.json");
+export const BLOG_COMMENTS_FILE = path.join(DATA_DIR, "blog_comments.json");
+export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
+
+export interface StoredBlogComment {
+  id: string;
+  slug: string;
+  name: string;
+  email: string;
+  comment: string;
+  createdAt: string;
+}
 
 export type LeadStatus =
   | "new"
@@ -250,6 +261,10 @@ export function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
 
 export async function ensureDataDir(): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
+}
+
+export async function ensureUploadsDir(): Promise<void> {
+  await fs.mkdir(UPLOADS_DIR, { recursive: true });
 }
 
 export async function readJsonArray<T>(filePath: string): Promise<T[]> {

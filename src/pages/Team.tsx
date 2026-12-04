@@ -69,7 +69,7 @@ const squads = [
 const officeGallery = [
   {
     src: MEDIA_PHOTOS.about.ptsTeamGroup,
-    alt: "Pawar Technology Services Pune office team together",
+    alt: "Pawar Technology Services Pune office conference space",
   },
   {
     src: MEDIA_PHOTOS.about.ptsCultureOne,
@@ -81,7 +81,7 @@ const officeGallery = [
   },
   {
     src: MEDIA_PHOTOS.about.ptsCultureThree,
-    alt: "Pawar Technology Services corporate brand banner",
+    alt: "Pawar Technology Services architectural corporate skyline visual",
   },
 ];
 
@@ -108,8 +108,8 @@ const Team = () => {
         accentTitle="Pawar Technology Services."
         description="Based in Camp, Pune, our leadership and multidisciplinary delivery squads combine engineering rigor, clear design thinking, and practical business advisory."
         image={MEDIA_PHOTOS.about.ptsTeamGroup}
-        imageAlt="Pawar Technology Services leadership and office team"
-        imageFit="contain"
+        imageAlt="Pawar Technology Services conference and delivery workspace in Pune"
+        imageFit="cover"
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "About", to: "/about" },
@@ -219,14 +219,24 @@ const Team = () => {
                 <article
                   className="group h-full overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white transition hover:-translate-y-1 hover:border-[#0077B6] hover:shadow-lg"
                 >
-                  <div className="relative h-72 overflow-hidden bg-gradient-to-b from-[#EAEFF7] to-[#D4E0EE]">
+                  <div
+                    className={`relative h-72 overflow-hidden ${
+                      member.isCutout
+                        ? "border-b border-[#E2E8F0] bg-white"
+                        : "bg-[#071525]"
+                    }`}
+                  >
                     <img
                       src={member.image}
                       alt={`${member.name} — ${member.designation}`}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="pts-img-crisp h-full w-full object-contain object-bottom px-3 pt-3 transition-transform duration-500 group-hover:scale-105"
+                      className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                        member.isCutout
+                          ? "pts-img-crisp object-contain object-bottom px-3 pt-3"
+                          : "pts-img-portrait object-cover object-[50%_15%]"
+                      }`}
                     />
                     {member.linkedin && (
                       <a
@@ -332,10 +342,16 @@ const Team = () => {
                 <ImageReveal
                   src={photo.src}
                   alt={photo.alt}
-                  fit="contain"
+                  fit="cover"
+                  objectPosition={
+                    photo.src === MEDIA_PHOTOS.about.ptsCultureOne ||
+                    photo.src === MEDIA_PHOTOS.about.ptsCultureTwo
+                      ? "portrait"
+                      : "center"
+                  }
                   aspectClassName="aspect-[4/3] w-full"
                   className="rounded-2xl border border-[#D5DEE8] bg-[#040A13] shadow-[0_12px_32px_rgba(7,17,31,0.06)]"
-                  imgClassName="p-2 hover:scale-[1.02]"
+                  imgClassName="hover:scale-[1.03]"
                   overlayClassName="hidden"
                 />
               </StaggerItem>

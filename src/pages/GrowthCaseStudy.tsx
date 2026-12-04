@@ -53,7 +53,7 @@ const GrowthCaseStudy = () => {
           title={story.company}
           accentTitle={story.focus}
           description={story.shortDescription}
-          image="/image/analytics.jpeg"
+          image="/media/generated/pts-network-environment.jpg"
           imageAlt={`${story.company} digital growth performance`}
           variant="cinematic"
           breadcrumbs={[

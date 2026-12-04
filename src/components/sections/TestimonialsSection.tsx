@@ -49,7 +49,7 @@ const TestimonialsSection = () => {
       rating: 5,
       highlight: "Credible Digital Presence",
       date: "2024-02-20",
-      logo: "/image/brand/18_removebg.png",
+      logo: "/image/brand/18.png",
     },
     {
       id: 3,

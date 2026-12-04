@@ -23,7 +23,6 @@ import {
   BarChart3,
   BellRing,
   CheckCircle2,
-  ExternalLink,
   GitBranch,
   Layers,
   Mail,
@@ -150,15 +149,14 @@ const CRM = () => {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </MagneticButton>
-            <a
-              href="https://pts-crm-system.netlify.app/"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
               className="pts-btn-secondary-dark"
             >
-              <span>Open Live Sandbox</span>
-              <ExternalLink className="h-4 w-4" />
-            </a>
+              <span>Book Consultation</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </>
         }
         rightSlot={

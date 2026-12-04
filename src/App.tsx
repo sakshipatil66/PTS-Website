@@ -47,6 +47,7 @@ import BusinessPlanning from "./pages/startup/BusinessPlanning";
 import MVPDevelopment from "./pages/startup/MVPDevelopment";
 import MarketResearch from "./pages/startup/MarketResearch";
 import ResumeServices from "./pages/startup/ResumeServices";
+import StartupDigitalMarketing from "./pages/startup/DigitalMarketing";
 
 // Growth
 import SEOServices from "./pages/growth/SEOServices";
@@ -128,6 +129,7 @@ const App = () => {
             <Route path="/products/startup/mvp-development" element={<MVPDevelopment />} />
             <Route path="/products/startup/market-research" element={<MarketResearch />} />
             <Route path="/products/startup/resume-services" element={<ResumeServices />} />
+            <Route path="/products/startup/digital-marketing" element={<StartupDigitalMarketing />} />
 
             {/* GROWTH SOLUTIONS */}
             <Route path="/products/growth/seo-services" element={<SEOServices />} />

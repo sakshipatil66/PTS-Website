@@ -8,13 +8,16 @@ import {
   APPOINTMENT_SLOTS_IST,
   AUDIT_FILE,
   AUTH_FILE,
+  BLOG_COMMENTS_FILE,
   DATA_DIR,
   LEADS_FILE,
   NEWSLETTER_FILE,
   PORTAL_FILE,
+  UPLOADS_DIR,
   appendAuditEntry,
   enqueueWrite,
   ensureDataDir,
+  ensureUploadsDir,
   getConfiguredSessionSecretSource,
   getTodayIstDateString,
   hashSecret,
@@ -40,6 +43,7 @@ import {
   type NormalizedLead,
   type ProjectTimelineEntry,
   type SessionPayload,
+  type StoredBlogComment,
   type StoredLead,
   type StoredSubscriber,
 } from "./server/storage.js";
@@ -265,6 +269,60 @@ const assistantSchema = z.object({
     .default([]),
 });
 
+const blogSlugSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-z0-9-]{2,140}$/, "Invalid article slug.");
+
+const blogCommentSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name.").max(100),
+  email: z.string().trim().email("Please enter a valid email address.").max(180),
+  comment: z.string().trim().min(2, "Please enter a comment.").max(2000),
+});
+
+const uploadResumeSchema = z.object({
+  kind: z.enum(["resume", "salary_slip"]),
+  fileName: z.string().trim().min(1).max(180),
+  mimeType: z.string().trim().max(120).optional().default(""),
+  dataBase64: z.string().min(4).max(8 * 1024 * 1024),
+});
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const ALLOWED_UPLOAD_EXTS: Record<"resume" | "salary_slip", Set<string>> = {
+  resume: new Set([".pdf", ".doc", ".docx"]),
+  salary_slip: new Set([".pdf", ".jpg", ".jpeg", ".png"]),
+};
+
+function matchesFileSignature(ext: string, buf: Buffer): boolean {
+  if (buf.length < 4) return false;
+  if (ext === ".pdf") {
+    return buf.subarray(0, 5).toString("ascii") === "%PDF-";
+  }
+  if (ext === ".png") {
+    return (
+      buf.length >= 8 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a
+    );
+  }
+  if (ext === ".jpg" || ext === ".jpeg") {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (ext === ".docx") {
+    return buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+  }
+  if (ext === ".doc") {
+    return buf[0] === 0xd0 && buf[1] === 0xcf && buf[2] === 0x11 && buf[3] === 0xe0;
+  }
+  return false;
+}
+
 function extractBearerToken(req: Request): string | null {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
@@ -363,8 +421,21 @@ const bookingRateLimiter = createEndpointRateLimiter({
   message: "Too many booking requests. Please wait a minute before trying again.",
 });
 
+const commentRateLimiter = createEndpointRateLimiter({
+  windowMs: 60_000,
+  max: 12,
+  message: "Too many comments posted. Please wait a minute and try again.",
+});
+
+const uploadRateLimiter = createEndpointRateLimiter({
+  windowMs: 60_000,
+  max: 10,
+  message: "Too many file uploads. Please wait a minute and try again.",
+});
+
 async function startServer(): Promise<void> {
   await ensureDataDir();
+  await ensureUploadsDir();
   await loadRevokedTokens();
 
   const app = express();
@@ -389,13 +460,20 @@ async function startServer(): Promise<void> {
     next();
   });
 
-  app.use(express.json({ limit: "96kb" }));
+  const standardJsonParser = express.json({ limit: "96kb" });
+  app.use((req, res, next) => {
+    if (req.path === "/api/uploads/resume") {
+      next();
+      return;
+    }
+    standardJsonParser(req, res, next);
+  });
 
   // =========================================================================
   // PUBLIC HEALTH & AI STATUS
   // =========================================================================
   app.get("/api/health", async (_req, res) => {
-    const aiStatus = await getGeminiStatus(false);
+    const aiStatus = await getGeminiStatus(isGeminiConfigured());
     const sessionSecretSource = getConfiguredSessionSecretSource();
     let dataWritable = false;
     try {
@@ -616,6 +694,181 @@ async function startServer(): Promise<void> {
         ok: false,
         error: "Unable to subscribe right now. Please try again shortly.",
       });
+    }
+  });
+
+  // =========================================================================
+  // BLOG COMMENTS & CAREER DOCUMENT UPLOADS
+  // =========================================================================
+  app.get("/api/blog/:slug/comments", async (req, res) => {
+    const parsedSlug = blogSlugSchema.safeParse(req.params.slug);
+    if (!parsedSlug.success) {
+      res.status(400).json({ ok: false, error: "Invalid article slug." });
+      return;
+    }
+    const slug = parsedSlug.data;
+    const allComments = await readJsonArray<StoredBlogComment>(BLOG_COMMENTS_FILE);
+    const publicComments = allComments
+      .filter((entry) => entry.slug === slug)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((entry) => ({
+        id: entry.id,
+        slug: entry.slug,
+        name: entry.name,
+        comment: entry.comment,
+        createdAt: entry.createdAt,
+      }));
+    res.json({ ok: true, comments: publicComments });
+  });
+
+  app.post("/api/blog/:slug/comments", commentRateLimiter, async (req, res) => {
+    const parsedSlug = blogSlugSchema.safeParse(req.params.slug);
+    if (!parsedSlug.success) {
+      res.status(400).json({ ok: false, error: "Invalid article slug." });
+      return;
+    }
+    const parsedBody = blogCommentSchema.safeParse(req.body);
+    if (!parsedBody.success) {
+      res.status(400).json({
+        ok: false,
+        error: parsedBody.error.issues[0]?.message || "Invalid comment details.",
+      });
+      return;
+    }
+
+    const record: StoredBlogComment = {
+      id: crypto.randomUUID(),
+      slug: parsedSlug.data,
+      name: parsedBody.data.name,
+      email: parsedBody.data.email.toLowerCase(),
+      comment: parsedBody.data.comment,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      await enqueueWrite(async () => {
+        const existing = await readJsonArray<StoredBlogComment>(BLOG_COMMENTS_FILE);
+        existing.unshift(record);
+        await writeJsonFile(BLOG_COMMENTS_FILE, existing);
+      });
+      await appendAuditEntry({
+        actorRole: "public",
+        actorLabel: record.email,
+        action: "posted_blog_comment",
+        targetType: "blog_comment",
+        targetId: record.id,
+        detail: `${record.name} commented on ${record.slug}`,
+      });
+      res.status(201).json({
+        ok: true,
+        comment: {
+          id: record.id,
+          slug: record.slug,
+          name: record.name,
+          comment: record.comment,
+          createdAt: record.createdAt,
+        },
+      });
+    } catch {
+      res.status(500).json({
+        ok: false,
+        error: "Unable to post comment right now. Please try again.",
+      });
+    }
+  });
+
+  app.post(
+    "/api/uploads/resume",
+    uploadRateLimiter,
+    express.json({ limit: "8mb" }),
+    async (req, res) => {
+      const parsed = uploadResumeSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid upload payload.",
+        });
+        return;
+      }
+
+      const rawBaseName = path.basename(parsed.data.fileName);
+      const ext = path.extname(rawBaseName).toLowerCase();
+      if (!ALLOWED_UPLOAD_EXTS[parsed.data.kind].has(ext)) {
+        res.status(400).json({
+          ok: false,
+          error:
+            parsed.data.kind === "resume"
+              ? "Resume must be a PDF, DOC, or DOCX file."
+              : "Salary slip must be a PDF, JPG, or PNG file.",
+        });
+        return;
+      }
+
+      const cleanedBase64 = parsed.data.dataBase64.replace(
+        /^data:[^;]+;base64,/i,
+        ""
+      );
+      const fileBuffer = Buffer.from(cleanedBase64, "base64");
+      if (fileBuffer.length === 0 || fileBuffer.length > MAX_UPLOAD_BYTES) {
+        res.status(400).json({
+          ok: false,
+          error: "Uploaded file must be between 1 byte and 5 MB.",
+        });
+        return;
+      }
+
+      if (!matchesFileSignature(ext, fileBuffer)) {
+        res.status(400).json({
+          ok: false,
+          error: "File contents do not match the declared document format.",
+        });
+        return;
+      }
+
+      const safeBaseName = rawBaseName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+      const storedName = `${crypto.randomUUID()}-${safeBaseName}`;
+      const resolvedDest = path.resolve(UPLOADS_DIR, storedName);
+      if (!resolvedDest.startsWith(`${UPLOADS_DIR}${path.sep}`)) {
+        res.status(400).json({ ok: false, error: "Invalid destination path." });
+        return;
+      }
+
+      try {
+        await ensureUploadsDir();
+        await fs.writeFile(resolvedDest, fileBuffer);
+        res.status(201).json({
+          ok: true,
+          fileName: safeBaseName,
+          storedName,
+          sizeBytes: fileBuffer.length,
+          url: `/api/admin/uploads/${storedName}`,
+        });
+      } catch {
+        res.status(500).json({
+          ok: false,
+          error: "Unable to save uploaded document right now.",
+        });
+      }
+    }
+  );
+
+  app.get("/api/admin/uploads/:filename", requireAdmin, async (req, res) => {
+    const filename = String(req.params.filename || "").trim();
+    if (!/^[a-f0-9-]+-[a-zA-Z0-9._-]+$/.test(filename)) {
+      res.status(400).json({ ok: false, error: "Invalid file identifier." });
+      return;
+    }
+    const resolvedFile = path.resolve(UPLOADS_DIR, filename);
+    if (!resolvedFile.startsWith(`${UPLOADS_DIR}${path.sep}`)) {
+      res.status(400).json({ ok: false, error: "Invalid file path." });
+      return;
+    }
+    try {
+      await fs.access(resolvedFile);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.download(resolvedFile, filename);
+    } catch {
+      res.status(404).json({ ok: false, error: "Uploaded file not found." });
     }
   });
 

@@ -23,7 +23,6 @@ import {
   CheckCircle2,
   CreditCard,
   DollarSign,
-  ExternalLink,
   FileText,
   Globe,
   Landmark,
@@ -81,8 +80,8 @@ const Billing = () => {
   ];
 
   const benefits = [
-    "Reduce manual billing preparation errors by 95%",
-    "Accelerate receivables collection cycles by up to 50%",
+    "Eliminate manual tax calculation errors with automated GST rules",
+    "Accelerate receivables collection with embedded UPI and gateway payment links",
     "Export clean GST filing summaries in seconds",
     "Track paid, overdue, and partial settlements live",
     "Provide customers a self-serve statement & receipt portal",
@@ -131,30 +130,29 @@ const Billing = () => {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </MagneticButton>
-            <a
-              href="https://pts-billing-system.netlify.app/"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
               className="pts-btn-secondary-dark"
             >
-              <span>Open Live Preview</span>
-              <ExternalLink className="h-4 w-4" />
-            </a>
+              <span>Book Consultation</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </>
         }
         rightSlot={
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div>
-              <p className="font-mono text-lg font-bold text-[#35E6FF] tabular-nums">99.8%</p>
-              <p className="text-xs text-[#C7D2DE]">Checkout Uptime</p>
+              <p className="font-mono text-lg font-bold text-[#35E6FF]">GST-Ready</p>
+              <p className="text-xs text-[#C7D2DE]">CGST · SGST · IGST</p>
             </div>
             <div>
-              <p className="font-mono text-lg font-bold text-white tabular-nums">50%</p>
-              <p className="text-xs text-[#C7D2DE]">Faster Collections</p>
+              <p className="font-mono text-lg font-bold text-white">Multi-Mode</p>
+              <p className="text-xs text-[#C7D2DE]">UPI, Cards &amp; NetBanking</p>
             </div>
             <div>
-              <p className="font-mono text-lg font-bold text-white tabular-nums">95%</p>
-              <p className="text-xs text-[#C7D2DE]">Fewer Billing Errors</p>
+              <p className="font-mono text-lg font-bold text-white">Recurring</p>
+              <p className="text-xs text-[#C7D2DE]">Automated Subscriptions</p>
             </div>
             <div>
               <p className="font-mono text-lg font-bold text-[#35E6FF]">Real-Time</p>

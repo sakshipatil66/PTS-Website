@@ -47,11 +47,11 @@ const GALLERY_ITEMS: GalleryItem[] = [
     category: "PTS Team & Studio",
     type: "image",
     src: MEDIA_PHOTOS.about.ptsTeamGroup,
-    title: "Pawar Technology Services · Pune Studio Team",
+    title: "Pawar Technology Services · Pune Studio Workspace",
     caption:
-      "Founders, software engineers, designers, and growth specialists together in Pune.",
-    authenticityNote: "Original PTS Team Photo",
-    objectPosition: "portrait",
+      "Collaboration and briefing workspace serving engineering, design, and advisory sessions in Pune.",
+    authenticityNote: "PTS Workspace Photo",
+    objectPosition: "center",
   },
   {
     id: "pts-crm-video",
@@ -102,10 +102,10 @@ const GALLERY_ITEMS: GalleryItem[] = [
     category: "Branding & Collateral",
     type: "image",
     src: MEDIA_PHOTOS.about.ptsCultureThree,
-    title: "PTS Corporate Brand Identity System",
+    title: "PTS Digital Infrastructure & Skyline",
     caption:
-      "Official Pawar Technology Services visual system and architectural brand mark.",
-    authenticityNote: "Original PTS Brand Asset",
+      "Pawar Technology Services architectural brand visual and connected technology environment.",
+    authenticityNote: "PTS Brand Visual",
   },
   {
     id: "pts-desk-2",
@@ -350,8 +350,7 @@ export default function EcosystemGallerySection({
                       className={`pts-img-crisp h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
                         item.category === "Client Work"
                           ? "object-top"
-                          : item.id === "pts-team-group" ||
-                            item.id === "pts-desk-1" ||
+                          : item.id === "pts-desk-1" ||
                             item.id === "pts-desk-2"
                           ? "object-[50%_20%]"
                           : "object-center"

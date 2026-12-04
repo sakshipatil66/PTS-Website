@@ -263,7 +263,13 @@ export default function BusinessROICalculator({
           paybackMonths: calculation.paybackMonths,
         },
       });
-      setSubmittedRef(result.id);
+      if (!result.saved) {
+        setSubmitError(
+          result.error || "Unable to submit ROI enquiry right now. Please try again."
+        );
+        return;
+      }
+      setSubmittedRef(result.id || "SAVED");
       setShowEnquiryForm(false);
     } catch (err) {
       setSubmitError(

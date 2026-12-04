@@ -359,7 +359,7 @@ export const PTS_PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       { src: "/image/brand/Alburaak Fashion.png", caption: "Al Buraak Fashion Visual Identity" },
-      { src: "/image/branding/portfolio-company-profile.jpg", caption: "Brand Collateral & Packaging System" },
+      { src: "/media/photos/services/uiux-design.jpg", caption: "Brand Collateral & Editorial System" },
     ],
   },
   {
@@ -396,7 +396,7 @@ export const PTS_PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       { src: "/image/brand/rajlaxmi_jewels.png", caption: "Rajlaxmi Jewels Digital Showroom" },
-      { src: "/image/branding/portfolio-logo-design.jpg", caption: "Heritage Identity & Showcase Layout" },
+      { src: "/image/branding/logo-design.png", caption: "Heritage Identity & Showcase Layout" },
     ],
   },
   {

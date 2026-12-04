@@ -206,9 +206,9 @@ const NARRATIVE_CHAPTERS: NarrativeChapter[] = [
     subtitle: "Origins at Boulevard Towers, Camp",
     body: "Founded in Pune in 2024 at Boulevard Towers, Sadhu Vaswani Chowk, Pawar Technology Services (PTS) started with a direct conviction: technology creates durable value only when guided by sound business architecture. Anchored on our core ethos — \"We don't just build software. We build business.\"",
     image: MEDIA_PHOTOS.about.ptsTeamGroup,
-    imageAlt: "Pawar Technology Services Pune team together at company gathering",
-    imageCaption: "Original PTS Team · Established in Pune",
-    objectPosition: "portrait",
+    imageAlt: "Pawar Technology Services conference and advisory workspace in Pune",
+    imageCaption: "Boulevard Towers · Camp, Pune",
+    objectPosition: "center",
   },
   {
     id: "narrative-challenge",
@@ -357,7 +357,7 @@ const AboutUs = () => {
         path="/about"
       />
 
-      {/* 1. Cinematic Obsidian About Hero — Real Full PTS Team Group Photograph */}
+      {/* 1. Cinematic Obsidian About Hero */}
       <section className="relative flex min-h-[68svh] items-end overflow-x-clip border-b border-[#14283D] bg-[#040A13] pb-12 pt-28 text-[#F7F9FC] sm:pb-16 sm:pt-32 lg:pb-16">
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -368,10 +368,10 @@ const AboutUs = () => {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1.2, ease: "easeOut" }}
             src={MEDIA_PHOTOS.about.ptsTeamGroup}
-            alt="Pawar Technology Services leadership and engineering team in Pune"
+            alt="Pawar Technology Services conference and advisory workspace in Pune"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="pts-img-crisp pts-ken-burns h-full w-full object-cover object-[center_22%]"
+            className="pts-img-crisp pts-ken-burns h-full w-full object-cover object-center"
           />
 
           <div
@@ -611,7 +611,6 @@ const AboutUs = () => {
                               src={chap.image}
                               alt={chap.imageAlt}
                               fit={
-                                chap.id === "narrative-beginning" ||
                                 chap.id === "narrative-impact"
                                   ? "contain"
                                   : "cover"
@@ -623,13 +622,11 @@ const AboutUs = () => {
                               }
                               objectPosition={chap.objectPosition}
                               imgClassName={
-                                chap.id === "narrative-beginning" ||
                                 chap.id === "narrative-impact"
                                   ? "p-2.5"
                                   : ""
                               }
                               overlayClassName={
-                                chap.id === "narrative-beginning" ||
                                 chap.id === "narrative-impact"
                                   ? "hidden"
                                   : "bg-gradient-to-t from-[#040A13]/35 via-transparent to-transparent"
@@ -859,7 +856,7 @@ const AboutUs = () => {
                   <div
                     className={`relative h-[310px] overflow-hidden ${
                       member.isCutout
-                        ? "bg-gradient-to-b from-[#EAEFF7] via-[#DCE6F3] to-[#C9D7EA]"
+                        ? "border-b border-[#E2E8F0] bg-white"
                         : "bg-[#071525]"
                     }`}
                   >

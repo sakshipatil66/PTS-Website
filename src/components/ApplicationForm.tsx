@@ -127,7 +127,22 @@ const ApplicationForm = ({ job, onClose }: ApplicationFormProps) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
-    if (file) setFormData(prev => ({ ...prev, [e.target.name]: file }));
+    const field = e.target.name;
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({
+        ...prev,
+        [field]: "File exceeds 5MB limit. Please choose a smaller document.",
+      }));
+      toast.error("File exceeds 5MB maximum size.");
+      return;
+    }
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    setFormData((prev) => ({ ...prev, [field]: file }));
   };
 
   type ArrayFieldKey = "education" | "employmentHistory" | "projects" | "certifications" | "references";
@@ -200,60 +215,63 @@ const ApplicationForm = ({ job, onClose }: ApplicationFormProps) => {
     setCurrentStep(prev => Math.max(prev - 1, 0));
   };
 
+  const uploadDocumentToApi = async (
+    file: File,
+    kind: "resume" | "salary_slip"
+  ): Promise<string> => {
+    const dataBase64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("Could not read file."));
+      reader.readAsDataURL(file);
+    });
+
+    const resp = await fetch("/api/uploads/resume", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind,
+        fileName: file.name,
+        mimeType: file.type,
+        dataBase64,
+      }),
+    });
+    const data: { ok?: boolean; url?: string; error?: string } = await resp
+      .json()
+      .catch(() => ({}));
+    if (!resp.ok || !data.ok || !data.url) {
+      throw new Error(data.error || "Document upload failed.");
+    }
+    return data.url;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (validateStep(currentStep)) {
       setIsSubmitting(true);
       
       try {
-        // Upload files if Firebase Storage is configured
         let resumeUrl = "";
-        if (formData.resume && storage) {
-          const resumeRef = storageRef(storage, `applications/resumes/${Date.now()}_${formData.resume.name}`);
-          await uploadBytes(resumeRef, formData.resume);
-          resumeUrl = await getDownloadURL(resumeRef);
+        if (formData.resume) {
+          if (storage) {
+            const resumeRef = storageRef(storage, `applications/resumes/${Date.now()}_${formData.resume.name}`);
+            await uploadBytes(resumeRef, formData.resume);
+            resumeUrl = await getDownloadURL(resumeRef);
+          } else {
+            resumeUrl = await uploadDocumentToApi(formData.resume, "resume");
+          }
         }
 
         let salarySlipUrl = "";
-        if (formData.isExperienced && formData.salarySlip && storage) {
-          const slipRef = storageRef(storage, `applications/salary_slips/${Date.now()}_${formData.salarySlip.name}`);
-          await uploadBytes(slipRef, formData.salarySlip);
-          salarySlipUrl = await getDownloadURL(slipRef);
+        if (formData.isExperienced && formData.salarySlip) {
+          if (storage) {
+            const slipRef = storageRef(storage, `applications/salary_slips/${Date.now()}_${formData.salarySlip.name}`);
+            await uploadBytes(slipRef, formData.salarySlip);
+            salarySlipUrl = await getDownloadURL(slipRef);
+          } else {
+            salarySlipUrl = await uploadDocumentToApi(formData.salarySlip, "salary_slip");
+          }
         }
-
-        // Prepare data
-        const applicationData = {
-          jobTitle: job.title,
-          candidateInfo: {
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            linkedin: formData.linkedin,
-            github: formData.github,
-            portfolio: formData.portfolio
-          },
-          experience: formData.isExperienced ? {
-            currentCompany: formData.currentCompany,
-            currentRole: formData.currentRole,
-            currentSalary: formData.currentSalary,
-            noticePeriod: formData.noticePeriod,
-            totalExperience: formData.totalExperience,
-            relevantExperience: formData.relevantExperience
-          } : null,
-          education: formData.education,
-          employmentHistory: formData.isExperienced ? formData.employmentHistory : null,
-          skills: formData.skills,
-          projects: formData.projects,
-          certifications: formData.certifications,
-          references: formData.isExperienced ? formData.references : null,
-          documents: {
-            resumeUrl,
-            salarySlipUrl,
-            coverLetter: formData.coverLetter
-          },
-          status: "new",
-          createdAt: new Date().toISOString()
-        };
 
         const result = await submitLead({
           type: "career",
@@ -282,11 +300,14 @@ const ApplicationForm = ({ job, onClose }: ApplicationFormProps) => {
           throw new Error(result.error || "Failed to save application");
         }
 
-        // Show success dialog
         setIsSuccessDialogOpen(true);
       } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "There was an error submitting your application. Please try again.";
         console.error("Error submitting application:", error);
-        toast.error("There was an error submitting your application. Please try again.");
+        toast.error(message);
       } finally {
         setIsSubmitting(false);
       }

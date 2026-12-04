@@ -34,6 +34,7 @@ Rules:
 
 export type GeminiFailureReason =
   | "not_configured"
+  | "unverified"
   | "invalid_api_key"
   | "permission_denied"
   | "model_not_found"
@@ -257,9 +258,9 @@ export async function getGeminiStatus(probe = false): Promise<{
   if (!probe) {
     return {
       configured: true,
-      available: cachedHealth ? cachedHealth.available : true,
+      available: cachedHealth ? cachedHealth.available : false,
       model: MODEL_NAME,
-      ...(cachedHealth?.reason ? { reason: cachedHealth.reason } : {}),
+      reason: cachedHealth ? cachedHealth.reason : "unverified",
     };
   }
 

@@ -48,11 +48,11 @@ const DigitalMarketing = () => {
   ];
 
   const benefits = [
-    "Increase brand awareness by 300%",
-    "Generate 5x more qualified leads",
-    "Improve conversion rates by 150%",
-    "Build lasting customer relationships",
-    "Gain competitive market advantage"
+    "Strengthen brand visibility across search and social discovery channels",
+    "Build consistent qualified lead pipelines with clear source attribution",
+    "Improve landing page conversion clarity and prospect follow-up speed",
+    "Nurture long-term customer relationships through structured content",
+    "Establish a measurable competitive advantage in target markets"
   ];
 
   return (
