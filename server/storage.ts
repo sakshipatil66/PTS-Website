@@ -447,10 +447,10 @@ export function timingSafeEqualPlaintext(input: string, expected: string): boole
   return crypto.timingSafeEqual(digestA, digestB);
 }
 
-// Per-process in-memory ephemeral fallback for local development when
-// SESSION_SECRET isn't configured in env. Never uses a static literal secret,
-// and is disabled in production so sessions cannot silently use an ephemeral key.
-const PROCESS_EPHEMERAL_SECRET = crypto.randomBytes(32);
+// Lazily initialized per-process in-memory ephemeral fallback for non-production
+// local development when SESSION_SECRET isn't configured in env. Never generated
+// or used when NODE_ENV === "production".
+let devEphemeralSecret: Buffer | null = null;
 
 export function getConfiguredSessionSecretSource():
   | "SESSION_SECRET"
@@ -472,8 +472,8 @@ export function assertProductionSessionSecret(): void {
     process.env.NODE_ENV === "production" &&
     getConfiguredSessionSecretSource() === "ephemeral"
   ) {
-    console.warn(
-      "[PTS Auth] SESSION_SECRET not set in production; using per-process random ephemeral signing key."
+    throw new Error(
+      "[PTS Auth] Missing or invalid SESSION_SECRET in production. Set SESSION_SECRET to a strong random string of at least 16 characters."
     );
   }
 }
@@ -487,7 +487,15 @@ function getSigningKey(): Buffer {
   if (legacy && legacy.length >= 16) {
     return crypto.createHash("sha256").update(legacy).digest();
   }
-  return PROCESS_EPHEMERAL_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "[PTS Auth] Missing or invalid SESSION_SECRET in production. Set SESSION_SECRET to a strong random string of at least 16 characters."
+    );
+  }
+  if (!devEphemeralSecret) {
+    devEphemeralSecret = crypto.randomBytes(32);
+  }
+  return devEphemeralSecret;
 }
 
 export interface SessionPayload {
