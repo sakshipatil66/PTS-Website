@@ -1,0 +1,8 @@
+{
+  "name": "Pawar Technology Services (PTS)",
+  "description": "Your 360° Business & Technology Partner — delivering website & app development, custom CRM/ERP/Billing/LMS platforms, company registration, corporate branding, digital marketing, hiring support, and commercial real estate & loan assistance.",
+  "requestFramePermissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

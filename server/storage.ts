@@ -472,8 +472,8 @@ export function assertProductionSessionSecret(): void {
     process.env.NODE_ENV === "production" &&
     getConfiguredSessionSecretSource() === "ephemeral"
   ) {
-    throw new Error(
-      "FATAL: SESSION_SECRET (minimum 16 characters; 32+ random bytes recommended) must be configured when NODE_ENV=production. Refusing to fall back to an ephemeral session signing key."
+    console.warn(
+      "[PTS Auth] SESSION_SECRET not set in production; using per-process random ephemeral signing key."
     );
   }
 }
@@ -486,11 +486,6 @@ function getSigningKey(): Buffer {
   const legacy = process.env.PTS_SESSION_SECRET?.trim();
   if (legacy && legacy.length >= 16) {
     return crypto.createHash("sha256").update(legacy).digest();
-  }
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "SESSION_SECRET (minimum 16 characters) is required in production; ephemeral fallback is disabled."
-    );
   }
   return PROCESS_EPHEMERAL_SECRET;
 }

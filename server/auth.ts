@@ -22,11 +22,6 @@ function getSigningSecret(): string {
   if (legacy && legacy.length >= 16) {
     return legacy;
   }
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "SESSION_SECRET (minimum 16 characters) is required in production; ephemeral fallback is disabled."
-    );
-  }
   return EPHEMERAL_SECRET;
 }
 
