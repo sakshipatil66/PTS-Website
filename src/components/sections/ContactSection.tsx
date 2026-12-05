@@ -441,7 +441,7 @@ export default function ContactSection() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-2.5">
+              <form noValidate onSubmit={handleSubmit} className="space-y-2.5">
                 {errorMsg && (
                   <div
                     role="alert"

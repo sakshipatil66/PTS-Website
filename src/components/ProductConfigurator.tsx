@@ -611,7 +611,7 @@ export default function ProductConfigurator({
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-2.5">
+              <form noValidate onSubmit={handleSubmit} className="space-y-2.5">
                 <p className="font-display text-xs font-bold uppercase tracking-wider text-[#35E6FF]">
                   Send Concept Brief to PTS Engineers
                 </p>

@@ -41,7 +41,12 @@ import {
   type LeadPriority,
   type LeadStatus,
 } from "@/lib/adminApi";
-import { handleTablistKeyDown } from "@/lib/validation";
+import {
+  handleTablistKeyDown,
+  hasMinNameLength,
+  isValidEmail,
+  isValidPhone,
+} from "@/lib/validation";
 import {
   Bar,
   BarChart,
@@ -125,6 +130,11 @@ const APPOINTMENT_SLOTS_IST = [
   "6:00 PM",
 ];
 
+type NoticeState = {
+  type: "success" | "error";
+  text: string;
+} | null;
+
 const TYPE_OPTIONS = [
   { value: "all", label: "All Types" },
   { value: "contact", label: "Contact" },
@@ -184,7 +194,8 @@ export default function AdminDashboard() {
   const [savingLead, setSavingLead] = useState(false);
   const [analyzingAi, setAnalyzingAi] = useState(false);
   const [downloadingResume, setDownloadingResume] = useState(false);
-  const [crmNotice, setCrmNotice] = useState<string | null>(null);
+  const [crmNotice, setCrmNotice] = useState<NoticeState>(null);
+  const [globalNotice, setGlobalNotice] = useState<NoticeState>(null);
 
   // Appointments filters & management
   const [apptStatusFilter, setApptStatusFilter] = useState("all");
@@ -207,6 +218,7 @@ export default function AdminDashboard() {
     accessCode: string;
   } | null>(null);
   const [creatingClient, setCreatingClient] = useState(false);
+  const [clientNotice, setClientNotice] = useState<NoticeState>(null);
 
   const [projClientId, setProjClientId] = useState("");
   const [projTitle, setProjTitle] = useState("");
@@ -214,6 +226,7 @@ export default function AdminDashboard() {
   const [projLeadName, setProjLeadName] = useState("Rahul Pawar");
   const [projSummary, setProjSummary] = useState("");
   const [creatingProject, setCreatingProject] = useState(false);
+  const [projectCreateNotice, setProjectCreateNotice] = useState<NoticeState>(null);
 
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [msTitleDraft, setMsTitleDraft] = useState("");
@@ -225,9 +238,17 @@ export default function AdminDashboard() {
   const [docUrlDraft, setDocUrlDraft] = useState("");
   const [projTimelineDraft, setProjTimelineDraft] = useState("");
   const [savingProject, setSavingProject] = useState(false);
-  const [projectNotice, setProjectNotice] = useState<string | null>(null);
+  const [projectNotice, setProjectNotice] = useState<NoticeState>(null);
 
   const [ticketReplyMap, setTicketReplyMap] = useState<Record<string, string>>({});
+  const [replyingTicketId, setReplyingTicketId] = useState<string | null>(null);
+  const [ticketReplyNoticeMap, setTicketReplyNoticeMap] = useState<
+    Record<string, { type: "success" | "error"; text: string }>
+  >({});
+
+  const [deletingSubscriberId, setDeletingSubscriberId] = useState<string | null>(null);
+  const [subscriberNotice, setSubscriberNotice] = useState<NoticeState>(null);
+  const [copiedFallbackLeadId, setCopiedFallbackLeadId] = useState<string | null>(null);
 
   useEffect(() => {
     void getAdminBootstrapStatus()
@@ -304,11 +325,12 @@ export default function AdminDashboard() {
     if (authSubmitting) return;
     setAuthError(null);
 
+    if (passcodeInput.trim().length < 8) {
+      setAuthError("Admin passcode must be at least 8 characters.");
+      return;
+    }
+
     if (bootstrap?.requiresSetup) {
-      if (passcodeInput.trim().length < 8) {
-        setAuthError("Admin passcode must be at least 8 characters.");
-        return;
-      }
       if (passcodeInput !== confirmPasscode) {
         setAuthError("Passcodes do not match.");
         return;
@@ -450,10 +472,13 @@ export default function AdminDashboard() {
     try {
       const updated = await updateAdminLead(token, leadId, patch);
       setLeads((prev) => prev.map((l) => (l.id === leadId ? updated : l)));
-      setCrmNotice("Lead record saved.");
-      void fetchAdminOverview(token).then(setOverview).catch(() => {});
+      setCrmNotice({ type: "success", text: "Lead record saved." });
+      void refreshOverviewOnly(token).catch(() => {});
     } catch (err) {
-      setCrmNotice(err instanceof Error ? err.message : "Update failed.");
+      setCrmNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Update failed.",
+      });
     } finally {
       setSavingLead(false);
     }
@@ -461,43 +486,77 @@ export default function AdminDashboard() {
 
   const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token || !selectedLead || noteContent.trim().length < 2) return;
+    if (!token || !selectedLead || savingLead) return;
+    const trimmed = noteContent.trim();
+    if (trimmed.length < 2) {
+      setCrmNotice({
+        type: "error",
+        text: "Please enter a communication note (at least 2 characters).",
+      });
+      return;
+    }
     setSavingLead(true);
+    setCrmNotice(null);
     try {
       const updated = await addAdminLeadNote(
         token,
         selectedLead.id,
         noteChannel,
-        noteContent.trim()
+        trimmed
       );
       setLeads((prev) => prev.map((l) => (l.id === selectedLead.id ? updated : l)));
       setNoteContent("");
-      setCrmNotice("Communication note logged.");
+      setCrmNotice({ type: "success", text: "Communication note logged." });
     } catch (err) {
-      setCrmNotice(err instanceof Error ? err.message : "Unable to add note.");
+      setCrmNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Unable to add note.",
+      });
     } finally {
       setSavingLead(false);
     }
   };
 
   const handleDeleteLead = async (leadId: string) => {
-    if (!token) return;
-    await deleteAdminLead(token, leadId);
-    setLeads((prev) => prev.filter((l) => l.id !== leadId));
-    if (selectedLeadId === leadId) setSelectedLeadId(null);
-    void fetchAdminOverview(token).then(setOverview).catch(() => {});
+    if (!token || savingLead) return;
+    setSavingLead(true);
+    setCrmNotice(null);
+    try {
+      await deleteAdminLead(token, leadId);
+      setLeads((prev) => prev.filter((l) => l.id !== leadId));
+      if (selectedLeadId === leadId) setSelectedLeadId(null);
+      setCrmNotice({ type: "success", text: "Lead record deleted." });
+      void refreshOverviewOnly(token).catch(() => {});
+    } catch (err) {
+      setCrmNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Unable to delete lead record.",
+      });
+    } finally {
+      setSavingLead(false);
+    }
   };
 
   const handleAiAnalyzeLead = async (leadId: string) => {
-    if (!token) return;
+    if (!token || analyzingAi) return;
+    if (!overview?.aiConfigured || overview?.aiAvailable !== true) {
+      setCrmNotice({
+        type: "error",
+        text: "Live Gemini AI is currently unavailable. Use the Guided Triage Fallback below.",
+      });
+      return;
+    }
     setAnalyzingAi(true);
     setCrmNotice(null);
     try {
       const res = await analyzeLeadWithAi(token, leadId);
       setLeads((prev) => prev.map((l) => (l.id === leadId ? res.lead : l)));
-      setCrmNotice("AI lead triage brief updated.");
+      setCrmNotice({ type: "success", text: "AI lead triage brief updated." });
     } catch (err) {
-      setCrmNotice(err instanceof Error ? err.message : "AI analysis unavailable.");
+      const msg = err instanceof Error ? err.message : "AI analysis unavailable.";
+      setCrmNotice({ type: "error", text: msg });
+      setOverview((prev) => (prev ? { ...prev, aiAvailable: false } : prev));
+      void refreshOverviewOnly(token).catch(() => {});
     } finally {
       setAnalyzingAi(false);
     }
@@ -506,14 +565,49 @@ export default function AdminDashboard() {
   const handleCreateClient = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token || creatingClient) return;
+    setClientNotice(null);
+    const trimmedName = newClientName.trim();
+    const trimmedCompany = newClientCompany.trim();
+    const trimmedEmail = newClientEmail.trim();
+    const trimmedPhone = newClientPhone.trim();
+
+    if (!hasMinNameLength(trimmedName, 2)) {
+      setClientNotice({
+        type: "error",
+        text: "Please enter the contact person's name (at least 2 characters).",
+      });
+      return;
+    }
+    if (!hasMinNameLength(trimmedCompany, 2)) {
+      setClientNotice({
+        type: "error",
+        text: "Please enter the company name (at least 2 characters).",
+      });
+      return;
+    }
+    if (!isValidEmail(trimmedEmail)) {
+      setClientNotice({
+        type: "error",
+        text: "Please enter a valid client work email address.",
+      });
+      return;
+    }
+    if (trimmedPhone && !isValidPhone(trimmedPhone, 6)) {
+      setClientNotice({
+        type: "error",
+        text: "Please enter a valid phone number (6 to 15 digits).",
+      });
+      return;
+    }
+
     setCreatingClient(true);
     setCreatedCredential(null);
     try {
       const res = await createPortalClient(token, {
-        name: newClientName.trim(),
-        company: newClientCompany.trim(),
-        email: newClientEmail.trim(),
-        phone: newClientPhone.trim(),
+        name: trimmedName,
+        company: trimmedCompany,
+        email: trimmedEmail,
+        phone: trimmedPhone,
       });
       setClients((prev) => [res.client, ...prev]);
       setProjClientId(res.client.id);
@@ -525,9 +619,16 @@ export default function AdminDashboard() {
       setNewClientCompany("");
       setNewClientEmail("");
       setNewClientPhone("");
-      void fetchAdminOverview(token).then(setOverview).catch(() => {});
+      setClientNotice({
+        type: "success",
+        text: `Portal account created for ${res.client.company}.`,
+      });
+      void refreshOverviewOnly(token).catch(() => {});
     } catch (err) {
-      setCrmNotice(err instanceof Error ? err.message : "Unable to create client.");
+      setClientNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Unable to create client.",
+      });
     } finally {
       setCreatingClient(false);
     }
@@ -535,13 +636,39 @@ export default function AdminDashboard() {
 
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token || creatingProject || !projClientId) return;
+    if (!token || creatingProject) return;
+    setProjectCreateNotice(null);
+    const trimmedTitle = projTitle.trim();
+    const trimmedCategory = projCategory.trim();
+
+    if (!projClientId) {
+      setProjectCreateNotice({
+        type: "error",
+        text: "Please select or create a client account first.",
+      });
+      return;
+    }
+    if (trimmedTitle.length < 2) {
+      setProjectCreateNotice({
+        type: "error",
+        text: "Please enter a project title (at least 2 characters).",
+      });
+      return;
+    }
+    if (trimmedCategory.length < 2) {
+      setProjectCreateNotice({
+        type: "error",
+        text: "Please enter a service category (at least 2 characters).",
+      });
+      return;
+    }
+
     setCreatingProject(true);
     try {
       const project = await createPortalProject(token, {
         clientId: projClientId,
-        title: projTitle.trim(),
-        serviceCategory: projCategory,
+        title: trimmedTitle,
+        serviceCategory: trimmedCategory,
         status: "in_progress",
         progress: 20,
         leadName: projLeadName.trim() || "Rahul Pawar",
@@ -554,11 +681,19 @@ export default function AdminDashboard() {
         ],
       });
       setProjects((prev) => [project, ...prev]);
+      setSelectedProjectId(project.id);
       setProjTitle("");
       setProjSummary("");
-      void fetchAdminOverview(token).then(setOverview).catch(() => {});
+      setProjectCreateNotice({
+        type: "success",
+        text: `Published "${project.title}" to Client Portal.`,
+      });
+      void refreshOverviewOnly(token).catch(() => {});
     } catch (err) {
-      setCrmNotice(err instanceof Error ? err.message : "Unable to create project.");
+      setProjectCreateNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Unable to create project.",
+      });
     } finally {
       setCreatingProject(false);
     }
@@ -597,7 +732,7 @@ export default function AdminDashboard() {
     nextProgress: number,
     nextStatus?: AdminProjectRecord["status"]
   ) => {
-    if (!token) return;
+    if (!token || savingProject) return;
     setSavingProject(true);
     setProjectNotice(null);
     try {
@@ -608,8 +743,16 @@ export default function AdminDashboard() {
         status,
       });
       setProjects((prev) => prev.map((p) => (p.id === proj.id ? updated : p)));
-      setProjectNotice("Project progress updated.");
+      setProjectNotice({ type: "success", text: "Project progress updated." });
       void refreshOverviewOnly(token).catch(() => {});
+    } catch (err) {
+      setProjectNotice({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Failed to update project progress.",
+      });
     } finally {
       setSavingProject(false);
     }
@@ -620,16 +763,25 @@ export default function AdminDashboard() {
     milestoneId: string,
     nextMilestoneStatus: "planned" | "in_progress" | "completed"
   ) => {
-    if (!token) return;
+    if (!token || savingProject) return;
     setSavingProject(true);
+    setProjectNotice(null);
     try {
       const updated = await updatePortalProject(token, proj.id, {
         toggleMilestoneId: milestoneId,
         nextMilestoneStatus,
       });
       setProjects((prev) => prev.map((p) => (p.id === proj.id ? updated : p)));
-      setProjectNotice("Milestone status updated.");
+      setProjectNotice({ type: "success", text: "Milestone status updated." });
       void refreshOverviewOnly(token).catch(() => {});
+    } catch (err) {
+      setProjectNotice({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Failed to update milestone status.",
+      });
     } finally {
       setSavingProject(false);
     }
@@ -637,11 +789,20 @@ export default function AdminDashboard() {
 
   const handleAddProjectMilestone = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token || !selectedProject || !msTitleDraft.trim()) return;
+    if (!token || !selectedProject || savingProject) return;
+    const trimmedTitle = msTitleDraft.trim();
+    if (trimmedTitle.length < 2) {
+      setProjectNotice({
+        type: "error",
+        text: "Please enter a milestone title (at least 2 characters).",
+      });
+      return;
+    }
     setSavingProject(true);
+    setProjectNotice(null);
     try {
       const updated = await updatePortalProject(token, selectedProject.id, {
-        milestoneTitle: msTitleDraft.trim(),
+        milestoneTitle: trimmedTitle,
         milestoneDueDate: msDueDraft,
         milestoneStatus: "planned",
       });
@@ -650,9 +811,15 @@ export default function AdminDashboard() {
       );
       setMsTitleDraft("");
       setMsDueDraft("");
-      setProjectNotice("Milestone added to client roadmap.");
+      setProjectNotice({
+        type: "success",
+        text: "Milestone added to client roadmap.",
+      });
     } catch (err) {
-      setProjectNotice(err instanceof Error ? err.message : "Failed to add milestone.");
+      setProjectNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to add milestone.",
+      });
     } finally {
       setSavingProject(false);
     }
@@ -660,23 +827,50 @@ export default function AdminDashboard() {
 
   const handleAddProjectDocument = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token || !selectedProject || !docTitleDraft.trim() || !docUrlDraft.trim()) return;
+    if (!token || !selectedProject || savingProject) return;
+    const trimmedTitle = docTitleDraft.trim();
+    const trimmedUrl = docUrlDraft.trim();
+    if (trimmedTitle.length < 2) {
+      setProjectNotice({
+        type: "error",
+        text: "Please enter a document title (at least 2 characters).",
+      });
+      return;
+    }
+    if (
+      !trimmedUrl ||
+      (!trimmedUrl.startsWith("https://") &&
+        !trimmedUrl.startsWith("http://") &&
+        !trimmedUrl.startsWith("/"))
+    ) {
+      setProjectNotice({
+        type: "error",
+        text: "Document URL must start with https://, http://, or /.",
+      });
+      return;
+    }
     setSavingProject(true);
     setProjectNotice(null);
     try {
       const updated = await updatePortalProject(token, selectedProject.id, {
-        documentTitle: docTitleDraft.trim(),
+        documentTitle: trimmedTitle,
         documentType: docTypeDraft,
-        documentUrl: docUrlDraft.trim(),
+        documentUrl: trimmedUrl,
       });
       setProjects((prev) =>
         prev.map((p) => (p.id === selectedProject.id ? updated : p))
       );
       setDocTitleDraft("");
       setDocUrlDraft("");
-      setProjectNotice("Document shared with client portal.");
+      setProjectNotice({
+        type: "success",
+        text: "Document shared with client portal.",
+      });
     } catch (err) {
-      setProjectNotice(err instanceof Error ? err.message : "Failed to share document.");
+      setProjectNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to share document.",
+      });
     } finally {
       setSavingProject(false);
     }
@@ -686,14 +880,20 @@ export default function AdminDashboard() {
     proj: AdminProjectRecord,
     docId: string
   ) => {
-    if (!token) return;
+    if (!token || savingProject) return;
     setSavingProject(true);
+    setProjectNotice(null);
     try {
       const updated = await updatePortalProject(token, proj.id, {
         removeDocumentId: docId,
       });
       setProjects((prev) => prev.map((p) => (p.id === proj.id ? updated : p)));
-      setProjectNotice("Document removed.");
+      setProjectNotice({ type: "success", text: "Document removed." });
+    } catch (err) {
+      setProjectNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to remove document.",
+      });
     } finally {
       setSavingProject(false);
     }
@@ -701,22 +901,40 @@ export default function AdminDashboard() {
 
   const handlePostAdminTimeline = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token || !selectedProject || projTimelineDraft.trim().length < 2) return;
+    if (!token || !selectedProject || savingProject) return;
+    const trimmed = projTimelineDraft.trim();
+    if (trimmed.length < 2) {
+      setProjectNotice({
+        type: "error",
+        text: "Please enter a timeline update (at least 2 characters).",
+      });
+      return;
+    }
     setSavingProject(true);
+    setProjectNotice(null);
     try {
       const updated = await postAdminProjectTimeline(
         token,
         selectedProject.id,
-        projTimelineDraft.trim(),
+        trimmed,
         "update"
       );
       setProjects((prev) =>
         prev.map((p) => (p.id === selectedProject.id ? updated : p))
       );
       setProjTimelineDraft("");
-      setProjectNotice("Timeline update published to client portal.");
+      setProjectNotice({
+        type: "success",
+        text: "Timeline update published to client portal.",
+      });
     } catch (err) {
-      setProjectNotice(err instanceof Error ? err.message : "Failed to post timeline update.");
+      setProjectNotice({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Failed to post timeline update.",
+      });
     } finally {
       setSavingProject(false);
     }
@@ -726,13 +944,94 @@ export default function AdminDashboard() {
     ticketId: string,
     status: AdminTicketRecord["status"]
   ) => {
-    if (!token) return;
+    if (!token || replyingTicketId) return;
     const msg = (ticketReplyMap[ticketId] || "").trim();
-    if (msg.length < 2) return;
-    const updated = await replyPortalTicketAsAdmin(token, ticketId, msg, status);
-    setTickets((prev) => prev.map((t) => (t.id === ticketId ? updated : t)));
-    setTicketReplyMap((prev) => ({ ...prev, [ticketId]: "" }));
-    void refreshOverviewOnly(token).catch(() => {});
+    if (msg.length < 2) {
+      setTicketReplyNoticeMap((prev) => ({
+        ...prev,
+        [ticketId]: {
+          type: "error",
+          text: "Please enter a reply (at least 2 characters).",
+        },
+      }));
+      return;
+    }
+    setReplyingTicketId(ticketId);
+    setTicketReplyNoticeMap((prev) => {
+      const next = { ...prev };
+      delete next[ticketId];
+      return next;
+    });
+    try {
+      const updated = await replyPortalTicketAsAdmin(token, ticketId, msg, status);
+      setTickets((prev) => prev.map((t) => (t.id === ticketId ? updated : t)));
+      setTicketReplyMap((prev) => ({ ...prev, [ticketId]: "" }));
+      setTicketReplyNoticeMap((prev) => ({
+        ...prev,
+        [ticketId]: {
+          type: "success",
+          text:
+            status === "resolved"
+              ? "Reply sent and ticket marked resolved."
+              : "Reply sent to client portal.",
+        },
+      }));
+      void refreshOverviewOnly(token).catch(() => {});
+    } catch (err) {
+      setTicketReplyNoticeMap((prev) => ({
+        ...prev,
+        [ticketId]: {
+          type: "error",
+          text:
+            err instanceof Error
+              ? err.message
+              : "Unable to send ticket reply right now.",
+        },
+      }));
+    } finally {
+      setReplyingTicketId(null);
+    }
+  };
+
+  const handleDeleteSubscriber = async (subscriberId: string) => {
+    if (!token || deletingSubscriberId) return;
+    setDeletingSubscriberId(subscriberId);
+    setSubscriberNotice(null);
+    try {
+      await deleteAdminSubscriber(token, subscriberId);
+      setSubscribers((prev) => prev.filter((item) => item.id !== subscriberId));
+      setSubscriberNotice({ type: "success", text: "Subscriber removed." });
+      void refreshOverviewOnly(token).catch(() => {});
+    } catch (err) {
+      setSubscriberNotice({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Unable to remove subscriber right now.",
+      });
+    } finally {
+      setDeletingSubscriberId(null);
+    }
+  };
+
+  const handleExportCsv = async (
+    url: string,
+    filename: string,
+    onError?: (notice: NoticeState) => void
+  ) => {
+    if (!token) return;
+    setGlobalNotice(null);
+    try {
+      await downloadProtectedCsv(url, token, filename);
+    } catch (err) {
+      const notice: NoticeState = {
+        type: "error",
+        text: err instanceof Error ? err.message : "Unable to export CSV right now.",
+      };
+      if (onError) onError(notice);
+      else setGlobalNotice(notice);
+    }
   };
 
   return (
@@ -777,7 +1076,7 @@ export default function AdminDashboard() {
                   : "Sign in with your administrator passcode to manage inbound enquiries, bookings, CSV exports, and Client Portal projects."}
               </p>
 
-              <form onSubmit={handleAuthSubmit} className="mt-6 space-y-4">
+              <form noValidate onSubmit={handleAuthSubmit} className="mt-6 space-y-4">
                 <div>
                   <label
                     htmlFor="admin-passcode"
@@ -878,9 +1177,8 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() =>
-                      void downloadProtectedCsv(
+                      void handleExportCsv(
                         "/api/admin/leads/export",
-                        token,
                         `pts-leads-${new Date().toISOString().slice(0, 10)}.csv`
                       )
                     }
@@ -899,6 +1197,19 @@ export default function AdminDashboard() {
                   </button>
                 </div>
               </div>
+
+              {globalNotice && (
+                <p
+                  role={globalNotice.type === "error" ? "alert" : "status"}
+                  className={`rounded-lg border px-4 py-2.5 text-xs ${
+                    globalNotice.type === "error"
+                      ? "border-red-500/40 bg-red-950/40 text-red-200"
+                      : "border-[#00D9FF]/40 bg-[#071525] text-[#35E6FF]"
+                  }`}
+                >
+                  {globalNotice.text}
+                </p>
+              )}
 
               {/* Navigation Tabs */}
               <div
@@ -1027,9 +1338,8 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() =>
-                        void downloadProtectedCsv(
+                        void handleExportCsv(
                           "/api/admin/analytics/export",
-                          token,
                           `pts-analytics-${new Date().toISOString().slice(0, 10)}.csv`
                         )
                       }
@@ -1387,6 +1697,19 @@ export default function AdminDashboard() {
                     </button>
                   </div>
 
+                  {crmNotice && (
+                    <p
+                      role={crmNotice.type === "error" ? "alert" : "status"}
+                      className={`rounded-lg border px-4 py-2.5 text-xs ${
+                        crmNotice.type === "error"
+                          ? "border-red-500/40 bg-red-950/40 text-red-200"
+                          : "border-[#00D9FF]/40 bg-[#071525] text-[#35E6FF]"
+                      }`}
+                    >
+                      {crmNotice.text}
+                    </p>
+                  )}
+
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
                     {/* Leads Table */}
                     <div className="pts-glass-dark overflow-hidden">
@@ -1602,11 +1925,13 @@ export default function AdminDashboard() {
                                                 resumeFileName || "applicant-resume.pdf"
                                               );
                                             } catch (err) {
-                                              setCrmNotice(
-                                                err instanceof Error
-                                                  ? err.message
-                                                  : "Unable to download resume."
-                                              );
+                                              setCrmNotice({
+                                                type: "error",
+                                                text:
+                                                  err instanceof Error
+                                                    ? err.message
+                                                    : "Unable to download resume.",
+                                              });
                                             } finally {
                                               setDownloadingResume(false);
                                             }
@@ -1806,47 +2131,99 @@ export default function AdminDashboard() {
                             />
                           </div>
 
-                          {/* Optional Server-Side Gemini AI Triage */}
-                          {overview?.aiConfigured && (
-                            <div className="rounded-xl border border-[#00D9FF]/40 bg-[#071525] p-4">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
-                                  <Sparkles className="h-3.5 w-3.5 text-[#00D9FF]" />
-                                  AI Lead Triage
-                                </span>
-                                <button
-                                  type="button"
-                                  disabled={analyzingAi || overview.aiAvailable === false}
-                                  onClick={() => void handleAiAnalyzeLead(selectedLead.id)}
-                                  className="min-h-[36px] rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                  {analyzingAi
-                                    ? "Analyzing..."
-                                    : overview.aiAvailable === false
-                                      ? "AI Triage Offline"
-                                      : "Analyze & Draft Reply"}
-                                </button>
-                              </div>
-
-                              {overview.aiAvailable === false && (
-                                <p className="mt-2.5 text-xs leading-5 text-[#9EB3CA]">
-                                  Live AI lead triage is currently offline. Update the server Gemini API secret or review enquiry details manually below.
-                                </p>
-                              )}
-
-                              {selectedLead.aiAnalysis && (
-                                <div className="mt-3 space-y-2 text-xs text-[#C7D2DE]">
-                                  <p className="text-[#F7F9FC]">
-                                    {selectedLead.aiAnalysis.categorySummary}
-                                  </p>
-                                  <p className="rounded-lg border border-[#14283D] bg-[#0B1930] p-2.5 text-xs leading-5">
-                                    <strong className="text-[#35E6FF]">Draft Reply:</strong>{" "}
-                                    {selectedLead.aiAnalysis.suggestedReply}
-                                  </p>
+                          {/* Optional Server-Side Gemini AI Triage with Guided Fallback */}
+                          {(() => {
+                            const aiLiveAvailable = Boolean(
+                              overview?.aiConfigured && overview?.aiAvailable === true
+                            );
+                            const guidedReply = `Hello ${selectedLead.name}, thank you for contacting Pawar Technology Services regarding ${
+                              selectedLead.service || "your business requirement"
+                            }. Our Pune engineering & consulting desk would be glad to review your goals${
+                              selectedLead.preferredDate
+                                ? ` around ${selectedLead.preferredDate}`
+                                : ""
+                            }—feel free to share a convenient 20-minute slot or call +91 90966 49556.`;
+                            return (
+                              <div className="rounded-xl border border-[#00D9FF]/40 bg-[#071525] p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#35E6FF]">
+                                    <Sparkles className="h-3.5 w-3.5 text-[#00D9FF]" />
+                                    AI Lead Triage
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={analyzingAi || !aiLiveAvailable}
+                                    onClick={() => void handleAiAnalyzeLead(selectedLead.id)}
+                                    className="min-h-[36px] rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    {analyzingAi
+                                      ? "Analyzing..."
+                                      : !aiLiveAvailable
+                                        ? "AI Triage Offline"
+                                        : "Analyze & Draft Reply"}
+                                  </button>
                                 </div>
-                              )}
-                            </div>
-                          )}
+
+                                {!aiLiveAvailable && (
+                                  <div className="mt-2.5 space-y-2 text-xs leading-5 text-[#9EB3CA]">
+                                    <p>
+                                      {!overview?.aiConfigured
+                                        ? "Gemini API key is not configured on the server. Using Guided Triage Fallback:"
+                                        : "Live Gemini AI is currently unreachable. Using Guided Triage Fallback:"}
+                                    </p>
+                                    <div className="rounded-lg border border-[#14283D] bg-[#0B1930] p-2.5 text-[#C7D2DE]">
+                                      <p className="text-[#F7F9FC]">
+                                        <strong className="text-[#35E6FF]">Guided Summary:</strong>{" "}
+                                        {selectedLead.type.replace("_", " ")} enquiry
+                                        {selectedLead.service ? ` for ${selectedLead.service}` : ""}
+                                        {selectedLead.budgetRange ? ` (${selectedLead.budgetRange})` : ""} · Suggested priority:{" "}
+                                        <span className="uppercase text-white">{selectedLead.priority}</span>.
+                                      </p>
+                                      <p className="mt-1.5">
+                                        <strong className="text-[#35E6FF]">Guided Reply Template:</strong>{" "}
+                                        {guidedReply}
+                                      </p>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          void navigator.clipboard
+                                            ?.writeText(guidedReply)
+                                            .then(() => {
+                                              setCopiedFallbackLeadId(selectedLead.id);
+                                              window.setTimeout(
+                                                () => setCopiedFallbackLeadId(null),
+                                                2000
+                                              );
+                                            })
+                                            .catch(() => {});
+                                        }}
+                                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#35E6FF] hover:underline cursor-pointer"
+                                      >
+                                        <ClipboardCopy className="h-3 w-3" />
+                                        <span>
+                                          {copiedFallbackLeadId === selectedLead.id
+                                            ? "Copied Guided Reply"
+                                            : "Copy Guided Reply"}
+                                        </span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {selectedLead.aiAnalysis && (
+                                  <div className="mt-3 space-y-2 text-xs text-[#C7D2DE]">
+                                    <p className="text-[#F7F9FC]">
+                                      {selectedLead.aiAnalysis.categorySummary}
+                                    </p>
+                                    <p className="rounded-lg border border-[#14283D] bg-[#0B1930] p-2.5 text-xs leading-5">
+                                      <strong className="text-[#35E6FF]">Draft Reply:</strong>{" "}
+                                      {selectedLead.aiAnalysis.suggestedReply}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
 
                           {/* Communication Log */}
                           <div className="border-t border-[#14283D] pt-4">
@@ -1854,7 +2231,7 @@ export default function AdminDashboard() {
                               Communication Log
                             </p>
 
-                            <form onSubmit={handleAddNote} className="mt-2.5 flex flex-wrap gap-2">
+                            <form noValidate onSubmit={handleAddNote} className="mt-2.5 flex flex-wrap gap-2">
                               <select
                                 value={noteChannel}
                                 onChange={(e) =>
@@ -1873,7 +2250,10 @@ export default function AdminDashboard() {
                               <input
                                 type="text"
                                 value={noteContent}
-                                onChange={(e) => setNoteContent(e.target.value)}
+                                onChange={(e) => {
+                                  setNoteContent(e.target.value);
+                                  if (crmNotice?.type === "error") setCrmNotice(null);
+                                }}
                                 placeholder="Log call summary or next step..."
                                 className="h-10 min-w-[160px] flex-1 rounded-lg border border-[#14283D] bg-[#071525] px-3 text-xs text-[#F7F9FC]"
                               />
@@ -1887,7 +2267,16 @@ export default function AdminDashboard() {
                             </form>
 
                             {crmNotice && (
-                              <p className="mt-2 text-xs text-[#35E6FF]">{crmNotice}</p>
+                              <p
+                                role={crmNotice.type === "error" ? "alert" : "status"}
+                                className={`mt-2 text-xs ${
+                                  crmNotice.type === "error"
+                                    ? "text-red-300"
+                                    : "text-[#35E6FF]"
+                                }`}
+                              >
+                                {crmNotice.text}
+                              </p>
                             )}
 
                             <div className="mt-3 max-h-44 space-y-2 overflow-y-auto">
@@ -1944,10 +2333,10 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() =>
-                        void downloadProtectedCsv(
+                        void handleExportCsv(
                           "/api/admin/appointments/export",
-                          token,
-                          `pts-appointments-${new Date().toISOString().slice(0, 10)}.csv`
+                          `pts-appointments-${new Date().toISOString().slice(0, 10)}.csv`,
+                          (n) => setApptNotice(n?.text || null)
                         )
                       }
                       className="pts-btn-secondary-dark text-xs"
@@ -2174,6 +2563,7 @@ export default function AdminDashboard() {
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     {/* Create Client Account */}
                     <form
+                      noValidate
                       onSubmit={handleCreateClient}
                       className="pts-glass-dark relative overflow-hidden p-6"
                     >
@@ -2222,6 +2612,19 @@ export default function AdminDashboard() {
                         />
                       </div>
 
+                      {clientNotice && (
+                        <p
+                          role={clientNotice.type === "error" ? "alert" : "status"}
+                          className={`mt-4 rounded-lg border px-3 py-2 text-xs ${
+                            clientNotice.type === "error"
+                              ? "border-red-500/40 bg-red-950/40 text-red-200"
+                              : "border-[#00D9FF]/40 bg-[#071525] text-[#35E6FF]"
+                          }`}
+                        >
+                          {clientNotice.text}
+                        </p>
+                      )}
+
                       {createdCredential && (
                         <div className="mt-4 rounded-xl border border-[#00D9FF]/50 bg-[#071525] p-4 text-xs">
                           <p className="font-semibold text-[#35E6FF]">
@@ -2257,6 +2660,7 @@ export default function AdminDashboard() {
 
                     {/* Assign Client Project */}
                     <form
+                      noValidate
                       onSubmit={handleCreateProject}
                       className="pts-glass-dark relative overflow-hidden p-6"
                     >
@@ -2318,6 +2722,19 @@ export default function AdminDashboard() {
                         className="pts-input-dark mt-3 min-h-[76px] text-xs"
                       />
 
+                      {projectCreateNotice && (
+                        <p
+                          role={projectCreateNotice.type === "error" ? "alert" : "status"}
+                          className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
+                            projectCreateNotice.type === "error"
+                              ? "border-red-500/40 bg-red-950/40 text-red-200"
+                              : "border-[#00D9FF]/40 bg-[#071525] text-[#35E6FF]"
+                          }`}
+                        >
+                          {projectCreateNotice.text}
+                        </p>
+                      )}
+
                       <button
                         type="submit"
                         disabled={creatingProject || clients.length === 0}
@@ -2337,7 +2754,16 @@ export default function AdminDashboard() {
                           Client Projects ({projects.length})
                         </h3>
                         {projectNotice && (
-                          <span className="text-xs text-[#35E6FF]">{projectNotice}</span>
+                          <span
+                            role={projectNotice.type === "error" ? "alert" : "status"}
+                            className={`text-xs ${
+                              projectNotice.type === "error"
+                                ? "text-red-300"
+                                : "text-[#35E6FF]"
+                            }`}
+                          >
+                            {projectNotice.text}
+                          </span>
                         )}
                       </div>
 
@@ -2447,7 +2873,7 @@ export default function AdminDashboard() {
                                     </select>
                                   </div>
                                 ))}
-                                <form onSubmit={handleAddProjectMilestone} className="flex flex-wrap gap-2 pt-1">
+                                <form noValidate onSubmit={handleAddProjectMilestone} className="flex flex-wrap gap-2 pt-1">
                                   <input
                                     type="text"
                                     value={msTitleDraft}
@@ -2507,7 +2933,7 @@ export default function AdminDashboard() {
                                     </button>
                                   </div>
                                 ))}
-                                <form onSubmit={handleAddProjectDocument} className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+                                <form noValidate onSubmit={handleAddProjectDocument} className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
                                   <input
                                     type="text"
                                     value={docTitleDraft}
@@ -2555,11 +2981,16 @@ export default function AdminDashboard() {
                                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#00D9FF]">
                                   Project Communication Timeline ({(selectedProject.timeline || []).length})
                                 </p>
-                                <form onSubmit={handlePostAdminTimeline} className="flex flex-col gap-2 sm:flex-row">
+                                <form noValidate onSubmit={handlePostAdminTimeline} className="flex flex-col gap-2 sm:flex-row">
                                   <input
                                     type="text"
                                     value={projTimelineDraft}
-                                    onChange={(e) => setProjTimelineDraft(e.target.value)}
+                                    onChange={(e) => {
+                                      setProjTimelineDraft(e.target.value);
+                                      if (projectNotice?.type === "error") {
+                                        setProjectNotice(null);
+                                      }
+                                    }}
                                     placeholder="Publish sprint update to client timeline..."
                                     className="h-10 min-w-0 flex-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs text-white"
                                   />
@@ -2616,31 +3047,57 @@ export default function AdminDashboard() {
                                 <input
                                   type="text"
                                   value={ticketReplyMap[t.id] || ""}
-                                  onChange={(e) =>
+                                  onChange={(e) => {
+                                    const nextVal = e.target.value;
                                     setTicketReplyMap((prev) => ({
                                       ...prev,
-                                      [t.id]: e.target.value,
-                                    }))
-                                  }
+                                      [t.id]: nextVal,
+                                    }));
+                                    if (ticketReplyNoticeMap[t.id]) {
+                                      setTicketReplyNoticeMap((prev) => {
+                                        const next = { ...prev };
+                                        delete next[t.id];
+                                        return next;
+                                      });
+                                    }
+                                  }}
                                   placeholder="Reply as PTS Support..."
                                   className="h-9 min-w-[160px] flex-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs text-[#F7F9FC]"
                                 />
                                 <button
                                   type="button"
+                                  disabled={replyingTicketId === t.id}
                                   onClick={() => void handleReplyTicket(t.id, "in_progress")}
-                                  className="min-h-[36px] rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF]"
+                                  className="min-h-[36px] rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:opacity-50"
                                 >
-                                  Send
+                                  {replyingTicketId === t.id ? "Sending..." : "Send"}
                                 </button>
                                 <button
                                   type="button"
+                                  disabled={replyingTicketId === t.id}
                                   onClick={() => void handleReplyTicket(t.id, "resolved")}
-                                  className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs font-semibold text-[#35E6FF] hover:border-[#35E6FF]"
+                                  className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs font-semibold text-[#35E6FF] hover:border-[#35E6FF] disabled:opacity-50"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                   Resolve
                                 </button>
                               </div>
+                              {ticketReplyNoticeMap[t.id] && (
+                                <p
+                                  role={
+                                    ticketReplyNoticeMap[t.id].type === "error"
+                                      ? "alert"
+                                      : "status"
+                                  }
+                                  className={`mt-2 text-xs ${
+                                    ticketReplyNoticeMap[t.id].type === "error"
+                                      ? "text-red-300"
+                                      : "text-[#35E6FF]"
+                                  }`}
+                                >
+                                  {ticketReplyNoticeMap[t.id].text}
+                                </p>
+                              )}
                             </div>
                           ))
                         )}
@@ -2665,10 +3122,10 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() =>
-                        void downloadProtectedCsv(
+                        void handleExportCsv(
                           "/api/admin/newsletter/export",
-                          token,
-                          `pts-subscribers-${new Date().toISOString().slice(0, 10)}.csv`
+                          `pts-subscribers-${new Date().toISOString().slice(0, 10)}.csv`,
+                          setSubscriberNotice
                         )
                       }
                       className="pts-btn-secondary-dark text-xs"
@@ -2677,6 +3134,19 @@ export default function AdminDashboard() {
                       <span>Export Subscribers CSV</span>
                     </button>
                   </div>
+
+                  {subscriberNotice && (
+                    <p
+                      role={subscriberNotice.type === "error" ? "alert" : "status"}
+                      className={`mt-4 rounded-lg border px-3 py-2 text-xs ${
+                        subscriberNotice.type === "error"
+                          ? "border-red-500/40 bg-red-950/40 text-red-200"
+                          : "border-[#00D9FF]/40 bg-[#071525] text-[#35E6FF]"
+                      }`}
+                    >
+                      {subscriberNotice.text}
+                    </p>
+                  )}
 
                   <div className="mt-5 divide-y divide-[#14283D]">
                     {subscribers.length === 0 ? (
@@ -2698,16 +3168,11 @@ export default function AdminDashboard() {
                           </div>
                           <button
                             type="button"
-                            onClick={() =>
-                              void deleteAdminSubscriber(token, sub.id).then(() =>
-                                setSubscribers((prev) =>
-                                  prev.filter((item) => item.id !== sub.id)
-                                )
-                              )
-                            }
-                            className="min-h-[36px] rounded border border-[#14283D] bg-[#071525] px-3 py-1 text-xs text-[#C7D2DE] transition hover:border-red-500/40 hover:text-red-300"
+                            disabled={deletingSubscriberId === sub.id}
+                            onClick={() => void handleDeleteSubscriber(sub.id)}
+                            className="min-h-[36px] rounded border border-[#14283D] bg-[#071525] px-3 py-1 text-xs text-[#C7D2DE] transition hover:border-red-500/40 hover:text-red-300 disabled:opacity-50"
                           >
-                            Remove
+                            {deletingSubscriberId === sub.id ? "Removing..." : "Remove"}
                           </button>
                         </div>
                       ))

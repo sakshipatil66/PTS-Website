@@ -857,7 +857,7 @@ export default function SolutionFinderSection() {
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmitPlan} className="space-y-1.5">
+                  <form noValidate onSubmit={handleSubmitPlan} className="space-y-1.5">
                     <p className="font-display text-[11px] font-bold uppercase tracking-wider text-[#35E6FF]">
                       Request Advisory Review
                     </p>

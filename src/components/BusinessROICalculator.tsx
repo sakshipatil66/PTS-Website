@@ -642,7 +642,7 @@ export default function BusinessROICalculator({
             )}
 
             {showEnquiryForm ? (
-              <form onSubmit={handleSubmitEnquiry} className="space-y-3">
+              <form noValidate onSubmit={handleSubmitEnquiry} className="space-y-3">
                 <p className="text-[12px] font-semibold text-white">
                   Submit ROI Model for Engineering Review
                 </p>

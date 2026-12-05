@@ -218,7 +218,7 @@ const RequestDemoModal = ({
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
             {errorMsg && (
               <div
                 role="alert"

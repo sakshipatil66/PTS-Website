@@ -82,6 +82,7 @@ const BookingModal = ({
     meetingType: "",
   });
   const [date, setDate] = useState<Date>();
+  const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const [time, setTime] = useState<string>("09:30 AM");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [visitorTimezone] = useState<string>(() => {
@@ -151,6 +152,8 @@ const BookingModal = ({
         message: defaultMessage || prev.message,
       }));
       setErrorMsg(null);
+    } else {
+      setDatePopoverOpen(false);
     }
   }, [isOpen, defaultService, defaultBudget, defaultMessage]);
 
@@ -235,6 +238,7 @@ const BookingModal = ({
       meetingType: "",
     });
     setDate(undefined);
+    setDatePopoverOpen(false);
     setTime("09:30 AM");
     setAcceptedTerms(false);
     setSlots([]);
@@ -248,6 +252,11 @@ const BookingModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    if (step < 3) {
+      nextStep();
+      return;
+    }
 
     if (!hasMinNameLength(formData.name, 2)) {
       setErrorMsg("Please enter your full name (at least 2 characters).");
@@ -388,8 +397,28 @@ const BookingModal = ({
   )}`;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto rounded-2xl border-[#1C3452] bg-[#040A13] p-5 text-[#F7F9FC] shadow-[0_28px_90px_rgba(4,10,19,0.9)] sm:max-w-[540px] sm:p-7">
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
+          setDatePopoverOpen(false);
+          onClose();
+        }
+      }}
+    >
+      <DialogContent
+        onEscapeKeyDown={(e) => {
+          if (datePopoverOpen) {
+            e.preventDefault();
+            setDatePopoverOpen(false);
+            return;
+          }
+          if (document.querySelector('[role="listbox"]')) {
+            e.preventDefault();
+          }
+        }}
+        className="max-h-[90svh] overflow-y-auto rounded-2xl border-[#1C3452] bg-[#040A13] p-5 text-[#F7F9FC] shadow-[0_28px_90px_rgba(4,10,19,0.9)] sm:max-w-[540px] sm:p-7"
+      >
         <div className="pts-hairline-cyan pointer-events-none absolute inset-x-0 top-0 h-px" />
         <DialogHeader>
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#00D9FF] tabular-nums">
@@ -514,7 +543,22 @@ const BookingModal = ({
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            noValidate
+            onSubmit={handleSubmit}
+            onKeyDown={(e) => {
+              if (
+                e.key === "Enter" &&
+                step < 3 &&
+                e.target instanceof HTMLInputElement &&
+                e.target.type !== "checkbox"
+              ) {
+                e.preventDefault();
+                nextStep();
+              }
+            }}
+            className="space-y-4"
+          >
             {/* Linear Electric Cyan Step Progress Rule */}
             <div className="grid grid-cols-3 gap-2" aria-hidden="true">
               {[1, 2, 3].map((i) => (
@@ -605,7 +649,7 @@ const BookingModal = ({
                     <Label className="flex items-center gap-2 text-xs text-[#C5D0DC]">
                       <CalendarIcon className="h-3.5 w-3.5 text-[#35E6FF]" /> Date
                     </Label>
-                    <Popover>
+                    <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen} modal>
                       <PopoverTrigger asChild>
                         <Button
                           type="button"
@@ -627,7 +671,10 @@ const BookingModal = ({
                         <Calendar
                           mode="single"
                           selected={date}
-                          onSelect={setDate}
+                          onSelect={(selected) => {
+                            setDate(selected);
+                            if (selected) setDatePopoverOpen(false);
+                          }}
                           initialFocus
                           className="bg-[#07111F] text-white"
                           disabled={(d) => {

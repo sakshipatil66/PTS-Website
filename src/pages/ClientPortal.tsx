@@ -28,7 +28,7 @@ import {
   Send,
   ShieldCheck,
 } from "lucide-react";
-import { handleTablistKeyDown } from "@/lib/validation";
+import { handleTablistKeyDown, isValidEmail } from "@/lib/validation";
 
 export default function ClientPortal() {
   const prefersReduced = useReducedMotion();
@@ -56,7 +56,10 @@ export default function ClientPortal() {
   );
   const [ticketMessage, setTicketMessage] = useState("");
   const [submittingTicket, setSubmittingTicket] = useState(false);
-  const [ticketFeedback, setTicketFeedback] = useState<string | null>(null);
+  const [ticketFeedback, setTicketFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   // Reply state per ticket
   const [replyTextMap, setReplyTextMap] = useState<Record<string, string>>({});
@@ -72,7 +75,7 @@ export default function ClientPortal() {
   >("all");
   const [timelineDrafts, setTimelineDrafts] = useState<Record<string, string>>({});
   const [timelinePostingId, setTimelinePostingId] = useState<string | null>(null);
-  const [timelineError, setTimelineError] = useState<string | null>(null);
+  const [timelineErrorMap, setTimelineErrorMap] = useState<Record<string, string>>({});
 
   const loadDashboard = async (activeToken: string) => {
     setLoading(true);
@@ -99,10 +102,20 @@ export default function ClientPortal() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (signingIn) return;
+    const trimmedEmail = email.trim();
+    const trimmedCode = accessCode.trim();
+    if (!isValidEmail(trimmedEmail)) {
+      setLoginError("Please enter a valid work email address.");
+      return;
+    }
+    if (trimmedCode.length < 4) {
+      setLoginError("Please enter your portal access code (at least 4 characters).");
+      return;
+    }
     setSigningIn(true);
     setLoginError(null);
     try {
-      const res = await loginClientPortal(email.trim(), accessCode.trim());
+      const res = await loginClientPortal(trimmedEmail, trimmedCode);
       setToken(res.token);
       setAccessCode("");
     } catch (err) {
@@ -123,33 +136,60 @@ export default function ClientPortal() {
   const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token || submittingTicket) return;
+    const subject = ticketSubject.trim();
+    const message = ticketMessage.trim();
+    if (subject.length < 3) {
+      setTicketFeedback({
+        type: "error",
+        text: "Please enter a clear subject (at least 3 characters).",
+      });
+      return;
+    }
+    if (message.length < 4) {
+      setTicketFeedback({
+        type: "error",
+        text: "Please describe your request (at least 4 characters).",
+      });
+      return;
+    }
     setSubmittingTicket(true);
     setTicketFeedback(null);
     try {
       await createClientSupportTicket(token, {
         projectId: ticketProjectId,
-        subject: ticketSubject,
+        subject,
         priority: ticketPriority,
-        message: ticketMessage,
+        message,
       });
       setTicketSubject("");
       setTicketMessage("");
-      setTicketFeedback("Support request created. Our Pune delivery team has been notified.");
+      setTicketFeedback({
+        type: "success",
+        text: "Support request created. Our Pune delivery team has been notified.",
+      });
       await loadDashboard(token);
       setActiveTab("tickets");
     } catch (err) {
-      setTicketFeedback(
-        err instanceof Error ? err.message : "Unable to submit support ticket."
-      );
+      setTicketFeedback({
+        type: "error",
+        text:
+          err instanceof Error ? err.message : "Unable to submit support ticket.",
+      });
     } finally {
       setSubmittingTicket(false);
     }
   };
 
   const handleTicketReply = async (ticketId: string) => {
-    if (!token) return;
+    if (!token || replySendingId) return;
     const text = (replyTextMap[ticketId] || "").trim();
-    if (text.length < 2) return;
+    if (text.length < 2) {
+      setReplyErrorMap((prev) => ({
+        ...prev,
+        [ticketId]: "Please enter a reply (at least 2 characters).",
+      }));
+      return;
+    }
     setReplySendingId(ticketId);
     setReplyErrorMap((prev) => {
       const next = { ...prev };
@@ -176,9 +216,19 @@ export default function ClientPortal() {
   const handleTimelinePost = async (projectId: string) => {
     if (!token || timelinePostingId) return;
     const message = (timelineDrafts[projectId] || "").trim();
-    if (message.length < 2) return;
+    if (message.length < 2) {
+      setTimelineErrorMap((prev) => ({
+        ...prev,
+        [projectId]: "Please enter a timeline message (at least 2 characters).",
+      }));
+      return;
+    }
     setTimelinePostingId(projectId);
-    setTimelineError(null);
+    setTimelineErrorMap((prev) => {
+      const next = { ...prev };
+      delete next[projectId];
+      return next;
+    });
     try {
       const updatedProject = await postClientProjectTimeline(token, projectId, message);
       setTimelineDrafts((prev) => ({ ...prev, [projectId]: "" }));
@@ -193,9 +243,11 @@ export default function ClientPortal() {
           : prev
       );
     } catch (err) {
-      setTimelineError(
-        err instanceof Error ? err.message : "Unable to post timeline message."
-      );
+      setTimelineErrorMap((prev) => ({
+        ...prev,
+        [projectId]:
+          err instanceof Error ? err.message : "Unable to post timeline message.",
+      }));
     } finally {
       setTimelinePostingId(null);
     }
@@ -242,7 +294,7 @@ export default function ClientPortal() {
                 Sign in with your registered organization email and access code issued by Pawar Technology Services to review active projects, deliverables, and support requests.
               </p>
 
-              <form onSubmit={handleLogin} className="mt-6 space-y-4">
+              <form noValidate onSubmit={handleLogin} className="mt-6 space-y-4">
                 <div>
                   <label
                     htmlFor="portal-client-email"
@@ -679,9 +731,12 @@ export default function ClientPortal() {
                               </span>
                             </div>
 
-                            {timelineError && (
-                              <p className="mb-3 rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-2 text-xs text-red-200">
-                                {timelineError}
+                            {timelineErrorMap[project.id] && (
+                              <p
+                                role="alert"
+                                className="mb-3 rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-2 text-xs text-red-200"
+                              >
+                                {timelineErrorMap[project.id]}
                               </p>
                             )}
 
@@ -689,12 +744,20 @@ export default function ClientPortal() {
                               <input
                                 type="text"
                                 value={timelineDrafts[project.id] || ""}
-                                onChange={(e) =>
+                                onChange={(e) => {
+                                  const nextVal = e.target.value;
                                   setTimelineDrafts((prev) => ({
                                     ...prev,
-                                    [project.id]: e.target.value,
-                                  }))
-                                }
+                                    [project.id]: nextVal,
+                                  }));
+                                  if (timelineErrorMap[project.id]) {
+                                    setTimelineErrorMap((prev) => {
+                                      const next = { ...prev };
+                                      delete next[project.id];
+                                      return next;
+                                    });
+                                  }
+                                }}
                                 placeholder="Post a project note, approval, or question to your PTS team..."
                                 className="pts-input-dark flex-1 text-xs"
                               />
@@ -760,6 +823,7 @@ export default function ClientPortal() {
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.85fr_1.15fr]">
                   {/* New Support Ticket Form */}
                   <form
+                    noValidate
                     onSubmit={handleCreateTicket}
                     className="pts-glass-dark relative h-fit overflow-hidden p-6"
                   >
@@ -840,8 +904,15 @@ export default function ClientPortal() {
                       </div>
 
                       {ticketFeedback && (
-                        <p className="rounded-lg border border-[#00D9FF]/40 bg-[#071525] px-3 py-2 text-xs text-[#35E6FF]">
-                          {ticketFeedback}
+                        <p
+                          role={ticketFeedback.type === "error" ? "alert" : "status"}
+                          className={`rounded-lg border px-3 py-2 text-xs ${
+                            ticketFeedback.type === "error"
+                              ? "border-red-500/40 bg-red-950/40 text-red-200"
+                              : "border-[#00D9FF]/40 bg-[#071525] text-[#35E6FF]"
+                          }`}
+                        >
+                          {ticketFeedback.text}
                         </p>
                       )}
 
@@ -979,12 +1050,20 @@ export default function ClientPortal() {
                             <input
                               type="text"
                               value={replyTextMap[ticket.id] || ""}
-                              onChange={(e) =>
+                              onChange={(e) => {
+                                const nextVal = e.target.value;
                                 setReplyTextMap((prev) => ({
                                   ...prev,
-                                  [ticket.id]: e.target.value,
-                                }))
-                              }
+                                  [ticket.id]: nextVal,
+                                }));
+                                if (replyErrorMap[ticket.id]) {
+                                  setReplyErrorMap((prev) => {
+                                    const next = { ...prev };
+                                    delete next[ticket.id];
+                                    return next;
+                                  });
+                                }
+                              }}
                               placeholder="Write a follow-up reply..."
                               className="pts-input-dark flex-1 text-xs"
                             />

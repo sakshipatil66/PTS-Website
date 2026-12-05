@@ -535,7 +535,7 @@ const Appointment = () => {
                     </span>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form noValidate onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <Label

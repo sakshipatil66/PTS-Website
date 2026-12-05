@@ -61,7 +61,7 @@ export default function PTSGuideWidget() {
   const [tab, setTab] = useState<"navigate" | "search" | "ask">("navigate");
   const [searchQuery, setSearchQuery] = useState("");
   const [aiConfigured, setAiConfigured] = useState<boolean>(false);
-  const [aiAvailable, setAiAvailable] = useState<boolean>(true);
+  const [aiAvailable, setAiAvailable] = useState<boolean>(false);
   const [fallbackMatches, setFallbackMatches] = useState<typeof SITE_SEARCH_INDEX>([]);
 
   const [question, setQuestion] = useState("");
@@ -102,8 +102,9 @@ export default function PTSGuideWidget() {
     fetch("/api/ai/status")
       .then((res) => res.json())
       .then((data: { configured?: boolean; available?: boolean }) => {
-        setAiConfigured(Boolean(data.configured));
-        setAiAvailable(data.available !== false);
+        const configured = Boolean(data.configured);
+        setAiConfigured(configured);
+        setAiAvailable(configured && data.available === true);
       })
       .catch(() => {
         setAiConfigured(false);
@@ -373,37 +374,59 @@ export default function PTSGuideWidget() {
             {tab === "ask" && (
               <div className="p-3">
                 {!aiConfigured || !aiAvailable ? (
-                  <div className="rounded-xl border border-[#14283D] bg-[#071525] p-4 text-xs leading-5 text-[#C7D2DE]">
-                    <p className="font-semibold text-[#FFFFFF]">
-                      Guided Service Concierge
-                    </p>
-                    <p className="mt-1.5">
-                      Use the interactive Solution Finder questionnaire or search across PTS services and software platforms, or speak directly with our Pune engineering desk.
-                    </p>
-                    <div className="mt-3 flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOpen(false);
-                          navigate("/");
-                          window.setTimeout(() => {
-                            document
-                              .getElementById("solution-finder")
-                              ?.scrollIntoView({ behavior: "smooth" });
-                          }, 220);
-                        }}
-                        className="h-9 rounded-lg border border-[#00D9FF]/50 bg-[#040A13] px-3 text-xs font-semibold text-[#35E6FF]"
-                      >
-                        Open Smart Solution Finder
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTab("search")}
-                        className="h-9 rounded-lg bg-[#14283D] px-3 text-xs font-semibold text-[#FFFFFF]"
-                      >
-                        Search Catalog
-                      </button>
+                  <div className="space-y-2.5">
+                    <div className="rounded-xl border border-[#14283D] bg-[#071525] p-4 text-xs leading-5 text-[#C7D2DE]">
+                      <p className="font-semibold text-[#FFFFFF]">
+                        Guided Service Concierge
+                      </p>
+                      <p className="mt-1.5">
+                        Live AI assistant is currently offline. Use the interactive Solution Finder questionnaire or search across PTS services and software platforms, or speak directly with our Pune engineering desk.
+                      </p>
+                      <div className="mt-3 flex flex-col gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpen(false);
+                            navigate("/");
+                            window.setTimeout(() => {
+                              document
+                                .getElementById("solution-finder")
+                                ?.scrollIntoView({ behavior: "smooth" });
+                            }, 220);
+                          }}
+                          className="h-9 rounded-lg border border-[#00D9FF]/50 bg-[#040A13] px-3 text-xs font-semibold text-[#35E6FF]"
+                        >
+                          Open Smart Solution Finder
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTab("search")}
+                          className="h-9 rounded-lg bg-[#14283D] px-3 text-xs font-semibold text-[#FFFFFF]"
+                        >
+                          Search Catalog
+                        </button>
+                      </div>
                     </div>
+                    {fallbackMatches.length > 0 && (
+                      <div className="rounded-xl border border-[#14283D] bg-[#071525] p-3">
+                        <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#00D9FF]">
+                          Recommended Catalog Pages
+                        </p>
+                        <div className="space-y-1">
+                          {fallbackMatches.map((item) => (
+                            <button
+                              key={item.to}
+                              type="button"
+                              onClick={() => handleNavigate(item.to)}
+                              className="flex w-full items-center justify-between rounded-lg bg-[#040A13] px-2.5 py-1.5 text-left text-xs text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                            >
+                              <span className="truncate font-medium">{item.title}</span>
+                              <ArrowRight className="h-3 w-3 shrink-0 text-[#00D9FF]" />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <>
@@ -420,28 +443,8 @@ export default function PTSGuideWidget() {
                           {m.text}
                         </div>
                       ))}
-                      {!aiAvailable && fallbackMatches.length > 0 && (
-                        <div className="mr-2 rounded-xl border border-[#14283D] bg-[#071525] p-2.5">
-                          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#00D9FF]">
-                            Recommended Catalog Pages
-                          </p>
-                          <div className="space-y-1">
-                            {fallbackMatches.map((item) => (
-                              <button
-                                key={item.to}
-                                type="button"
-                                onClick={() => handleNavigate(item.to)}
-                                className="flex w-full items-center justify-between rounded-lg bg-[#040A13] px-2.5 py-1.5 text-left text-xs text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
-                              >
-                                <span className="truncate font-medium">{item.title}</span>
-                                <ArrowRight className="h-3 w-3 shrink-0 text-[#00D9FF]" />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     </div>
-                    <form onSubmit={handleAskSubmit} className="mt-2.5 flex gap-2">
+                    <form noValidate onSubmit={handleAskSubmit} className="mt-2.5 flex gap-2">
                       <input
                         type="text"
                         aria-label="Ask about PTS services or products"

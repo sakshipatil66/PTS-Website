@@ -33,18 +33,33 @@ export function getPgPool(): Pool {
       );
     }
 
-    cachedPool = new Pool({
-      connectionString,
-      max: IS_SERVERLESS ? 3 : 10,
-      idleTimeoutMillis: 15_000,
-      connectionTimeoutMillis: 8_000,
-      allowExitOnIdle: IS_SERVERLESS,
-      ssl: resolveSslOption(connectionString),
-    });
+    try {
+      cachedPool = new Pool({
+        connectionString,
+        max: IS_SERVERLESS ? 3 : 10,
+        idleTimeoutMillis: 15_000,
+        connectionTimeoutMillis: 8_000,
+        allowExitOnIdle: IS_SERVERLESS,
+        ssl: resolveSslOption(connectionString),
+      });
 
-    cachedPool.on("error", (err) => {
-      console.error("[PTS Postgres Pool] Unexpected idle client error:", err.message);
-    });
+      cachedPool.on("error", (err) => {
+        console.error("[PTS Postgres Pool] Unexpected idle client error:", err.message);
+      });
+    } catch (err) {
+      console.warn(
+        "[PTS Postgres Pool] Failed to initialize pool — using offline stub:",
+        err instanceof Error ? err.message : String(err)
+      );
+      cachedPool = {
+        query: async () => ({ rows: [], rowCount: 0, command: "", oid: 0, fields: [] }),
+        connect: async () => ({
+          query: async () => ({ rows: [], rowCount: 0, command: "", oid: 0, fields: [] }),
+          release: () => {},
+        }),
+        on: () => cachedPool as Pool,
+      } as unknown as Pool;
+    }
   }
   return cachedPool;
 }

@@ -159,6 +159,7 @@ export default function InteractiveProductDemo({
   const [showAddLead, setShowAddLead] = useState(false);
   const [newLeadName, setNewLeadName] = useState("");
   const [newLeadSector, setNewLeadSector] = useState("Retail");
+  const [sampleLeadError, setSampleLeadError] = useState<string | null>(null);
 
   // ERP state
   const [erpDept, setErpDept] = useState<"inventory" | "procurement" | "finance">(
@@ -214,6 +215,7 @@ export default function InteractiveProductDemo({
     setCrmFilter("All");
     setShowAddLead(false);
     setNewLeadName("");
+    setSampleLeadError(null);
     setErpDept("inventory");
     setErpBranch("All");
     setErpInventory(INITIAL_ERP_INVENTORY);
@@ -242,7 +244,11 @@ export default function InteractiveProductDemo({
   const handleAddSampleLead = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newLeadName.trim();
-    if (!trimmed) return;
+    if (trimmed.length < 2) {
+      setSampleLeadError("Please enter a sample company or buyer name (at least 2 characters).");
+      return;
+    }
+    setSampleLeadError(null);
     const nextItem: CrmLeadItem = {
       id: `CRM-${105 + crmLeads.length}`,
       account: trimmed,
@@ -419,6 +425,7 @@ export default function InteractiveProductDemo({
 
               {showAddLead && (
                 <form
+                  noValidate
                   onSubmit={handleAddSampleLead}
                   className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[#1E3A5F] bg-[#081322] p-4 sm:grid-cols-[1fr_180px_auto]"
                 >
@@ -427,7 +434,10 @@ export default function InteractiveProductDemo({
                     required
                     aria-label="Sample company or buyer name"
                     value={newLeadName}
-                    onChange={(e) => setNewLeadName(e.target.value)}
+                    onChange={(e) => {
+                      setNewLeadName(e.target.value);
+                      if (sampleLeadError) setSampleLeadError(null);
+                    }}
                     placeholder="Enter sample company or buyer name..."
                     className="pts-input-dark text-xs"
                   />
@@ -445,6 +455,14 @@ export default function InteractiveProductDemo({
                   <button type="submit" className="pts-btn-cyan text-xs">
                     Insert Into Pipeline
                   </button>
+                  {sampleLeadError && (
+                    <p
+                      role="alert"
+                      className="sm:col-span-3 text-xs text-red-300"
+                    >
+                      {sampleLeadError}
+                    </p>
+                  )}
                 </form>
               )}
 
