@@ -48,6 +48,11 @@ import {
   type ConsultationType,
   type SlotAvailability,
 } from "@/lib/appointmentsApi";
+import {
+  hasMinNameLength,
+  isValidEmail,
+  isValidPhone,
+} from "@/lib/validation";
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -77,7 +82,8 @@ const BookingModal = ({
     meetingType: "",
   });
   const [date, setDate] = useState<Date>();
-  const [time, setTime] = useState<string>("9:30 AM");
+  const [time, setTime] = useState<string>("09:30 AM");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [visitorTimezone] = useState<string>(() => {
     try {
       return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
@@ -151,22 +157,22 @@ const BookingModal = ({
   const meetingTypes = ["Video Call", "Phone Call", "In-Person (Pune)"];
 
   const times = [
-    "9:30 AM",
+    "09:30 AM",
     "10:00 AM",
     "10:30 AM",
     "11:00 AM",
     "11:30 AM",
     "12:00 PM",
     "12:30 PM",
-    "2:00 PM",
-    "2:30 PM",
-    "3:00 PM",
-    "3:30 PM",
-    "4:00 PM",
-    "4:30 PM",
-    "5:00 PM",
-    "5:30 PM",
-    "6:00 PM",
+    "02:00 PM",
+    "02:30 PM",
+    "03:00 PM",
+    "03:30 PM",
+    "04:00 PM",
+    "04:30 PM",
+    "05:00 PM",
+    "05:30 PM",
+    "06:00 PM",
   ];
 
   const loadAvailability = async (selected: Date) => {
@@ -203,6 +209,7 @@ const BookingModal = ({
 
   const handleDownloadIcs = (booking: BookedAppointment) => {
     const ics = buildIcsCalendarInvite(booking);
+    if (!ics) return;
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -228,7 +235,8 @@ const BookingModal = ({
       meetingType: "",
     });
     setDate(undefined);
-    setTime("9:30 AM");
+    setTime("09:30 AM");
+    setAcceptedTerms(false);
     setSlots([]);
     setConfirmedBooking(null);
     setStep(1);
@@ -241,14 +249,28 @@ const BookingModal = ({
     e.preventDefault();
     if (isSubmitting) return;
 
-    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
-      setErrorMsg("Please complete your contact details in Step 1.");
+    if (!hasMinNameLength(formData.name, 2)) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
       setStep(1);
       return;
     }
-    if (!date || !time) {
-      setErrorMsg("Please pick an available date and IST slot in Step 2.");
+    if (!isValidEmail(formData.email)) {
+      setErrorMsg("Please enter a valid work email address.");
+      setStep(1);
+      return;
+    }
+    if (!isValidPhone(formData.phone, 6)) {
+      setErrorMsg("Please provide a valid phone number (at least 6 digits).");
+      setStep(1);
+      return;
+    }
+    if (!formData.service || !date || !time) {
+      setErrorMsg("Please pick a service, preferred date, and available IST slot in Step 2.");
       setStep(2);
+      return;
+    }
+    if (!acceptedTerms) {
+      setErrorMsg("Please accept the Terms of Service & Privacy Policy to confirm.");
       return;
     }
 
@@ -283,12 +305,32 @@ const BookingModal = ({
         setConfirmedBooking(result.appointment);
         setSubmitState("saved");
       } else if (result.statusCode === 409 || result.statusCode === 400) {
-        setErrorMsg(
+        const msg =
           result.error ||
-            "That time slot is already booked. Please choose another available slot."
-        );
-        setStep(2);
-        if (date) void loadAvailability(date);
+          "Please verify your booking details and selected slot.";
+        setErrorMsg(msg);
+        const lower = msg.toLowerCase();
+        const isStep1FieldError =
+          !lower.includes("already exists") &&
+          (lower.includes("name") ||
+            lower.includes("email") ||
+            lower.includes("phone"));
+        const isSlotOrDateIssue =
+          lower.includes("slot") ||
+          lower.includes("date") ||
+          lower.includes("sunday") ||
+          lower.includes("past") ||
+          lower.includes("service") ||
+          lower.includes("reserved");
+
+        if (isStep1FieldError) {
+          setStep(1);
+        } else if (isSlotOrDateIssue) {
+          setStep(2);
+          if (date) void loadAvailability(date);
+        } else if (result.statusCode === 409 && date) {
+          void loadAvailability(date);
+        }
       } else {
         setSubmitState("fallback");
       }
@@ -302,18 +344,30 @@ const BookingModal = ({
   const nextStep = () => {
     setErrorMsg(null);
     if (step === 1) {
-      if (
-        !formData.name.trim() ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) ||
-        !formData.phone.trim()
-      ) {
-        setErrorMsg("Please provide a valid name, email, and phone number.");
+      if (!hasMinNameLength(formData.name, 2)) {
+        setErrorMsg("Please enter your full name (at least 2 characters).");
+        return;
+      }
+      if (!isValidEmail(formData.email)) {
+        setErrorMsg("Please enter a valid work email address.");
+        return;
+      }
+      if (!isValidPhone(formData.phone, 6)) {
+        setErrorMsg("Please provide a valid phone number (at least 6 digits).");
         return;
       }
     }
     if (step === 2) {
-      if (!formData.service || !date) {
-        setErrorMsg("Please select a service and preferred consultation date.");
+      if (!formData.service) {
+        setErrorMsg("Please choose a service for your consultation.");
+        return;
+      }
+      if (!date) {
+        setErrorMsg("Please select a preferred consultation date.");
+        return;
+      }
+      if (!time) {
+        setErrorMsg("Please select an available IST time slot.");
         return;
       }
     }
@@ -704,8 +758,9 @@ const BookingModal = ({
                   <input
                     id="booking-terms"
                     type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
                     className="mt-1 h-4 w-4 rounded border-[#14283D] bg-[#0B192B] text-[#3478F6]"
-                    required
                   />
                   <label
                     htmlFor="booking-terms"
@@ -758,7 +813,7 @@ const BookingModal = ({
               ) : (
                 <Button
                   type="submit"
-                  disabled={isSubmitting || !date}
+                  disabled={isSubmitting || !date || !time}
                   className="flex-1 bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] font-bold text-[#071525] hover:from-[#FFFFFF] hover:to-[#35E6FF]"
                 >
                   {isSubmitting ? "Submitting..." : "Confirm Appointment"}

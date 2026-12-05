@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, AlertCircle, X, Mail, MessageCircle } from "lucide-react";
 import { submitLead } from "@/lib/submissions";
+import { hasMinNameLength, isValidEmail, isValidPhone } from "@/lib/validation";
 import { getWhatsAppUrl } from "@/components/WhatsAppButton";
 
 interface RequestDemoModalProps {
@@ -58,12 +59,16 @@ const RequestDemoModal = ({
     const trimmedPhone = formData.phone.trim();
     const selectedProduct = formData.product.trim() || "General Product Demo";
 
-    if (!trimmedName) {
-      setErrorMsg("Please enter your full name.");
+    if (!hasMinNameLength(trimmedName, 2)) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!isValidEmail(trimmedEmail)) {
       setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (trimmedPhone && !isValidPhone(trimmedPhone, 6)) {
+      setErrorMsg("Please enter a valid phone number (6 to 15 digits).");
       return;
     }
 
@@ -87,6 +92,14 @@ const RequestDemoModal = ({
           type: "saved",
           text: `Your demo request for ${selectedProduct} has been logged. Our product team will contact ${trimmedEmail} shortly.`,
         });
+      } else if (
+        result.statusCode &&
+        result.statusCode >= 400 &&
+        result.statusCode < 500
+      ) {
+        setErrorMsg(
+          result.error || "Please review your demo request details and try again."
+        );
       } else {
         setStatusMessage({
           type: "fallback",
@@ -207,7 +220,10 @@ const RequestDemoModal = ({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {errorMsg && (
-              <div className="rounded-lg border border-red-500/40 bg-red-950/35 px-3.5 py-2.5 text-xs text-red-200">
+              <div
+                role="alert"
+                className="rounded-lg border border-red-500/40 bg-red-950/35 px-3.5 py-2.5 text-xs text-red-200"
+              >
                 {errorMsg}
               </div>
             )}

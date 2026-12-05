@@ -35,6 +35,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 const ALL_SERVICES = [
   {
@@ -370,7 +371,12 @@ const Services = () => {
             theme="light"
             rightSlot={
               <div className="flex flex-col gap-3 sm:items-end">
-                <div role="tablist" aria-label="Service categories" className="flex flex-wrap gap-2">
+                <div
+                  role="tablist"
+                  aria-label="Service categories"
+                  onKeyDown={handleTablistKeyDown}
+                  className="flex flex-wrap gap-2"
+                >
                   {categories.map((cat) => {
                     const active = selectedCategory === cat;
                     return (
@@ -380,7 +386,7 @@ const Services = () => {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setSelectedCategory(cat)}
-                        className={`relative min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`relative min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                           active
                             ? "border-[#00D9FF] text-[#35E6FF] shadow-sm"
                             : "border-[#D5DEE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"

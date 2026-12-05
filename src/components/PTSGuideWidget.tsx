@@ -372,7 +372,7 @@ export default function PTSGuideWidget() {
 
             {tab === "ask" && (
               <div className="p-3">
-                {!aiConfigured ? (
+                {!aiConfigured || !aiAvailable ? (
                   <div className="rounded-xl border border-[#14283D] bg-[#071525] p-4 text-xs leading-5 text-[#C7D2DE]">
                     <p className="font-semibold text-[#FFFFFF]">
                       Guided Service Concierge

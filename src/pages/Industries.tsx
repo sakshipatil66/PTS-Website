@@ -17,6 +17,7 @@ import {
 import BookingModal from "@/components/BookingModal";
 import { INDUSTRY_VERTICALS } from "@/data/industriesData";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
+import { handleTablistKeyDown } from "@/lib/validation";
 import { ArrowRight, Building2, CheckCircle2, Layers } from "lucide-react";
 
 export default function Industries() {
@@ -109,6 +110,7 @@ export default function Industries() {
             <div
               role="tablist"
               aria-label="Industry sectors"
+              onKeyDown={handleTablistKeyDown}
               className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8"
             >
               {INDUSTRY_VERTICALS.map((ind) => {
@@ -120,7 +122,7 @@ export default function Industries() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedId(ind.id)}
-                    className={`relative flex min-h-[78px] flex-col items-start justify-between rounded-xl border p-3.5 text-left transition-colors ${
+                    className={`relative flex min-h-[78px] flex-col items-start justify-between rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                       isSelected
                         ? "border-[#00D9FF] text-[#35E6FF] shadow-[0_12px_28px_rgba(7,21,37,0.2)]"
                         : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6]"

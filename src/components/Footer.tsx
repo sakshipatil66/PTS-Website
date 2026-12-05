@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { submitNewsletter } from "@/lib/submissions";
+import { isValidEmail } from "@/lib/validation";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import {
@@ -91,8 +92,7 @@ const Footer = () => {
     if (subscribing) return;
 
     const trimmed = email.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmed)) {
+    if (!isValidEmail(trimmed)) {
       setStatusMessage({
         type: "error",
         text: "Please enter a valid email address.",
@@ -213,7 +213,7 @@ const Footer = () => {
                 href="mailto:Pawartechnologyservices@gmail.com"
                 aria-label="Email Pawar Technology Services"
                 title="Email"
-                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
               >
                 <Mail className="h-4 w-4" />
               </a>
@@ -222,7 +222,7 @@ const Footer = () => {
                 href="tel:+919096649556"
                 aria-label="Call Pawar Technology Services"
                 title="Phone"
-                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
               >
                 <Phone className="h-4 w-4" />
               </a>
@@ -233,18 +233,18 @@ const Footer = () => {
                 rel="noopener noreferrer"
                 aria-label="PTS Pune Office on Google Maps"
                 title="Google Maps"
-                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
               >
                 <MapPin className="h-4 w-4" />
               </a>
 
               <a
-                href="https://in.linkedin.com/company/pawar-technology-services"
+                href="https://www.linkedin.com/company/pawar-technology-services/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="PTS LinkedIn"
                 title="LinkedIn"
-                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
               >
                 <Linkedin className="h-4 w-4" />
               </a>
@@ -255,7 +255,7 @@ const Footer = () => {
                 rel="noopener noreferrer"
                 aria-label="PTS Instagram"
                 title="Instagram"
-                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition hover:-translate-y-0.5 hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
               >
                 <Instagram className="h-4 w-4" />
               </a>
@@ -370,7 +370,7 @@ const Footer = () => {
                 Software releases, case notes, and transformation guidance from our Pune studio.
               </p>
 
-              <form onSubmit={handleSubscribe} className="mt-3">
+              <form onSubmit={handleSubscribe} noValidate className="mt-3">
                 <div className="rounded-xl border border-[#1C3452] bg-[#040A13] p-1">
                   <div className="flex flex-col gap-1.5">
                     <Input
@@ -380,13 +380,13 @@ const Footer = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
                       required
-                      className="h-10 border-0 bg-transparent px-3 text-sm text-[#FFFFFF] shadow-none placeholder:text-[#94A3B8] focus-visible:ring-0 sm:text-xs"
+                      className="h-10 border-0 bg-transparent px-3 text-sm text-[#FFFFFF] shadow-none placeholder:text-[#94A3B8] focus-visible:ring-2 focus-visible:ring-[#35E6FF] sm:text-xs"
                     />
 
                     <Button
                       type="submit"
                       disabled={subscribing}
-                      className="group h-10 w-full rounded-lg bg-[#00D9FF] px-4 text-xs font-bold text-[#071525] hover:bg-[#35E6FF] whitespace-nowrap"
+                      className="group h-10 w-full rounded-lg bg-[#00D9FF] px-4 text-xs font-bold text-[#071525] hover:bg-[#35E6FF] focus-visible:ring-2 focus-visible:ring-[#FFFFFF] whitespace-nowrap"
                     >
                       {subscribing ? "Joining..." : "Subscribe"}
                       <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -397,11 +397,11 @@ const Footer = () => {
 
               {statusMessage ? (
                 <p
-                  role="status"
+                  role={statusMessage.type === "error" ? "alert" : "status"}
                   className={`mt-2 flex items-start gap-1.5 text-xs ${
                     statusMessage.type === "success"
                       ? "text-[#35E6FF]"
-                      : "text-[#C7D2DE]"
+                      : "text-red-300"
                   }`}
                 >
                   {statusMessage.type === "success" && (
@@ -458,7 +458,7 @@ const Footer = () => {
               <button
                 type="button"
                 onClick={handleReplayIntro}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1C3452] bg-[#071525] px-3.5 py-2 text-xs font-medium text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1C3452] bg-[#071525] px-3.5 py-2 text-xs font-medium text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#00D9FF]" />
                 <span>Replay Intro</span>
@@ -468,7 +468,7 @@ const Footer = () => {
                 type="button"
                 onClick={scrollToTop}
                 aria-label="Back to top"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1C3452] bg-[#071525] px-4 py-2 text-xs font-medium text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1C3452] bg-[#071525] px-4 py-2 text-xs font-medium text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF]"
               >
                 <span>Top</span>
                 <ArrowUp className="h-3.5 w-3.5" />

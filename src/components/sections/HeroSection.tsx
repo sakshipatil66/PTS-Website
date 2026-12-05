@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   ShieldCheck,
   TrendingUp,
@@ -17,6 +19,7 @@ import HeroShowcase3D from "../three/HeroShowcase3D";
 import SectionErrorBoundary from "../common/SectionErrorBoundary";
 import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { isIntroActive, shouldPlayInitialIntro } from "@/lib/introState";
+import { handleTablistKeyDown } from "@/lib/validation";
 import corporateHqDesktopImg from "@/assets/images/pts_corporate_hq_desktop_1796199302200.jpg";
 import corporateHqMobileImg from "@/assets/images/pts_corporate_hq_mobile_1796199302626.jpg";
 
@@ -468,9 +471,21 @@ const HeroSection = () => {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onKeyDown={(e) => {
+          if (e.defaultPrevented) return;
+          const target = e.target as HTMLElement | null;
+          if (
+            target?.closest('[role="tablist"]') ||
+            target?.tagName === "INPUT" ||
+            target?.tagName === "TEXTAREA" ||
+            target?.tagName === "SELECT"
+          ) {
+            return;
+          }
           if (e.key === "ArrowLeft") {
+            e.preventDefault();
             goToPrev();
           } else if (e.key === "ArrowRight") {
+            e.preventDefault();
             goToNext();
           }
         }}
@@ -569,43 +584,73 @@ const HeroSection = () => {
                 </motion.div>
               </motion.div>
 
-              {/* Synchronized 2.8s Slide Progress Indicators */}
-              <div
-                className="mt-1.5 flex items-center gap-1.5 sm:mt-2.5"
-                role="tablist"
-                aria-label="Hero slide indicators"
-              >
-                {HERO_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeSlide;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Show slide ${idx + 1}: ${slide.titleMain}`}
-                      onClick={() => goToSlide(idx)}
-                      className="flex min-h-[44px] items-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
-                    >
-                      <span
-                        className={`relative block h-1.5 overflow-hidden rounded-sm transition-all duration-300 ${
-                          isActive
-                            ? "w-14 bg-white/25"
-                            : "w-3 bg-white/35 hover:bg-white/65"
-                        }`}
+              {/* Synchronized 2.8s Slide Progress Indicators + Visible Arrow Controls */}
+              <div className="mt-2 flex flex-wrap items-center gap-3 sm:mt-3">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={goToPrev}
+                    aria-label="Previous slide"
+                    className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525]/85 text-[#C7D2DE] transition hover:border-[#00D9FF] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goToNext}
+                    aria-label="Next slide"
+                    className="grid h-11 w-11 place-items-center rounded-xl border border-[#1E3A5F] bg-[#071525]/85 text-[#35E6FF] transition hover:border-[#00D9FF] hover:bg-[#0B1930] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div
+                  className="flex items-center gap-1.5"
+                  role="tablist"
+                  aria-label="Hero slide indicators"
+                  onKeyDown={handleTablistKeyDown}
+                >
+                  {HERO_SLIDES.map((slide, idx) => {
+                    const isActive = idx === activeSlide;
+                    return (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Show slide ${idx + 1}: ${slide.titleMain}`}
+                        onClick={() => goToSlide(idx)}
+                        className="flex min-h-[44px] items-center rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                       >
-                        {isActive && (
-                          <span
-                            key={`${activeSlide}-${interactionTick}`}
-                            className={`absolute inset-0 rounded-sm bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] ${
-                              prefersReducedMotion || introWaiting ? "" : "pts-hero-progress"
-                            }`}
-                          />
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span
+                          className={`relative block h-1.5 overflow-hidden rounded-sm transition-all duration-300 ${
+                            isActive
+                              ? "w-14 bg-white/25"
+                              : "w-3 bg-white/35 hover:bg-white/65"
+                          }`}
+                        >
+                          {isActive && (
+                            <span
+                              key={`${activeSlide}-${interactionTick}`}
+                              className={`absolute inset-0 rounded-sm bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] ${
+                                prefersReducedMotion || introWaiting ? "" : "pts-hero-progress"
+                              }`}
+                            />
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <span
+                  aria-live="polite"
+                  className="font-mono text-[11px] font-semibold text-[#94A3B8] tabular-nums"
+                >
+                  {String(activeSlide + 1).padStart(2, "0")} /{" "}
+                  {String(HERO_SLIDES.length).padStart(2, "0")}
+                </span>
               </div>
             </div>
 

@@ -25,6 +25,7 @@ import {
 import { getBlogBySlug, getRelatedPosts, blogPosts } from "@/data/blogData";
 import { FaWhatsapp, FaFacebook } from "react-icons/fa";
 import { database, ref, push } from "@/lib/firebase";
+import { hasMinNameLength, isValidEmail } from "@/lib/validation";
 import toast from "react-hot-toast";
 
 interface SubmittedComment {
@@ -107,6 +108,7 @@ const BlogDetail = () => {
     comment: "",
   });
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [commentError, setCommentError] = useState<string | null>(null);
   const [submittedComments, setSubmittedComments] = useState<SubmittedComment[]>([]);
 
   useEffect(() => {
@@ -182,13 +184,26 @@ const BlogDetail = () => {
     const email = commentForm.email.trim();
     const comment = commentForm.comment.trim();
 
-    if (!name || !email || !comment) {
-      toast.error("Please fill in your name, email, and comment.", {
-        position: "bottom-center",
-      });
+    if (!hasMinNameLength(name, 2)) {
+      const msg = "Please enter your name (at least 2 characters).";
+      setCommentError(msg);
+      toast.error(msg, { position: "bottom-center" });
+      return;
+    }
+    if (!isValidEmail(email)) {
+      const msg = "Please enter a valid email address.";
+      setCommentError(msg);
+      toast.error(msg, { position: "bottom-center" });
+      return;
+    }
+    if (comment.length < 2) {
+      const msg = "Please write a comment (at least 2 characters).";
+      setCommentError(msg);
+      toast.error(msg, { position: "bottom-center" });
       return;
     }
 
+    setCommentError(null);
     setSubmittingComment(true);
     const createdAt = new Date().toISOString();
 
@@ -208,10 +223,10 @@ const BlogDetail = () => {
       } = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.ok || !data.comment) {
-        toast.error(
-          data.error || "Unable to post comment right now. Please try again.",
-          { position: "bottom-center" }
-        );
+        const msg =
+          data.error || "Unable to post comment right now. Please try again.";
+        setCommentError(msg);
+        toast.error(msg, { position: "bottom-center" });
         return;
       }
 
@@ -546,7 +561,15 @@ const BlogDetail = () => {
                     </div>
                   )}
 
-                  <form onSubmit={handleCommentSubmit} className="mt-6 space-y-4">
+                  <form onSubmit={handleCommentSubmit} noValidate className="mt-6 space-y-4">
+                    {commentError && (
+                      <p
+                        role="alert"
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700"
+                      >
+                        {commentError}
+                      </p>
+                    )}
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label

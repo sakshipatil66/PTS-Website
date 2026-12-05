@@ -13,6 +13,7 @@ import {
   RevealBlock,
   SectionIndexRail,
 } from "@/components/common/MotionPrimitives";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 const projects = [
   {
@@ -134,7 +135,7 @@ const ProjectsShowcase = () => {
               type="button"
               onClick={handlePrev}
               aria-label="Previous featured project"
-              className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white"
+              className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -142,7 +143,7 @@ const ProjectsShowcase = () => {
               type="button"
               onClick={handleNext}
               aria-label="Next featured project"
-              className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#0B1930]"
+              className="grid h-11 w-11 place-items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-[#35E6FF] transition-colors hover:border-[#00D9FF] hover:bg-[#0B1930] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -157,15 +158,7 @@ const ProjectsShowcase = () => {
         <div
           role="tablist"
           aria-label="Selected client projects"
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") {
-              e.preventDefault();
-              handleNext();
-            } else if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              handlePrev();
-            }
-          }}
+          onKeyDown={handleTablistKeyDown}
           className="no-scrollbar mb-4 flex gap-1.5 overflow-x-auto rounded-xl border border-[#14283D] bg-[#040A13]/90 p-1"
         >
           {projects.map((project, idx) => {
@@ -177,7 +170,7 @@ const ProjectsShowcase = () => {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => selectProject(idx)}
-                className={`relative flex min-h-[36px] flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative flex min-h-[36px] flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] whitespace-nowrap ${
                   isSelected
                     ? "text-[#071525]"
                     : "text-[#C5D0DC] hover:bg-[#0B192B]/80 hover:text-white"

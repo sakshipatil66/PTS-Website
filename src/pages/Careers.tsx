@@ -34,7 +34,165 @@ import {
 import SeoHead from "@/components/common/SeoHead";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { submitLead } from "@/lib/submissions";
+import {
+  hasMinNameLength,
+  isValidEmail,
+  isValidOptionalUrl,
+  isValidPhone,
+} from "@/lib/validation";
 import toast from "react-hot-toast";
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const ALLOWED_RESUME_EXTENSIONS = [".pdf", ".doc", ".docx"];
+
+function validateResumeFile(file: File | null): string | null {
+  if (!file) {
+    return "Please attach your resume (PDF, DOC, or DOCX up to 5 MB).";
+  }
+  const lower = file.name.toLowerCase();
+  if (!ALLOWED_RESUME_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+    return "Resume must be a PDF, DOC, or DOCX file.";
+  }
+  if (file.size === 0 || file.size > MAX_RESUME_BYTES) {
+    return "Resume file must be between 1 byte and 5 MB.";
+  }
+  return null;
+}
+
+async function uploadResumeToServer(file: File): Promise<{
+  fileName: string;
+  storedName: string;
+  sizeBytes: number;
+  url: string;
+}> {
+  const presignRes = await fetch("/api/uploads/resume/presign", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      kind: "resume",
+      fileName: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    }),
+  });
+
+  if (presignRes.ok) {
+    const presignData = (await presignRes.json().catch(() => ({}))) as {
+      ok?: boolean;
+      mode?: "r2" | "local";
+      fileName?: string;
+      storedName?: string;
+      uploadUrl?: string;
+      error?: string;
+    };
+
+    if (
+      presignData.ok &&
+      presignData.mode === "r2" &&
+      presignData.uploadUrl &&
+      presignData.storedName
+    ) {
+      const putRes = await fetch(presignData.uploadUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": file.type || "application/octet-stream",
+        },
+        body: file,
+      });
+
+      if (!putRes.ok) {
+        throw new Error(
+          "Unable to transfer resume file to private storage. Please try again."
+        );
+      }
+
+      const completeRes = await fetch("/api/uploads/resume/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "resume",
+          storedName: presignData.storedName,
+        }),
+      });
+
+      const completeData = (await completeRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        fileName?: string;
+        storedName?: string;
+        sizeBytes?: number;
+        url?: string;
+        error?: string;
+      };
+
+      if (
+        !completeRes.ok ||
+        !completeData.ok ||
+        !completeData.url ||
+        !completeData.storedName
+      ) {
+        throw new Error(
+          completeData.error ||
+            "Uploaded resume could not be verified. Please check the file format and try again."
+        );
+      }
+
+      return {
+        fileName: completeData.fileName || file.name,
+        storedName: completeData.storedName,
+        sizeBytes: completeData.sizeBytes ?? file.size,
+        url: completeData.url,
+      };
+    }
+  } else if (presignRes.status !== 404) {
+    const errData = (await presignRes.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(
+      errData.error || "Unable to upload resume right now. Please try again."
+    );
+  }
+
+  const dataBase64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () =>
+      reject(new Error("Could not read the selected resume file."));
+    reader.readAsDataURL(file);
+  });
+
+  const response = await fetch("/api/uploads/resume", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      kind: "resume",
+      fileName: file.name,
+      mimeType: file.type,
+      dataBase64,
+    }),
+  });
+
+  const data = (await response.json().catch(() => ({}))) as {
+    ok?: boolean;
+    fileName?: string;
+    storedName?: string;
+    sizeBytes?: number;
+    url?: string;
+    error?: string;
+  };
+
+  if (!response.ok || !data.ok || !data.url || !data.storedName) {
+    throw new Error(
+      data.error || "Unable to upload resume right now. Please try again."
+    );
+  }
+
+  return {
+    fileName: data.fileName || file.name,
+    storedName: data.storedName,
+    sizeBytes: data.sizeBytes ?? file.size,
+    url: data.url,
+  };
+}
 
 interface Opening {
   title: string;
@@ -214,13 +372,53 @@ const Careers = () => {
     });
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [formError, setFormError] = useState("");
+    const [uploadedResumeName, setUploadedResumeName] = useState("");
+
+    const handleResumeSelect = (file: File | null) => {
+      if (!file) {
+        setFormData((prev) => ({ ...prev, resume: null }));
+        return;
+      }
+      const err = validateResumeFile(file);
+      if (err) {
+        setFormError(err);
+        toast.error(err, { position: "bottom-center" });
+        return;
+      }
+      setFormError("");
+      setFormData((prev) => ({ ...prev, resume: file }));
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (submitting) return;
+      setFormError("");
+
+      if (!hasMinNameLength(formData.name, 2)) {
+        setFormError("Please enter your full name (at least 2 characters).");
+        return;
+      }
+      if (!isValidEmail(formData.email)) {
+        setFormError("Please enter a valid email address.");
+        return;
+      }
+      if (!isValidPhone(formData.phone, 6)) {
+        setFormError("Please provide a valid phone number (at least 6 digits).");
+        return;
+      }
+      const resumeErr = validateResumeFile(formData.resume);
+      if (resumeErr || !formData.resume) {
+        setFormError(resumeErr || "Please attach your resume.");
+        return;
+      }
+
       setSubmitting(true);
 
       try {
+        const uploaded = await uploadResumeToServer(formData.resume);
+        setUploadedResumeName(uploaded.fileName);
+
         const result = await submitLead({
           type: "career",
           name: formData.name.trim(),
@@ -234,16 +432,19 @@ const Careers = () => {
           meta: {
             applicationType: "role-specific",
             department: job.department,
-            resumeFileName: formData.resume?.name || "",
+            resumeFileName: uploaded.fileName,
+            resumeStoredName: uploaded.storedName,
+            resumeSizeBytes: uploaded.sizeBytes,
+            resumeUrl: uploaded.url,
           },
         });
 
         if (!result.saved) {
-          toast.error(
+          const errMsg =
             result.error ||
-              "Unable to submit right now. Please try emailing Pawartechnologyservices@gmail.com.",
-            { position: "bottom-center" }
-          );
+            "Unable to submit right now. Please try emailing Pawartechnologyservices@gmail.com.";
+          setFormError(errMsg);
+          toast.error(errMsg, { position: "bottom-center" });
           return;
         }
 
@@ -251,6 +452,13 @@ const Careers = () => {
         toast.success(`Application submitted for ${job.title}.`, {
           position: "bottom-center",
         });
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Resume upload failed. Your application was not submitted.";
+        setFormError(msg);
+        toast.error(msg, { position: "bottom-center" });
       } finally {
         setSubmitting(false);
       }
@@ -323,10 +531,13 @@ const Careers = () => {
                     Application Received
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                    Thank you, {formData.name}. Your profile for{" "}
-                    <strong className="text-[#07111F]">{job.title}</strong> has been
-                    logged. Our recruitment desk will review and follow up at{" "}
-                    {formData.email}.
+                    Thank you, {formData.name}. Your profile and resume (
+                    <strong className="text-[#07111F]">
+                      {uploadedResumeName || formData.resume?.name}
+                    </strong>
+                    ) for <strong className="text-[#07111F]">{job.title}</strong> have
+                    been uploaded and logged. Our recruitment desk will review and
+                    follow up at {formData.email}.
                   </p>
                   <button
                     type="button"
@@ -345,7 +556,15 @@ const Careers = () => {
                     Tell us about yourself
                   </h3>
 
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                    {formError && (
+                      <div
+                        role="alert"
+                        className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-900"
+                      >
+                        {formError}
+                      </div>
+                    )}
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label
@@ -425,7 +644,9 @@ const Careers = () => {
                               {formData.resume?.name || "Choose resume file"}
                             </p>
                             <p className="text-xs text-[#475569]">
-                              PDF, DOC or DOCX
+                              {formData.resume
+                                ? `${(formData.resume.size / 1024).toFixed(0)} KB · PDF, DOC or DOCX`
+                                : "PDF, DOC or DOCX (max 5 MB)"}
                             </p>
                           </div>
                         </div>
@@ -438,10 +659,7 @@ const Careers = () => {
                           required
                           accept=".pdf,.doc,.docx"
                           onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              resume: e.target.files?.[0] || null,
-                            })
+                            handleResumeSelect(e.target.files?.[0] || null)
                           }
                           className="hidden"
                         />
@@ -473,7 +691,7 @@ const Careers = () => {
                       className="pts-btn-cyan w-full justify-center disabled:opacity-50"
                     >
                       <span>
-                        {submitting ? "Submitting..." : "Submit Application"}
+                        {submitting ? "Uploading & Submitting..." : "Submit Application"}
                       </span>
                       <Send className="h-4 w-4" />
                     </button>
@@ -504,13 +722,69 @@ const Careers = () => {
     });
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [formError, setFormError] = useState("");
+    const [uploadedResumeName, setUploadedResumeName] = useState("");
+
+    const handleResumeSelect = (file: File | null) => {
+      if (!file) {
+        setFormData((prev) => ({ ...prev, resume: null }));
+        return;
+      }
+      const err = validateResumeFile(file);
+      if (err) {
+        setFormError(err);
+        toast.error(err, { position: "bottom-center" });
+        return;
+      }
+      setFormError("");
+      setFormData((prev) => ({ ...prev, resume: file }));
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (submitting) return;
+      setFormError("");
+
+      if (!hasMinNameLength(formData.candidateName, 2)) {
+        setFormError("Please enter your full name (at least 2 characters).");
+        return;
+      }
+      if (!hasMinNameLength(formData.position, 2)) {
+        setFormError("Please specify the position or skill area you are targeting.");
+        return;
+      }
+      if (!isValidEmail(formData.email)) {
+        setFormError("Please enter a valid email address.");
+        return;
+      }
+      if (!isValidPhone(formData.phone, 6)) {
+        setFormError("Please provide a valid phone number (at least 6 digits).");
+        return;
+      }
+      if (!hasMinNameLength(formData.degree, 2)) {
+        setFormError("Please enter your highest degree or qualification.");
+        return;
+      }
+      if (!isValidOptionalUrl(formData.linkedin)) {
+        setFormError("LinkedIn URL must start with http:// or https://.");
+        return;
+      }
+      if (!isValidOptionalUrl(formData.portfolio)) {
+        setFormError("Portfolio / GitHub URL must start with http:// or https://.");
+        return;
+      }
+      const resumeErr = validateResumeFile(formData.resume);
+      if (resumeErr || !formData.resume) {
+        setFormError(resumeErr || "Please attach your resume.");
+        return;
+      }
+
       setSubmitting(true);
 
       try {
+        const uploaded = await uploadResumeToServer(formData.resume);
+        setUploadedResumeName(uploaded.fileName);
+
         const result = await submitLead({
           type: "career",
           name: formData.candidateName.trim(),
@@ -529,16 +803,19 @@ const Careers = () => {
             currentLocation: formData.currentLocation.trim(),
             linkedin: formData.linkedin.trim(),
             portfolio: formData.portfolio.trim(),
-            resumeFileName: formData.resume?.name || "",
+            resumeFileName: uploaded.fileName,
+            resumeStoredName: uploaded.storedName,
+            resumeSizeBytes: uploaded.sizeBytes,
+            resumeUrl: uploaded.url,
           },
         });
 
         if (!result.saved) {
-          toast.error(
+          const errMsg =
             result.error ||
-              "Unable to submit right now. Please email Pawartechnologyservices@gmail.com.",
-            { position: "bottom-center" }
-          );
+            "Unable to submit right now. Please email Pawartechnologyservices@gmail.com.";
+          setFormError(errMsg);
+          toast.error(errMsg, { position: "bottom-center" });
           return;
         }
 
@@ -546,6 +823,13 @@ const Careers = () => {
         toast.success("General application received by PTS.", {
           position: "bottom-center",
         });
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Resume upload failed. Your application was not submitted.";
+        setFormError(msg);
+        toast.error(msg, { position: "bottom-center" });
       } finally {
         setSubmitting(false);
       }
@@ -616,9 +900,13 @@ const Careers = () => {
                     Profile Submitted Successfully
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                    Thank you, {formData.candidateName}. Your general application for{" "}
-                    <strong className="text-[#07111F]">{formData.position}</strong> has
-                    been saved for review.
+                    Thank you, {formData.candidateName}. Your general application and
+                    resume (
+                    <strong className="text-[#07111F]">
+                      {uploadedResumeName || formData.resume?.name}
+                    </strong>
+                    ) for <strong className="text-[#07111F]">{formData.position}</strong>{" "}
+                    have been uploaded and saved for review.
                   </p>
                   <button
                     type="button"
@@ -637,7 +925,15 @@ const Careers = () => {
                     Complete your application
                   </h3>
 
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                    {formError && (
+                      <div
+                        role="alert"
+                        className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-900"
+                      >
+                        {formError}
+                      </div>
+                    )}
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label
@@ -815,9 +1111,16 @@ const Careers = () => {
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <FileText className="h-5 w-5 shrink-0 text-[#0077B6]" />
-                          <p className="truncate text-xs font-semibold text-[#07111F]">
-                            {formData.resume?.name || "Choose PDF, DOC, or DOCX"}
-                          </p>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-[#07111F]">
+                              {formData.resume?.name || "Choose PDF, DOC, or DOCX"}
+                            </p>
+                            <p className="text-xs text-[#475569]">
+                              {formData.resume
+                                ? `${(formData.resume.size / 1024).toFixed(0)} KB · Ready to upload`
+                                : "Max file size 5 MB"}
+                            </p>
+                          </div>
                         </div>
                         <span className="rounded-md border border-[#D5DEE8] bg-white px-3 py-1 text-xs font-medium text-[#07111F]">
                           Browse
@@ -828,10 +1131,7 @@ const Careers = () => {
                           required
                           accept=".pdf,.doc,.docx"
                           onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              resume: e.target.files?.[0] || null,
-                            })
+                            handleResumeSelect(e.target.files?.[0] || null)
                           }
                           className="hidden"
                         />
@@ -864,7 +1164,7 @@ const Careers = () => {
                     >
                       <span>
                         {submitting
-                          ? "Submitting..."
+                          ? "Uploading & Submitting..."
                           : "Submit General Application"}
                       </span>
                       <Send className="h-4 w-4" />

@@ -43,6 +43,12 @@ import {
   buildWhatsAppUrl,
   submitLead,
 } from "@/lib/submissions";
+import {
+  handleTablistKeyDown,
+  hasMinNameLength,
+  isValidEmail,
+  isValidPhone,
+} from "@/lib/validation";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 
 const PROJECT_TYPE_OPTIONS = [
@@ -145,6 +151,7 @@ const Contact = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<ContactFieldKey, string>>>({});
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [submittedRecord, setSubmittedRecord] = useState<{
@@ -235,7 +242,7 @@ const Contact = () => {
       name: "LinkedIn",
       handle: "Pawar Technology Services",
       icon: Linkedin,
-      url: "https://in.linkedin.com/company/pawar-technology-services",
+      url: "https://www.linkedin.com/company/pawar-technology-services/",
     },
     {
       name: "Instagram",
@@ -300,15 +307,20 @@ const Contact = () => {
     if (!lastName) {
       errors.lastName = "Please enter your last name.";
     }
+    if (
+      !errors.firstName &&
+      !errors.lastName &&
+      !hasMinNameLength(`${firstName} ${lastName}`, 2)
+    ) {
+      errors.firstName = "Please enter at least 2 characters for your name.";
+    }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email)) {
+    if (!isValidEmail(email)) {
       errors.email = "Please enter a valid work or personal email address.";
     }
 
-    const phoneDigits = phone.replace(/\D/g, "");
-    if (!phone || phoneDigits.length < 7) {
-      errors.phone = "Please provide a valid phone or WhatsApp number.";
+    if (!phone || !isValidPhone(phone, 6)) {
+      errors.phone = "Please provide a valid phone or WhatsApp number (6 to 15 digits).";
     }
 
     if (!subject) {
@@ -333,6 +345,7 @@ const Contact = () => {
     }
 
     setFieldErrors({});
+    setSubmitError(null);
     setIsSubmitting(true);
 
     try {
@@ -354,43 +367,60 @@ const Contact = () => {
         },
       });
 
-      setSubmittedRecord({
-        status: result.saved ? "saved" : "fallback",
-        name: fullName,
-        email,
-        projectType: formData.projectType,
-        timeline: formData.timeline,
-        subject,
-        budget: formData.budget.trim() || "To be discussed",
-        message,
-      });
-
       if (result.saved) {
+        setSubmittedRecord({
+          status: "saved",
+          name: fullName,
+          email,
+          projectType: formData.projectType,
+          timeline: formData.timeline,
+          subject,
+          budget: formData.budget.trim() || "To be discussed",
+          message,
+        });
         toast.success("Enquiry received! Our Pune team will respond shortly.", {
           position: "bottom-center",
           duration: 4500,
         });
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          phone: "",
+          company: "",
+          projectType: PROJECT_TYPE_OPTIONS[0],
+          budget: "",
+          timeline: TIMELINE_OPTIONS[0],
+          preferredDate: "",
+          subject: "",
+          message: "",
+        });
+      } else if (
+        result.statusCode &&
+        result.statusCode >= 400 &&
+        result.statusCode < 500
+      ) {
+        const errMessage =
+          result.error || "Please review the form details and try again.";
+        setSubmitError(errMessage);
+        toast.error(errMessage, { position: "bottom-center", duration: 4500 });
       } else {
+        setSubmittedRecord({
+          status: "fallback",
+          name: fullName,
+          email,
+          projectType: formData.projectType,
+          timeline: formData.timeline,
+          subject,
+          budget: formData.budget.trim() || "To be discussed",
+          message,
+        });
         toast.error(
           result.error ||
             "Please use direct Email or WhatsApp below to reach our team.",
           { position: "bottom-center", duration: 4500 }
         );
       }
-
-      setFormData({
-        firstName: "",
-        lastName: "",
-        email: "",
-        phone: "",
-        company: "",
-        projectType: PROJECT_TYPE_OPTIONS[0],
-        budget: "",
-        timeline: TIMELINE_OPTIONS[0],
-        preferredDate: "",
-        subject: "",
-        message: "",
-      });
     } catch (error: unknown) {
       console.error("Error submitting contact form:", error);
       toast.error(
@@ -511,6 +541,7 @@ const Contact = () => {
                   id="contact-hub-tabs"
                   role="tablist"
                   aria-label="Contact hub mode"
+                  onKeyDown={handleTablistKeyDown}
                   className="flex w-full flex-wrap scroll-mt-28 gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm sm:inline-flex sm:w-auto"
                 >
                   {(
@@ -529,7 +560,7 @@ const Contact = () => {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                        className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                           active
                             ? "text-[#35E6FF]"
                             : "text-[#475569] hover:text-[#07111F]"
@@ -680,6 +711,14 @@ const Contact = () => {
                         )}
 
                       <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+                        {submitError && (
+                          <div
+                            role="alert"
+                            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+                          >
+                            {submitError}
+                          </div>
+                        )}
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div>
                             <Label

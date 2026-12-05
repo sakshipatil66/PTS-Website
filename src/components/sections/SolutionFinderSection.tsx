@@ -16,6 +16,12 @@ import {
 } from "lucide-react";
 import BookingModal from "@/components/BookingModal";
 import { submitLead } from "@/lib/submissions";
+import {
+  handleTablistKeyDown,
+  hasMinNameLength,
+  isValidEmail,
+  isValidPhone,
+} from "@/lib/validation";
 import { getWhatsAppUrl } from "@/components/WhatsAppButton";
 import {
   AmbientCyanField,
@@ -303,12 +309,17 @@ export default function SolutionFinderSection() {
 
     const trimmedName = contactName.trim();
     const trimmedEmail = contactEmail.trim();
-    if (!trimmedName) {
-      setErrorMsg("Please enter your name to send this readiness report.");
+    const trimmedPhone = contactPhone.trim();
+    if (!hasMinNameLength(trimmedName, 2)) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!isValidEmail(trimmedEmail)) {
       setErrorMsg("Please enter a valid work email address.");
+      return;
+    }
+    if (trimmedPhone && !isValidPhone(trimmedPhone, 6)) {
+      setErrorMsg("Please enter a valid phone number (6 to 15 digits).");
       return;
     }
 
@@ -320,7 +331,7 @@ export default function SolutionFinderSection() {
         type: "readiness_assessment",
         name: trimmedName,
         email: trimmedEmail,
-        phone: contactPhone.trim(),
+        phone: trimmedPhone,
         service: selectedServices.join(", "),
         budgetRange: budget,
         message: summaryText,
@@ -339,6 +350,14 @@ export default function SolutionFinderSection() {
 
       if (result.saved) {
         setSubmitState("saved");
+      } else if (
+        result.statusCode &&
+        result.statusCode >= 400 &&
+        result.statusCode < 500
+      ) {
+        setErrorMsg(
+          result.error || "Please check your contact details and try again."
+        );
       } else {
         setSubmitState("fallback");
       }
@@ -404,6 +423,7 @@ export default function SolutionFinderSection() {
                 <div
                   role="tablist"
                   aria-label="Assessment steps"
+                  onKeyDown={handleTablistKeyDown}
                   className="flex flex-wrap items-center gap-1 rounded-xl border border-[#14283D] bg-[#040A13] p-1"
                 >
                   {[
@@ -418,7 +438,7 @@ export default function SolutionFinderSection() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setWizardStep(tab.id)}
-                        className={`relative min-h-[38px] sm:min-h-[34px] rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
+                        className={`relative min-h-[38px] sm:min-h-[34px] rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"
@@ -843,7 +863,10 @@ export default function SolutionFinderSection() {
                     </p>
 
                     {errorMsg && (
-                      <p className="rounded-lg border border-red-500/40 bg-red-950/35 px-3 py-1.5 text-xs text-red-200">
+                      <p
+                        role="alert"
+                        className="rounded-lg border border-red-500/40 bg-red-950/35 px-3 py-1.5 text-xs text-red-200"
+                      >
                         {errorMsg}
                       </p>
                     )}

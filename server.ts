@@ -4,19 +4,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { z } from "zod";
 import {
-  APPOINTMENTS_FILE,
   APPOINTMENT_SLOTS_IST,
-  AUDIT_FILE,
-  AUTH_FILE,
-  BLOG_COMMENTS_FILE,
   DATA_DIR,
-  LEADS_FILE,
-  NEWSLETTER_FILE,
-  PORTAL_FILE,
   UPLOADS_DIR,
-  appendAuditEntry,
   assertProductionSessionSecret,
-  enqueueWrite,
   ensureDataDir,
   ensureUploadsDir,
   getConfiguredSessionSecretSource,
@@ -25,19 +16,11 @@ import {
   issueSessionToken,
   loadRevokedTokens,
   normalizeAppointmentSlot,
-  normalizeLead,
-  readAuthState,
-  readJsonArray,
-  readPortalState,
-  revokeSessionToken,
-  timingSafeEqualPlaintext,
   toCsvCell,
   toPublicClient,
   verifySecretHash,
   verifySessionToken,
-  writeJsonFile,
   type AppointmentRecord,
-  type AuditEntry,
   type ClientAccount,
   type ClientProject,
   type ClientTicket,
@@ -45,9 +28,59 @@ import {
   type ProjectTimelineEntry,
   type SessionPayload,
   type StoredBlogComment,
-  type StoredLead,
-  type StoredSubscriber,
 } from "./server/storage.js";
+import {
+  checkDatabaseReachable,
+  consumeDatabaseRateLimit,
+  isDatabaseConfigured,
+} from "./server/db.js";
+import {
+  createProtectedR2DownloadUrl,
+  createResumePresignedUpload,
+  deleteR2Object,
+  inspectR2ObjectHeadAndMagicBytes,
+  isR2Configured,
+} from "./server/r2.js";
+import {
+  addLeadNoteRepo,
+  appendAuditEntryRepo,
+  appendProjectTimelineRepo,
+  claimAdminCredentialsRepo,
+  createBlogCommentRepo,
+  createClientAccountRepo,
+  createClientProjectRepo,
+  createClientTicketRepo,
+  createLeadRepo,
+  createPendingUploadRecordRepo,
+  createAppointmentWithLeadRepo,
+  deleteLeadByIdRepo,
+  deleteSubscriberByIdRepo,
+  deleteUploadRecordRepo,
+  findClientByEmailRepo,
+  findClientByIdRepo,
+  findLeadByIdRepo,
+  findUploadRecordRepo,
+  getAdminCredentialsRepo,
+  getRepositoryPersistenceInfo,
+  getTakenSlotsForDateRepo,
+  isSessionTokenRevokedRepo,
+  listAppointmentsRepo,
+  listAuditLogsRepo,
+  listBlogCommentsRepo,
+  listClientAccountsRepo,
+  listLeadsRepo,
+  listSubscribersRepo,
+  markUploadRecordVerifiedRepo,
+  readClientDashboardRepo,
+  readPortalSnapshotRepo,
+  replyAdminTicketRepo,
+  replyClientTicketRepo,
+  revokeSessionTokenRepo,
+  subscribeNewsletterRepo,
+  updateAppointmentByIdRepo,
+  updateClientProjectRepo,
+  updateLeadByIdRepo,
+} from "./server/repositories/ptsRepository.js";
 import {
   GeminiServiceError,
   analyzeLeadWithGemini,
@@ -55,9 +88,17 @@ import {
   getGeminiStatus,
   isGeminiConfigured,
 } from "./server/ai.js";
+import {
+  isEmailConfigured,
+  sendAppointmentNotificationEmail,
+  sendLeadNotificationEmail,
+  sendNewsletterNotificationEmail,
+} from "./server/email.js";
+import { timingSafeEqualPlaintext } from "./server/storage.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.PTS_SERVERLESS);
 
 interface AuthedRequest extends Request {
   auth?: SessionPayload;
@@ -77,7 +118,20 @@ const leadSchema = z.object({
   ]),
   name: z.string().trim().min(2, "Please provide your full name.").max(120),
   email: z.string().trim().email("Please enter a valid email address.").max(180),
-  phone: z.string().trim().max(40).optional().default(""),
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .optional()
+    .default("")
+    .refine(
+      (val) => {
+        if (!val) return true;
+        const digits = val.replace(/\D/g, "").length;
+        return digits >= 6 && digits <= 15;
+      },
+      "Please enter a valid phone number (6 to 15 digits)."
+    ),
   company: z.string().trim().max(140).optional().default(""),
   service: z.string().trim().max(180).optional().default(""),
   budgetRange: z.string().trim().max(100).optional().default(""),
@@ -227,7 +281,18 @@ const appointmentCreateSchema = z.object({
   department: z.string().trim().max(100).optional().default("General Inquiry"),
   name: z.string().trim().min(2, "Please provide your full name.").max(120),
   email: z.string().trim().email("Please enter a valid email address.").max(180),
-  phone: z.string().trim().min(6, "Please provide a valid phone number.").max(40),
+  phone: z
+    .string()
+    .trim()
+    .min(6, "Please provide a valid phone number.")
+    .max(40)
+    .refine(
+      (val) => {
+        const digits = val.replace(/\D/g, "").length;
+        return digits >= 6 && digits <= 15;
+      },
+      "Please provide a valid phone number (at least 6 digits)."
+    ),
   company: z.string().trim().max(140).optional().default(""),
   message: z.string().trim().max(2500).optional().default(""),
   source: z.string().trim().max(100).optional().default("appointment_page"),
@@ -294,6 +359,21 @@ const ALLOWED_UPLOAD_EXTS: Record<"resume" | "salary_slip", Set<string>> = {
   salary_slip: new Set([".pdf", ".jpg", ".jpeg", ".png"]),
 };
 
+const uploadPresignSchema = z.object({
+  kind: z.enum(["resume", "salary_slip"]),
+  fileName: z.string().trim().min(1).max(180),
+  mimeType: z.string().trim().max(120).optional().default(""),
+  sizeBytes: z.number().int().min(1).max(MAX_UPLOAD_BYTES),
+});
+
+const uploadCompleteSchema = z.object({
+  kind: z.enum(["resume", "salary_slip"]),
+  storedName: z
+    .string()
+    .trim()
+    .regex(/^[a-f0-9-]+-[a-zA-Z0-9._-]+$/, "Invalid stored file identifier."),
+});
+
 function matchesFileSignature(ext: string, buf: Buffer): boolean {
   if (buf.length < 4) return false;
   if (ext === ".pdf") {
@@ -330,7 +410,11 @@ function extractBearerToken(req: Request): string | null {
   return authHeader.slice(7).trim();
 }
 
-function requireAdmin(req: AuthedRequest, res: Response, next: NextFunction): void {
+async function requireAdmin(
+  req: AuthedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   const token = extractBearerToken(req);
   if (!token) {
     res.status(401).json({ ok: false, error: "Admin authentication required." });
@@ -338,6 +422,10 @@ function requireAdmin(req: AuthedRequest, res: Response, next: NextFunction): vo
   }
   const payload = verifySessionToken(token);
   if (!payload || payload.role !== "admin") {
+    res.status(401).json({ ok: false, error: "Invalid or expired admin session." });
+    return;
+  }
+  if (await isSessionTokenRevokedRepo(payload.jti)) {
     res.status(401).json({ ok: false, error: "Invalid or expired admin session." });
     return;
   }
@@ -360,9 +448,12 @@ async function requireClient(
     res.status(401).json({ ok: false, error: "Invalid or expired client session." });
     return;
   }
-  const authState = await readAuthState();
-  const client = authState.clients.find((c) => c.id === payload.sub && c.active);
-  if (!client) {
+  if (await isSessionTokenRevokedRepo(payload.jti)) {
+    res.status(401).json({ ok: false, error: "Invalid or expired client session." });
+    return;
+  }
+  const client = await findClientByIdRepo(payload.sub);
+  if (!client || !client.active) {
     res.status(401).json({ ok: false, error: "Client account is inactive or missing." });
     return;
   }
@@ -371,18 +462,41 @@ async function requireClient(
 }
 
 function createEndpointRateLimiter(options: {
+  namespace: string;
   windowMs: number;
   max: number;
   message: string;
 }) {
   const buckets = new Map<string, { count: number; resetAt: number }>();
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const ip =
       (req.headers["x-forwarded-for"] as string | undefined)
         ?.split(",")[0]
         ?.trim() ||
       req.ip ||
       "unknown";
+
+    if (isDatabaseConfigured()) {
+      try {
+        const dbResult = await consumeDatabaseRateLimit(
+          `${options.namespace}:${ip}`,
+          options.windowMs,
+          options.max
+        );
+        if (!dbResult.allowed) {
+          res.status(429).json({ ok: false, error: options.message });
+          return;
+        }
+        next();
+        return;
+      } catch (err) {
+        console.warn(
+          `[PTS RateLimit:${options.namespace}] Database rate-limit check failed, falling back to process bucket:`,
+          err instanceof Error ? err.message : String(err)
+        );
+      }
+    }
+
     const now = Date.now();
     const bucket = buckets.get(ip);
     if (!bucket || bucket.resetAt <= now) {
@@ -405,40 +519,51 @@ function createEndpointRateLimiter(options: {
 }
 
 const authRateLimiter = createEndpointRateLimiter({
+  namespace: "auth",
   windowMs: 60_000,
   max: 20,
   message: "Too many sign-in attempts. Please wait a minute and try again.",
 });
 
 const aiRateLimiter = createEndpointRateLimiter({
+  namespace: "ai",
   windowMs: 60_000,
   max: 25,
   message: "Too many assistant requests. Please wait a moment or use Smart Search.",
 });
 
 const bookingRateLimiter = createEndpointRateLimiter({
+  namespace: "booking",
   windowMs: 60_000,
   max: 20,
   message: "Too many booking requests. Please wait a minute before trying again.",
 });
 
 const commentRateLimiter = createEndpointRateLimiter({
+  namespace: "comment",
   windowMs: 60_000,
   max: 12,
   message: "Too many comments posted. Please wait a minute and try again.",
 });
 
 const uploadRateLimiter = createEndpointRateLimiter({
+  namespace: "upload",
   windowMs: 60_000,
   max: 10,
   message: "Too many file uploads. Please wait a minute and try again.",
 });
 
-async function startServer(): Promise<void> {
+let cachedAppPromise: Promise<express.Express> | null = null;
+
+async function buildApp(): Promise<express.Express> {
   assertProductionSessionSecret();
-  await ensureDataDir();
-  await ensureUploadsDir();
-  await loadRevokedTokens();
+  if (!IS_SERVERLESS || !isDatabaseConfigured()) {
+    await ensureDataDir();
+    await ensureUploadsDir();
+  }
+  if (!isDatabaseConfigured()) {
+    await loadRevokedTokens();
+  }
 
   const app = express();
   app.disable("x-powered-by");
@@ -477,23 +602,34 @@ async function startServer(): Promise<void> {
   app.get("/api/health", async (_req, res) => {
     const aiStatus = await getGeminiStatus(isGeminiConfigured());
     const sessionSecretSource = getConfiguredSessionSecretSource();
+    const persistence = getRepositoryPersistenceInfo();
     let dataWritable = false;
-    try {
-      await ensureDataDir();
-      await fs.access(DATA_DIR);
-      dataWritable = true;
-    } catch {
-      dataWritable = false;
+    if (persistence.dbConfigured) {
+      dataWritable = await checkDatabaseReachable();
+    } else {
+      try {
+        await ensureDataDir();
+        await fs.access(DATA_DIR);
+        dataWritable = true;
+      } catch {
+        dataWritable = false;
+      }
     }
 
     res.json({
       ok: true,
       service: "pts-api",
       environment: IS_PRODUCTION ? "production" : "development",
+      runtime: IS_SERVERLESS ? "serverless" : "node",
       aiConfigured: aiStatus.configured,
       aiAvailable: aiStatus.available,
       aiModel: aiStatus.model,
       ...(aiStatus.reason ? { aiReason: aiStatus.reason } : {}),
+      emailConfigured: isEmailConfigured(),
+      storageMode: persistence.storageMode,
+      databaseConfigured: persistence.dbConfigured,
+      r2Configured: persistence.r2Configured,
+      rateLimitMode: persistence.rateLimitMode,
       sessionPersistent: sessionSecretSource !== "ephemeral",
       sessionSecretSource,
       adminPasscodeConfigured: Boolean(process.env.ADMIN_PASSCODE?.trim()),
@@ -541,10 +677,13 @@ async function startServer(): Promise<void> {
       res.json({ ok: true, answer });
     } catch (err) {
       if (err instanceof GeminiServiceError) {
-        console.error(
-          `[PTS AI /assistant error] (${err.reason}):`,
-          err.message
-        );
+        const logFn =
+          err.reason === "invalid_api_key" ||
+          err.reason === "permission_denied" ||
+          err.reason === "quota_exceeded"
+            ? console.warn
+            : console.error;
+        logFn(`[PTS AI /assistant ${err.reason}]: ${err.userMessage}`);
         res.status(err.statusCode).json({
           ok: false,
           configured: true,
@@ -581,6 +720,25 @@ async function startServer(): Promise<void> {
       return;
     }
 
+    if (
+      parsed.data.type === "career" &&
+      isDatabaseConfigured() &&
+      typeof parsed.data.meta?.resumeStoredName === "string" &&
+      parsed.data.meta.resumeStoredName.trim()
+    ) {
+      const uploadRec = await findUploadRecordRepo(
+        parsed.data.meta.resumeStoredName.trim()
+      );
+      if (!uploadRec || uploadRec.status !== "verified") {
+        res.status(400).json({
+          ok: false,
+          error:
+            "Resume upload must be completed and verified before submitting your application.",
+        });
+        return;
+      }
+    }
+
     const now = new Date().toISOString();
     const record: NormalizedLead = {
       id: crypto.randomUUID(),
@@ -609,12 +767,8 @@ async function startServer(): Promise<void> {
     };
 
     try {
-      await enqueueWrite(async () => {
-        const existing = await readJsonArray<StoredLead>(LEADS_FILE);
-        existing.push(record);
-        await writeJsonFile(LEADS_FILE, existing);
-      });
-      await appendAuditEntry({
+      await createLeadRepo(record);
+      await appendAuditEntryRepo({
         actorRole: "public",
         actorLabel: record.email,
         action: `submitted_${record.type}`,
@@ -622,6 +776,7 @@ async function startServer(): Promise<void> {
         targetId: record.id,
         detail: `${record.name} (${record.service || record.source})`,
       });
+      await sendLeadNotificationEmail(record);
       res.status(201).json({
         ok: true,
         id: record.id,
@@ -650,46 +805,33 @@ async function startServer(): Promise<void> {
     const normalizedEmail = parsed.data.email.toLowerCase();
 
     try {
-      let resultId = "";
-      let alreadySubscribed = false;
+      const subResult = await subscribeNewsletterRepo(
+        normalizedEmail,
+        parsed.data.source,
+        new Date().toISOString()
+      );
 
-      await enqueueWrite(async () => {
-        const subscribers = await readJsonArray<StoredSubscriber>(NEWSLETTER_FILE);
-        const existing = subscribers.find(
-          (entry) => entry.email.toLowerCase() === normalizedEmail
-        );
-        if (existing) {
-          alreadySubscribed = true;
-          resultId = existing.id;
-          return;
-        }
-        const newEntry: StoredSubscriber = {
-          id: crypto.randomUUID(),
-          email: normalizedEmail,
-          source: parsed.data.source,
-          subscribedAt: new Date().toISOString(),
-        };
-        subscribers.push(newEntry);
-        await writeJsonFile(NEWSLETTER_FILE, subscribers);
-        resultId = newEntry.id;
-      });
-
-      if (!alreadySubscribed) {
-        await appendAuditEntry({
+      if (!subResult.alreadySubscribed) {
+        await appendAuditEntryRepo({
           actorRole: "public",
           actorLabel: normalizedEmail,
           action: "subscribed_newsletter",
           targetType: "subscriber",
-          targetId: resultId,
+          targetId: subResult.id,
           detail: `Subscribed via ${parsed.data.source}`,
+        });
+        await sendNewsletterNotificationEmail({
+          email: normalizedEmail,
+          source: parsed.data.source,
+          subscribedAt: subResult.subscribedAt,
         });
       }
 
-      res.status(alreadySubscribed ? 200 : 201).json({
+      res.status(subResult.alreadySubscribed ? 200 : 201).json({
         ok: true,
-        id: resultId,
+        id: subResult.id,
         subscribed: true,
-        alreadySubscribed,
+        alreadySubscribed: subResult.alreadySubscribed,
       });
     } catch {
       res.status(500).json({
@@ -709,17 +851,14 @@ async function startServer(): Promise<void> {
       return;
     }
     const slug = parsedSlug.data;
-    const allComments = await readJsonArray<StoredBlogComment>(BLOG_COMMENTS_FILE);
-    const publicComments = allComments
-      .filter((entry) => entry.slug === slug)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((entry) => ({
-        id: entry.id,
-        slug: entry.slug,
-        name: entry.name,
-        comment: entry.comment,
-        createdAt: entry.createdAt,
-      }));
+    const allComments = await listBlogCommentsRepo(slug);
+    const publicComments = allComments.map((entry) => ({
+      id: entry.id,
+      slug: entry.slug,
+      name: entry.name,
+      comment: entry.comment,
+      createdAt: entry.createdAt,
+    }));
     res.json({ ok: true, comments: publicComments });
   });
 
@@ -748,12 +887,8 @@ async function startServer(): Promise<void> {
     };
 
     try {
-      await enqueueWrite(async () => {
-        const existing = await readJsonArray<StoredBlogComment>(BLOG_COMMENTS_FILE);
-        existing.unshift(record);
-        await writeJsonFile(BLOG_COMMENTS_FILE, existing);
-      });
-      await appendAuditEntry({
+      await createBlogCommentRepo(record);
+      await appendAuditEntryRepo({
         actorRole: "public",
         actorLabel: record.email,
         action: "posted_blog_comment",
@@ -779,11 +914,171 @@ async function startServer(): Promise<void> {
     }
   });
 
+  app.post("/api/uploads/resume/presign", uploadRateLimiter, async (req, res) => {
+    const parsed = uploadPresignSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        ok: false,
+        error: parsed.error.issues[0]?.message || "Invalid upload request.",
+      });
+      return;
+    }
+
+    const rawBaseName = path.basename(parsed.data.fileName);
+    const ext = path.extname(rawBaseName).toLowerCase();
+    if (!ALLOWED_UPLOAD_EXTS[parsed.data.kind].has(ext)) {
+      res.status(400).json({
+        ok: false,
+        error:
+          parsed.data.kind === "resume"
+            ? "Resume must be a PDF, DOC, or DOCX file."
+            : "Salary slip must be a PDF, JPG, or PNG file.",
+      });
+      return;
+    }
+
+    if (isR2Configured()) {
+      if (IS_SERVERLESS && !isDatabaseConfigured()) {
+        res.status(503).json({
+          ok: false,
+          error:
+            "Persistent PostgreSQL storage (DATABASE_URL) is required alongside Cloudflare R2 in serverless mode.",
+        });
+        return;
+      }
+
+      const safeBaseName = rawBaseName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+      const storedName = `${crypto.randomUUID()}-${safeBaseName}`;
+      const objectKey = `uploads/${storedName}`;
+      const contentType = parsed.data.mimeType || "application/octet-stream";
+
+      try {
+        await createPendingUploadRecordRepo({
+          storedName,
+          kind: parsed.data.kind,
+          originalFileName: safeBaseName,
+          mimeType: contentType,
+          objectKey,
+          sizeBytes: parsed.data.sizeBytes,
+          storageProvider: "r2",
+        });
+        const presigned = await createResumePresignedUpload({
+          objectKey,
+          contentType,
+          expiresInSeconds: 300,
+        });
+        res.json({
+          ok: true,
+          mode: "r2",
+          fileName: safeBaseName,
+          storedName,
+          objectKey,
+          uploadUrl: presigned.uploadUrl,
+          expiresInSeconds: presigned.expiresInSeconds,
+        });
+      } catch {
+        await deleteUploadRecordRepo(storedName).catch(() => {});
+        res.status(500).json({
+          ok: false,
+          error: "Unable to initialize secure document upload right now.",
+        });
+      }
+      return;
+    }
+
+    if (IS_SERVERLESS) {
+      res.status(503).json({
+        ok: false,
+        error:
+          "Cloudflare R2 private object storage is required for serverless resume uploads.",
+      });
+      return;
+    }
+
+    res.json({ ok: true, mode: "local" });
+  });
+
+  app.post("/api/uploads/resume/complete", uploadRateLimiter, async (req, res) => {
+    if (!isR2Configured()) {
+      res.status(400).json({
+        ok: false,
+        error: "Direct R2 upload completion is only used when R2 storage is active.",
+      });
+      return;
+    }
+
+    const parsed = uploadCompleteSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        ok: false,
+        error: parsed.error.issues[0]?.message || "Invalid upload confirmation payload.",
+      });
+      return;
+    }
+
+    const record = await findUploadRecordRepo(parsed.data.storedName);
+    if (!record || record.storageProvider !== "r2" || record.kind !== parsed.data.kind) {
+      res.status(404).json({
+        ok: false,
+        error: "Upload session not found or expired. Please upload your file again.",
+      });
+      return;
+    }
+
+    const ext = path.extname(record.originalFileName).toLowerCase();
+    try {
+      const inspected = await inspectR2ObjectHeadAndMagicBytes(record.objectKey);
+      if (inspected.sizeBytes <= 0 || inspected.sizeBytes > MAX_UPLOAD_BYTES) {
+        await deleteR2Object(record.objectKey).catch(() => {});
+        await deleteUploadRecordRepo(record.storedName).catch(() => {});
+        res.status(400).json({
+          ok: false,
+          error: "Uploaded file must be between 1 byte and 5 MB.",
+        });
+        return;
+      }
+
+      if (!matchesFileSignature(ext, inspected.headerBytes)) {
+        await deleteR2Object(record.objectKey).catch(() => {});
+        await deleteUploadRecordRepo(record.storedName).catch(() => {});
+        res.status(400).json({
+          ok: false,
+          error: "File contents do not match the declared document format.",
+        });
+        return;
+      }
+
+      await markUploadRecordVerifiedRepo(record.storedName, inspected.sizeBytes);
+      res.status(201).json({
+        ok: true,
+        fileName: record.originalFileName,
+        storedName: record.storedName,
+        sizeBytes: inspected.sizeBytes,
+        url: `/api/admin/uploads/${record.storedName}`,
+      });
+    } catch {
+      res.status(400).json({
+        ok: false,
+        error: "Could not verify uploaded file in private storage. Please try again.",
+      });
+    }
+  });
+
   app.post(
     "/api/uploads/resume",
     uploadRateLimiter,
     express.json({ limit: "8mb" }),
     async (req, res) => {
+      if (IS_SERVERLESS) {
+        res.status(isR2Configured() ? 400 : 503).json({
+          ok: false,
+          error: isR2Configured()
+            ? "Use direct presigned upload via /api/uploads/resume/presign."
+            : "Cloudflare R2 private object storage is required on serverless deployments.",
+        });
+        return;
+      }
+
       const parsed = uploadResumeSchema.safeParse(req.body);
       if (!parsed.success) {
         res.status(400).json({
@@ -860,6 +1155,42 @@ async function startServer(): Promise<void> {
       res.status(400).json({ ok: false, error: "Invalid file identifier." });
       return;
     }
+
+    if (isR2Configured()) {
+      const record = await findUploadRecordRepo(filename);
+      if (record && record.storageProvider === "r2") {
+        if (record.status !== "verified") {
+          res.status(404).json({ ok: false, error: "Uploaded file not verified." });
+          return;
+        }
+        try {
+          const downloadUrl = await createProtectedR2DownloadUrl({
+            objectKey: record.objectKey,
+            fileName: record.originalFileName || filename,
+            contentType: record.mimeType || undefined,
+            expiresInSeconds: 60,
+          });
+          if (req.headers["x-pts-download-mode"] === "handoff") {
+            res.json({
+              ok: true,
+              mode: "signed_url",
+              downloadUrl,
+              fileName: record.originalFileName || filename,
+            });
+            return;
+          }
+          res.redirect(302, downloadUrl);
+          return;
+        } catch {
+          res.status(500).json({
+            ok: false,
+            error: "Unable to generate secure download link right now.",
+          });
+          return;
+        }
+      }
+    }
+
     const resolvedFile = path.resolve(UPLOADS_DIR, filename);
     if (!resolvedFile.startsWith(`${UPLOADS_DIR}${path.sep}`)) {
       res.status(400).json({ ok: false, error: "Invalid file path." });
@@ -890,12 +1221,7 @@ async function startServer(): Promise<void> {
     const todayIst = getTodayIstDateString();
     const isPast = rawDate < todayIst;
     const isSunday = isSundayIsoDate(rawDate);
-    const appointments = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
-    const takenSlots = new Set(
-      appointments
-        .filter((a) => a.date === rawDate && a.status !== "cancelled")
-        .map((a) => normalizeAppointmentSlot(a.timeSlot))
-    );
+    const takenSlots = await getTakenSlotsForDateRepo(rawDate);
 
     const slots = APPOINTMENT_SLOTS_IST.map((slot) => ({
       time: slot,
@@ -952,8 +1278,6 @@ async function startServer(): Promise<void> {
 
     const normalizedEmail = parsed.data.email.toLowerCase();
     const now = new Date().toISOString();
-    let conflictError = "";
-    let createdAppointment: AppointmentRecord | null = null;
     const leadId = crypto.randomUUID();
     const appointmentId = crypto.randomUUID();
     const bookingRef = `PTS-${parsed.data.date.replace(/-/g, "").slice(2)}-${crypto
@@ -961,101 +1285,72 @@ async function startServer(): Promise<void> {
       .toString("hex")
       .toUpperCase()}`;
 
+    const createdAppointment: AppointmentRecord = {
+      id: appointmentId,
+      bookingRef,
+      date: parsed.data.date,
+      timeSlot: normalizedSlot,
+      timezone: "Asia/Kolkata",
+      visitorTimezone: parsed.data.visitorTimezone || "Asia/Kolkata",
+      consultationType: parsed.data.consultationType,
+      service: parsed.data.service,
+      department: parsed.data.department || "General Inquiry",
+      name: parsed.data.name,
+      email: normalizedEmail,
+      phone: parsed.data.phone,
+      company: parsed.data.company || "",
+      message: parsed.data.message || "",
+      status: "pending",
+      assignee: "",
+      meetingNotes: "",
+      leadId,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const mirroredLead: NormalizedLead = {
+      id: leadId,
+      type: "appointment",
+      name: parsed.data.name,
+      email: normalizedEmail,
+      phone: parsed.data.phone,
+      company: parsed.data.company || "",
+      service: parsed.data.service,
+      budgetRange: "Consultation",
+      preferredDate: `${parsed.data.date} · ${normalizedSlot} IST`,
+      message:
+        parsed.data.message ||
+        `${parsed.data.consultationType.replace("_", " ")} consultation booked (${bookingRef}).`,
+      source: parsed.data.source || "appointment_page",
+      meta: {
+        bookingRef,
+        appointmentId,
+        consultationType: parsed.data.consultationType,
+        timeSlot: normalizedSlot,
+        visitorTimezone: parsed.data.visitorTimezone || "Asia/Kolkata",
+        department: parsed.data.department || "General Inquiry",
+      },
+      receivedAt: now,
+      updatedAt: now,
+      status: "new",
+      priority: "high",
+      assignee: "",
+      followUpDate: parsed.data.date,
+      internalNotes: `Booking Ref: ${bookingRef} (${parsed.data.consultationType})`,
+      commLog: [],
+    };
+
     try {
-      await enqueueWrite(async () => {
-        const existing = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
-        const slotTaken = existing.some(
-          (a) =>
-            a.date === parsed.data.date &&
-            normalizeAppointmentSlot(a.timeSlot) === normalizedSlot &&
-            a.status !== "cancelled"
-        );
-        if (slotTaken) {
-          conflictError =
-            "That IST time slot has already been reserved. Please choose another available slot.";
-          return;
-        }
-
-        const duplicateEmailSameDay = existing.some(
-          (a) =>
-            a.date === parsed.data.date &&
-            a.email.toLowerCase() === normalizedEmail &&
-            a.status !== "cancelled"
-        );
-        if (duplicateEmailSameDay) {
-          conflictError =
-            "An active booking already exists for this email on the selected date. Contact our desk if you need to reschedule.";
-          return;
-        }
-
-        createdAppointment = {
-          id: appointmentId,
-          bookingRef,
-          date: parsed.data.date,
-          timeSlot: normalizedSlot,
-          timezone: "Asia/Kolkata",
-          visitorTimezone: parsed.data.visitorTimezone || "Asia/Kolkata",
-          consultationType: parsed.data.consultationType,
-          service: parsed.data.service,
-          department: parsed.data.department || "General Inquiry",
-          name: parsed.data.name,
-          email: normalizedEmail,
-          phone: parsed.data.phone,
-          company: parsed.data.company || "",
-          message: parsed.data.message || "",
-          status: "pending",
-          assignee: "",
-          meetingNotes: "",
-          leadId,
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        existing.unshift(createdAppointment);
-        await writeJsonFile(APPOINTMENTS_FILE, existing);
-
-        const existingLeads = await readJsonArray<StoredLead>(LEADS_FILE);
-        const mirroredLead: NormalizedLead = {
-          id: leadId,
-          type: "appointment",
-          name: parsed.data.name,
-          email: normalizedEmail,
-          phone: parsed.data.phone,
-          company: parsed.data.company || "",
-          service: parsed.data.service,
-          budgetRange: "Consultation",
-          preferredDate: `${parsed.data.date} · ${normalizedSlot} IST`,
-          message:
-            parsed.data.message ||
-            `${parsed.data.consultationType.replace("_", " ")} consultation booked (${bookingRef}).`,
-          source: parsed.data.source || "appointment_page",
-          meta: {
-            bookingRef,
-            appointmentId,
-            consultationType: parsed.data.consultationType,
-            timeSlot: normalizedSlot,
-            visitorTimezone: parsed.data.visitorTimezone || "Asia/Kolkata",
-            department: parsed.data.department || "General Inquiry",
-          },
-          receivedAt: now,
-          updatedAt: now,
-          status: "new",
-          priority: "high",
-          assignee: "",
-          followUpDate: parsed.data.date,
-          internalNotes: `Booking Ref: ${bookingRef} (${parsed.data.consultationType})`,
-          commLog: [],
-        };
-        existingLeads.push(mirroredLead);
-        await writeJsonFile(LEADS_FILE, existingLeads);
-      });
-
-      if (conflictError) {
-        res.status(409).json({ ok: false, error: conflictError });
+      const bookingResult = await createAppointmentWithLeadRepo(
+        createdAppointment,
+        mirroredLead
+      );
+      if (bookingResult.ok === false) {
+        res.status(409).json({ ok: false, error: bookingResult.conflictError });
         return;
       }
 
-      await appendAuditEntry({
+      await appendAuditEntryRepo({
         actorRole: "public",
         actorLabel: normalizedEmail,
         action: "booked_appointment",
@@ -1064,9 +1359,11 @@ async function startServer(): Promise<void> {
         detail: `${parsed.data.name} booked ${parsed.data.service} (${parsed.data.date} ${normalizedSlot} IST · ${bookingRef})`,
       });
 
+      await sendAppointmentNotificationEmail(bookingResult.appointment);
+
       res.status(201).json({
         ok: true,
-        appointment: createdAppointment,
+        appointment: bookingResult.appointment,
       });
     } catch {
       res.status(500).json({
@@ -1082,14 +1379,21 @@ async function startServer(): Promise<void> {
   // =========================================================================
   app.get("/api/admin/bootstrap-status", async (_req, res) => {
     const envPass = process.env.ADMIN_PASSCODE?.trim();
-    const authState = await readAuthState();
-    const claimed = Boolean(authState.adminHash && authState.adminSalt);
+    const creds = await getAdminCredentialsRepo();
+    const claimed = Boolean(creds.adminHash && creds.adminSalt);
     const sessionSecretSource = getConfiguredSessionSecretSource();
+    const serverlessMissingPersistence = IS_SERVERLESS && !isDatabaseConfigured();
     res.json({
       ok: true,
       envConfigured: Boolean(envPass),
       claimed,
-      requiresSetup: !envPass && !claimed,
+      requiresSetup: !envPass && !claimed && !serverlessMissingPersistence,
+      ...(serverlessMissingPersistence && !envPass
+        ? {
+            bootstrapBlockedReason:
+              "Configure ADMIN_PASSCODE or DATABASE_URL in Vercel environment variables.",
+          }
+        : {}),
       sessionPersistent: sessionSecretSource !== "ephemeral",
     });
   });
@@ -1104,6 +1408,15 @@ async function startServer(): Promise<void> {
       return;
     }
 
+    if (IS_SERVERLESS && !isDatabaseConfigured()) {
+      res.status(503).json({
+        ok: false,
+        error:
+          "Admin workspace cannot be initialized in ephemeral serverless storage. Configure DATABASE_URL or ADMIN_PASSCODE.",
+      });
+      return;
+    }
+
     const parsed = adminPasscodeSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -1113,21 +1426,14 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    let conflict = false;
-    await enqueueWrite(async () => {
-      const authState = await readAuthState();
-      if (authState.adminHash && authState.adminSalt) {
-        conflict = true;
-        return;
-      }
-      const { salt, hash } = hashSecret(parsed.data.passcode);
-      authState.adminSalt = salt;
-      authState.adminHash = hash;
-      authState.adminClaimedAt = new Date().toISOString();
-      await writeJsonFile(AUTH_FILE, authState);
-    });
+    const { salt, hash } = hashSecret(parsed.data.passcode);
+    const claimed = await claimAdminCredentialsRepo(
+      salt,
+      hash,
+      new Date().toISOString()
+    );
 
-    if (conflict) {
+    if (!claimed) {
       res.status(409).json({
         ok: false,
         error: "Admin workspace has already been initialized. Please sign in.",
@@ -1142,7 +1448,7 @@ async function startServer(): Promise<void> {
       name: "PTS Administrator",
     });
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "claimed_admin_workspace",
@@ -1170,16 +1476,16 @@ async function startServer(): Promise<void> {
     }
 
     const envPass = process.env.ADMIN_PASSCODE?.trim();
-    const authState = await readAuthState();
+    const creds = await getAdminCredentialsRepo();
 
     let authenticated = false;
     if (envPass) {
       authenticated = timingSafeEqualPlaintext(parsed.data.passcode, envPass);
-    } else if (authState.adminHash && authState.adminSalt) {
+    } else if (creds.adminHash && creds.adminSalt) {
       authenticated = verifySecretHash(
         parsed.data.passcode,
-        authState.adminSalt,
-        authState.adminHash
+        creds.adminSalt,
+        creds.adminHash
       );
     } else {
       res.status(412).json({
@@ -1204,7 +1510,7 @@ async function startServer(): Promise<void> {
       name: "PTS Administrator",
     });
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "admin_login",
@@ -1223,19 +1529,22 @@ async function startServer(): Promise<void> {
 
   app.post("/api/admin/logout", requireAdmin, async (req: AuthedRequest, res) => {
     if (req.auth?.jti) {
-      await revokeSessionToken(req.auth.jti, req.auth.exp);
+      await revokeSessionTokenRepo(req.auth.jti, req.auth.exp);
     }
     res.json({ ok: true });
   });
 
-  app.get("/api/admin/me", requireAdmin, (req: AuthedRequest, res) => {
+  app.get("/api/admin/me", requireAdmin, async (req: AuthedRequest, res) => {
+    const aiStatus = await getGeminiStatus(false);
     res.json({
       ok: true,
       admin: {
         name: req.auth?.name || "PTS Administrator",
         email: req.auth?.email || "Pawartechnologyservices@gmail.com",
       },
-      aiConfigured: isGeminiConfigured(),
+      aiConfigured: aiStatus.configured,
+      aiAvailable: aiStatus.available,
+      ...(aiStatus.reason ? { aiReason: aiStatus.reason } : {}),
     });
   });
 
@@ -1243,14 +1552,15 @@ async function startServer(): Promise<void> {
   // ADMIN OVERVIEW, LEAD CRM, CSV EXPORT, NEWSLETTER, PORTAL & AUDIT
   // =========================================================================
   app.get("/api/admin/overview", requireAdmin, async (req, res) => {
-    const [rawLeads, subscribers, portal, authState, audit, rawAppointments] =
+    const [allLeads, subscribers, portal, clients, audit, rawAppointments, aiStatus] =
       await Promise.all([
-        readJsonArray<StoredLead>(LEADS_FILE),
-        readJsonArray<StoredSubscriber>(NEWSLETTER_FILE),
-        readPortalState(),
-        readAuthState(),
-        readJsonArray<AuditEntry>(AUDIT_FILE),
-        readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE),
+        listLeadsRepo(),
+        listSubscribersRepo(),
+        readPortalSnapshotRepo(),
+        listClientAccountsRepo(),
+        listAuditLogsRepo(15),
+        listAppointmentsRepo(),
+        getGeminiStatus(isGeminiConfigured()),
       ]);
 
     const rangeParam =
@@ -1287,7 +1597,6 @@ async function startServer(): Promise<void> {
       return true;
     };
 
-    const allLeads = rawLeads.map(normalizeLead);
     const leads = rangeParam === "all" && !fromParam && !toParam
       ? allLeads
       : allLeads.filter((l) => inRange(l.receivedAt));
@@ -1467,7 +1776,9 @@ async function startServer(): Promise<void> {
 
     res.json({
       ok: true,
-      aiConfigured: isGeminiConfigured(),
+      aiConfigured: aiStatus.configured,
+      aiAvailable: aiStatus.available,
+      ...(aiStatus.reason ? { aiReason: aiStatus.reason } : {}),
       range: {
         preset: rangeParam,
         from: fromParam || rangeStartIso.slice(0, 10),
@@ -1485,7 +1796,7 @@ async function startServer(): Promise<void> {
         lostDeals: statusCounts.lost || 0,
         conversionRate,
         totalSubscribers: filteredSubscribers.length,
-        totalClients: authState.clients.length,
+        totalClients: clients.length,
         activeProjects: portal.projects.filter((p) => p.status !== "completed")
           .length,
         completedProjects: portal.projects.filter((p) => p.status === "completed")
@@ -1527,13 +1838,12 @@ async function startServer(): Promise<void> {
   });
 
   app.get("/api/admin/analytics/export", requireAdmin, async (_req, res) => {
-    const [rawLeads, subscribers, portal, appointments] = await Promise.all([
-      readJsonArray<StoredLead>(LEADS_FILE),
-      readJsonArray<StoredSubscriber>(NEWSLETTER_FILE),
-      readPortalState(),
-      readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE),
+    const [leads, subscribers, portal, appointments] = await Promise.all([
+      listLeadsRepo(),
+      listSubscribersRepo(),
+      readPortalSnapshotRepo(),
+      listAppointmentsRepo(),
     ]);
-    const leads = rawLeads.map(normalizeLead);
     const header = ["Metric Category", "Metric", "Value"].join(",");
     const won = leads.filter((l) => l.status === "won").length;
     const lost = leads.filter((l) => l.status === "lost").length;
@@ -1590,7 +1900,7 @@ async function startServer(): Promise<void> {
   // ADMIN: APPOINTMENTS MANAGEMENT
   // =========================================================================
   app.get("/api/admin/appointments", requireAdmin, async (req, res) => {
-    let items = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
+    let items = await listAppointmentsRepo();
     const statusFilter =
       typeof req.query.status === "string" ? req.query.status : "";
     const dateFilter =
@@ -1626,7 +1936,7 @@ async function startServer(): Promise<void> {
   });
 
   app.get("/api/admin/appointments/export", requireAdmin, async (_req, res) => {
-    const items = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
+    const items = await listAppointmentsRepo();
     items.sort((a, b) => b.date.localeCompare(a.date));
 
     const header = [
@@ -1686,121 +1996,36 @@ async function startServer(): Promise<void> {
     }
 
     const apptId = String(req.params.id || "");
-    let notFound = false;
-    let errorMsg = "";
-    let updated: AppointmentRecord | null = null;
-    const now = new Date().toISOString();
+    const result = await updateAppointmentByIdRepo(
+      apptId,
+      parsed.data,
+      APPOINTMENT_SLOTS_IST,
+      isSundayIsoDate
+    );
 
-    await enqueueWrite(async () => {
-      const items = await readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
-      const idx = items.findIndex((a) => a.id === apptId);
-      if (idx === -1) {
-        notFound = true;
-        return;
-      }
-
-      const curr = items[idx];
-      const targetDate = parsed.data.date ?? curr.date;
-      const targetSlot = parsed.data.timeSlot
-        ? normalizeAppointmentSlot(parsed.data.timeSlot)
-        : curr.timeSlot;
-      const targetStatus = parsed.data.status ?? curr.status;
-
-      if (
-        (parsed.data.date !== undefined || parsed.data.timeSlot !== undefined) &&
-        targetStatus !== "cancelled"
-      ) {
-        if (
-          !(APPOINTMENT_SLOTS_IST as readonly string[]).includes(targetSlot)
-        ) {
-          errorMsg = "Selected time slot is outside IST business hours.";
-          return;
-        }
-        if (isSundayIsoDate(targetDate)) {
-          errorMsg = "Cannot reschedule to a Sunday.";
-          return;
-        }
-        const collision = items.some(
-          (a) =>
-            a.id !== apptId &&
-            a.date === targetDate &&
-            normalizeAppointmentSlot(a.timeSlot) === targetSlot &&
-            a.status !== "cancelled"
-        );
-        if (collision) {
-          errorMsg = "Another active appointment already occupies that slot.";
-          return;
-        }
-      }
-
-      updated = {
-        ...curr,
-        status: targetStatus,
-        date: targetDate,
-        timeSlot: targetSlot,
-        consultationType:
-          parsed.data.consultationType ?? curr.consultationType,
-        assignee:
-          parsed.data.assignee !== undefined
-            ? parsed.data.assignee
-            : curr.assignee,
-        meetingNotes:
-          parsed.data.meetingNotes !== undefined
-            ? parsed.data.meetingNotes
-            : curr.meetingNotes,
-        updatedAt: now,
-      };
-      items[idx] = updated;
-      await writeJsonFile(APPOINTMENTS_FILE, items);
-
-      if (curr.leadId) {
-        const leads = await readJsonArray<StoredLead>(LEADS_FILE);
-        const lIdx = leads.findIndex((l) => l.id === curr.leadId);
-        if (lIdx !== -1) {
-          const leadNorm = normalizeLead(leads[lIdx]);
-          leads[lIdx] = {
-            ...leadNorm,
-            preferredDate: `${updated.date} · ${updated.timeSlot} IST`,
-            assignee: updated.assignee || leadNorm.assignee,
-            followUpDate: updated.date,
-            status:
-              targetStatus === "confirmed" && leadNorm.status === "new"
-                ? "qualified"
-                : targetStatus === "completed" &&
-                  leadNorm.status !== "won"
-                ? "proposal"
-                : leadNorm.status,
-            updatedAt: now,
-          };
-          await writeJsonFile(LEADS_FILE, leads);
-        }
-      }
-    });
-
-    if (notFound) {
+    if (result.status === "not_found") {
       res.status(404).json({ ok: false, error: "Appointment not found." });
       return;
     }
-    if (errorMsg) {
-      res.status(409).json({ ok: false, error: errorMsg });
+    if (result.status === "conflict") {
+      res.status(409).json({ ok: false, error: result.error });
       return;
     }
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "updated_appointment",
       targetType: "appointment",
       targetId: apptId,
-      detail: `Updated appointment ${updated!.bookingRef} (${updated!.status} · ${updated!.date} ${updated!.timeSlot})`,
+      detail: `Updated appointment ${result.appointment.bookingRef} (${result.appointment.status} · ${result.appointment.date} ${result.appointment.timeSlot})`,
     });
 
-    res.json({ ok: true, appointment: updated });
+    res.json({ ok: true, appointment: result.appointment });
   });
 
   app.get("/api/admin/leads", requireAdmin, async (req, res) => {
-    const rawLeads = await readJsonArray<StoredLead>(LEADS_FILE);
-    let leads = rawLeads.map(normalizeLead);
+    let leads = await listLeadsRepo();
 
     const statusFilter = typeof req.query.status === "string" ? req.query.status : "";
     const typeFilter = typeof req.query.type === "string" ? req.query.type : "";
@@ -1830,8 +2055,8 @@ async function startServer(): Promise<void> {
 
   // Exact route BEFORE /:id
   app.get("/api/admin/leads/export", requireAdmin, async (_req, res) => {
-    const rawLeads = await readJsonArray<StoredLead>(LEADS_FILE);
-    const leads = rawLeads.map(normalizeLead).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+    const rawLeads = await listLeadsRepo();
+    const leads = rawLeads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
 
     const header = [
       "ID",
@@ -1873,7 +2098,7 @@ async function startServer(): Promise<void> {
       ].join(",")
     );
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "exported_leads_csv",
@@ -1898,43 +2123,20 @@ async function startServer(): Promise<void> {
     }
 
     const leadId = String(req.params.id || "");
-    let updatedLead: NormalizedLead | null = null;
-
-    await enqueueWrite(async () => {
-      const existing = await readJsonArray<StoredLead>(LEADS_FILE);
-      const idx = existing.findIndex((item) => item.id === leadId);
-      if (idx === -1) return;
-
-      const current = normalizeLead(existing[idx]);
-      updatedLead = {
-        ...current,
-        ...(parsed.data.status !== undefined ? { status: parsed.data.status } : {}),
-        ...(parsed.data.priority !== undefined ? { priority: parsed.data.priority } : {}),
-        ...(parsed.data.assignee !== undefined ? { assignee: parsed.data.assignee } : {}),
-        ...(parsed.data.followUpDate !== undefined
-          ? { followUpDate: parsed.data.followUpDate }
-          : {}),
-        ...(parsed.data.internalNotes !== undefined
-          ? { internalNotes: parsed.data.internalNotes }
-          : {}),
-        updatedAt: new Date().toISOString(),
-      };
-      existing[idx] = updatedLead;
-      await writeJsonFile(LEADS_FILE, existing);
-    });
+    const updatedLead = await updateLeadByIdRepo(leadId, parsed.data);
 
     if (!updatedLead) {
       res.status(404).json({ ok: false, error: "Lead not found." });
       return;
     }
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "updated_lead",
       targetType: "lead",
       targetId: leadId,
-      detail: `Updated lead status/details for ${(updatedLead as NormalizedLead).name}`,
+      detail: `Updated lead status/details for ${updatedLead.name}`,
     });
 
     res.json({ ok: true, lead: updatedLead });
@@ -1951,36 +2153,21 @@ async function startServer(): Promise<void> {
     }
 
     const leadId = String(req.params.id || "");
-    let updatedLead: NormalizedLead | null = null;
-
-    await enqueueWrite(async () => {
-      const existing = await readJsonArray<StoredLead>(LEADS_FILE);
-      const idx = existing.findIndex((item) => item.id === leadId);
-      if (idx === -1) return;
-
-      const current = normalizeLead(existing[idx]);
-      const entry = {
-        id: crypto.randomUUID(),
-        author: "PTS Desk",
-        channel: parsed.data.channel,
-        content: parsed.data.content,
-        createdAt: new Date().toISOString(),
-      };
-      updatedLead = {
-        ...current,
-        commLog: [entry, ...current.commLog],
-        updatedAt: entry.createdAt,
-      };
-      existing[idx] = updatedLead;
-      await writeJsonFile(LEADS_FILE, existing);
-    });
+    const entry = {
+      id: crypto.randomUUID(),
+      author: "PTS Desk",
+      channel: parsed.data.channel,
+      content: parsed.data.content,
+      createdAt: new Date().toISOString(),
+    };
+    const updatedLead = await addLeadNoteRepo(leadId, entry);
 
     if (!updatedLead) {
       res.status(404).json({ ok: false, error: "Lead not found." });
       return;
     }
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "logged_communication",
@@ -1994,23 +2181,14 @@ async function startServer(): Promise<void> {
 
   app.delete("/api/admin/leads/:id", requireAdmin, async (req, res) => {
     const leadId = String(req.params.id || "");
-    let removedName = "";
+    const { deleted, removedName } = await deleteLeadByIdRepo(leadId);
 
-    await enqueueWrite(async () => {
-      const existing = await readJsonArray<StoredLead>(LEADS_FILE);
-      const target = existing.find((item) => item.id === leadId);
-      if (!target) return;
-      removedName = target.name;
-      const filtered = existing.filter((item) => item.id !== leadId);
-      await writeJsonFile(LEADS_FILE, filtered);
-    });
-
-    if (!removedName) {
+    if (!deleted) {
       res.status(404).json({ ok: false, error: "Lead not found." });
       return;
     }
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "deleted_lead",
@@ -2038,33 +2216,17 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const existing = await readJsonArray<StoredLead>(LEADS_FILE);
-    const target = existing.find((item) => item.id === leadId);
+    const target = await findLeadByIdRepo(leadId);
     if (!target) {
       res.status(404).json({ ok: false, error: "Lead not found." });
       return;
     }
 
     try {
-      const normalized = normalizeLead(target);
-      const analysis = await analyzeLeadWithGemini(normalized);
+      const analysis = await analyzeLeadWithGemini(target);
+      const updatedLead = await updateLeadByIdRepo(leadId, { aiAnalysis: analysis });
 
-      let updatedLead: NormalizedLead | null = null;
-      await enqueueWrite(async () => {
-        const list = await readJsonArray<StoredLead>(LEADS_FILE);
-        const idx = list.findIndex((item) => item.id === leadId);
-        if (idx === -1) return;
-        const curr = normalizeLead(list[idx]);
-        updatedLead = {
-          ...curr,
-          aiAnalysis: analysis,
-          updatedAt: new Date().toISOString(),
-        };
-        list[idx] = updatedLead;
-        await writeJsonFile(LEADS_FILE, list);
-      });
-
-      await appendAuditEntry({
+      await appendAuditEntryRepo({
         actorRole: "admin",
         actorLabel: "PTS Administrator",
         action: "ai_analyzed_lead",
@@ -2076,10 +2238,13 @@ async function startServer(): Promise<void> {
       res.json({ ok: true, analysis, lead: updatedLead });
     } catch (err) {
       if (err instanceof GeminiServiceError) {
-        console.error(
-          `[PTS AI /analyze-lead error] (${err.reason}):`,
-          err.message
-        );
+        const logFn =
+          err.reason === "invalid_api_key" ||
+          err.reason === "permission_denied" ||
+          err.reason === "quota_exceeded"
+            ? console.warn
+            : console.error;
+        logFn(`[PTS AI /analyze-lead ${err.reason}]: ${err.userMessage}`);
         res.status(err.statusCode).json({
           ok: false,
           reason: err.reason,
@@ -2098,13 +2263,13 @@ async function startServer(): Promise<void> {
   });
 
   app.get("/api/admin/newsletter", requireAdmin, async (_req, res) => {
-    const subscribers = await readJsonArray<StoredSubscriber>(NEWSLETTER_FILE);
+    const subscribers = await listSubscribersRepo();
     subscribers.sort((a, b) => b.subscribedAt.localeCompare(a.subscribedAt));
     res.json({ ok: true, subscribers });
   });
 
   app.get("/api/admin/newsletter/export", requireAdmin, async (_req, res) => {
-    const subscribers = await readJsonArray<StoredSubscriber>(NEWSLETTER_FILE);
+    const subscribers = await listSubscribersRepo();
     const header = ["ID", "Email", "Source", "Subscribed At"].join(",");
     const rows = subscribers.map((s) =>
       [
@@ -2125,25 +2290,14 @@ async function startServer(): Promise<void> {
 
   app.delete("/api/admin/newsletter/:id", requireAdmin, async (req, res) => {
     const subId = String(req.params.id || "");
-    let removedEmail = "";
+    const { deleted, removedEmail } = await deleteSubscriberByIdRepo(subId);
 
-    await enqueueWrite(async () => {
-      const existing = await readJsonArray<StoredSubscriber>(NEWSLETTER_FILE);
-      const target = existing.find((s) => s.id === subId);
-      if (!target) return;
-      removedEmail = target.email;
-      await writeJsonFile(
-        NEWSLETTER_FILE,
-        existing.filter((s) => s.id !== subId)
-      );
-    });
-
-    if (!removedEmail) {
+    if (!deleted) {
       res.status(404).json({ ok: false, error: "Subscriber not found." });
       return;
     }
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "deleted_subscriber",
@@ -2156,7 +2310,7 @@ async function startServer(): Promise<void> {
   });
 
   app.get("/api/admin/audit", requireAdmin, async (_req, res) => {
-    const logs = await readJsonArray<AuditEntry>(AUDIT_FILE);
+    const logs = await listAuditLogsRepo(500);
     res.json({ ok: true, logs });
   });
 
@@ -2164,10 +2318,10 @@ async function startServer(): Promise<void> {
   // ADMIN: CLIENT PORTAL ACCOUNTS, PROJECTS & SUPPORT TICKETS
   // =========================================================================
   app.get("/api/admin/clients", requireAdmin, async (_req, res) => {
-    const authState = await readAuthState();
+    const clients = await listClientAccountsRepo();
     res.json({
       ok: true,
-      clients: authState.clients.map(toPublicClient),
+      clients: clients.map(toPublicClient),
     });
   });
 
@@ -2199,18 +2353,8 @@ async function startServer(): Promise<void> {
       createdAt: new Date().toISOString(),
     };
 
-    let duplicate = false;
-    await enqueueWrite(async () => {
-      const authState = await readAuthState();
-      if (authState.clients.some((c) => c.email.toLowerCase() === normalizedEmail)) {
-        duplicate = true;
-        return;
-      }
-      authState.clients.push(newClient);
-      await writeJsonFile(AUTH_FILE, authState);
-    });
-
-    if (duplicate) {
+    const created = await createClientAccountRepo(newClient);
+    if (!created.ok) {
       res.status(409).json({
         ok: false,
         error: "A client portal account already exists for that email address.",
@@ -2218,7 +2362,7 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "created_client_account",
@@ -2235,10 +2379,13 @@ async function startServer(): Promise<void> {
   });
 
   app.get("/api/admin/projects", requireAdmin, async (_req, res) => {
-    const [portal, authState] = await Promise.all([readPortalState(), readAuthState()]);
+    const [portal, clients] = await Promise.all([
+      readPortalSnapshotRepo(),
+      listClientAccountsRepo(),
+    ]);
     res.json({
       ok: true,
-      clients: authState.clients.map(toPublicClient),
+      clients: clients.map(toPublicClient),
       projects: portal.projects,
       tickets: portal.tickets,
     });
@@ -2254,8 +2401,7 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const authState = await readAuthState();
-    const client = authState.clients.find((c) => c.id === parsed.data.clientId);
+    const client = await findClientByIdRepo(parsed.data.clientId);
     if (!client) {
       res.status(404).json({ ok: false, error: "Client account not found." });
       return;
@@ -2299,20 +2445,15 @@ async function startServer(): Promise<void> {
       updatedAt: now,
     };
 
-    await enqueueWrite(async () => {
-      const portal = await readPortalState();
-      portal.projects.unshift(project);
-      portal.notifications.unshift({
-        id: crypto.randomUUID(),
-        clientId: client.id,
-        title: "New Project Workspace Created",
-        detail: `${project.title} has been added to your PTS Client Portal.`,
-        createdAt: now,
-      });
-      await writeJsonFile(PORTAL_FILE, portal);
+    await createClientProjectRepo(project, {
+      id: crypto.randomUUID(),
+      clientId: client.id,
+      title: "New Project Workspace Created",
+      detail: `${project.title} has been added to your PTS Client Portal.`,
+      createdAt: now,
     });
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "created_client_project",
@@ -2335,18 +2476,11 @@ async function startServer(): Promise<void> {
     }
 
     const projectId = String(req.params.id || "");
-    let updated: ClientProject | null = null;
-    const now = new Date().toISOString();
-
-    await enqueueWrite(async () => {
-      const portal = await readPortalState();
-      const idx = portal.projects.findIndex((p) => p.id === projectId);
-      if (idx === -1) return;
-
+    const updated = await updateClientProjectRepo(projectId, (existingProj, now) => {
       const curr: ClientProject = {
-        ...portal.projects[idx],
-        timeline: Array.isArray(portal.projects[idx].timeline)
-          ? [...portal.projects[idx].timeline!]
+        ...existingProj,
+        timeline: Array.isArray(existingProj.timeline)
+          ? [...existingProj.timeline]
           : [],
       };
       const timelineEvents: ProjectTimelineEntry[] = [];
@@ -2441,20 +2575,18 @@ async function startServer(): Promise<void> {
       }
 
       curr.updatedAt = now;
-      portal.projects[idx] = curr;
-      updated = curr;
-
-      portal.notifications.unshift({
-        id: crypto.randomUUID(),
-        clientId: curr.clientId,
-        title: `Project Updated: ${curr.title}`,
-        detail:
-          timelineEvents[0]?.message ||
-          `Progress is now ${curr.progress}% (${curr.status.replace("_", " ")}).`,
-        createdAt: now,
-      });
-
-      await writeJsonFile(PORTAL_FILE, portal);
+      return {
+        updated: curr,
+        notification: {
+          id: crypto.randomUUID(),
+          clientId: curr.clientId,
+          title: `Project Updated: ${curr.title}`,
+          detail:
+            timelineEvents[0]?.message ||
+            `Progress is now ${curr.progress}% (${curr.status.replace("_", " ")}).`,
+          createdAt: now,
+        },
+      };
     });
 
     if (!updated) {
@@ -2476,47 +2608,34 @@ async function startServer(): Promise<void> {
     }
 
     const projectId = String(req.params.id || "");
-    let updated: ClientProject | null = null;
-    const now = new Date().toISOString();
-
-    await enqueueWrite(async () => {
-      const portal = await readPortalState();
-      const idx = portal.projects.findIndex((p) => p.id === projectId);
-      if (idx === -1) return;
-
-      const curr = portal.projects[idx];
-      const entry: ProjectTimelineEntry = {
-        id: crypto.randomUUID(),
-        authorRole: "pts_team",
-        authorName: curr.leadName || "PTS Delivery Team",
-        kind: parsed.data.kind,
-        message: parsed.data.message,
-        createdAt: now,
-      };
-      const nextProj: ClientProject = {
-        ...curr,
-        timeline: [entry, ...(curr.timeline || [])].slice(0, 60),
-        updatedAt: now,
-      };
-      portal.projects[idx] = nextProj;
-      updated = nextProj;
-
-      portal.notifications.unshift({
-        id: crypto.randomUUID(),
-        clientId: curr.clientId,
-        title: `Project Communication: ${curr.title}`,
-        detail: parsed.data.message.slice(0, 140),
-        createdAt: now,
-      });
-      await writeJsonFile(PORTAL_FILE, portal);
+    const result = await appendProjectTimelineRepo({
+      projectId,
+      actorRole: "pts_team",
+      buildEntry: (curr, now) => ({
+        entry: {
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: curr.leadName || "PTS Delivery Team",
+          kind: parsed.data.kind,
+          message: parsed.data.message,
+          createdAt: now,
+        },
+        notification: {
+          id: crypto.randomUUID(),
+          clientId: curr.clientId,
+          title: `Project Communication: ${curr.title}`,
+          detail: parsed.data.message.slice(0, 140),
+          createdAt: now,
+        },
+      }),
     });
 
-    if (!updated) {
+    if (result.status !== "ok") {
       res.status(404).json({ ok: false, error: "Project not found." });
       return;
     }
 
-    res.status(201).json({ ok: true, project: updated });
+    res.status(201).json({ ok: true, project: result.project });
   });
 
   app.post("/api/admin/tickets/:id/reply", requireAdmin, async (req, res) => {
@@ -2529,45 +2648,12 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const ticketId = req.params.id;
-    let updatedTicket: ClientTicket | null = null;
-    const now = new Date().toISOString();
-
-    await enqueueWrite(async () => {
-      const portal = await readPortalState();
-      const idx = portal.tickets.findIndex((t) => t.id === ticketId);
-      if (idx === -1) return;
-
-      const curr = { ...portal.tickets[idx] };
-      curr.messages = [
-        ...curr.messages,
-        {
-          id: crypto.randomUUID(),
-          senderRole: "pts_team",
-          senderName: "PTS Support Team",
-          message: parsed.data.message,
-          createdAt: now,
-        },
-      ];
-      if (parsed.data.status) {
-        curr.status = parsed.data.status;
-      } else if (curr.status === "open") {
-        curr.status = "in_progress";
-      }
-      curr.updatedAt = now;
-      portal.tickets[idx] = curr;
-      updatedTicket = curr;
-
-      portal.notifications.unshift({
-        id: crypto.randomUUID(),
-        clientId: curr.clientId,
-        title: `Support Reply: ${curr.subject}`,
-        detail: "The PTS engineering desk posted an update on your request.",
-        createdAt: now,
-      });
-
-      await writeJsonFile(PORTAL_FILE, portal);
-    });
+    const ticketId = String(req.params.id || "");
+    const updatedTicket = await replyAdminTicketRepo(
+      ticketId,
+      parsed.data.message,
+      parsed.data.status
+    );
 
     if (!updatedTicket) {
       res.status(404).json({ ok: false, error: "Ticket not found." });
@@ -2590,14 +2676,11 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const normalizedEmail = parsed.data.email.toLowerCase();
-    const authState = await readAuthState();
-    const client = authState.clients.find(
-      (c) => c.email.toLowerCase() === normalizedEmail && c.active
-    );
+    const client = await findClientByEmailRepo(parsed.data.email);
 
     if (
       !client ||
+      !client.active ||
       !verifySecretHash(parsed.data.accessCode, client.passcodeSalt, client.passcodeHash)
     ) {
       res.status(401).json({
@@ -2614,7 +2697,7 @@ async function startServer(): Promise<void> {
       name: client.name,
     });
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "client",
       actorLabel: client.email,
       action: "client_login",
@@ -2633,14 +2716,13 @@ async function startServer(): Promise<void> {
 
   app.post("/api/portal/logout", requireClient, async (req: AuthedRequest, res) => {
     if (req.auth?.jti) {
-      await revokeSessionToken(req.auth.jti, req.auth.exp);
+      await revokeSessionTokenRepo(req.auth.jti, req.auth.exp);
     }
     res.json({ ok: true });
   });
 
   app.get("/api/portal/me", requireClient, async (req: AuthedRequest, res) => {
-    const authState = await readAuthState();
-    const client = authState.clients.find((c) => c.id === req.auth?.sub);
+    const client = req.auth?.sub ? await findClientByIdRepo(req.auth.sub) : null;
     if (!client) {
       res.status(404).json({ ok: false, error: "Client account not found." });
       return;
@@ -2650,27 +2732,18 @@ async function startServer(): Promise<void> {
 
   app.get("/api/portal/dashboard", requireClient, async (req: AuthedRequest, res) => {
     const clientId = req.auth!.sub;
-    const [portal, authState] = await Promise.all([readPortalState(), readAuthState()]);
-    const client = authState.clients.find((c) => c.id === clientId);
-    if (!client) {
+    const dashboard = await readClientDashboardRepo(clientId);
+    if (!dashboard.client) {
       res.status(404).json({ ok: false, error: "Client not found." });
       return;
     }
 
-    const projects = portal.projects.filter((p) => p.clientId === clientId);
-    const tickets = portal.tickets
-      .filter((t) => t.clientId === clientId)
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    const notifications = portal.notifications
-      .filter((n) => n.clientId === clientId)
-      .slice(0, 20);
-
     res.json({
       ok: true,
-      client: toPublicClient(client),
-      projects,
-      tickets,
-      notifications,
+      client: toPublicClient(dashboard.client),
+      projects: dashboard.projects,
+      tickets: dashboard.tickets,
+      notifications: dashboard.notifications,
     });
   });
 
@@ -2688,44 +2761,33 @@ async function startServer(): Promise<void> {
     const clientName = req.auth!.name;
     const now = new Date().toISOString();
 
-    let projectOwnershipViolation = false;
-    let newTicket: ClientTicket | null = null;
+    const newTicket: ClientTicket = {
+      id: crypto.randomUUID(),
+      clientId,
+      projectId: parsed.data.projectId,
+      subject: parsed.data.subject,
+      priority: parsed.data.priority,
+      status: "open",
+      createdAt: now,
+      updatedAt: now,
+      messages: [
+        {
+          id: crypto.randomUUID(),
+          senderRole: "client",
+          senderName: clientName,
+          message: parsed.data.message,
+          createdAt: now,
+        },
+      ],
+    };
 
-    await enqueueWrite(async () => {
-      const portal = await readPortalState();
-      if (parsed.data.projectId) {
-        const proj = portal.projects.find((p) => p.id === parsed.data.projectId);
-        if (!proj || proj.clientId !== clientId) {
-          projectOwnershipViolation = true;
-          return;
-        }
-      }
+    const ticketResult = await createClientTicketRepo(
+      clientId,
+      parsed.data.projectId,
+      newTicket
+    );
 
-      newTicket = {
-        id: crypto.randomUUID(),
-        clientId,
-        projectId: parsed.data.projectId,
-        subject: parsed.data.subject,
-        priority: parsed.data.priority,
-        status: "open",
-        createdAt: now,
-        updatedAt: now,
-        messages: [
-          {
-            id: crypto.randomUUID(),
-            senderRole: "client",
-            senderName: clientName,
-            message: parsed.data.message,
-            createdAt: now,
-          },
-        ],
-      };
-
-      portal.tickets.unshift(newTicket);
-      await writeJsonFile(PORTAL_FILE, portal);
-    });
-
-    if (projectOwnershipViolation) {
+    if (ticketResult.status === "project_forbidden") {
       res.status(403).json({
         ok: false,
         error: "You do not have permission to attach this ticket to the selected project.",
@@ -2733,16 +2795,16 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    await appendAuditEntry({
+    await appendAuditEntryRepo({
       actorRole: "client",
       actorLabel: req.auth!.email,
       action: "created_support_ticket",
       targetType: "ticket",
-      targetId: newTicket!.id,
+      targetId: newTicket.id,
       detail: parsed.data.subject,
     });
 
-    res.status(201).json({ ok: true, ticket: newTicket });
+    res.status(201).json({ ok: true, ticket: ticketResult.ticket });
   });
 
   app.post(
@@ -2760,50 +2822,19 @@ async function startServer(): Promise<void> {
 
       const clientId = req.auth!.sub;
       const clientName = req.auth!.name;
-      const ticketId = req.params.id;
-      const now = new Date().toISOString();
+      const ticketId = String(req.params.id || "");
+      const replyResult = await replyClientTicketRepo(
+        ticketId,
+        clientId,
+        clientName,
+        parsed.data.message
+      );
 
-      let notFound = false;
-      let forbidden = false;
-      let updatedTicket: ClientTicket | null = null;
-
-      await enqueueWrite(async () => {
-        const portal = await readPortalState();
-        const idx = portal.tickets.findIndex((t) => t.id === ticketId);
-        if (idx === -1) {
-          notFound = true;
-          return;
-        }
-        if (portal.tickets[idx].clientId !== clientId) {
-          forbidden = true;
-          return;
-        }
-
-        const curr = { ...portal.tickets[idx] };
-        curr.messages = [
-          ...curr.messages,
-          {
-            id: crypto.randomUUID(),
-            senderRole: "client",
-            senderName: clientName,
-            message: parsed.data.message,
-            createdAt: now,
-          },
-        ];
-        if (curr.status === "resolved") {
-          curr.status = "open";
-        }
-        curr.updatedAt = now;
-        portal.tickets[idx] = curr;
-        updatedTicket = curr;
-        await writeJsonFile(PORTAL_FILE, portal);
-      });
-
-      if (notFound) {
+      if (replyResult.status === "not_found") {
         res.status(404).json({ ok: false, error: "Support ticket not found." });
         return;
       }
-      if (forbidden) {
+      if (replyResult.status === "forbidden") {
         res.status(403).json({
           ok: false,
           error: "Access denied for this support ticket.",
@@ -2811,7 +2842,7 @@ async function startServer(): Promise<void> {
         return;
       }
 
-      res.json({ ok: true, ticket: updatedTicket });
+      res.json({ ok: true, ticket: replyResult.ticket });
     }
   );
 
@@ -2831,48 +2862,28 @@ async function startServer(): Promise<void> {
       const clientId = req.auth!.sub;
       const clientName = req.auth!.name;
       const projectId = String(req.params.id || "");
-      const now = new Date().toISOString();
 
-      let notFound = false;
-      let forbidden = false;
-      let updatedProject: ClientProject | null = null;
-
-      await enqueueWrite(async () => {
-        const portal = await readPortalState();
-        const idx = portal.projects.findIndex((p) => p.id === projectId);
-        if (idx === -1) {
-          notFound = true;
-          return;
-        }
-        if (portal.projects[idx].clientId !== clientId) {
-          forbidden = true;
-          return;
-        }
-
-        const curr = portal.projects[idx];
-        const entry: ProjectTimelineEntry = {
-          id: crypto.randomUUID(),
-          authorRole: "client",
-          authorName: clientName,
-          kind: "update",
-          message: parsed.data.message,
-          createdAt: now,
-        };
-        const nextProj: ClientProject = {
-          ...curr,
-          timeline: [entry, ...(curr.timeline || [])].slice(0, 60),
-          updatedAt: now,
-        };
-        portal.projects[idx] = nextProj;
-        updatedProject = nextProj;
-        await writeJsonFile(PORTAL_FILE, portal);
+      const timelineResult = await appendProjectTimelineRepo({
+        projectId,
+        actorRole: "client",
+        clientId,
+        buildEntry: (_curr, now) => ({
+          entry: {
+            id: crypto.randomUUID(),
+            authorRole: "client",
+            authorName: clientName,
+            kind: "update",
+            message: parsed.data.message,
+            createdAt: now,
+          },
+        }),
       });
 
-      if (notFound) {
+      if (timelineResult.status === "not_found") {
         res.status(404).json({ ok: false, error: "Project not found." });
         return;
       }
-      if (forbidden) {
+      if (timelineResult.status === "forbidden") {
         res.status(403).json({
           ok: false,
           error: "Access denied for this project.",
@@ -2880,7 +2891,7 @@ async function startServer(): Promise<void> {
         return;
       }
 
-      await appendAuditEntry({
+      await appendAuditEntryRepo({
         actorRole: "client",
         actorLabel: req.auth!.email,
         action: "posted_project_update",
@@ -2889,7 +2900,7 @@ async function startServer(): Promise<void> {
         detail: parsed.data.message.slice(0, 120),
       });
 
-      res.status(201).json({ ok: true, project: updatedProject });
+      res.status(201).json({ ok: true, project: timelineResult.project });
     }
   );
 
@@ -2898,48 +2909,65 @@ async function startServer(): Promise<void> {
     res.status(404).json({ ok: false, error: "API route not found." });
   });
 
-  if (!IS_PRODUCTION) {
-    const { createServer: createViteServer } = await import("vite");
-    const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(process.cwd(), "dist");
-    const indexPath = path.join(distDir, "index.html");
-    const hasDist = await fs
-      .access(indexPath)
-      .then(() => true)
-      .catch(() => false);
-    if (!hasDist) {
-      console.warn(
-        "[PTS Server] dist/index.html not found. Run `npm run build` before starting in production mode."
-      );
-    }
-    app.use(
-      "/assets",
-      express.static(path.join(distDir, "assets"), {
-        immutable: true,
-        maxAge: "365d",
-      })
-    );
-    app.use(
-      express.static(distDir, {
-        index: false,
-        maxAge: "1h",
-      })
-    );
-    app.use((req, res, next) => {
-      if (req.method === "GET" && !req.path.startsWith("/api/")) {
-        res.setHeader("Cache-Control", "no-cache");
-        res.sendFile(indexPath);
-        return;
+  if (!IS_SERVERLESS) {
+    if (!IS_PRODUCTION) {
+      const { createServer: createViteServer } = await import("vite");
+      const vite = await createViteServer({
+        server: { middlewareMode: true, hmr: false },
+        appType: "spa",
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distDir = path.resolve(process.cwd(), "dist");
+      const indexPath = path.join(distDir, "index.html");
+      const hasDist = await fs
+        .access(indexPath)
+        .then(() => true)
+        .catch(() => false);
+      if (!hasDist) {
+        console.warn(
+          "[PTS Server] dist/index.html not found. Run `npm run build` before starting in production mode."
+        );
       }
-      next();
-    });
+      app.use(
+        "/assets",
+        express.static(path.join(distDir, "assets"), {
+          immutable: true,
+          maxAge: "365d",
+        })
+      );
+      app.use(
+        express.static(distDir, {
+          index: false,
+          maxAge: "1h",
+        })
+      );
+      app.use((req, res, next) => {
+        if (req.method === "GET" && !req.path.startsWith("/api/")) {
+          res.setHeader("Cache-Control", "no-cache");
+          res.sendFile(indexPath);
+          return;
+        }
+        next();
+      });
+    }
   }
 
+  return app;
+}
+
+export async function createApp(): Promise<express.Express> {
+  if (!cachedAppPromise) {
+    cachedAppPromise = buildApp().catch((err) => {
+      cachedAppPromise = null;
+      throw err;
+    });
+  }
+  return cachedAppPromise;
+}
+
+async function startServer(): Promise<void> {
+  const app = await createApp();
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`PTS server listening on http://0.0.0.0:${PORT}`);
     if (!IS_PRODUCTION) {
@@ -2957,7 +2985,9 @@ async function startServer(): Promise<void> {
   });
 }
 
-startServer().catch((err) => {
-  console.error("Failed to start server:", err);
-  process.exit(1);
-});
+if (!IS_SERVERLESS) {
+  startServer().catch((err) => {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  });
+}

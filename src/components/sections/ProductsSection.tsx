@@ -22,6 +22,7 @@ import TechArchitecture3D, {
   TechArchMode,
 } from "@/components/three/TechArchitecture3D";
 import ProductConfigurator from "@/components/ProductConfigurator";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 type SuiteTabId = "crm" | "erp" | "bs" | "builder";
 
@@ -378,6 +379,7 @@ const ProductsSection = () => {
           <div
             role="tablist"
             aria-label="PTS product platforms and scope builder"
+            onKeyDown={handleTablistKeyDown}
             className="no-scrollbar flex max-w-full shrink-0 flex-nowrap gap-1 overflow-x-auto rounded-xl border border-[#D5DEE8] bg-[#FFFFFF] p-1 shadow-sm"
           >
             {ALL_TABS.map((tab) => {
@@ -389,7 +391,7 @@ const ProductsSection = () => {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 ${
+                  className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] sm:px-3.5 ${
                     isSelected
                       ? "text-[#35E6FF]"
                       : "text-[#475569] hover:text-[#07111F]"
@@ -544,13 +546,18 @@ const ProductsSection = () => {
                     </span>
                   </div>
 
-                  <div role="tablist" aria-label="Product stage view mode" className="flex flex-wrap items-center gap-1">
+                  <div
+                    role="tablist"
+                    aria-label="Product stage view mode"
+                    onKeyDown={handleTablistKeyDown}
+                    className="flex flex-wrap items-center gap-1"
+                  >
                     <button
                       type="button"
                       role="tab"
                       aria-selected={previewMode === "video"}
                       onClick={() => setPreviewMode("video")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "video"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"
@@ -563,7 +570,7 @@ const ProductsSection = () => {
                       role="tab"
                       aria-selected={previewMode === "interactive"}
                       onClick={() => setPreviewMode("interactive")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "interactive"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"
@@ -576,7 +583,7 @@ const ProductsSection = () => {
                       role="tab"
                       aria-selected={previewMode === "3d"}
                       onClick={() => setPreviewMode("3d")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "3d"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"
@@ -589,7 +596,7 @@ const ProductsSection = () => {
                       role="tab"
                       aria-selected={previewMode === "screen"}
                       onClick={() => setPreviewMode("screen")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "screen"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"

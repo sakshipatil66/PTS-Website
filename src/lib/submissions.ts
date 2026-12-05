@@ -28,6 +28,7 @@ export interface LeadSubmissionPayload {
 export interface SubmissionResult {
   saved: boolean;
   backend: "api" | "firebase" | "error";
+  statusCode?: number;
   id?: string;
   alreadySubscribed?: boolean;
   error?: string;
@@ -92,6 +93,7 @@ export async function submitLead(
         return {
           saved: false,
           backend: "error",
+          statusCode: response.status,
           error: data.error || "Please check your submission details and try again.",
         };
       }
@@ -104,6 +106,7 @@ export async function submitLead(
     return {
       saved: true,
       backend: "api",
+      statusCode: response.status,
       id: data.id,
     };
   } catch {
@@ -145,6 +148,7 @@ export async function submitNewsletter(
         return {
           saved: false,
           backend: "error",
+          statusCode: response.status,
           error: data.error || "Please enter a valid email address.",
         };
       }
@@ -162,6 +166,7 @@ export async function submitNewsletter(
     return {
       saved: true,
       backend: "api",
+      statusCode: response.status,
       id: data.id,
       alreadySubscribed: Boolean(data.alreadySubscribed),
     };

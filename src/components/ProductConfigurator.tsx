@@ -12,6 +12,7 @@ import {
   Send,
 } from "lucide-react";
 import { submitLead } from "@/lib/submissions";
+import { hasMinNameLength, isValidEmail, isValidPhone } from "@/lib/validation";
 import {
   ArchitecturalCorners,
   SpotlightFrame,
@@ -176,12 +177,16 @@ export default function ProductConfigurator({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    if (!name.trim()) {
-      setErrorMsg("Please enter your name to send this planned concept brief.");
+    if (!hasMinNameLength(name, 2)) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!isValidEmail(email)) {
       setErrorMsg("Please enter a valid work email address.");
+      return;
+    }
+    if (phone.trim() && !isValidPhone(phone, 6)) {
+      setErrorMsg("Please enter a valid phone number (6 to 15 digits).");
       return;
     }
     setErrorMsg(null);
@@ -611,7 +616,10 @@ export default function ProductConfigurator({
                   Send Concept Brief to PTS Engineers
                 </p>
                 {errorMsg && (
-                  <p className="rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-1.5 text-xs text-red-200">
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-1.5 text-xs text-red-200"
+                  >
                     {errorMsg}
                   </p>
                 )}

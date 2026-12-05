@@ -1,11 +1,27 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 
-export const DATA_DIR = path.resolve(
-  process.cwd(),
-  process.env.PTS_DATA_DIR?.trim() || process.env.DATA_DIR?.trim() || "data"
-);
+const CONFIGURED_DATA_DIR =
+  process.env.PTS_DATA_DIR?.trim() || process.env.DATA_DIR?.trim() || "";
+
+export const DATA_DIR = CONFIGURED_DATA_DIR
+  ? path.resolve(process.cwd(), CONFIGURED_DATA_DIR)
+  : process.env.VERCEL
+  ? path.join(os.tmpdir(), "pts-data")
+  : path.resolve(process.cwd(), "data");
+
+export function getStoragePersistenceMode(): {
+  dataDir: string;
+  isEphemeralServerless: boolean;
+} {
+  return {
+    dataDir: DATA_DIR,
+    isEphemeralServerless: Boolean(process.env.VERCEL && !CONFIGURED_DATA_DIR),
+  };
+}
+
 export const LEADS_FILE = path.join(DATA_DIR, "leads.json");
 export const NEWSLETTER_FILE = path.join(DATA_DIR, "newsletter.json");
 export const AUTH_FILE = path.join(DATA_DIR, "auth.json");

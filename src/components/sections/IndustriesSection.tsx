@@ -20,6 +20,7 @@ import {
   StaggerGrid,
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 interface IndustryProductLink {
   label: string;
@@ -269,21 +270,7 @@ export default function IndustriesSection() {
           <StaggerGrid
             role="tablist"
             aria-label="PTS industry verticals"
-            onKeyDown={(e) => {
-              const currentIdx = INDUSTRIES.findIndex((i) => i.id === selectedId);
-              if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                e.preventDefault();
-                const next = INDUSTRIES[(currentIdx + 1) % INDUSTRIES.length];
-                setSelectedId(next.id);
-              } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                e.preventDefault();
-                const prev =
-                  INDUSTRIES[
-                    (currentIdx - 1 + INDUSTRIES.length) % INDUSTRIES.length
-                  ];
-                setSelectedId(prev.id);
-              }
-            }}
+            onKeyDown={handleTablistKeyDown}
             className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2"
           >
             {INDUSTRIES.map((industry) => {

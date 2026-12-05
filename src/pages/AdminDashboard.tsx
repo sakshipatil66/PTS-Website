@@ -12,6 +12,7 @@ import {
   deleteAdminLead,
   deleteAdminSubscriber,
   downloadProtectedCsv,
+  downloadProtectedFile,
   fetchAdminAppointments,
   fetchAdminAudit,
   fetchAdminLeads,
@@ -40,6 +41,7 @@ import {
   type LeadPriority,
   type LeadStatus,
 } from "@/lib/adminApi";
+import { handleTablistKeyDown } from "@/lib/validation";
 import {
   Bar,
   BarChart,
@@ -181,6 +183,7 @@ export default function AdminDashboard() {
   const [internalNotesDraft, setInternalNotesDraft] = useState("");
   const [savingLead, setSavingLead] = useState(false);
   const [analyzingAi, setAnalyzingAi] = useState(false);
+  const [downloadingResume, setDownloadingResume] = useState(false);
   const [crmNotice, setCrmNotice] = useState<string | null>(null);
 
   // Appointments filters & management
@@ -901,6 +904,7 @@ export default function AdminDashboard() {
               <div
                 role="tablist"
                 aria-label="Admin dashboard sections"
+                onKeyDown={handleTablistKeyDown}
                 className="flex flex-wrap gap-2.5 border-b border-[#14283D] pb-4"
               >
                 {[
@@ -936,7 +940,7 @@ export default function AdminDashboard() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         active
                           ? "bg-[#00D9FF] text-[#071525] shadow-[0_8px_22px_rgba(0,217,255,0.28)]"
                           : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/60 hover:text-white"
@@ -1517,6 +1521,183 @@ export default function AdminDashboard() {
                             </p>
                           </div>
 
+                          {selectedLead.meta && Object.keys(selectedLead.meta).length > 0 && (() => {
+                            const meta = selectedLead.meta;
+                            const resumeUrl =
+                              typeof meta.resumeUrl === "string" &&
+                              meta.resumeUrl.startsWith("/api/admin/uploads/")
+                                ? meta.resumeUrl
+                                : "";
+                            const resumeFileName =
+                              typeof meta.resumeFileName === "string"
+                                ? meta.resumeFileName
+                                : "";
+                            const resumeSizeKb =
+                              typeof meta.resumeSizeBytes === "number"
+                                ? `${Math.max(1, Math.round(meta.resumeSizeBytes / 1024))} KB`
+                                : null;
+                            const safeHttpUrl = (val: unknown) => {
+                              if (typeof val !== "string") return null;
+                              const trimmed = val.trim();
+                              return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+                            };
+                            const linkedinLink = safeHttpUrl(meta.linkedin);
+                            const portfolioLink = safeHttpUrl(meta.portfolio);
+                            const websiteLink = safeHttpUrl(meta.websiteUrl);
+                            const excludedKeys = new Set([
+                              "resumeUrl",
+                              "resumeFileName",
+                              "resumeSizeBytes",
+                              "resumeMimeType",
+                              "linkedin",
+                              "portfolio",
+                              "websiteUrl",
+                            ]);
+                            const formatMetaLabel = (key: string) =>
+                              key
+                                .replace(/([a-z])([A-Z])/g, "$1 $2")
+                                .replace(/[_-]+/g, " ")
+                                .replace(/\b\w/g, (c) => c.toUpperCase());
+                            const remainingEntries = Object.entries(meta).filter(
+                              ([key, val]) =>
+                                !excludedKeys.has(key) &&
+                                val !== "" &&
+                                val !== null &&
+                                val !== undefined
+                            );
+
+                            return (
+                              <div className="rounded-xl border border-[#00D9FF]/30 bg-[#071525] p-4 text-xs text-[#C7D2DE] space-y-3">
+                                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                  Structured Enquiry Metadata
+                                </p>
+
+                                {(selectedLead.type === "career" || resumeUrl || resumeFileName) && (
+                                  <div className="rounded-lg border border-[#14283D] bg-[#0B1930] p-3 space-y-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <div className="flex items-center gap-2 text-[#F7F9FC]">
+                                        <FileText className="h-4 w-4 shrink-0 text-[#00D9FF]" />
+                                        <span className="font-semibold">
+                                          {resumeFileName || "Applicant Resume"}
+                                        </span>
+                                        {resumeSizeKb && (
+                                          <span className="font-mono text-[11px] text-[#94A3B8]">
+                                            ({resumeSizeKb})
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      {resumeUrl ? (
+                                        <button
+                                          type="button"
+                                          disabled={downloadingResume}
+                                          onClick={async () => {
+                                            if (!token) return;
+                                            setDownloadingResume(true);
+                                            setCrmNotice(null);
+                                            try {
+                                              await downloadProtectedFile(
+                                                resumeUrl,
+                                                token,
+                                                resumeFileName || "applicant-resume.pdf"
+                                              );
+                                            } catch (err) {
+                                              setCrmNotice(
+                                                err instanceof Error
+                                                  ? err.message
+                                                  : "Unable to download resume."
+                                              );
+                                            } finally {
+                                              setDownloadingResume(false);
+                                            }
+                                          }}
+                                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF]"
+                                        >
+                                          <Download className="h-3.5 w-3.5" />
+                                          <span>
+                                            {downloadingResume
+                                              ? "Downloading..."
+                                              : "Download Resume"}
+                                          </span>
+                                        </button>
+                                      ) : (
+                                        <span className="font-mono text-[11px] text-amber-300">
+                                          Legacy filename only (no uploaded file stored)
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {(linkedinLink || portfolioLink) && (
+                                      <div className="flex flex-wrap gap-3 pt-1">
+                                        {linkedinLink && (
+                                          <a
+                                            href={linkedinLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] hover:underline"
+                                          >
+                                            <span>LinkedIn Profile</span>
+                                            <ExternalLink className="h-3 w-3" />
+                                          </a>
+                                        )}
+                                        {portfolioLink && (
+                                          <a
+                                            href={portfolioLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] hover:underline"
+                                          >
+                                            <span>Portfolio / GitHub</span>
+                                            <ExternalLink className="h-3 w-3" />
+                                          </a>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+
+                                {websiteLink && (
+                                  <div className="flex items-center gap-2 rounded-lg border border-[#14283D] bg-[#0B1930] px-3 py-2">
+                                    <span className="font-mono text-[11px] uppercase text-[#94A3B8]">
+                                      Website:
+                                    </span>
+                                    <a
+                                      href={websiteLink}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 truncate font-medium text-[#35E6FF] hover:underline"
+                                    >
+                                      <span className="truncate">{websiteLink}</span>
+                                      <ExternalLink className="h-3 w-3 shrink-0" />
+                                    </a>
+                                  </div>
+                                )}
+
+                                {remainingEntries.length > 0 && (
+                                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    {remainingEntries.map(([key, val]) => (
+                                      <div
+                                        key={key}
+                                        className="rounded-lg border border-[#14283D] bg-[#0B1930] px-3 py-2"
+                                      >
+                                        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#94A3B8]">
+                                          {formatMetaLabel(key)}
+                                        </p>
+                                        <p className="mt-0.5 break-words font-medium text-[#F7F9FC]">
+                                          {typeof val === "boolean"
+                                            ? val
+                                              ? "Yes"
+                                              : "No"
+                                            : String(val)}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+
                           {/* CRM Controls */}
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
@@ -1635,13 +1816,23 @@ export default function AdminDashboard() {
                                 </span>
                                 <button
                                   type="button"
-                                  disabled={analyzingAi}
+                                  disabled={analyzingAi || overview.aiAvailable === false}
                                   onClick={() => void handleAiAnalyzeLead(selectedLead.id)}
-                                  className="min-h-[36px] rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:opacity-60"
+                                  className="min-h-[36px] rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                  {analyzingAi ? "Analyzing..." : "Analyze & Draft Reply"}
+                                  {analyzingAi
+                                    ? "Analyzing..."
+                                    : overview.aiAvailable === false
+                                      ? "AI Triage Offline"
+                                      : "Analyze & Draft Reply"}
                                 </button>
                               </div>
+
+                              {overview.aiAvailable === false && (
+                                <p className="mt-2.5 text-xs leading-5 text-[#9EB3CA]">
+                                  Live AI lead triage is currently offline. Update the server Gemini API secret or review enquiry details manually below.
+                                </p>
+                              )}
 
                               {selectedLead.aiAnalysis && (
                                 <div className="mt-3 space-y-2 text-xs text-[#C7D2DE]">

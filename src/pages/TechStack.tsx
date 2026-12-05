@@ -21,6 +21,7 @@ import {
   type TechCategory,
   type TechStackItem,
 } from "@/data/techStackData";
+import { handleTablistKeyDown } from "@/lib/validation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -177,6 +178,7 @@ export default function TechStack() {
             <div
               role="tablist"
               aria-label="Filter technologies by engineering layer"
+              onKeyDown={handleTablistKeyDown}
               className="flex flex-wrap gap-2"
             >
               {CATEGORIES.map((cat) => {
@@ -188,7 +190,7 @@ export default function TechStack() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setCategory(cat)}
-                    className={`relative min-h-[44px] rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                    className={`relative min-h-[44px] rounded-xl border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                       active
                         ? "border-[#071525] text-[#35E6FF]"
                         : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6]"

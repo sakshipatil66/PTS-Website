@@ -118,8 +118,78 @@ const Navbar = () => {
 
   const servicesRef = useRef<HTMLDivElement | null>(null);
   const productsRef = useRef<HTMLDivElement | null>(null);
+  const servicesTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const productsTriggerRef = useRef<HTMLButtonElement | null>(null);
   const servicesHoverAtRef = useRef<number>(0);
   const productsHoverAtRef = useRef<number>(0);
+
+  const focusMenuItem = (
+    container: HTMLDivElement | null,
+    index: "first" | "last" = "first"
+  ) => {
+    window.requestAnimationFrame(() => {
+      if (!container) return;
+      const items = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          '[role="menu"] a[href], [role="menu"] button:not([disabled])'
+        )
+      );
+      if (items.length === 0) return;
+      const target = index === "first" ? items[0] : items[items.length - 1];
+      target.focus();
+    });
+  };
+
+  const handleMenuContainerKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+    containerRef: React.RefObject<HTMLDivElement | null>,
+    triggerRef: React.RefObject<HTMLButtonElement | null>,
+    closeMenu: () => void
+  ) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu();
+      triggerRef.current?.focus();
+      return;
+    }
+
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
+      return;
+    }
+
+    const container = containerRef.current;
+    if (!container) return;
+    const items = Array.from(
+      container.querySelectorAll<HTMLElement>(
+        '[role="menu"] a[href], [role="menu"] button:not([disabled])'
+      )
+    );
+    if (items.length === 0) return;
+
+    event.preventDefault();
+    const activeIndex = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex = 0;
+
+    if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = items.length - 1;
+    } else if (event.key === "ArrowDown") {
+      nextIndex = activeIndex >= 0 ? (activeIndex + 1) % items.length : 0;
+    } else if (event.key === "ArrowUp") {
+      nextIndex =
+        activeIndex >= 0
+          ? (activeIndex - 1 + items.length) % items.length
+          : items.length - 1;
+    }
+
+    items[nextIndex]?.focus();
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -224,7 +294,7 @@ const Navbar = () => {
             <div className="hidden items-center gap-2.5 lg:flex lg:gap-3 xl:gap-6">
               <Link
                 to="/"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                   isActive("/")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -241,7 +311,7 @@ const Navbar = () => {
 
               <Link
                 to="/about"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                   isActive("/about")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -266,8 +336,14 @@ const Navbar = () => {
                   setProductsOpen(false);
                 }}
                 onMouseLeave={() => setServicesOpen(false)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setServicesOpen(false);
+                  }
+                }}
               >
                 <button
+                  ref={servicesTriggerRef}
                   type="button"
                   aria-expanded={servicesOpen}
                   aria-haspopup="menu"
@@ -279,7 +355,22 @@ const Navbar = () => {
                     }
                     setProductsOpen(false);
                   }}
-                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setServicesOpen(true);
+                      setProductsOpen(false);
+                      focusMenuItem(
+                        servicesRef.current,
+                        e.key === "ArrowUp" ? "last" : "first"
+                      );
+                    } else if (e.key === "Escape" && servicesOpen) {
+                      e.preventDefault();
+                      setServicesOpen(false);
+                      servicesTriggerRef.current?.focus();
+                    }
+                  }}
+                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                     servicesActive || servicesOpen
                       ? "text-[#FFFFFF]"
                       : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -304,6 +395,15 @@ const Navbar = () => {
                       exit={{ opacity: 0, y: 6, scale: 0.985 }}
                       transition={{ duration: 0.16 }}
                       role="menu"
+                      aria-label="Services menu"
+                      onKeyDown={(e) =>
+                        handleMenuContainerKeyDown(
+                          e,
+                          servicesRef,
+                          servicesTriggerRef,
+                          () => setServicesOpen(false)
+                        )
+                      }
                       className="absolute -left-32 top-[calc(100%-2px)] w-[min(780px,calc(100vw-2rem))] pt-3 xl:left-1/2 xl:-translate-x-1/3"
                     >
                       <div className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] p-4 shadow-[0_28px_84px_rgba(4,10,19,0.92)]">
@@ -320,8 +420,9 @@ const Navbar = () => {
 
                           <Link
                             to="/services"
+                            role="menuitem"
                             onClick={() => setServicesOpen(false)}
-                            className="group inline-flex items-center gap-1.5 rounded-lg border border-[#00D9FF]/60 bg-[#00D9FF] px-4 py-2 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] whitespace-nowrap shrink-0"
+                            className="group inline-flex items-center gap-1.5 rounded-lg border border-[#00D9FF]/60 bg-[#00D9FF] px-4 py-2 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] whitespace-nowrap shrink-0"
                           >
                             All Services
                             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -340,7 +441,7 @@ const Navbar = () => {
                                   to={service.href}
                                   role="menuitem"
                                   onClick={() => setServicesOpen(false)}
-                                  className={`group flex items-center gap-3 rounded-xl border px-3.5 py-2.5 transition ${
+                                  className={`group flex items-center gap-3 rounded-xl border px-3.5 py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] ${
                                     isCurrent
                                       ? "border-[#00D9FF] bg-[#14283D]"
                                       : "border-transparent hover:border-[#00D9FF]/45 hover:bg-[#0B1930]"
@@ -375,7 +476,7 @@ const Navbar = () => {
                                     to={item.href}
                                     role="menuitem"
                                     onClick={() => setServicesOpen(false)}
-                                    className="group flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-[#C7D2DE] transition hover:bg-[#14283D] hover:text-[#FFFFFF]"
+                                    className="group flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-[#C7D2DE] transition hover:bg-[#14283D] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                                   >
                                     <span>{item.label}</span>
                                     <ArrowRight className="h-3 w-3 text-[#00D9FF] opacity-80 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
@@ -387,11 +488,12 @@ const Navbar = () => {
                             <div className="mt-4 border-t border-[#14283D] pt-3">
                               <button
                                 type="button"
+                                role="menuitem"
                                 onClick={() => {
                                   setServicesOpen(false);
                                   setShowBooking(true);
                                 }}
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#00D9FF]/50 bg-[#071525] px-3 py-2 text-xs font-semibold text-[#FFFFFF] transition hover:border-[#35E6FF]"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#00D9FF]/50 bg-[#071525] px-3 py-2 text-xs font-semibold text-[#FFFFFF] transition hover:border-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                               >
                                 <Calendar className="h-3.5 w-3.5 text-[#00D9FF]" />
                                 <span>Schedule Consultation</span>
@@ -415,8 +517,14 @@ const Navbar = () => {
                   setServicesOpen(false);
                 }}
                 onMouseLeave={() => setProductsOpen(false)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setProductsOpen(false);
+                  }
+                }}
               >
                 <button
+                  ref={productsTriggerRef}
                   type="button"
                   aria-expanded={productsOpen}
                   aria-haspopup="menu"
@@ -428,7 +536,22 @@ const Navbar = () => {
                     }
                     setServicesOpen(false);
                   }}
-                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setProductsOpen(true);
+                      setServicesOpen(false);
+                      focusMenuItem(
+                        productsRef.current,
+                        e.key === "ArrowUp" ? "last" : "first"
+                      );
+                    } else if (e.key === "Escape" && productsOpen) {
+                      e.preventDefault();
+                      setProductsOpen(false);
+                      productsTriggerRef.current?.focus();
+                    }
+                  }}
+                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                     productsActive || productsOpen
                       ? "text-[#FFFFFF]"
                       : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -453,6 +576,15 @@ const Navbar = () => {
                       exit={{ opacity: 0, y: 6, scale: 0.985 }}
                       transition={{ duration: 0.16 }}
                       role="menu"
+                      aria-label="Products menu"
+                      onKeyDown={(e) =>
+                        handleMenuContainerKeyDown(
+                          e,
+                          productsRef,
+                          productsTriggerRef,
+                          () => setProductsOpen(false)
+                        )
+                      }
                       className="absolute left-1/2 top-[calc(100%-2px)] w-[360px] -translate-x-1/2 pt-3"
                     >
                       <div className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] p-3.5 shadow-[0_24px_70px_rgba(7,21,37,0.9)]">
@@ -466,7 +598,7 @@ const Navbar = () => {
                                 to={item.href}
                                 role="menuitem"
                                 onClick={() => setProductsOpen(false)}
-                                className="group flex items-start gap-3 rounded-xl border border-transparent p-2.5 transition hover:border-[#00D9FF]/45 hover:bg-[#0B1930]"
+                                className="group flex items-start gap-3 rounded-xl border border-transparent p-2.5 transition hover:border-[#00D9FF]/45 hover:bg-[#0B1930] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                               >
                                 <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#14283D] bg-[#0B1930] text-[#00D9FF]">
                                   <Icon className="h-4 w-4" />
@@ -487,8 +619,9 @@ const Navbar = () => {
                         <div className="mt-3 border-t border-[#14283D] pt-2.5">
                           <Link
                             to="/products"
+                            role="menuitem"
                             onClick={() => setProductsOpen(false)}
-                            className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold text-[#00D9FF] transition hover:bg-[#0B1930] hover:text-[#35E6FF]"
+                            className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold text-[#00D9FF] transition hover:bg-[#0B1930] hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                           >
                             <span>View All Products &amp; Platforms</span>
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -502,7 +635,7 @@ const Navbar = () => {
 
               <Link
                 to="/industries"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                   isActive("/industries")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -519,7 +652,7 @@ const Navbar = () => {
 
               <Link
                 to="/case-studies"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                   isActive("/case-studies") || isActive("/projects")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -536,7 +669,7 @@ const Navbar = () => {
 
               <Link
                 to="/blog"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                   isActive("/blog")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -553,7 +686,7 @@ const Navbar = () => {
 
               <Link
                 to="/contact"
-                className={`relative whitespace-nowrap shrink-0 py-4 text-[13px] font-medium transition-colors xl:text-sm ${
+                className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
                   isActive("/contact")
                     ? "text-[#FFFFFF]"
                     : "text-[#C7D2DE] hover:text-[#35E6FF]"
@@ -573,13 +706,13 @@ const Navbar = () => {
             <div className="hidden items-center gap-2 lg:flex">
               <Link
                 to="/portal"
-                className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-[#1E3A5F] bg-[#071525] px-3 text-xs font-semibold text-[#C7D2DE] transition hover:border-[#00D9FF]/75 hover:text-[#35E6FF] whitespace-nowrap xl:px-3.5"
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-[#1E3A5F] bg-[#071525] px-3 text-xs font-semibold text-[#C7D2DE] transition hover:border-[#00D9FF]/75 hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] whitespace-nowrap xl:px-3.5"
               >
                 Client Portal
               </Link>
               <Link
                 to="/contact"
-                className="group inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] px-3.5 text-xs font-bold text-[#071525] shadow-[0_8px_24px_rgba(0,217,255,0.28)] transition hover:from-[#FFFFFF] hover:to-[#35E6FF] whitespace-nowrap xl:px-4"
+                className="group inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] px-3.5 text-xs font-bold text-[#071525] shadow-[0_8px_24px_rgba(0,217,255,0.28)] transition hover:from-[#FFFFFF] hover:to-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] whitespace-nowrap xl:px-4"
               >
                 <span>Let&apos;s Talk</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -590,7 +723,7 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => setIsOpen((prev) => !prev)}
-              className="grid h-11 w-11 place-items-center rounded-xl border border-[#14283D] bg-[#0B1930] text-[#FFFFFF] transition-colors hover:border-[#00D9FF] lg:hidden"
+              className="grid h-11 w-11 place-items-center rounded-xl border border-[#14283D] bg-[#0B1930] text-[#FFFFFF] transition-colors hover:border-[#00D9FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] lg:hidden"
               aria-label={isOpen ? "Close menu" : "Open menu"}
               aria-expanded={isOpen}
             >

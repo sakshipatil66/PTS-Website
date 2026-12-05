@@ -17,6 +17,7 @@ import {
 import BookingModal from "@/components/BookingModal";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { VERIFIED_CASE_STUDIES } from "@/data/caseStudiesData";
+import { handleTablistKeyDown } from "@/lib/validation";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -203,6 +204,7 @@ const CaseStudies = () => {
                 <div
                   role="tablist"
                   aria-label="Filter case studies by discipline"
+                  onKeyDown={handleTablistKeyDown}
                   className="flex flex-wrap gap-2"
                 >
                   {filters.map((filter) => {
@@ -214,7 +216,7 @@ const CaseStudies = () => {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setActiveFilter(filter)}
-                        className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                           active
                             ? "border-[#071525] text-[#35E6FF]"
                             : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"

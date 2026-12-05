@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 const PRODUCT_FILTERS = [
   "All Platforms",
@@ -323,6 +324,7 @@ const Products = () => {
               <div
                 role="tablist"
                 aria-label="Filter PTS software platforms"
+                onKeyDown={handleTablistKeyDown}
                 className="flex flex-wrap gap-2"
               >
                 {PRODUCT_FILTERS.map((cat) => {
@@ -334,7 +336,7 @@ const Products = () => {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveFilter(cat)}
-                      className={`relative min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      className={`relative min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                         active
                           ? "border-[#00D9FF] text-[#35E6FF] shadow-sm"
                           : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"

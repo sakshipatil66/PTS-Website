@@ -23,6 +23,7 @@ import {
   SectionIndexRail,
   SpotlightFrame,
 } from "../common/MotionPrimitives";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 const SERVICES = [
   {
@@ -271,17 +272,7 @@ const ServicesSection = () => {
           <div
             role="tablist"
             aria-label="PTS services ledger"
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-                e.preventDefault();
-                setActiveIndex((prev) => (prev + 1) % SERVICES.length);
-              } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-                e.preventDefault();
-                setActiveIndex((prev) =>
-                  prev === 0 ? SERVICES.length - 1 : prev - 1
-                );
-              }
-            }}
+            onKeyDown={handleTablistKeyDown}
             className="hidden flex-col justify-between divide-y divide-[#14283D] border-y border-[#14283D] lg:col-span-5 lg:flex"
           >
             {SERVICES.map((service, idx) => {

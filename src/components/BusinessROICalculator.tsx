@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { submitLead } from "../lib/submissions";
+import { hasMinNameLength, isValidEmail, isValidPhone } from "../lib/validation";
 import type { EstimatorPayload } from "./ProjectCostEstimator";
 
 interface RoiProjectProfile {
@@ -230,8 +231,22 @@ export default function BusinessROICalculator({
 
   const handleSubmitEnquiry = async (e: FormEvent) => {
     e.preventDefault();
-    if (!leadName.trim() || !leadEmail.trim()) {
-      setSubmitError("Please enter your name and work email.");
+    if (submitting) return;
+
+    const trimmedName = leadName.trim();
+    const trimmedEmail = leadEmail.trim();
+    const trimmedPhone = leadPhone.trim();
+
+    if (!hasMinNameLength(trimmedName, 2)) {
+      setSubmitError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!isValidEmail(trimmedEmail)) {
+      setSubmitError("Please enter a valid work email address.");
+      return;
+    }
+    if (trimmedPhone && !isValidPhone(trimmedPhone, 6)) {
+      setSubmitError("Please enter a valid phone number (6 to 15 digits).");
       return;
     }
 
@@ -671,7 +686,10 @@ export default function BusinessROICalculator({
                   className="pts-input-dark text-[12px]"
                 />
                 {submitError && (
-                  <p className="text-[11px] text-red-300 flex items-center gap-1.5">
+                  <p
+                    role="alert"
+                    className="text-[11px] text-red-300 flex items-center gap-1.5"
+                  >
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     {submitError}
                   </p>

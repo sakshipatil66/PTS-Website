@@ -17,6 +17,7 @@ import {
 import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { submitLead } from "@/lib/submissions";
+import { hasMinNameLength, isValidEmail, isValidPhone } from "@/lib/validation";
 import {
   ArrowRight,
   BadgeCheck,
@@ -128,6 +129,7 @@ export default function CompanyRegistration() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isModalOpen]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -144,29 +146,63 @@ export default function CompanyRegistration() {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errorMsg) setErrorMsg(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    const trimmedName = formData.fullName.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
+
+    if (!hasMinNameLength(trimmedName, 2)) {
+      const msg = "Please enter your full name (at least 2 characters).";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!isValidPhone(trimmedPhone, 6)) {
+      const msg = "Please enter a valid phone number (6 to 15 digits).";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!isValidEmail(trimmedEmail)) {
+      const msg = "Please enter a valid email address.";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!formData.businessType) {
+      const msg = "Please select your preferred business structure.";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+
+    setErrorMsg(null);
     setIsSubmitting(true);
     try {
       const result = await submitLead({
         type: "contact",
-        name: formData.fullName.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
         company: formData.businessName.trim(),
-        service: `Company Registration (${formData.businessType || "Advisory"})`,
+        service: `Company Registration (${formData.businessType})`,
         message: formData.message.trim(),
         source: "company_registration",
         meta: {
-          businessType: formData.businessType || "unspecified",
+          businessType: formData.businessType,
         },
       });
       if (!result.saved) {
-        toast.error(
-          result.error || "Unable to submit right now. Please call +91 90966 49556."
-        );
+        const msg =
+          result.error || "Unable to submit right now. Please call +91 90966 49556.";
+        setErrorMsg(msg);
+        toast.error(msg);
         return;
       }
       toast.success(
@@ -182,7 +218,9 @@ export default function CompanyRegistration() {
         message: "",
       });
     } catch {
-      toast.error("Unable to submit right now. Please call +91 90966 49556.");
+      const msg = "Unable to submit right now. Please call +91 90966 49556.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -523,8 +561,17 @@ export default function CompanyRegistration() {
 
             <form
               onSubmit={handleSubmit}
+              noValidate
               className="max-h-[75vh] space-y-4 overflow-y-auto p-6 sm:p-8"
             >
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-red-500/40 bg-red-950/40 px-3.5 py-2.5 text-xs text-red-200"
+                >
+                  {errorMsg}
+                </div>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label

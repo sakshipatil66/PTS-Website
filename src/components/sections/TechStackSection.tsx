@@ -24,6 +24,7 @@ import TechArchitecture3D, {
 } from "@/components/three/TechArchitecture3D";
 import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
 import ArchitectureVisualizer from "@/components/ArchitectureVisualizer";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 type CategoryId = "frontend" | "backend" | "spatial" | "systems";
 type TechViewMode = "stack" | "layers";
@@ -217,6 +218,7 @@ export default function TechStackSection() {
           <div
             role="tablist"
             aria-label="Architecture view switcher"
+            onKeyDown={handleTablistKeyDown}
             className="flex w-fit shrink-0 items-center gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm"
           >
             {[
@@ -231,7 +233,7 @@ export default function TechStackSection() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setViewMode(tab.id)}
-                  className={`relative min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`relative min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] whitespace-nowrap ${
                     selected
                       ? "text-[#35E6FF]"
                       : "text-[#475569] hover:text-[#07111F]"
@@ -281,18 +283,7 @@ export default function TechStackSection() {
               <div
                 role="tablist"
                 aria-label="Technology capabilities"
-                onKeyDown={(e) => {
-                  const idx = CATEGORIES.findIndex((c) => c.id === activeId);
-                  if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setActiveId(CATEGORIES[(idx + 1) % CATEGORIES.length].id);
-                  } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setActiveId(
-                      CATEGORIES[(idx - 1 + CATEGORIES.length) % CATEGORIES.length].id
-                    );
-                  }
-                }}
+                onKeyDown={handleTablistKeyDown}
                 className="grid grid-cols-2 gap-2.5 lg:grid-cols-4"
               >
                 {CATEGORIES.map((cat) => {

@@ -25,6 +25,7 @@ import {
   StaggerGrid,
   StaggerItem,
 } from "@/components/common/MotionPrimitives";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 const FILTERS: Array<"All" | CaseStudyFilterCategory> = [
   "All",
@@ -127,16 +128,22 @@ const CaseStudiesSection = () => {
         />
 
         {/* Category Filter Tabs */}
-        <div className="mb-5 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-3.5">
+        <div
+          role="tablist"
+          aria-label="Filter featured case studies"
+          onKeyDown={handleTablistKeyDown}
+          className="mb-5 flex flex-wrap gap-2 border-b border-[#D5DEE8] pb-3.5"
+        >
           {FILTERS.map((filter) => {
             const active = activeFilter === filter;
             return (
               <button
                 key={filter}
                 type="button"
-                aria-pressed={active}
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveFilter(filter)}
-                className={`relative min-h-[38px] shrink-0 overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative min-h-[38px] shrink-0 overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] whitespace-nowrap ${
                   active
                     ? "border-[#040A13] text-[#35E6FF]"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"

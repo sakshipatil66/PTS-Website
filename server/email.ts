@@ -1,0 +1,211 @@
+import type { AppointmentRecord, NormalizedLead } from "./storage.js";
+
+const DEFAULT_TO_EMAIL = "Pawartechnologyservices@gmail.com";
+const DEFAULT_FROM_EMAIL =
+  "Pawar Technology Services <onboarding@resend.dev>";
+
+export interface EmailSendResult {
+  sent: boolean;
+  reason?: string;
+}
+
+export function isEmailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim());
+}
+
+function getNotificationRecipient(): string {
+  return process.env.PTS_NOTIFICATION_TO_EMAIL?.trim() || DEFAULT_TO_EMAIL;
+}
+
+function getNotificationSender(): string {
+  return process.env.PTS_NOTIFICATION_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function dispatchResendEmail(payload: {
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+}): Promise<EmailSendResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return { sent: false, reason: "not_configured" };
+  }
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: getNotificationSender(),
+        to: [getNotificationRecipient()],
+        ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
+        subject: payload.subject,
+        html: payload.html,
+        text: payload.text,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => "");
+      console.warn(
+        `[PTS Email] Notification delivery returned HTTP ${response.status}: ${errorText.slice(0, 200)}`
+      );
+      return { sent: false, reason: `http_${response.status}` };
+    }
+
+    return { sent: true };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn("[PTS Email] Notification delivery failed cleanly:", msg);
+    return { sent: false, reason: "network_error" };
+  }
+}
+
+export async function sendLeadNotificationEmail(
+  lead: NormalizedLead
+): Promise<EmailSendResult> {
+  if (!isEmailConfigured()) {
+    return { sent: false, reason: "not_configured" };
+  }
+
+  const metaEntries = Object.entries(lead.meta || {}).filter(
+    ([, val]) => val !== "" && val !== undefined && val !== null
+  );
+
+  const metaHtml =
+    metaEntries.length > 0
+      ? `<h3>Additional Metadata</h3><ul>${metaEntries
+          .map(
+            ([k, v]) =>
+              `<li><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</li>`
+          )
+          .join("")}</ul>`
+      : "";
+
+  const metaText =
+    metaEntries.length > 0
+      ? `\nAdditional Metadata:\n${metaEntries
+          .map(([k, v]) => `- ${k}: ${String(v)}`)
+          .join("\n")}`
+      : "";
+
+  return dispatchResendEmail({
+    subject: `[PTS Lead · ${lead.type.toUpperCase()}] ${lead.name}${
+      lead.service ? ` — ${lead.service}` : ""
+    }`,
+    replyTo: lead.email,
+    html: `
+      <div style="font-family:sans-serif;line-height:1.5;color:#111827">
+        <h2>New PTS Website Submission (${escapeHtml(lead.type)})</h2>
+        <p><strong>Name:</strong> ${escapeHtml(lead.name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(lead.email)}</p>
+        ${lead.phone ? `<p><strong>Phone:</strong> ${escapeHtml(lead.phone)}</p>` : ""}
+        ${lead.company ? `<p><strong>Company:</strong> ${escapeHtml(lead.company)}</p>` : ""}
+        ${lead.service ? `<p><strong>Service / Role:</strong> ${escapeHtml(lead.service)}</p>` : ""}
+        ${lead.budgetRange ? `<p><strong>Budget:</strong> ${escapeHtml(lead.budgetRange)}</p>` : ""}
+        ${lead.preferredDate ? `<p><strong>Preferred Date:</strong> ${escapeHtml(lead.preferredDate)}</p>` : ""}
+        <p><strong>Source:</strong> ${escapeHtml(lead.source)}</p>
+        <p><strong>Message:</strong><br/>${escapeHtml(lead.message || "—").replace(/\n/g, "<br/>")}</p>
+        ${metaHtml}
+        <p style="color:#6b7280;font-size:12px">Lead ID: ${escapeHtml(lead.id)} · Received: ${escapeHtml(lead.receivedAt)}</p>
+      </div>
+    `,
+    text: [
+      `New PTS Website Submission (${lead.type})`,
+      `Name: ${lead.name}`,
+      `Email: ${lead.email}`,
+      lead.phone ? `Phone: ${lead.phone}` : "",
+      lead.company ? `Company: ${lead.company}` : "",
+      lead.service ? `Service / Role: ${lead.service}` : "",
+      lead.budgetRange ? `Budget: ${lead.budgetRange}` : "",
+      lead.preferredDate ? `Preferred Date: ${lead.preferredDate}` : "",
+      `Source: ${lead.source}`,
+      `Message: ${lead.message || "—"}`,
+      metaText,
+      `Lead ID: ${lead.id} · Received: ${lead.receivedAt}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  });
+}
+
+export async function sendAppointmentNotificationEmail(
+  appointment: AppointmentRecord
+): Promise<EmailSendResult> {
+  if (!isEmailConfigured()) {
+    return { sent: false, reason: "not_configured" };
+  }
+
+  return dispatchResendEmail({
+    subject: `[PTS Appointment · ${appointment.bookingRef}] ${appointment.date} ${appointment.timeSlot} IST — ${appointment.name}`,
+    replyTo: appointment.email,
+    html: `
+      <div style="font-family:sans-serif;line-height:1.5;color:#111827">
+        <h2>New Consultation Booking (${escapeHtml(appointment.bookingRef)})</h2>
+        <p><strong>Client:</strong> ${escapeHtml(appointment.name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(appointment.email)}</p>
+        <p><strong>Phone:</strong> ${escapeHtml(appointment.phone)}</p>
+        ${appointment.company ? `<p><strong>Company:</strong> ${escapeHtml(appointment.company)}</p>` : ""}
+        <p><strong>Date & Slot:</strong> ${escapeHtml(appointment.date)} · ${escapeHtml(appointment.timeSlot)} IST</p>
+        <p><strong>Consultation Mode:</strong> ${escapeHtml(appointment.consultationType)}</p>
+        <p><strong>Department:</strong> ${escapeHtml(appointment.department)}</p>
+        <p><strong>Service:</strong> ${escapeHtml(appointment.service)}</p>
+        <p><strong>Visitor Timezone:</strong> ${escapeHtml(appointment.visitorTimezone)}</p>
+        <p><strong>Notes:</strong><br/>${escapeHtml(appointment.message || "—").replace(/\n/g, "<br/>")}</p>
+      </div>
+    `,
+    text: [
+      `New Consultation Booking (${appointment.bookingRef})`,
+      `Client: ${appointment.name}`,
+      `Email: ${appointment.email}`,
+      `Phone: ${appointment.phone}`,
+      appointment.company ? `Company: ${appointment.company}` : "",
+      `Date & Slot: ${appointment.date} · ${appointment.timeSlot} IST`,
+      `Mode: ${appointment.consultationType}`,
+      `Department: ${appointment.department}`,
+      `Service: ${appointment.service}`,
+      `Visitor Timezone: ${appointment.visitorTimezone}`,
+      `Notes: ${appointment.message || "—"}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  });
+}
+
+export async function sendNewsletterNotificationEmail(subscriber: {
+  email: string;
+  source: string;
+  subscribedAt: string;
+}): Promise<EmailSendResult> {
+  if (!isEmailConfigured()) {
+    return { sent: false, reason: "not_configured" };
+  }
+
+  return dispatchResendEmail({
+    subject: `[PTS Newsletter] New subscriber: ${subscriber.email}`,
+    replyTo: subscriber.email,
+    html: `
+      <div style="font-family:sans-serif;line-height:1.5;color:#111827">
+        <h2>New Newsletter Subscriber</h2>
+        <p><strong>Email:</strong> ${escapeHtml(subscriber.email)}</p>
+        <p><strong>Source:</strong> ${escapeHtml(subscriber.source)}</p>
+        <p><strong>Subscribed At:</strong> ${escapeHtml(subscriber.subscribedAt)}</p>
+      </div>
+    `,
+    text: `New Newsletter Subscriber\nEmail: ${subscriber.email}\nSource: ${subscriber.source}\nSubscribed At: ${subscriber.subscribedAt}`,
+  });
+}

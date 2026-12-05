@@ -28,6 +28,7 @@ import {
   Send,
   ShieldCheck,
 } from "lucide-react";
+import { handleTablistKeyDown } from "@/lib/validation";
 
 export default function ClientPortal() {
   const prefersReduced = useReducedMotion();
@@ -404,6 +405,7 @@ export default function ClientPortal() {
               <div
                 role="tablist"
                 aria-label="Client portal sections"
+                onKeyDown={handleTablistKeyDown}
                 className="flex flex-wrap gap-2.5 border-b border-[#14283D] pb-4"
               >
                 {[
@@ -417,7 +419,7 @@ export default function ClientPortal() {
                     role="tab"
                     aria-selected={activeTab === tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+                    className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                       activeTab === tab.id
                         ? "bg-[#00D9FF] text-[#071525] shadow-[0_8px_22px_rgba(0,217,255,0.28)]"
                         : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/60 hover:text-white"
@@ -453,6 +455,7 @@ export default function ClientPortal() {
                       <div
                         role="tablist"
                         aria-label="Filter milestones by status"
+                        onKeyDown={handleTablistKeyDown}
                         className="flex flex-wrap gap-2"
                       >
                         {(
@@ -469,7 +472,7 @@ export default function ClientPortal() {
                             role="tab"
                             aria-selected={milestoneFilter === opt.id}
                             onClick={() => setMilestoneFilter(opt.id)}
-                            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                               milestoneFilter === opt.id
                                 ? "bg-[#00D9FF] text-[#071525]"
                                 : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE] hover:border-[#00D9FF]/50"
@@ -862,6 +865,7 @@ export default function ClientPortal() {
                       <div
                         role="tablist"
                         aria-label="Filter support tickets by status"
+                        onKeyDown={handleTablistKeyDown}
                         className="flex flex-wrap gap-2"
                       >
                         {(
@@ -893,7 +897,7 @@ export default function ClientPortal() {
                             role="tab"
                             aria-selected={ticketStatusFilter === opt.id}
                             onClick={() => setTicketStatusFilter(opt.id)}
-                            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                               ticketStatusFilter === opt.id
                                 ? "bg-[#00D9FF] text-[#071525]"
                                 : "border border-[#14283D] bg-[#0B1930] text-[#C7D2DE]"

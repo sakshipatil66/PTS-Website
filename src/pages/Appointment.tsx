@@ -65,6 +65,11 @@ import {
   type ConsultationType,
   type SlotAvailability,
 } from "@/lib/appointmentsApi";
+import {
+  hasMinNameLength,
+  isValidEmail,
+  isValidPhone,
+} from "@/lib/validation";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 
 const Appointment = () => {
@@ -165,22 +170,22 @@ const Appointment = () => {
   ];
 
   const timeSlots = [
-    "9:30 AM",
+    "09:30 AM",
     "10:00 AM",
     "10:30 AM",
     "11:00 AM",
     "11:30 AM",
     "12:00 PM",
     "12:30 PM",
-    "2:00 PM",
-    "2:30 PM",
-    "3:00 PM",
-    "3:30 PM",
-    "4:00 PM",
-    "4:30 PM",
-    "5:00 PM",
-    "5:30 PM",
-    "6:00 PM",
+    "02:00 PM",
+    "02:30 PM",
+    "03:00 PM",
+    "03:30 PM",
+    "04:00 PM",
+    "04:30 PM",
+    "05:00 PM",
+    "05:30 PM",
+    "06:00 PM",
   ];
 
   const refreshAvailabilityForDate = async (selectedDateObj: Date) => {
@@ -289,6 +294,7 @@ const Appointment = () => {
 
   const handleDownloadCalendarInvite = (booking: BookedAppointment) => {
     const ics = buildIcsCalendarInvite(booking);
+    if (!ics) return;
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -306,27 +312,28 @@ const Appointment = () => {
 
     const firstName = formData.firstName.trim();
     const lastName = formData.lastName.trim();
+    const fullName = `${firstName} ${lastName}`.trim();
     const email = formData.email.trim();
     const phone = formData.phone.trim();
 
-    if (!firstName || !lastName) {
+    if (!firstName || !lastName || !hasMinNameLength(fullName, 2)) {
       setSubmitFeedback({
         type: "error",
-        text: "Please enter both your first and last name.",
+        text: "Please enter both your first and last name (at least 2 characters).",
       });
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isValidEmail(email)) {
       setSubmitFeedback({
         type: "error",
         text: "Please enter a valid email address.",
       });
       return;
     }
-    if (!phone) {
+    if (!isValidPhone(phone, 6)) {
       setSubmitFeedback({
         type: "error",
-        text: "Please provide a phone number so our team can reach you.",
+        text: "Please provide a valid phone number (at least 6 digits) so our team can reach you.",
       });
       return;
     }

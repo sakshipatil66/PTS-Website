@@ -20,6 +20,12 @@ import {
   buildWhatsAppUrl,
   submitLead,
 } from "@/lib/submissions";
+import {
+  handleTablistKeyDown,
+  hasMinNameLength,
+  isValidEmail,
+  isValidPhone,
+} from "@/lib/validation";
 import { getWhatsAppUrl } from "@/components/WhatsAppButton";
 import ProjectCostEstimator, {
   EstimatorPayload,
@@ -100,17 +106,22 @@ export default function ContactSection() {
 
     const trimmedName = formData.name.trim();
     const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
     const trimmedMessage = formData.message.trim();
 
-    if (!trimmedName) {
-      setErrorMsg("Please enter your full name.");
+    if (!hasMinNameLength(trimmedName, 2)) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!isValidEmail(trimmedEmail)) {
       setErrorMsg("Please enter a valid email address.");
       return;
     }
-    if (!trimmedMessage) {
+    if (trimmedPhone && !isValidPhone(trimmedPhone, 6)) {
+      setErrorMsg("Please enter a valid phone number (6 to 15 digits).");
+      return;
+    }
+    if (trimmedMessage.length < 2) {
       setErrorMsg("Please share brief details about your project.");
       return;
     }
@@ -123,7 +134,7 @@ export default function ContactSection() {
         type: "contact",
         name: trimmedName,
         email: trimmedEmail,
-        phone: formData.phone.trim(),
+        phone: trimmedPhone,
         company: formData.company.trim(),
         service: formData.service,
         budgetRange: formData.budgetRange,
@@ -137,6 +148,14 @@ export default function ContactSection() {
 
       if (result.saved) {
         setSubmitState("saved");
+      } else if (
+        result.statusCode &&
+        result.statusCode >= 400 &&
+        result.statusCode < 500
+      ) {
+        setErrorMsg(
+          result.error || "Please review your enquiry details and try again."
+        );
       } else {
         setSubmitState("fallback");
       }
@@ -178,6 +197,7 @@ export default function ContactSection() {
             <div
               role="tablist"
               aria-label="Contact workflow mode"
+              onKeyDown={handleTablistKeyDown}
               className="inline-flex w-fit rounded-xl border border-[#D5DEE8] bg-[#FFFFFF] p-1 shadow-sm"
             >
               {[
@@ -193,7 +213,7 @@ export default function ContactSection() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                       active
                         ? "text-[#35E6FF]"
                         : "text-[#475569] hover:text-[#07111F]"
@@ -304,7 +324,7 @@ export default function ContactSection() {
               </span>
               <div className="flex items-center gap-2">
                 <a
-                  href="https://in.linkedin.com/company/pawar-technology-services"
+                  href="https://www.linkedin.com/company/pawar-technology-services/"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS LinkedIn"
@@ -423,7 +443,10 @@ export default function ContactSection() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-2.5">
                 {errorMsg && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700"
+                  >
                     {errorMsg}
                   </div>
                 )}

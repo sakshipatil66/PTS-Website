@@ -17,6 +17,7 @@ import {
 } from "@/components/common/MotionPrimitives";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { PTS_PROJECTS, type ProjectIndustry } from "@/data/projectsData";
+import { handleTablistKeyDown } from "@/lib/validation";
 import {
   ArrowRight,
   ExternalLink,
@@ -148,6 +149,7 @@ const Projects = () => {
             <div
               role="tablist"
               aria-label="Filter projects by category"
+              onKeyDown={handleTablistKeyDown}
               className="flex w-full flex-wrap items-center gap-1.5 rounded-xl border border-[#D5DEE8] bg-white p-1.5 shadow-sm sm:inline-flex sm:w-auto"
             >
               {filters.map((filter) => {
@@ -162,7 +164,7 @@ const Projects = () => {
                       setActiveFilter(filter.key);
                       setVisibleCount(9);
                     }}
-                    className={`relative min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                    className={`relative min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                       active
                         ? "text-[#35E6FF]"
                         : "text-[#475569] hover:text-[#07111F]"
@@ -186,6 +188,7 @@ const Projects = () => {
           <div
             role="tablist"
             aria-label="Filter projects by industry"
+            onKeyDown={handleTablistKeyDown}
             className="mt-5 flex flex-wrap items-center gap-2"
           >
             <span className="mr-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
@@ -203,7 +206,7 @@ const Projects = () => {
                     setIndustryFilter(industry);
                     setVisibleCount(9);
                   }}
-                  className={`relative min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`relative min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                     active
                       ? "border-[#0077B6] text-white"
                       : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"

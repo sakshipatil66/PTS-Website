@@ -16,6 +16,11 @@ import BookingModal from "@/components/BookingModal";
 import RelatedSolutionsBand from "@/components/common/RelatedSolutionsBand";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
 import { submitLead } from "@/lib/submissions";
+import {
+  hasMinNameLength,
+  isValidEmail,
+  isValidOptionalUrl,
+} from "@/lib/validation";
 import toast from "react-hot-toast";
 import {
   Activity,
@@ -134,6 +139,7 @@ export default function Cybersecurity() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -144,32 +150,56 @@ export default function Cybersecurity() {
 
   const handleAuditSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim()) {
-      toast.error("Please enter your name and email address.");
+    if (submitting) return;
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedUrl = formData.websiteUrl.trim();
+
+    if (!hasMinNameLength(trimmedName, 2)) {
+      const msg = "Please enter your full name (at least 2 characters).";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!isValidEmail(trimmedEmail)) {
+      const msg = "Please enter a valid work email address.";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!isValidOptionalUrl(trimmedUrl)) {
+      const msg =
+        "Please enter a valid website URL starting with http:// or https://.";
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
+    setErrorMsg(null);
     setSubmitting(true);
     try {
       const result = await submitLead({
         type: "contact",
-        name: formData.name.trim(),
-        email: formData.email.trim(),
+        name: trimmedName,
+        email: trimmedEmail,
         company: formData.company.trim(),
         service: `Cybersecurity Audit — ${formData.serviceType}`,
-        message: formData.websiteUrl.trim()
-          ? `Target URL: ${formData.websiteUrl.trim()}`
+        message: trimmedUrl
+          ? `Target URL: ${trimmedUrl}`
           : "Security audit request",
         source: "cybersecurity_audit",
         meta: {
           serviceType: formData.serviceType,
-          websiteUrl: formData.websiteUrl.trim(),
+          websiteUrl: trimmedUrl,
         },
       });
       if (!result.saved) {
-        toast.error(
-          result.error || "Could not send automatically. Email Pawartechnologyservices@gmail.com."
-        );
+        const msg =
+          result.error ||
+          "Could not send automatically. Email Pawartechnologyservices@gmail.com.";
+        setErrorMsg(msg);
+        toast.error(msg);
         return;
       }
       setSubmitted(true);
@@ -183,7 +213,10 @@ export default function Cybersecurity() {
       });
     } catch (error) {
       console.error("Failed to save security audit request:", error);
-      toast.error("Could not send automatically. Email Pawartechnologyservices@gmail.com.");
+      const msg =
+        "Could not send automatically. Email Pawartechnologyservices@gmail.com.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -475,7 +508,15 @@ export default function Cybersecurity() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleAuditSubmit} className="space-y-5">
+                <form onSubmit={handleAuditSubmit} noValidate className="space-y-5">
+                  {errorMsg && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+                    >
+                      {errorMsg}
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label

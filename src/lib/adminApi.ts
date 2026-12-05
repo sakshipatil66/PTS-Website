@@ -46,6 +46,7 @@ export interface AdminLeadRecord {
   preferredDate: string;
   message: string;
   source: string;
+  meta?: Record<string, string | number | boolean>;
   receivedAt: string;
   updatedAt: string;
   status: LeadStatus;
@@ -178,6 +179,8 @@ export interface AuditRecord {
 
 export interface AdminOverviewData {
   aiConfigured: boolean;
+  aiAvailable?: boolean;
+  aiReason?: string;
   range?: {
     preset: string;
     from: string;
@@ -575,6 +578,59 @@ export async function downloadProtectedCsv(
   const link = document.createElement("a");
   link.href = objectUrl;
   link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(objectUrl);
+}
+
+export async function downloadProtectedFile(
+  url: string,
+  token: string,
+  fallbackFilename = "document"
+): Promise<void> {
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "X-PTS-Download-Mode": "handoff",
+    },
+  });
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(data.error || "Unable to download file right now.");
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    const handoff = (await response.json().catch(() => ({}))) as {
+      ok?: boolean;
+      mode?: string;
+      downloadUrl?: string;
+      fileName?: string;
+      error?: string;
+    };
+    if (!handoff.ok || !handoff.downloadUrl) {
+      throw new Error(handoff.error || "Unable to generate download link.");
+    }
+    const link = document.createElement("a");
+    link.href = handoff.downloadUrl;
+    link.download = handoff.fileName || fallbackFilename;
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return;
+  }
+
+  const disposition = response.headers.get("content-disposition") || "";
+  const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+  const resolvedName = match?.[1] ? decodeURIComponent(match[1]) : fallbackFilename;
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = resolvedName;
   document.body.appendChild(link);
   link.click();
   link.remove();
