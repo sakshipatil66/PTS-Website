@@ -17,6 +17,7 @@ interface HeroVideoStageProps {
   slides: HeroVideoSlideMedia[];
   activeSlide: number;
   prefersReducedMotion: boolean;
+  introWaiting?: boolean;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ export default function HeroVideoStage({
   slides,
   activeSlide,
   prefersReducedMotion,
+  introWaiting = false,
   className = "",
 }: HeroVideoStageProps) {
   const [isMobile, setIsMobile] = useState(() =>
@@ -51,21 +53,27 @@ export default function HeroVideoStage({
     return () => mqMobile.removeEventListener("change", sync);
   }, []);
 
-  const [slide0PanActive, setSlide0PanActive] = useState(activeSlide === 0);
+  const [slide0PanActive, setSlide0PanActive] = useState(
+    activeSlide === 0 && !introWaiting
+  );
 
   const totalSlides = slides.length;
   const nextSlide = totalSlides > 0 ? (activeSlide + 1) % totalSlides : 0;
 
   useEffect(() => {
-    if (activeSlide === 0) {
+    if (activeSlide === 0 && !introWaiting) {
       setSlide0PanActive(true);
+      return;
+    }
+    if (introWaiting) {
+      setSlide0PanActive(false);
       return;
     }
     const timer = window.setTimeout(() => {
       setSlide0PanActive(false);
-    }, 780);
+    }, 560);
     return () => window.clearTimeout(timer);
-  }, [activeSlide]);
+  }, [activeSlide, introWaiting]);
 
   useEffect(() => {
     if (totalSlides === 0) return;
@@ -125,7 +133,7 @@ export default function HeroVideoStage({
             key={slide.id}
             data-slide-video={slide.id}
             data-active={isActive ? "true" : "false"}
-            className="absolute inset-0 transition-opacity duration-700 ease-out"
+            className="absolute inset-0 transition-opacity duration-500 ease-out"
             style={{
               opacity: isActive ? 1 : 0,
               zIndex: isActive ? 2 : isNext ? 1 : 0,
@@ -149,7 +157,7 @@ export default function HeroVideoStage({
               }`}
             />
 
-            {idx === 0 && (
+            {idx === 0 && !introWaiting && (
               <SectionErrorBoundary name="HeroBuilding3DStage" fallback={null}>
                 <HeroBuilding3DStage
                   desktopImage={slide.poster}

@@ -787,7 +787,7 @@ export default function HeroBuilding3DStage({
       // Moving camPos.x and lookAt.x together from +panHalf toward -panHalf ensures
       // every architectural plane glides unmistakably left-to-right across the viewport
       // with natural 3D depth parallax and zero reversal.
-      const panDuration = 5.8;
+      const panDuration = 2.8;
       const t = clamp01(elapsed / panDuration);
       const eased = t * 0.42 + Math.sin((t * Math.PI) / 2) * 0.58;
 

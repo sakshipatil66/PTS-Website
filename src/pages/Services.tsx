@@ -456,7 +456,7 @@ const Services = () => {
                 <RevealBlock key={service.title} delay={Math.min(idx * 0.05, 0.2)}>
                 <SpotlightFrame
                   theme="light"
-                  className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-[0_12px_40px_rgba(7,17,31,0.05)] transition hover:border-[#0077B6] lg:grid-cols-12"
+                  className="grid grid-cols-1 overflow-hidden rounded-2xl border border-[#D5DEE8] bg-[#FFFFFF] shadow-[0_12px_40px_rgba(7,17,31,0.05)] transition hover:border-[#0077B6] lg:grid-cols-12"
                 >
                   <div
                     className={`relative flex items-center justify-center border-b border-[#E2E8F0] bg-[#071525] p-3.5 sm:p-5 lg:col-span-5 lg:border-b-0 ${

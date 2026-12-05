@@ -157,7 +157,7 @@ const Team = () => {
               <StaggerItem key={founder.id} className="h-full">
               <SpotlightFrame
                 theme="light"
-                className="group grid h-full grid-cols-1 overflow-hidden rounded-3xl border border-[#D5DEE8] bg-white shadow-[0_14px_40px_rgba(7,17,31,0.06)] transition hover:border-[#0077B6] sm:grid-cols-[0.85fr_1.15fr]"
+                className="group grid h-full grid-cols-1 overflow-hidden rounded-2xl border border-[#D5DEE8] bg-white shadow-[0_14px_40px_rgba(7,17,31,0.06)] transition hover:border-[#0077B6] sm:grid-cols-[0.85fr_1.15fr]"
               >
                 <ImageReveal
                   src={founder.image}

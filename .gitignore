@@ -38,8 +38,9 @@ vite.config.ts.timestamp-*.mjs
 
 # Persistent runtime data, private uploads & temporary QA artifacts
 /data/
-data/
-data/uploads/
-uploads/
+/data/uploads/
+/uploads/
+!/src/data/
+!/src/data/**
 .tmp_qa*/
 *.qa.json

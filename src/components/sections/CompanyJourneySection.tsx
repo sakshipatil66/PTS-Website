@@ -229,7 +229,7 @@ export default function CompanyJourneySection() {
                       transition={{ duration: 0.22, delay: idx * 0.055 }}
                       className="flex items-start gap-2 text-xs text-[#E2E8F0] sm:text-sm"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#35E6FF]" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#35E6FF]" />
                       <span>{entry}</span>
                     </motion.li>
                   ))}

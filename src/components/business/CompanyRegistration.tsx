@@ -493,7 +493,7 @@ export default function CompanyRegistration() {
           onClick={() => setIsModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-[620px] overflow-hidden rounded-3xl border border-[#14283D] bg-[#071525] text-white shadow-[0_35px_120px_rgba(0,0,0,0.75)]"
+            className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-[#14283D] bg-[#071525] text-white shadow-[0_35px_120px_rgba(0,0,0,0.75)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-85" />

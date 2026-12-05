@@ -52,7 +52,7 @@ export default function IntroCrest3D({
     }
 
     const { supported, isSoftwareGl } = detectWebGLSupport();
-    if (!supported) {
+    if (!supported || isSoftwareGl) {
       setWebglReady(false);
       return;
     }
@@ -344,24 +344,49 @@ export default function IntroCrest3D({
     return (
       <div
         aria-hidden="true"
-        className={`pointer-events-none flex items-center justify-center ${className}`}
+        className={`pointer-events-none flex items-center justify-center ${className || "relative"}`}
       >
-        <svg viewBox="0 0 240 240" className="h-full w-full opacity-85" fill="none">
-          <polygon
-            points="120,16 194,46 224,120 194,194 120,224 46,194 16,120 46,46"
-            stroke="#00D9FF"
-            strokeWidth="1.5"
-            strokeOpacity="0.55"
-          />
-          <circle
-            cx="120"
-            cy="120"
-            r="84"
-            stroke="#3478F6"
-            strokeWidth="1"
-            strokeDasharray="6 6"
-          />
-        </svg>
+        <div className="pts-intro-orbital-fallback relative flex h-[196px] w-[196px] items-center justify-center sm:h-[236px] sm:w-[236px]">
+          <svg
+            viewBox="0 0 260 260"
+            className="pts-orbit-slow h-full w-full opacity-90"
+            fill="none"
+          >
+            <polygon
+              points="130,14 212,48 246,130 212,212 130,246 48,212 14,130 48,48"
+              stroke="#C5CDD6"
+              strokeWidth="1.5"
+              strokeOpacity="0.45"
+            />
+            <circle
+              cx="130"
+              cy="130"
+              r="102"
+              stroke="#00D9FF"
+              strokeWidth="1.35"
+              strokeOpacity="0.65"
+              strokeDasharray="18 10 4 10"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 260 260"
+            className="pts-orbit-reverse absolute inset-0 h-full w-full opacity-85"
+            fill="none"
+          >
+            <circle
+              cx="130"
+              cy="130"
+              r="82"
+              stroke="#35E6FF"
+              strokeWidth="1.2"
+              strokeOpacity="0.7"
+              strokeDasharray="42 22"
+            />
+            <circle cx="212" cy="130" r="2.5" fill="#35E6FF" />
+            <circle cx="48" cy="130" r="2" fill="#00D9FF" />
+          </svg>
+          <div className="absolute inset-6 rounded-full border border-[#00D9FF]/25 bg-[radial-gradient(circle,rgba(0,217,255,0.14)_0%,rgba(7,17,31,0.75)_64%,transparent_76%)]" />
+        </div>
       </div>
     );
   }

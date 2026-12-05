@@ -16,12 +16,12 @@ import HeroVideoStage, { HeroVideoSlideMedia } from "./HeroVideoStage";
 import HeroShowcase3D from "../three/HeroShowcase3D";
 import SectionErrorBoundary from "../common/SectionErrorBoundary";
 import { HERO_VIDEO, MEDIA_PHOTOS } from "@/data/mediaAssets";
+import { isIntroActive, shouldPlayInitialIntro } from "@/lib/introState";
+import corporateHqDesktopImg from "@/assets/images/pts_corporate_hq_desktop_1796199302200.jpg";
+import corporateHqMobileImg from "@/assets/images/pts_corporate_hq_mobile_1796199302626.jpg";
 
-const AUTOPLAY_INTERVAL_MS = 5800;
+const AUTOPLAY_INTERVAL_MS = 2800;
 const EASE_PTS: [number, number, number, number] = [0.16, 1, 0.3, 1];
-
-// Module-level flag ensures the single left-to-right light sweep plays once
-// without replaying on slide loops or in-app navigation back to home.
 let hasPlayedFacadeSweep = false;
 
 interface HeroSlide {
@@ -66,10 +66,10 @@ const HERO_SLIDES: HeroSlide[] = [
       action: "booking",
       target: "booking",
     },
-    videoDesktopSrc: HERO_VIDEO.buildingDesktopSrc,
-    videoMobileSrc: HERO_VIDEO.buildingMobileSrc,
-    poster: HERO_VIDEO.buildingPoster,
-    mobilePoster: HERO_VIDEO.buildingMobilePoster,
+    videoDesktopSrc: "",
+    videoMobileSrc: "",
+    poster: corporateHqDesktopImg,
+    mobilePoster: corporateHqMobileImg,
     posterAlt:
       "Pawar Technology Services modern glass and aluminum corporate headquarters building",
     objectPositionClass:
@@ -158,50 +158,62 @@ const TRUSTED_CLIENT_BRANDS = [
   {
     src: "/image/brand/1.png",
     name: "Jewelskart India",
+    bgClass: "bg-[#42011D]",
   },
   {
     src: "/image/brand/2.png",
     name: "Tiksha's Wedding Attire & Rentals",
+    bgClass: "bg-black",
   },
   {
     src: "/image/brand/3.png",
     name: "Swami Vivekananda School",
+    bgClass: "bg-[#FBF8EF]",
   },
   {
     src: "/image/brand/4.png",
     name: "Risepac LLP",
+    bgClass: "bg-black",
   },
   {
     src: "/image/brand/5.jpg",
     name: "Pawar Wealth Solutions",
+    bgClass: "bg-black",
   },
   {
     src: "/image/brand/6.jpg",
     name: "Celeb Fashion",
+    bgClass: "bg-black",
   },
   {
     src: "/image/brand/7.jpg",
     name: "Pawar Realty & Infrastructure",
+    bgClass: "bg-black",
   },
   {
     src: "/image/brand/8.jpg",
     name: "Edera",
+    bgClass: "bg-black",
   },
   {
     src: "/image/brand/12_removebg.png",
     name: "Dharma",
+    bgClass: "bg-[#040A13]",
   },
   {
     src: "/image/brand/17_removebg.png",
     name: "Shree Omkar Infocom Pvt Ltd",
+    bgClass: "bg-[#040A13]",
   },
   {
     src: "/image/brand/21_removebg.png",
     name: "Security 360 Plus",
+    bgClass: "bg-[#040A13]",
   },
   {
     src: "/image/brand/kalcon_logo_removebg.png",
     name: "Kalcon Fiber",
+    bgClass: "bg-[#040A13]",
   },
 ];
 
@@ -221,10 +233,6 @@ const HeroSection = () => {
   const [showBooking, setShowBooking] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     getInitialReducedMotion
-  );
-
-  const [facadeSweepDone, setFacadeSweepDone] = useState(
-    () => hasPlayedFacadeSweep || getInitialReducedMotion()
   );
 
   const [activeSlide, setActiveSlide] = useState(0);
@@ -250,15 +258,6 @@ const HeroSection = () => {
   }, []);
 
   useEffect(() => {
-    if (facadeSweepDone || prefersReducedMotion) return;
-    const guardTimer = window.setTimeout(() => {
-      hasPlayedFacadeSweep = true;
-      setFacadeSweepDone(true);
-    }, 1900);
-    return () => window.clearTimeout(guardTimer);
-  }, [facadeSweepDone, prefersReducedMotion]);
-
-  useEffect(() => {
     if (typeof window === "undefined") return;
     HERO_SLIDES.forEach((slide) => {
       const img = new window.Image();
@@ -267,14 +266,92 @@ const HeroSection = () => {
     });
   }, []);
 
-  // Nonstop automatic 5.8-second slide rotation (gives Slide 1 full left-to-right cinema pan)
+  const [introWaiting, setIntroWaiting] = useState<boolean>(
+    () => isIntroActive() || shouldPlayInitialIntro()
+  );
+  const [facadeSweepDone, setFacadeSweepDone] = useState<boolean>(
+    hasPlayedFacadeSweep
+  );
+  const [techStageMounted, setTechStageMounted] = useState(false);
+
+  // Sync with replay button from Footer
   useEffect(() => {
+    const onReplay = () => {
+      if (getInitialReducedMotion()) return;
+      hasPlayedFacadeSweep = false;
+      setFacadeSweepDone(false);
+      setActiveSlide(0);
+      setIntroWaiting(true);
+    };
+    window.addEventListener("pts-replay-intro", onReplay);
+    return () => window.removeEventListener("pts-replay-intro", onReplay);
+  }, []);
+
+  // Hold Slide 0 cleanly while EntranceSplash plays, then start 2.8s cadence
+  useEffect(() => {
+    if (!introWaiting) return;
+    const release = () => {
+      setActiveSlide(0);
+      setIntroWaiting(false);
+      setInteractionTick((t) => t + 1);
+    };
+    window.addEventListener("pts-intro-done", release);
+
+    let safetyTimer: number | null = null;
+    let raf1: number | null = null;
+    let raf2: number | null = null;
+    const scheduleSafetyCheck = (delayMs: number) => {
+      safetyTimer = window.setTimeout(() => {
+        if (isIntroActive()) {
+          scheduleSafetyCheck(600);
+          return;
+        }
+        release();
+      }, delayMs);
+    };
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        scheduleSafetyCheck(5500);
+      });
+    });
+
+    return () => {
+      window.removeEventListener("pts-intro-done", release);
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
+      if (safetyTimer !== null) window.clearTimeout(safetyTimer);
+    };
+  }, [introWaiting]);
+
+  // Defer HeroShowcase3D WebGL initialization until Slides 2-4 become active
+  useEffect(() => {
+    if (!introWaiting && activeSlide > 0 && !techStageMounted) {
+      setTechStageMounted(true);
+    }
+  }, [introWaiting, activeSlide, techStageMounted]);
+
+  // Run the single left-to-right facade light sweep ONCE after EntranceSplash finishes
+  useEffect(() => {
+    if (introWaiting || activeSlide !== 0 || facadeSweepDone || prefersReducedMotion) {
+      return;
+    }
+    const guardTimer = window.setTimeout(() => {
+      hasPlayedFacadeSweep = true;
+      setFacadeSweepDone(true);
+    }, 2100);
+    return () => window.clearTimeout(guardTimer);
+  }, [introWaiting, activeSlide, facadeSweepDone, prefersReducedMotion]);
+
+  // Continuous automatic 2.8-second slide rotation
+  useEffect(() => {
+    if (introWaiting) return;
     const timerId = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     }, AUTOPLAY_INTERVAL_MS);
 
     return () => window.clearInterval(timerId);
-  }, [interactionTick]);
+  }, [interactionTick, introWaiting]);
 
   const goToNext = useCallback(() => {
     setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -397,7 +474,7 @@ const HeroSection = () => {
             goToNext();
           }
         }}
-        className="relative flex min-h-[540px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[600px] lg:h-[min(100svh,845px)] lg:min-h-[680px]"
+        className="relative flex min-h-[540px] flex-col justify-between overflow-x-clip bg-[#040A13] text-[#F7F9FC] sm:min-h-[600px] lg:h-[min(100svh,800px)] lg:min-h-[640px]"
       >
         {/* Full-Bleed Multi-Slide Stage + Subtle Architectural Texture */}
         <div
@@ -408,6 +485,7 @@ const HeroSection = () => {
             slides={HERO_VIDEO_MEDIA}
             activeSlide={activeSlide}
             prefersReducedMotion={prefersReducedMotion}
+            introWaiting={introWaiting}
           />
 
           <div
@@ -491,7 +569,7 @@ const HeroSection = () => {
                 </motion.div>
               </motion.div>
 
-              {/* Synchronized 5.8s Slide Progress Indicators */}
+              {/* Synchronized 2.8s Slide Progress Indicators */}
               <div
                 className="mt-1.5 flex items-center gap-1.5 sm:mt-2.5"
                 role="tablist"
@@ -510,7 +588,7 @@ const HeroSection = () => {
                       className="flex min-h-[44px] items-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                     >
                       <span
-                        className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${
+                        className={`relative block h-1.5 overflow-hidden rounded-sm transition-all duration-300 ${
                           isActive
                             ? "w-14 bg-white/25"
                             : "w-3 bg-white/35 hover:bg-white/65"
@@ -519,8 +597,8 @@ const HeroSection = () => {
                         {isActive && (
                           <span
                             key={`${activeSlide}-${interactionTick}`}
-                            className={`absolute inset-0 rounded-full bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] ${
-                              prefersReducedMotion ? "" : "pts-hero-progress"
+                            className={`absolute inset-0 rounded-sm bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] ${
+                              prefersReducedMotion || introWaiting ? "" : "pts-hero-progress"
                             }`}
                           />
                         )}
@@ -531,8 +609,60 @@ const HeroSection = () => {
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Fixed Architectural Facade Signage on Slide 1 Building; 3D Tech Scenes Exclusively on Slides 2-4 */}
+            {/* RIGHT COLUMN: Corporate HQ Facade Signage on Slide 1; 3D Tech Scenes Exclusively on Slides 2-4 */}
             <div className="relative h-[160px] w-full sm:h-[225px] lg:h-[345px] xl:h-[365px]">
+              {activeSlide === 0 && (
+                <div
+                  className="pointer-events-none absolute inset-0 flex items-end justify-center pb-2 sm:items-center sm:pb-0 lg:justify-end lg:-mt-3 lg:pr-4 xl:pr-7"
+                  aria-label="PAWAR TECHNOLOGY SERVICES"
+                >
+                  <div className="pts-facade-perspective relative select-none text-center">
+                    {/* Layer 1: Architectural 3D Steel Extrusion Depth */}
+                    <div
+                      aria-hidden="true"
+                      className="pts-facade-sign-extrusion font-display uppercase"
+                    >
+                      <span className="block text-[32px] font-black leading-none tracking-[0.16em] sm:text-[38px] lg:text-[42px] xl:text-[48px]">
+                        PAWAR
+                      </span>
+                      <span className="mt-1.5 block whitespace-nowrap text-[11px] font-bold leading-none tracking-[0.22em] sm:text-[13px] lg:text-[14px] xl:text-[16px]">
+                        TECHNOLOGY SERVICES
+                      </span>
+                    </div>
+
+                    {/* Layer 2: Brushed Silver Metallic Face */}
+                    <div className="pts-facade-sign-face absolute inset-0 font-display uppercase">
+                      <span className="block text-[32px] font-black leading-none tracking-[0.16em] sm:text-[38px] lg:text-[42px] xl:text-[48px]">
+                        PAWAR
+                      </span>
+                      <span className="mt-1.5 block whitespace-nowrap text-[11px] font-bold leading-none tracking-[0.22em] sm:text-[13px] lg:text-[14px] xl:text-[16px]">
+                        TECHNOLOGY SERVICES
+                      </span>
+                    </div>
+
+                    {/* Layer 3: Single Left-to-Right Light Sweep (Once per session after intro) */}
+                    {!prefersReducedMotion && !introWaiting && !facadeSweepDone && (
+                      <div
+                        aria-hidden="true"
+                        onAnimationEnd={() => {
+                          hasPlayedFacadeSweep = true;
+                          setFacadeSweepDone(true);
+                        }}
+                        style={{ ["--pts-sweep-delay" as string]: "0.2s" }}
+                        className="pts-facade-sign-sheen pts-facade-sign-sheen-active absolute inset-0 font-display uppercase"
+                      >
+                        <span className="block text-[32px] font-black leading-none tracking-[0.16em] sm:text-[38px] lg:text-[42px] xl:text-[48px]">
+                          PAWAR
+                        </span>
+                        <span className="mt-1.5 block whitespace-nowrap text-[11px] font-bold leading-none tracking-[0.22em] sm:text-[13px] lg:text-[14px] xl:text-[16px]">
+                          TECHNOLOGY SERVICES
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div
                 aria-hidden={activeSlide === 0}
                 className={`absolute inset-0 ${
@@ -541,84 +671,12 @@ const HeroSection = () => {
                     : "opacity-100 transition-opacity duration-300"
                 }`}
               >
-                <SectionErrorBoundary name="HeroShowcase3D" fallback={null}>
-                  <HeroShowcase3D activeSlide={activeSlide} />
-                </SectionErrorBoundary>
+                {techStageMounted && (
+                  <SectionErrorBoundary name="HeroShowcase3D" fallback={null}>
+                    <HeroShowcase3D activeSlide={activeSlide} />
+                  </SectionErrorBoundary>
+                )}
               </div>
-
-              {activeSlide === 0 && (
-                <div className="relative z-10 flex h-full w-full items-center justify-center px-2 lg:items-start lg:justify-end lg:pr-6 lg:pt-12 xl:pr-10 xl:pt-12">
-                  <div
-                    className="pts-facade-perspective relative inline-block select-none text-center"
-                    aria-label="PAWAR TECHNOLOGY SERVICES"
-                  >
-                    {/* Subtle anodized curtain-wall mounting rails anchored behind letters */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-3 top-[38%] h-[1.5px] bg-gradient-to-r from-transparent via-[#94A3B8]/40 to-transparent"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-1 bottom-[12%] h-[1.5px] bg-gradient-to-r from-transparent via-[#94A3B8]/35 to-transparent"
-                    />
-
-                    {/* Layer 1: Physical 3D Extruded Steel Depth & Facade Shadow */}
-                    <span className="pts-facade-sign-extrusion relative block font-display uppercase leading-[1.2]">
-                      <span className="inline text-[1.45rem] font-extrabold tracking-[0.2em] sm:text-[2.1rem] sm:tracking-[0.26em] lg:text-[2.45rem] xl:text-[2.75rem]">
-                        PAWAR
-                      </span>{" "}
-                      <br />
-                      <span className="inline text-[0.72rem] font-semibold tracking-[0.18em] sm:text-[0.95rem] sm:tracking-[0.24em] lg:text-[1.1rem] xl:text-[1.22rem]">
-                        TECHNOLOGY SERVICES
-                      </span>
-                    </span>
-
-                    {/* Layer 2: Brushed Metal & Glass Specular Letter Faces */}
-                    <span
-                      aria-hidden="true"
-                      className="pts-facade-sign-face pointer-events-none absolute inset-0 block font-display uppercase leading-[1.2]"
-                    >
-                      <span className="inline text-[1.45rem] font-extrabold tracking-[0.2em] sm:text-[2.1rem] sm:tracking-[0.26em] lg:text-[2.45rem] xl:text-[2.75rem]">
-                        PAWAR
-                      </span>{" "}
-                      <br />
-                      <span className="inline text-[0.72rem] font-semibold tracking-[0.18em] sm:text-[0.95rem] sm:tracking-[0.24em] lg:text-[1.1rem] xl:text-[1.22rem]">
-                        TECHNOLOGY SERVICES
-                      </span>
-                    </span>
-
-                    {/* Layer 3: Single Left-to-Right Light Reflection Sweep (Static After Completion) */}
-                    {!prefersReducedMotion && (
-                      <span
-                        aria-hidden="true"
-                        style={
-                          {
-                            "--pts-sweep-delay": "0.25s",
-                            ...(facadeSweepDone ? { backgroundPosition: "0% 0%" } : {}),
-                          } as React.CSSProperties
-                        }
-                        onAnimationEnd={() => {
-                          hasPlayedFacadeSweep = true;
-                          setFacadeSweepDone(true);
-                        }}
-                        className={`pts-facade-sign-sheen ${
-                          facadeSweepDone
-                            ? "opacity-0"
-                            : "pts-facade-sign-sheen-active"
-                        } pointer-events-none absolute inset-0 block font-display uppercase leading-[1.2]`}
-                      >
-                        <span className="inline text-[1.45rem] font-extrabold tracking-[0.2em] sm:text-[2.1rem] sm:tracking-[0.26em] lg:text-[2.45rem] xl:text-[2.75rem]">
-                          PAWAR
-                        </span>{" "}
-                        <br />
-                        <span className="inline text-[0.72rem] font-semibold tracking-[0.18em] sm:text-[0.95rem] sm:tracking-[0.24em] lg:text-[1.1rem] xl:text-[1.22rem]">
-                          TECHNOLOGY SERVICES
-                        </span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
@@ -670,14 +728,10 @@ const HeroSection = () => {
                 type="button"
                 onClick={() => scrollToSection("trusted-client-brands")}
                 aria-label="Scroll down to explore PTS"
-                className="group inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#1E3A5F]/80 bg-[#071525]/80 px-4 py-1 text-[11px] font-medium text-[#C7D2DE] transition-colors hover:border-[#00D9FF]/70 hover:text-[#35E6FF]"
+                className="group inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[#1E3A5F]/85 bg-[#071525]/85 px-4 py-1 text-[11px] font-medium text-[#C7D2DE] transition-all hover:border-[#00D9FF]/75 hover:text-[#35E6FF]"
               >
                 <span className="font-mono uppercase tracking-[0.14em]">Scroll to Explore</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 text-[#35E6FF] ${
-                    prefersReducedMotion ? "" : "animate-bounce"
-                  }`}
-                />
+                <ChevronDown className="h-3.5 w-3.5 text-[#35E6FF] transition-transform duration-200 group-hover:translate-y-0.5" />
               </button>
             </div>
           </div>
@@ -723,7 +777,7 @@ const HeroSection = () => {
                   title={brand.name}
                   className="group relative flex h-16 items-center justify-center rounded-xl border border-[#1E3A5F] bg-[#07111F] p-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9FF]/70 sm:h-[74px]"
                 >
-                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-1.5">
+                  <div className={`flex h-full w-full items-center justify-center overflow-hidden rounded-lg p-1.5 ${brand.bgClass}`}>
                     <img
                       src={brand.src}
                       alt={brand.name}
@@ -760,7 +814,7 @@ const HeroSection = () => {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#00D9FF]/0 to-transparent transition-all duration-300 group-hover:via-[#00D9FF]/80"
                     />
-                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-1.5">
+                    <div className={`flex h-full w-full items-center justify-center overflow-hidden rounded-lg p-1.5 ${brand.bgClass}`}>
                       <img
                         src={brand.src}
                         alt={brand.name}
@@ -789,7 +843,7 @@ const HeroSection = () => {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#00D9FF]/0 to-transparent transition-all duration-300 group-hover:via-[#00D9FF]/80"
                     />
-                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[#040A13] p-1.5">
+                    <div className={`flex h-full w-full items-center justify-center overflow-hidden rounded-lg p-1.5 ${brand.bgClass}`}>
                       <img
                         src={brand.src}
                         alt=""
