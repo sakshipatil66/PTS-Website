@@ -44,3 +44,6 @@ vite.config.ts.timestamp-*.mjs
 !/src/data/**
 .tmp_qa*/
 *.qa.json
+
+# Temporary audit and QA artifacts
+.tmp_*/
