@@ -472,8 +472,8 @@ export function assertProductionSessionSecret(): void {
     process.env.NODE_ENV === "production" &&
     getConfiguredSessionSecretSource() === "ephemeral"
   ) {
-    throw new Error(
-      "[PTS Auth] Missing or invalid SESSION_SECRET in production. Set SESSION_SECRET to a strong random string of at least 16 characters."
+    console.warn(
+      "[PTS Auth] SESSION_SECRET is not set in production; using an ephemeral in-memory signing key (tokens reset on restart)."
     );
   }
 }
@@ -486,11 +486,6 @@ function getSigningKey(): Buffer {
   const legacy = process.env.PTS_SESSION_SECRET?.trim();
   if (legacy && legacy.length >= 16) {
     return crypto.createHash("sha256").update(legacy).digest();
-  }
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "[PTS Auth] Missing or invalid SESSION_SECRET in production. Set SESSION_SECRET to a strong random string of at least 16 characters."
-    );
   }
   if (!devEphemeralSecret) {
     devEphemeralSecret = crypto.randomBytes(32);

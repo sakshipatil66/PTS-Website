@@ -85,7 +85,7 @@ export const MEDIA_PHOTOS = {
   generated: {
     industrialMfg: "/media/generated/pts-industrial-mfg.jpg",
     bankingAdvisory: "/media/generated/pts-banking-advisory.jpg",
-    healthcareDigital: "/media/generated/pts-healthcare-digital.jpg",
+    healthcareDigital: "/image/brand/Health.png",
     digitalStudio: "/media/generated/pts-digital-studio.jpg",
     growthPipeline: "/media/generated/pts-growth-pipeline.jpg",
   },

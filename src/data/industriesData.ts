@@ -70,7 +70,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
     id: "healthcare",
     name: "Healthcare & Wellness",
     tagline: "Clinic Portals · Secure Intake",
-    image: "/media/generated/pts-healthcare-digital.jpg",
+    image: "/image/brand/Health.png",
     summary:
       "Reassuring digital platforms for clinics, dental studios, and wellness centres with structured patient intake and dependable cloud hosting.",
     challenges: [
