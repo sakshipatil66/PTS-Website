@@ -166,8 +166,10 @@ const Contact = () => {
   } | null>(null);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+    if (!hash && !searchParams.get("tab")) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [hash, searchParams]);
 
   useEffect(() => {
     const requestedTab =
@@ -542,8 +544,10 @@ const Contact = () => {
                   role="tablist"
                   aria-label="Contact hub mode"
                   onKeyDown={handleTablistKeyDown}
-                  className="flex w-full flex-wrap scroll-mt-28 gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm sm:inline-flex sm:w-auto"
+                  className="relative flex w-full flex-wrap scroll-mt-28 gap-1 rounded-xl border border-[#D5DEE8] bg-white p-1 shadow-sm sm:inline-flex sm:w-auto"
                 >
+                  <span id="estimator" aria-hidden="true" className="pointer-events-none absolute -top-28 left-0 h-0 w-0" />
+                  <span id="roi" aria-hidden="true" className="pointer-events-none absolute -top-28 left-0 h-0 w-0" />
                   {(
                     [
                       { id: "enquiry", label: "Direct Enquiry", icon: Send },

@@ -47,18 +47,12 @@ export function getPgPool(): Pool {
         console.error("[PTS Postgres Pool] Unexpected idle client error:", err.message);
       });
     } catch (err) {
-      console.warn(
-        "[PTS Postgres Pool] Failed to initialize pool — using offline stub:",
+      cachedPool = null;
+      console.error(
+        "[PTS Postgres Pool] Failed to initialize pool:",
         err instanceof Error ? err.message : String(err)
       );
-      cachedPool = {
-        query: async () => ({ rows: [], rowCount: 0, command: "", oid: 0, fields: [] }),
-        connect: async () => ({
-          query: async () => ({ rows: [], rowCount: 0, command: "", oid: 0, fields: [] }),
-          release: () => {},
-        }),
-        on: () => cachedPool as Pool,
-      } as unknown as Pool;
+      throw err;
     }
   }
   return cachedPool;

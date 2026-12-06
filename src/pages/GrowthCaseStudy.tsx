@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import SubpageHero from "@/components/common/SubpageHero";
@@ -31,7 +31,32 @@ const GrowthCaseStudy = () => {
   }, [slug]);
 
   if (!story) {
-    return <Navigate to="/growth-results" replace />;
+    return (
+      <Layout>
+        <SeoHead
+          title="Growth Case Study Not Found | Pawar Technology Services"
+          description="The requested growth case study could not be located."
+          path={`/growth-results/${slug || ""}`}
+          noIndex
+        />
+        <section className="bg-obsidian-cinema flex min-h-[70vh] items-center justify-center px-5 pt-28 text-center text-white">
+          <div className="max-w-lg">
+            <p className="pts-eyebrow text-[#00D9FF]">Growth Dossier</p>
+            <h1 className="pts-page-title mt-3 text-white">
+              Growth Story Not Found
+            </h1>
+            <p className="mt-3 text-sm leading-7 text-[#C7D2DE]">
+              The requested growth case study could not be located. Explore our
+              verified acquisition and digital growth results across industries.
+            </p>
+            <Link to="/growth-results" className="pts-btn-cyan mt-7">
+              <ArrowLeft className="h-4 w-4" />
+              <span>All Growth Stories</span>
+            </Link>
+          </div>
+        </section>
+      </Layout>
+    );
   }
 
   const maxLeads = Math.max(

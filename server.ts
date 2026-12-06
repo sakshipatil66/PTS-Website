@@ -13,19 +13,21 @@ import {
   getConfiguredSessionSecretSource,
   getTodayIstDateString,
   hashSecret,
+  inferUploadMimeType,
   issueSessionToken,
   loadRevokedTokens,
+  matchesFileSignature,
   normalizeAppointmentSlot,
   toCsvCell,
   toPublicClient,
   verifySecretHash,
   verifySessionToken,
   type AppointmentRecord,
+  type AuditEntry,
   type ClientAccount,
   type ClientProject,
   type ClientTicket,
   type NormalizedLead,
-  type ProjectTimelineEntry,
   type SessionPayload,
   type StoredBlogComment,
 } from "./server/storage.js";
@@ -47,11 +49,13 @@ import {
   appendProjectTimelineRepo,
   claimAdminCredentialsRepo,
   createBlogCommentRepo,
+  createCareerLeadWithUploadRepo,
   createClientAccountRepo,
   createClientProjectRepo,
   createClientTicketRepo,
   createLeadRepo,
   createPendingUploadRecordRepo,
+  createVerifiedLocalUploadRecordRepo,
   createAppointmentWithLeadRepo,
   deleteLeadByIdRepo,
   deleteSubscriberByIdRepo,
@@ -374,34 +378,28 @@ const uploadCompleteSchema = z.object({
     .regex(/^[a-f0-9-]+-[a-zA-Z0-9._-]+$/, "Invalid stored file identifier."),
 });
 
-function matchesFileSignature(ext: string, buf: Buffer): boolean {
-  if (buf.length < 4) return false;
-  if (ext === ".pdf") {
-    return buf.subarray(0, 5).toString("ascii") === "%PDF-";
-  }
-  if (ext === ".png") {
-    return (
-      buf.length >= 8 &&
-      buf[0] === 0x89 &&
-      buf[1] === 0x50 &&
-      buf[2] === 0x4e &&
-      buf[3] === 0x47 &&
-      buf[4] === 0x0d &&
-      buf[5] === 0x0a &&
-      buf[6] === 0x1a &&
-      buf[7] === 0x0a
+async function safeAppendAuditEntry(
+  entry: Omit<AuditEntry, "id" | "timestamp">
+): Promise<void> {
+  try {
+    await appendAuditEntryRepo(entry);
+  } catch (err) {
+    console.warn(
+      "[PTS Audit] Post-commit audit write failed:",
+      err instanceof Error ? err.message : String(err)
     );
   }
-  if (ext === ".jpg" || ext === ".jpeg") {
-    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+}
+
+async function safeSendNotification(task: () => Promise<unknown>): Promise<void> {
+  try {
+    await task();
+  } catch (err) {
+    console.warn(
+      "[PTS Email] Post-commit notification error:",
+      err instanceof Error ? err.message : String(err)
+    );
   }
-  if (ext === ".docx") {
-    return buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
-  }
-  if (ext === ".doc") {
-    return buf[0] === 0xd0 && buf[1] === 0xcf && buf[2] === 0x11 && buf[3] === 0xe0;
-  }
-  return false;
 }
 
 function extractBearerToken(req: Request): string | null {
@@ -720,27 +718,8 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    if (
-      parsed.data.type === "career" &&
-      isDatabaseConfigured() &&
-      typeof parsed.data.meta?.resumeStoredName === "string" &&
-      parsed.data.meta.resumeStoredName.trim()
-    ) {
-      const uploadRec = await findUploadRecordRepo(
-        parsed.data.meta.resumeStoredName.trim()
-      );
-      if (!uploadRec || uploadRec.status !== "verified") {
-        res.status(400).json({
-          ok: false,
-          error:
-            "Resume upload must be completed and verified before submitting your application.",
-        });
-        return;
-      }
-    }
-
     const now = new Date().toISOString();
-    const record: NormalizedLead = {
+    const baseRecord: NormalizedLead = {
       id: crypto.randomUUID(),
       type: parsed.data.type,
       name: parsed.data.name,
@@ -767,20 +746,51 @@ async function buildApp(): Promise<express.Express> {
     };
 
     try {
-      await createLeadRepo(record);
-      await appendAuditEntryRepo({
+      let savedRecord = baseRecord;
+      if (parsed.data.type === "career") {
+        const storedName =
+          typeof parsed.data.meta?.resumeStoredName === "string"
+            ? parsed.data.meta.resumeStoredName.trim()
+            : "";
+        if (!storedName) {
+          res.status(400).json({
+            ok: false,
+            error:
+              "Please upload a valid resume file before submitting your application.",
+          });
+          return;
+        }
+        const careerResult = await createCareerLeadWithUploadRepo(
+          baseRecord,
+          storedName
+        );
+        if (careerResult.ok === false) {
+          res
+            .status(careerResult.reason === "upload_already_used" ? 409 : 400)
+            .json({
+              ok: false,
+              error: careerResult.error,
+            });
+          return;
+        }
+        savedRecord = careerResult.lead;
+      } else {
+        await createLeadRepo(savedRecord);
+      }
+
+      await safeAppendAuditEntry({
         actorRole: "public",
-        actorLabel: record.email,
-        action: `submitted_${record.type}`,
+        actorLabel: savedRecord.email,
+        action: `submitted_${savedRecord.type}`,
         targetType: "lead",
-        targetId: record.id,
-        detail: `${record.name} (${record.service || record.source})`,
+        targetId: savedRecord.id,
+        detail: `${savedRecord.name} (${savedRecord.service || savedRecord.source})`,
       });
-      await sendLeadNotificationEmail(record);
+      await safeSendNotification(() => sendLeadNotificationEmail(savedRecord));
       res.status(201).json({
         ok: true,
-        id: record.id,
-        receivedAt: record.receivedAt,
+        id: savedRecord.id,
+        receivedAt: savedRecord.receivedAt,
       });
     } catch {
       res.status(500).json({
@@ -812,7 +822,7 @@ async function buildApp(): Promise<express.Express> {
       );
 
       if (!subResult.alreadySubscribed) {
-        await appendAuditEntryRepo({
+        await safeAppendAuditEntry({
           actorRole: "public",
           actorLabel: normalizedEmail,
           action: "subscribed_newsletter",
@@ -820,11 +830,13 @@ async function buildApp(): Promise<express.Express> {
           targetId: subResult.id,
           detail: `Subscribed via ${parsed.data.source}`,
         });
-        await sendNewsletterNotificationEmail({
-          email: normalizedEmail,
-          source: parsed.data.source,
-          subscribedAt: subResult.subscribedAt,
-        });
+        await safeSendNotification(() =>
+          sendNewsletterNotificationEmail({
+            email: normalizedEmail,
+            source: parsed.data.source,
+            subscribedAt: subResult.subscribedAt,
+          })
+        );
       }
 
       res.status(subResult.alreadySubscribed ? 200 : 201).json({
@@ -888,7 +900,7 @@ async function buildApp(): Promise<express.Express> {
 
     try {
       await createBlogCommentRepo(record);
-      await appendAuditEntryRepo({
+      await safeAppendAuditEntry({
         actorRole: "public",
         actorLabel: record.email,
         action: "posted_blog_comment",
@@ -950,7 +962,7 @@ async function buildApp(): Promise<express.Express> {
       const safeBaseName = rawBaseName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
       const storedName = `${crypto.randomUUID()}-${safeBaseName}`;
       const objectKey = `uploads/${storedName}`;
-      const contentType = parsed.data.mimeType || "application/octet-stream";
+      const contentType = inferUploadMimeType(ext, parsed.data.mimeType);
 
       try {
         await createPendingUploadRecordRepo({
@@ -1021,6 +1033,13 @@ async function buildApp(): Promise<express.Express> {
       res.status(404).json({
         ok: false,
         error: "Upload session not found or expired. Please upload your file again.",
+      });
+      return;
+    }
+    if (record.status !== "pending") {
+      res.status(409).json({
+        ok: false,
+        error: "This upload has already been verified. Submit your application or upload a new file.",
       });
       return;
     }
@@ -1133,6 +1152,21 @@ async function buildApp(): Promise<express.Express> {
       try {
         await ensureUploadsDir();
         await fs.writeFile(resolvedDest, fileBuffer);
+        if (isDatabaseConfigured()) {
+          try {
+            await createVerifiedLocalUploadRecordRepo({
+              storedName,
+              kind: parsed.data.kind,
+              originalFileName: safeBaseName,
+              mimeType: inferUploadMimeType(ext, parsed.data.mimeType),
+              objectKey: storedName,
+              sizeBytes: fileBuffer.length,
+            });
+          } catch (dbErr) {
+            await fs.unlink(resolvedDest).catch(() => {});
+            throw dbErr;
+          }
+        }
         res.status(201).json({
           ok: true,
           fileName: safeBaseName,
@@ -1156,17 +1190,29 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    if (isR2Configured()) {
+    let downloadName = filename;
+    if (isDatabaseConfigured()) {
       const record = await findUploadRecordRepo(filename);
-      if (record && record.storageProvider === "r2") {
-        if (record.status !== "verified") {
-          res.status(404).json({ ok: false, error: "Uploaded file not verified." });
+      if (!record || record.status !== "verified") {
+        res.status(404).json({
+          ok: false,
+          error: "Uploaded file not found or not verified.",
+        });
+        return;
+      }
+      downloadName = record.originalFileName || filename;
+      if (record.storageProvider === "r2") {
+        if (!isR2Configured()) {
+          res.status(503).json({
+            ok: false,
+            error: "Cloudflare R2 storage is required to download this file.",
+          });
           return;
         }
         try {
           const downloadUrl = await createProtectedR2DownloadUrl({
             objectKey: record.objectKey,
-            fileName: record.originalFileName || filename,
+            fileName: downloadName,
             contentType: record.mimeType || undefined,
             expiresInSeconds: 60,
           });
@@ -1175,7 +1221,7 @@ async function buildApp(): Promise<express.Express> {
               ok: true,
               mode: "signed_url",
               downloadUrl,
-              fileName: record.originalFileName || filename,
+              fileName: downloadName,
             });
             return;
           }
@@ -1199,7 +1245,7 @@ async function buildApp(): Promise<express.Express> {
     try {
       await fs.access(resolvedFile);
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.download(resolvedFile, filename);
+      res.download(resolvedFile, downloadName);
     } catch {
       res.status(404).json({ ok: false, error: "Uploaded file not found." });
     }
@@ -1350,16 +1396,18 @@ async function buildApp(): Promise<express.Express> {
         return;
       }
 
-      await appendAuditEntryRepo({
+      await safeAppendAuditEntry({
         actorRole: "public",
         actorLabel: normalizedEmail,
         action: "booked_appointment",
         targetType: "appointment",
         targetId: appointmentId,
-        detail: `${parsed.data.name} booked ${parsed.data.service} (${parsed.data.date} ${normalizedSlot} IST · ${bookingRef})`,
+        detail: `${parsed.data.name} booked ${parsed.data.service} (${parsed.data.date} ${normalizedSlot} IST · ${bookingResult.appointment.bookingRef})`,
       });
 
-      await sendAppointmentNotificationEmail(bookingResult.appointment);
+      await safeSendNotification(() =>
+        sendAppointmentNotificationEmail(bookingResult.appointment)
+      );
 
       res.status(201).json({
         ok: true,
@@ -1448,7 +1496,7 @@ async function buildApp(): Promise<express.Express> {
       name: "PTS Administrator",
     });
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "claimed_admin_workspace",
@@ -1510,7 +1558,7 @@ async function buildApp(): Promise<express.Express> {
       name: "PTS Administrator",
     });
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "admin_login",
@@ -2012,7 +2060,7 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "updated_appointment",
@@ -2098,7 +2146,7 @@ async function buildApp(): Promise<express.Express> {
       ].join(",")
     );
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "exported_leads_csv",
@@ -2130,7 +2178,7 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "updated_lead",
@@ -2167,7 +2215,7 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "logged_communication",
@@ -2188,7 +2236,7 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "deleted_lead",
@@ -2226,7 +2274,7 @@ async function buildApp(): Promise<express.Express> {
       const analysis = await analyzeLeadWithGemini(target);
       const updatedLead = await updateLeadByIdRepo(leadId, { aiAnalysis: analysis });
 
-      await appendAuditEntryRepo({
+      await safeAppendAuditEntry({
         actorRole: "admin",
         actorLabel: "PTS Administrator",
         action: "ai_analyzed_lead",
@@ -2297,7 +2345,7 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "deleted_subscriber",
@@ -2362,7 +2410,7 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "created_client_account",
@@ -2453,7 +2501,7 @@ async function buildApp(): Promise<express.Express> {
       createdAt: now,
     });
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "admin",
       actorLabel: "PTS Administrator",
       action: "created_client_project",
@@ -2476,123 +2524,21 @@ async function buildApp(): Promise<express.Express> {
     }
 
     const projectId = String(req.params.id || "");
-    const updated = await updateClientProjectRepo(projectId, (existingProj, now) => {
-      const curr: ClientProject = {
-        ...existingProj,
-        timeline: Array.isArray(existingProj.timeline)
-          ? [...existingProj.timeline]
-          : [],
-      };
-      const timelineEvents: ProjectTimelineEntry[] = [];
-
-      if (parsed.data.status !== undefined && parsed.data.status !== curr.status) {
-        curr.status = parsed.data.status;
-        timelineEvents.push({
-          id: crypto.randomUUID(),
-          authorRole: "pts_team",
-          authorName: curr.leadName || "PTS Team",
-          kind: "status",
-          message: `Project stage moved to ${parsed.data.status.replace("_", " ")}.`,
-          createdAt: now,
-        });
-      }
-      if (parsed.data.progress !== undefined) {
-        curr.progress = parsed.data.progress;
-      }
-      if (parsed.data.summary !== undefined) curr.summary = parsed.data.summary;
-      if (parsed.data.targetDate !== undefined) curr.targetDate = parsed.data.targetDate;
-
-      if (parsed.data.milestoneTitle) {
-        curr.milestones = [
-          ...curr.milestones,
-          {
-            id: crypto.randomUUID(),
-            title: parsed.data.milestoneTitle,
-            dueDate: parsed.data.milestoneDueDate || "",
-            status: parsed.data.milestoneStatus || "planned",
-          },
-        ];
-        timelineEvents.push({
-          id: crypto.randomUUID(),
-          authorRole: "pts_team",
-          authorName: curr.leadName || "PTS Team",
-          kind: "milestone",
-          message: `Added milestone: ${parsed.data.milestoneTitle}`,
-          createdAt: now,
-        });
-      }
-
-      if (parsed.data.toggleMilestoneId && parsed.data.nextMilestoneStatus) {
-        const targetMs = curr.milestones.find(
-          (m) => m.id === parsed.data.toggleMilestoneId
-        );
-        curr.milestones = curr.milestones.map((m) =>
-          m.id === parsed.data.toggleMilestoneId
-            ? { ...m, status: parsed.data.nextMilestoneStatus! }
-            : m
-        );
-        if (targetMs) {
-          timelineEvents.push({
-            id: crypto.randomUUID(),
-            authorRole: "pts_team",
-            authorName: curr.leadName || "PTS Team",
-            kind: "milestone",
-            message: `Milestone "${targetMs.title}" marked ${parsed.data.nextMilestoneStatus.replace("_", " ")}.`,
-            createdAt: now,
-          });
-        }
-      }
-
-      if (parsed.data.documentTitle && parsed.data.documentUrl) {
-        curr.documents = [
-          ...curr.documents,
-          {
-            id: crypto.randomUUID(),
-            title: parsed.data.documentTitle,
-            type: parsed.data.documentType || "deliverable",
-            url: parsed.data.documentUrl,
-            addedAt: now,
-          },
-        ];
-        timelineEvents.push({
-          id: crypto.randomUUID(),
-          authorRole: "pts_team",
-          authorName: curr.leadName || "PTS Team",
-          kind: "document",
-          message: `Shared document: ${parsed.data.documentTitle}`,
-          createdAt: now,
-        });
-      }
-
-      if (parsed.data.removeDocumentId) {
-        curr.documents = curr.documents.filter(
-          (d) => d.id !== parsed.data.removeDocumentId
-        );
-      }
-
-      if (timelineEvents.length > 0) {
-        curr.timeline = [...timelineEvents, ...(curr.timeline || [])].slice(0, 60);
-      }
-
-      curr.updatedAt = now;
-      return {
-        updated: curr,
-        notification: {
-          id: crypto.randomUUID(),
-          clientId: curr.clientId,
-          title: `Project Updated: ${curr.title}`,
-          detail:
-            timelineEvents[0]?.message ||
-            `Progress is now ${curr.progress}% (${curr.status.replace("_", " ")}).`,
-          createdAt: now,
-        },
-      };
-    });
+    const updated = await updateClientProjectRepo(projectId, parsed.data);
 
     if (!updated) {
       res.status(404).json({ ok: false, error: "Project not found." });
       return;
     }
+
+    await safeAppendAuditEntry({
+      actorRole: "admin",
+      actorLabel: "PTS Administrator",
+      action: "updated_client_project",
+      targetType: "project",
+      targetId: projectId,
+      detail: `Updated project "${updated.title}" (${updated.status}, ${updated.progress}%).`,
+    });
 
     res.json({ ok: true, project: updated });
   });
@@ -2697,7 +2643,7 @@ async function buildApp(): Promise<express.Express> {
       name: client.name,
     });
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "client",
       actorLabel: client.email,
       action: "client_login",
@@ -2795,7 +2741,7 @@ async function buildApp(): Promise<express.Express> {
       return;
     }
 
-    await appendAuditEntryRepo({
+    await safeAppendAuditEntry({
       actorRole: "client",
       actorLabel: req.auth!.email,
       action: "created_support_ticket",
@@ -2891,7 +2837,7 @@ async function buildApp(): Promise<express.Express> {
         return;
       }
 
-      await appendAuditEntryRepo({
+      await safeAppendAuditEntry({
         actorRole: "client",
         actorLabel: req.auth!.email,
         action: "posted_project_update",

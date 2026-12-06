@@ -30,7 +30,30 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
+const RECENT_EMAIL_TTL_MS = 10 * 60 * 1000;
+const MAX_DEDUP_KEYS = 500;
+const recentEmailKeys = new Map<string, number>();
+
+function tryAcquireEmailDedup(dedupKey: string): boolean {
+  const now = Date.now();
+  const prev = recentEmailKeys.get(dedupKey);
+  if (prev !== undefined && now - prev < RECENT_EMAIL_TTL_MS) {
+    return false;
+  }
+  recentEmailKeys.set(dedupKey, now);
+  if (recentEmailKeys.size > MAX_DEDUP_KEYS) {
+    for (const [k, ts] of recentEmailKeys.entries()) {
+      if (now - ts >= RECENT_EMAIL_TTL_MS || recentEmailKeys.size > MAX_DEDUP_KEYS) {
+        recentEmailKeys.delete(k);
+      }
+      if (recentEmailKeys.size <= MAX_DEDUP_KEYS) break;
+    }
+  }
+  return true;
+}
+
 async function dispatchResendEmail(payload: {
+  dedupKey?: string;
   subject: string;
   html: string;
   text: string;
@@ -39,6 +62,9 @@ async function dispatchResendEmail(payload: {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     return { sent: false, reason: "not_configured" };
+  }
+  if (payload.dedupKey && !tryAcquireEmailDedup(payload.dedupKey)) {
+    return { sent: false, reason: "duplicate_suppressed" };
   }
 
   try {
@@ -104,6 +130,7 @@ export async function sendLeadNotificationEmail(
       : "";
 
   return dispatchResendEmail({
+    dedupKey: `lead:${lead.id}`,
     subject: `[PTS Lead · ${lead.type.toUpperCase()}] ${lead.name}${
       lead.service ? ` — ${lead.service}` : ""
     }`,
@@ -151,6 +178,7 @@ export async function sendAppointmentNotificationEmail(
   }
 
   return dispatchResendEmail({
+    dedupKey: `appt:${appointment.id}`,
     subject: `[PTS Appointment · ${appointment.bookingRef}] ${appointment.date} ${appointment.timeSlot} IST — ${appointment.name}`,
     replyTo: appointment.email,
     html: `
@@ -196,6 +224,7 @@ export async function sendNewsletterNotificationEmail(subscriber: {
   }
 
   return dispatchResendEmail({
+    dedupKey: `newsletter:${subscriber.email.toLowerCase()}`,
     subject: `[PTS Newsletter] New subscriber: ${subscriber.email}`,
     replyTo: subscriber.email,
     html: `

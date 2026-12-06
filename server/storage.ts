@@ -600,3 +600,76 @@ export function toCsvCell(value: unknown): string {
   }
   return `"${str.replace(/"/g, '""')}"`;
 }
+
+export function toIsoTimestamp(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "";
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? "" : value.toISOString();
+  }
+  const str = String(value).trim();
+  if (!str) return "";
+  const parsed = new Date(str);
+  return Number.isNaN(parsed.getTime()) ? str : parsed.toISOString();
+}
+
+export function toDateString(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "";
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? "" : value.toISOString().slice(0, 10);
+  }
+  const str = String(value).trim();
+  if (!str) return "";
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return str.slice(0, 10);
+  }
+  return str;
+}
+
+export function matchesFileSignature(ext: string, buf: Buffer): boolean {
+  const normalizedExt = ext.toLowerCase();
+  if (buf.length < 4) return false;
+  if (normalizedExt === ".pdf") {
+    return buf.subarray(0, 5).toString("ascii") === "%PDF-";
+  }
+  if (normalizedExt === ".png") {
+    return (
+      buf.length >= 8 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a
+    );
+  }
+  if (normalizedExt === ".jpg" || normalizedExt === ".jpeg") {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (normalizedExt === ".docx") {
+    return buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+  }
+  if (normalizedExt === ".doc") {
+    return buf[0] === 0xd0 && buf[1] === 0xcf && buf[2] === 0x11 && buf[3] === 0xe0;
+  }
+  return false;
+}
+
+export function inferUploadMimeType(ext: string, fallbackMime = ""): string {
+  switch (ext.toLowerCase()) {
+    case ".pdf":
+      return "application/pdf";
+    case ".doc":
+      return "application/msword";
+    case ".docx":
+      return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    case ".jpg":
+    case ".jpeg":
+      return "image/jpeg";
+    case ".png":
+      return "image/png";
+    default:
+      return fallbackMime.trim() || "application/octet-stream";
+  }
+}

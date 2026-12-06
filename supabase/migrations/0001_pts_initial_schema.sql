@@ -1,7 +1,16 @@
 -- ============================================================================
--- Pawar Technology Services (PTS) — Initial Supabase PostgreSQL Schema
--- REVIEW-ONLY ARTIFACT: Do not auto-execute against production without review.
--- Apply manually in the Supabase SQL Editor on your chosen PTS project.
+-- Pawar Technology Services (PTS) — Historical v1 Schema Draft (Superseded)
+--
+-- IMPORTANT:
+-- Live Supabase already runs the 17-table normalized PTS schema:
+--   admin_auth, clients, projects, project_milestones, project_documents,
+--   project_timeline_entries, tickets, ticket_messages, leads, lead_comm_logs,
+--   lead_ai_analyses, appointments, newsletter_subscribers, blog_comments,
+--   client_notifications, audit_logs, revoked_tokens
+--
+-- DO NOT run this historical v1 file against the live normalized database.
+-- Apply ONLY the additive P1 infrastructure SQL (public.upload_records and
+-- public.rate_limit_buckets) manually in Supabase SQL Editor after review.
 -- ============================================================================
 
 -- 1. Leads & Inbound Enquiries (CRM)

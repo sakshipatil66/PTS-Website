@@ -1,4 +1,7 @@
 import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import type { PoolClient } from "pg";
 import { isDatabaseConfigured, pgQuery, withPgTransaction } from "../db.js";
 import { isR2Configured } from "../r2.js";
 import {
@@ -9,6 +12,7 @@ import {
   LEADS_FILE,
   NEWSLETTER_FILE,
   PORTAL_FILE,
+  UPLOADS_DIR,
   appendAuditEntry,
   enqueueWrite,
   getStoragePersistenceMode,
@@ -18,6 +22,8 @@ import {
   readJsonArray,
   readPortalState,
   revokeSessionToken,
+  toDateString,
+  toIsoTimestamp,
   writeJsonFile,
   type AppointmentRecord,
   type AuditEntry,
@@ -31,11 +37,17 @@ import {
   type LeadStatus,
   type NormalizedLead,
   type PortalState,
+  type ProjectDocument,
+  type ProjectMilestone,
   type ProjectTimelineEntry,
   type StoredBlogComment,
   type StoredLead,
   type StoredSubscriber,
+  type TicketMessage,
 } from "../storage.js";
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const STORED_NAME_REGEX = /^[a-f0-9-]+-[a-zA-Z0-9._-]+$/;
 
 export interface UploadRecordEntry {
   storedName: string;
@@ -48,6 +60,22 @@ export interface UploadRecordEntry {
   status: "pending" | "verified";
   createdAt: string;
   verifiedAt?: string;
+}
+
+export interface ProjectPatchInput {
+  status?: ClientProject["status"];
+  progress?: number;
+  summary?: string;
+  targetDate?: string;
+  milestoneTitle?: string;
+  milestoneDueDate?: string;
+  milestoneStatus?: ProjectMilestone["status"];
+  toggleMilestoneId?: string;
+  nextMilestoneStatus?: ProjectMilestone["status"];
+  documentTitle?: string;
+  documentType?: ProjectDocument["type"];
+  documentUrl?: string;
+  removeDocumentId?: string;
 }
 
 export function getRepositoryPersistenceInfo(): {
@@ -77,7 +105,133 @@ export function getRepositoryPersistenceInfo(): {
   };
 }
 
-function mapPgLeadRow(row: Record<string, unknown>): NormalizedLead {
+// ============================================================================
+// SCHEMA METADATA HELPERS (SAFE COMPATIBILITY FOR DATE & ARRAY/JSONB COLUMNS)
+// ============================================================================
+interface ColumnSchemaMeta {
+  dataType: string;
+  udtName: string;
+  isNullable: boolean;
+}
+
+let cachedColumnMetaPromise: Promise<Map<string, ColumnSchemaMeta>> | null = null;
+
+async function getPublicColumnMetaMap(): Promise<Map<string, ColumnSchemaMeta>> {
+  if (!isDatabaseConfigured()) return new Map();
+  if (!cachedColumnMetaPromise) {
+    cachedColumnMetaPromise = pgQuery<{
+      table_name: string;
+      column_name: string;
+      data_type: string;
+      udt_name: string;
+      is_nullable: string;
+    }>(
+      `SELECT table_name, column_name, data_type, udt_name, is_nullable
+       FROM information_schema.columns
+       WHERE table_schema = 'public'`
+    )
+      .then((res) => {
+        const map = new Map<string, ColumnSchemaMeta>();
+        for (const r of res.rows) {
+          map.set(`${r.table_name}.${r.column_name}`, {
+            dataType: String(r.data_type).toLowerCase(),
+            udtName: String(r.udt_name).toLowerCase(),
+            isNullable: String(r.is_nullable).toUpperCase() === "YES",
+          });
+        }
+        return map;
+      })
+      .catch(() => {
+        cachedColumnMetaPromise = null;
+        return new Map<string, ColumnSchemaMeta>();
+      });
+  }
+  return cachedColumnMetaPromise;
+}
+
+async function formatDateFieldForColumn(
+  tableName: string,
+  columnName: string,
+  rawValue: string
+): Promise<string | null> {
+  const trimmed = rawValue.trim();
+  const metaMap = await getPublicColumnMetaMap();
+  const meta = metaMap.get(`${tableName}.${columnName}`);
+  if (!trimmed) {
+    if (meta && meta.dataType === "date" && meta.isNullable) {
+      return null;
+    }
+    return "";
+  }
+  if (meta && meta.dataType === "date") {
+    if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+      return trimmed.slice(0, 10);
+    }
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toISOString().slice(0, 10);
+    }
+    return meta.isNullable ? null : trimmed;
+  }
+  return trimmed;
+}
+
+async function getRecommendedServicesColumnType(): Promise<"jsonb" | "text_array"> {
+  const metaMap = await getPublicColumnMetaMap();
+  const meta = metaMap.get("lead_ai_analyses.recommended_services");
+  if (meta && (meta.udtName === "jsonb" || meta.udtName === "json")) {
+    return "jsonb";
+  }
+  return "text_array";
+}
+
+// ============================================================================
+// ROW MAPPERS
+// ============================================================================
+function mapPgLeadCommLogRow(row: Record<string, unknown>): LeadNoteEntry {
+  return {
+    id: String(row.id),
+    author: String(row.author ?? "PTS Desk"),
+    channel: (row.channel as LeadNoteEntry["channel"]) || "note",
+    content: String(row.content ?? ""),
+    createdAt: toIsoTimestamp(row.created_at),
+  };
+}
+
+function mapPgLeadAiAnalysisRow(row: Record<string, unknown>): LeadAiAnalysis {
+  let recommendedServices: string[] = [];
+  if (Array.isArray(row.recommended_services)) {
+    recommendedServices = row.recommended_services.map(String);
+  } else if (typeof row.recommended_services === "string") {
+    try {
+      const parsed = JSON.parse(row.recommended_services);
+      if (Array.isArray(parsed)) {
+        recommendedServices = parsed.map(String);
+      }
+    } catch {
+      recommendedServices = row.recommended_services
+        ? row.recommended_services.split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
+    }
+  }
+  return {
+    suggestedPriority: (row.suggested_priority as LeadPriority) || "medium",
+    categorySummary: String(row.category_summary ?? ""),
+    recommendedServices,
+    suggestedReply: String(row.suggested_reply ?? ""),
+    analyzedAt: toIsoTimestamp(row.analyzed_at),
+  };
+}
+
+function mapPgLeadRow(
+  row: Record<string, unknown>,
+  commLog: LeadNoteEntry[] = [],
+  aiAnalysis?: LeadAiAnalysis
+): NormalizedLead {
+  let parsedMeta: StoredLead["meta"] | undefined;
+  if (row.meta && typeof row.meta === "object" && !Array.isArray(row.meta)) {
+    parsedMeta = row.meta as StoredLead["meta"];
+  }
   return normalizeLead({
     id: String(row.id),
     type: row.type as StoredLead["type"],
@@ -87,19 +241,19 @@ function mapPgLeadRow(row: Record<string, unknown>): NormalizedLead {
     company: String(row.company ?? ""),
     service: String(row.service ?? ""),
     budgetRange: String(row.budget_range ?? ""),
-    preferredDate: String(row.preferred_date ?? ""),
+    preferredDate: toDateString(row.preferred_date),
     message: String(row.message ?? ""),
     source: String(row.source ?? "website"),
-    meta: (row.meta as StoredLead["meta"]) || undefined,
-    receivedAt: new Date(String(row.received_at)).toISOString(),
+    meta: parsedMeta,
+    receivedAt: toIsoTimestamp(row.received_at),
     status: row.status as LeadStatus,
     priority: row.priority as LeadPriority,
     assignee: String(row.assignee ?? ""),
-    followUpDate: String(row.follow_up_date ?? ""),
+    followUpDate: toDateString(row.follow_up_date),
     internalNotes: String(row.internal_notes ?? ""),
-    commLog: Array.isArray(row.comm_log) ? (row.comm_log as LeadNoteEntry[]) : [],
-    aiAnalysis: (row.ai_analysis as LeadAiAnalysis) || undefined,
-    updatedAt: new Date(String(row.updated_at)).toISOString(),
+    commLog,
+    aiAnalysis,
+    updatedAt: toIsoTimestamp(row.updated_at),
   });
 }
 
@@ -107,7 +261,7 @@ function mapPgAppointmentRow(row: Record<string, unknown>): AppointmentRecord {
   return {
     id: String(row.id),
     bookingRef: String(row.booking_ref),
-    date: String(row.date),
+    date: toDateString(row.date),
     timeSlot: String(row.time_slot),
     timezone: String(row.timezone ?? "Asia/Kolkata"),
     visitorTimezone: String(row.visitor_timezone ?? "Asia/Kolkata"),
@@ -123,8 +277,8 @@ function mapPgAppointmentRow(row: Record<string, unknown>): AppointmentRecord {
     assignee: String(row.assignee ?? ""),
     meetingNotes: String(row.meeting_notes ?? ""),
     leadId: row.lead_id ? String(row.lead_id) : undefined,
-    createdAt: new Date(String(row.created_at)).toISOString(),
-    updatedAt: new Date(String(row.updated_at)).toISOString(),
+    createdAt: toIsoTimestamp(row.created_at),
+    updatedAt: toIsoTimestamp(row.updated_at),
   };
 }
 
@@ -138,11 +292,46 @@ function mapPgClientRow(row: Record<string, unknown>): ClientAccount {
     passcodeSalt: String(row.passcode_salt),
     passcodeHash: String(row.passcode_hash),
     active: Boolean(row.active),
-    createdAt: new Date(String(row.created_at)).toISOString(),
+    createdAt: toIsoTimestamp(row.created_at),
   };
 }
 
-function mapPgProjectRow(row: Record<string, unknown>): ClientProject {
+function mapPgProjectMilestoneRow(row: Record<string, unknown>): ProjectMilestone {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    dueDate: toDateString(row.due_date),
+    status: (row.status as ProjectMilestone["status"]) || "planned",
+  };
+}
+
+function mapPgProjectDocumentRow(row: Record<string, unknown>): ProjectDocument {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    type: (row.type as ProjectDocument["type"]) || "deliverable",
+    url: String(row.url),
+    addedAt: toIsoTimestamp(row.added_at),
+  };
+}
+
+function mapPgProjectTimelineRow(row: Record<string, unknown>): ProjectTimelineEntry {
+  return {
+    id: String(row.id),
+    authorRole: (row.author_role as ProjectTimelineEntry["authorRole"]) || "pts_team",
+    authorName: String(row.author_name ?? "PTS Team"),
+    kind: (row.kind as ProjectTimelineEntry["kind"]) || "update",
+    message: String(row.message ?? ""),
+    createdAt: toIsoTimestamp(row.created_at),
+  };
+}
+
+function mapPgProjectRow(
+  row: Record<string, unknown>,
+  milestones: ProjectMilestone[] = [],
+  documents: ProjectDocument[] = [],
+  timeline: ProjectTimelineEntry[] = []
+): ClientProject {
   return {
     id: String(row.id),
     clientId: String(row.client_id),
@@ -151,35 +340,40 @@ function mapPgProjectRow(row: Record<string, unknown>): ClientProject {
     status: row.status as ClientProject["status"],
     progress: Number(row.progress ?? 0),
     leadName: String(row.lead_name ?? "Rahul Pawar"),
-    startDate: String(row.start_date ?? ""),
-    targetDate: String(row.target_date ?? ""),
+    startDate: toDateString(row.start_date),
+    targetDate: toDateString(row.target_date),
     summary: String(row.summary ?? ""),
-    milestones: Array.isArray(row.milestones)
-      ? (row.milestones as ClientProject["milestones"])
-      : [],
-    documents: Array.isArray(row.documents)
-      ? (row.documents as ClientProject["documents"])
-      : [],
-    timeline: Array.isArray(row.timeline)
-      ? (row.timeline as ProjectTimelineEntry[])
-      : [],
-    updatedAt: new Date(String(row.updated_at)).toISOString(),
+    milestones,
+    documents,
+    timeline,
+    updatedAt: toIsoTimestamp(row.updated_at),
   };
 }
 
-function mapPgTicketRow(row: Record<string, unknown>): ClientTicket {
+function mapPgTicketMessageRow(row: Record<string, unknown>): TicketMessage {
+  return {
+    id: String(row.id),
+    senderRole: (row.sender_role as TicketMessage["senderRole"]) || "client",
+    senderName: String(row.sender_name ?? ""),
+    message: String(row.message ?? ""),
+    createdAt: toIsoTimestamp(row.created_at),
+  };
+}
+
+function mapPgTicketRow(
+  row: Record<string, unknown>,
+  messages: TicketMessage[] = []
+): ClientTicket {
   return {
     id: String(row.id),
     clientId: String(row.client_id),
-    projectId: String(row.project_id ?? ""),
+    projectId: row.project_id ? String(row.project_id) : "",
     subject: String(row.subject),
     priority: row.priority as ClientTicket["priority"],
     status: row.status as ClientTicket["status"],
-    createdAt: new Date(String(row.created_at)).toISOString(),
-    updatedAt: new Date(String(row.updated_at)).toISOString(),
-    messages: Array.isArray(row.messages)
-      ? (row.messages as ClientTicket["messages"])
-      : [],
+    createdAt: toIsoTimestamp(row.created_at),
+    updatedAt: toIsoTimestamp(row.updated_at),
+    messages,
   };
 }
 
@@ -189,8 +383,233 @@ function mapPgNotificationRow(row: Record<string, unknown>): ClientNotification 
     clientId: String(row.client_id),
     title: String(row.title),
     detail: String(row.detail),
-    createdAt: new Date(String(row.created_at)).toISOString(),
+    createdAt: toIsoTimestamp(row.created_at),
   };
+}
+
+async function fetchProjectWithRelationsPg(
+  client: PoolClient,
+  projectId: string
+): Promise<ClientProject | null> {
+  const projRes = await client.query(
+    `SELECT * FROM public.projects WHERE id = $1 LIMIT 1`,
+    [projectId]
+  );
+  if (!projRes.rows[0]) return null;
+  const [msRes, docRes, tlRes] = await Promise.all([
+    client.query(
+      `SELECT * FROM public.project_milestones WHERE project_id = $1 ORDER BY sort_order ASC, id ASC`,
+      [projectId]
+    ),
+    client.query(
+      `SELECT * FROM public.project_documents WHERE project_id = $1 ORDER BY added_at ASC`,
+      [projectId]
+    ),
+    client.query(
+      `SELECT * FROM public.project_timeline_entries WHERE project_id = $1 ORDER BY created_at DESC LIMIT 60`,
+      [projectId]
+    ),
+  ]);
+  return mapPgProjectRow(
+    projRes.rows[0],
+    msRes.rows.map(mapPgProjectMilestoneRow),
+    docRes.rows.map(mapPgProjectDocumentRow),
+    tlRes.rows.map(mapPgProjectTimelineRow)
+  );
+}
+
+async function fetchProjectsGraphPg(clientId?: string): Promise<ClientProject[]> {
+  const projRes = clientId
+    ? await pgQuery(
+        `SELECT * FROM public.projects WHERE client_id = $1 ORDER BY updated_at DESC`,
+        [clientId]
+      )
+    : await pgQuery(`SELECT * FROM public.projects ORDER BY updated_at DESC`);
+
+  if (projRes.rows.length === 0) return [];
+  const projectIds = projRes.rows.map((r) => String(r.id));
+
+  const [msRes, docRes, tlRes] = await Promise.all([
+    pgQuery(
+      `SELECT * FROM public.project_milestones WHERE project_id = ANY($1::text[]) ORDER BY sort_order ASC, id ASC`,
+      [projectIds]
+    ),
+    pgQuery(
+      `SELECT * FROM public.project_documents WHERE project_id = ANY($1::text[]) ORDER BY added_at ASC`,
+      [projectIds]
+    ),
+    pgQuery(
+      `SELECT * FROM public.project_timeline_entries WHERE project_id = ANY($1::text[]) ORDER BY created_at DESC`,
+      [projectIds]
+    ),
+  ]);
+
+  const msMap = new Map<string, ProjectMilestone[]>();
+  for (const r of msRes.rows) {
+    const pid = String(r.project_id);
+    const list = msMap.get(pid) || [];
+    list.push(mapPgProjectMilestoneRow(r));
+    msMap.set(pid, list);
+  }
+
+  const docMap = new Map<string, ProjectDocument[]>();
+  for (const r of docRes.rows) {
+    const pid = String(r.project_id);
+    const list = docMap.get(pid) || [];
+    list.push(mapPgProjectDocumentRow(r));
+    docMap.set(pid, list);
+  }
+
+  const tlMap = new Map<string, ProjectTimelineEntry[]>();
+  for (const r of tlRes.rows) {
+    const pid = String(r.project_id);
+    const list = tlMap.get(pid) || [];
+    if (list.length < 60) {
+      list.push(mapPgProjectTimelineRow(r));
+      tlMap.set(pid, list);
+    }
+  }
+
+  return projRes.rows.map((r) => {
+    const pid = String(r.id);
+    return mapPgProjectRow(
+      r,
+      msMap.get(pid) || [],
+      docMap.get(pid) || [],
+      tlMap.get(pid) || []
+    );
+  });
+}
+
+async function fetchTicketsGraphPg(clientId?: string): Promise<ClientTicket[]> {
+  const tickRes = clientId
+    ? await pgQuery(
+        `SELECT * FROM public.tickets WHERE client_id = $1 ORDER BY updated_at DESC`,
+        [clientId]
+      )
+    : await pgQuery(`SELECT * FROM public.tickets ORDER BY updated_at DESC`);
+
+  if (tickRes.rows.length === 0) return [];
+  const ticketIds = tickRes.rows.map((r) => String(r.id));
+
+  const msgRes = await pgQuery(
+    `SELECT * FROM public.ticket_messages WHERE ticket_id = ANY($1::text[]) ORDER BY created_at ASC`,
+    [ticketIds]
+  );
+
+  const msgMap = new Map<string, TicketMessage[]>();
+  for (const r of msgRes.rows) {
+    const tid = String(r.ticket_id);
+    const list = msgMap.get(tid) || [];
+    list.push(mapPgTicketMessageRow(r));
+    msgMap.set(tid, list);
+  }
+
+  return tickRes.rows.map((r) => mapPgTicketRow(r, msgMap.get(String(r.id)) || []));
+}
+
+async function upsertLeadAiAnalysisPg(
+  client: PoolClient,
+  leadId: string,
+  analysis: LeadAiAnalysis
+): Promise<void> {
+  const colType = await getRecommendedServicesColumnType();
+  if (colType === "jsonb") {
+    await client.query(
+      `INSERT INTO public.lead_ai_analyses (
+        lead_id, suggested_priority, category_summary, recommended_services, suggested_reply, analyzed_at
+      ) VALUES ($1, $2, $3, $4::jsonb, $5, $6)
+      ON CONFLICT (lead_id) DO UPDATE
+        SET suggested_priority = EXCLUDED.suggested_priority,
+            category_summary = EXCLUDED.category_summary,
+            recommended_services = EXCLUDED.recommended_services,
+            suggested_reply = EXCLUDED.suggested_reply,
+            analyzed_at = EXCLUDED.analyzed_at`,
+      [
+        leadId,
+        analysis.suggestedPriority,
+        analysis.categorySummary,
+        JSON.stringify(analysis.recommendedServices || []),
+        analysis.suggestedReply,
+        analysis.analyzedAt,
+      ]
+    );
+  } else {
+    await client.query(
+      `INSERT INTO public.lead_ai_analyses (
+        lead_id, suggested_priority, category_summary, recommended_services, suggested_reply, analyzed_at
+      ) VALUES ($1, $2, $3, $4::text[], $5, $6)
+      ON CONFLICT (lead_id) DO UPDATE
+        SET suggested_priority = EXCLUDED.suggested_priority,
+            category_summary = EXCLUDED.category_summary,
+            recommended_services = EXCLUDED.recommended_services,
+            suggested_reply = EXCLUDED.suggested_reply,
+            analyzed_at = EXCLUDED.analyzed_at`,
+      [
+        leadId,
+        analysis.suggestedPriority,
+        analysis.categorySummary,
+        analysis.recommendedServices || [],
+        analysis.suggestedReply,
+        analysis.analyzedAt,
+      ]
+    );
+  }
+}
+
+async function insertLeadRecordPg(
+  client: PoolClient,
+  record: NormalizedLead
+): Promise<void> {
+  const [preferredDateVal, followUpDateVal] = await Promise.all([
+    formatDateFieldForColumn("leads", "preferred_date", record.preferredDate),
+    formatDateFieldForColumn("leads", "follow_up_date", record.followUpDate),
+  ]);
+
+  await client.query(
+    `INSERT INTO public.leads (
+      id, type, name, email, phone, company, service, budget_range, preferred_date,
+      message, source, meta, received_at, status, priority, assignee, follow_up_date,
+      internal_notes, updated_at
+    ) VALUES (
+      $1, $2, $3, $4, $5, $6, $7, $8, $9,
+      $10, $11, $12::jsonb, $13, $14, $15, $16, $17,
+      $18, $19
+    )`,
+    [
+      record.id,
+      record.type,
+      record.name,
+      record.email,
+      record.phone,
+      record.company,
+      record.service,
+      record.budgetRange,
+      preferredDateVal,
+      record.message,
+      record.source,
+      record.meta ? JSON.stringify(record.meta) : null,
+      record.receivedAt,
+      record.status,
+      record.priority,
+      record.assignee,
+      followUpDateVal,
+      record.internalNotes,
+      record.updatedAt,
+    ]
+  );
+
+  for (const entry of record.commLog || []) {
+    await client.query(
+      `INSERT INTO public.lead_comm_logs (id, lead_id, author, channel, content, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [entry.id, record.id, entry.author, entry.channel, entry.content, entry.createdAt]
+    );
+  }
+
+  if (record.aiAnalysis) {
+    await upsertLeadAiAnalysisPg(client, record.id, record.aiAnalysis);
+  }
 }
 
 // ============================================================================
@@ -201,10 +620,30 @@ export async function listLeadsRepo(): Promise<NormalizedLead[]> {
     const raw = await readJsonArray<StoredLead>(LEADS_FILE);
     return raw.map(normalizeLead);
   }
-  const res = await pgQuery(
-    `SELECT * FROM public.leads ORDER BY received_at DESC`
-  );
-  return res.rows.map(mapPgLeadRow);
+
+  const [leadsRes, commRes, aiRes] = await Promise.all([
+    pgQuery(`SELECT * FROM public.leads ORDER BY received_at DESC`),
+    pgQuery(`SELECT * FROM public.lead_comm_logs ORDER BY created_at DESC`),
+    pgQuery(`SELECT * FROM public.lead_ai_analyses`),
+  ]);
+
+  const commMap = new Map<string, LeadNoteEntry[]>();
+  for (const r of commRes.rows) {
+    const lid = String(r.lead_id);
+    const list = commMap.get(lid) || [];
+    list.push(mapPgLeadCommLogRow(r));
+    commMap.set(lid, list);
+  }
+
+  const aiMap = new Map<string, LeadAiAnalysis>();
+  for (const r of aiRes.rows) {
+    aiMap.set(String(r.lead_id), mapPgLeadAiAnalysisRow(r));
+  }
+
+  return leadsRes.rows.map((r) => {
+    const lid = String(r.id);
+    return mapPgLeadRow(r, commMap.get(lid) || [], aiMap.get(lid));
+  });
 }
 
 export async function findLeadByIdRepo(id: string): Promise<NormalizedLead | null> {
@@ -213,8 +652,22 @@ export async function findLeadByIdRepo(id: string): Promise<NormalizedLead | nul
     const found = raw.find((item) => item.id === id);
     return found ? normalizeLead(found) : null;
   }
-  const res = await pgQuery(`SELECT * FROM public.leads WHERE id = $1 LIMIT 1`, [id]);
-  return res.rows[0] ? mapPgLeadRow(res.rows[0]) : null;
+
+  const [leadRes, commRes, aiRes] = await Promise.all([
+    pgQuery(`SELECT * FROM public.leads WHERE id = $1 LIMIT 1`, [id]),
+    pgQuery(
+      `SELECT * FROM public.lead_comm_logs WHERE lead_id = $1 ORDER BY created_at DESC`,
+      [id]
+    ),
+    pgQuery(`SELECT * FROM public.lead_ai_analyses WHERE lead_id = $1 LIMIT 1`, [id]),
+  ]);
+
+  if (!leadRes.rows[0]) return null;
+  return mapPgLeadRow(
+    leadRes.rows[0],
+    commRes.rows.map(mapPgLeadCommLogRow),
+    aiRes.rows[0] ? mapPgLeadAiAnalysisRow(aiRes.rows[0]) : undefined
+  );
 }
 
 export async function createLeadRepo(record: NormalizedLead): Promise<NormalizedLead> {
@@ -227,41 +680,166 @@ export async function createLeadRepo(record: NormalizedLead): Promise<Normalized
     return record;
   }
 
-  await pgQuery(
-    `INSERT INTO public.leads (
-      id, type, name, email, phone, company, service, budget_range, preferred_date,
-      message, source, meta, received_at, status, priority, assignee, follow_up_date,
-      internal_notes, comm_log, ai_analysis, updated_at
-    ) VALUES (
-      $1, $2, $3, $4, $5, $6, $7, $8, $9,
-      $10, $11, $12::jsonb, $13, $14, $15, $16, $17,
-      $18, $19::jsonb, $20::jsonb, $21
-    )`,
-    [
-      record.id,
-      record.type,
-      record.name,
-      record.email,
-      record.phone,
-      record.company,
-      record.service,
-      record.budgetRange,
-      record.preferredDate,
-      record.message,
-      record.source,
-      record.meta ? JSON.stringify(record.meta) : null,
-      record.receivedAt,
-      record.status,
-      record.priority,
-      record.assignee,
-      record.followUpDate,
-      record.internalNotes,
-      JSON.stringify(record.commLog),
-      record.aiAnalysis ? JSON.stringify(record.aiAnalysis) : null,
-      record.updatedAt,
-    ]
-  );
+  await withPgTransaction(async (client) => {
+    await insertLeadRecordPg(client, record);
+  });
   return record;
+}
+
+class CareerUploadValidationError extends Error {
+  constructor(
+    public readonly reason: "upload_unverified" | "upload_already_used",
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+export async function createCareerLeadWithUploadRepo(
+  record: NormalizedLead,
+  rawStoredName: string
+): Promise<
+  | { ok: true; lead: NormalizedLead }
+  | {
+      ok: false;
+      reason: "upload_unverified" | "upload_already_used";
+      error: string;
+    }
+> {
+  const storedName = rawStoredName.trim();
+  if (!STORED_NAME_REGEX.test(storedName)) {
+    return {
+      ok: false,
+      reason: "upload_unverified",
+      error:
+        "Resume upload must be completed and verified before submitting your application.",
+    };
+  }
+
+  if (!isDatabaseConfigured()) {
+    let outcome:
+      | { ok: true; lead: NormalizedLead }
+      | {
+          ok: false;
+          reason: "upload_unverified" | "upload_already_used";
+          error: string;
+        } = {
+      ok: false,
+      reason: "upload_unverified",
+      error:
+        "Resume upload must be completed and verified before submitting your application.",
+    };
+
+    await enqueueWrite(async () => {
+      const existing = await readJsonArray<StoredLead>(LEADS_FILE);
+      const replayExists = existing.some(
+        (item) =>
+          item.type === "career" &&
+          typeof item.meta?.resumeStoredName === "string" &&
+          item.meta.resumeStoredName.trim() === storedName
+      );
+      if (replayExists) {
+        outcome = {
+          ok: false,
+          reason: "upload_already_used",
+          error:
+            "This uploaded resume has already been linked to an application. Please upload a fresh resume file.",
+        };
+        return;
+      }
+
+      const resolvedFile = path.resolve(UPLOADS_DIR, storedName);
+      if (!resolvedFile.startsWith(`${UPLOADS_DIR}${path.sep}`)) {
+        return;
+      }
+
+      const stat = await fs.stat(resolvedFile).catch(() => null);
+      if (!stat || !stat.isFile() || stat.size <= 0 || stat.size > MAX_UPLOAD_BYTES) {
+        return;
+      }
+
+      const cleanOriginalName = storedName.replace(/^[a-f0-9-]+-/, "");
+      const finalRecord: NormalizedLead = {
+        ...record,
+        meta: {
+          ...(record.meta || {}),
+          resumeStoredName: storedName,
+          resumeFileName:
+            typeof record.meta?.resumeFileName === "string" &&
+            record.meta.resumeFileName.trim()
+              ? record.meta.resumeFileName.trim()
+              : cleanOriginalName,
+          resumeSizeBytes: stat.size,
+          resumeUrl: `/api/admin/uploads/${storedName}`,
+        },
+      };
+
+      existing.push(finalRecord);
+      await writeJsonFile(LEADS_FILE, existing);
+      outcome = { ok: true, lead: finalRecord };
+    });
+
+    return outcome;
+  }
+
+  try {
+    const savedLead = await withPgTransaction(async (client) => {
+      const uploadRes = await client.query<{
+        stored_name: string;
+        kind: string;
+        original_file_name: string;
+        size_bytes: number;
+        status: string;
+      }>(
+        `SELECT stored_name, kind, original_file_name, size_bytes, status
+         FROM public.upload_records
+         WHERE stored_name = $1
+         FOR UPDATE`,
+        [storedName]
+      );
+      const uploadRow = uploadRes.rows[0];
+      if (!uploadRow || uploadRow.status !== "verified" || uploadRow.kind !== "resume") {
+        throw new CareerUploadValidationError(
+          "upload_unverified",
+          "Resume upload must be completed and verified before submitting your application."
+        );
+      }
+
+      const replayRes = await client.query(
+        `SELECT 1 FROM public.leads
+         WHERE type = 'career' AND meta->>'resumeStoredName' = $1
+         LIMIT 1`,
+        [storedName]
+      );
+      if (replayRes.rows[0]) {
+        throw new CareerUploadValidationError(
+          "upload_already_used",
+          "This uploaded resume has already been linked to an application. Please upload a fresh resume file."
+        );
+      }
+
+      const finalRecord: NormalizedLead = {
+        ...record,
+        meta: {
+          ...(record.meta || {}),
+          resumeStoredName: storedName,
+          resumeFileName: String(uploadRow.original_file_name),
+          resumeSizeBytes: Number(uploadRow.size_bytes),
+          resumeUrl: `/api/admin/uploads/${storedName}`,
+        },
+      };
+
+      await insertLeadRecordPg(client, finalRecord);
+      return finalRecord;
+    });
+
+    return { ok: true, lead: savedLead };
+  } catch (err) {
+    if (err instanceof CareerUploadValidationError) {
+      return { ok: false, reason: err.reason, error: err.message };
+    }
+    throw err;
+  }
 }
 
 export async function updateLeadByIdRepo(
@@ -301,29 +879,55 @@ export async function updateLeadByIdRepo(
   }
 
   const now = new Date().toISOString();
-  const res = await pgQuery(
-    `UPDATE public.leads
-     SET status = COALESCE($2, status),
-         priority = COALESCE($3, priority),
-         assignee = COALESCE($4, assignee),
-         follow_up_date = COALESCE($5, follow_up_date),
-         internal_notes = COALESCE($6, internal_notes),
-         ai_analysis = COALESCE($7::jsonb, ai_analysis),
-         updated_at = $8
-     WHERE id = $1
-     RETURNING *`,
-    [
-      leadId,
-      patch.status ?? null,
-      patch.priority ?? null,
-      patch.assignee ?? null,
-      patch.followUpDate ?? null,
-      patch.internalNotes ?? null,
-      patch.aiAnalysis ? JSON.stringify(patch.aiAnalysis) : null,
-      now,
-    ]
-  );
-  return res.rows[0] ? mapPgLeadRow(res.rows[0]) : null;
+  const hasFollowUpPatch = patch.followUpDate !== undefined;
+  const formattedFollowUp = hasFollowUpPatch
+    ? await formatDateFieldForColumn("leads", "follow_up_date", patch.followUpDate || "")
+    : null;
+
+  return withPgTransaction(async (client) => {
+    const res = await client.query(
+      `UPDATE public.leads
+       SET status = COALESCE($2, status),
+           priority = COALESCE($3, priority),
+           assignee = COALESCE($4, assignee),
+           follow_up_date = CASE WHEN $5::boolean THEN $6 ELSE follow_up_date END,
+           internal_notes = COALESCE($7, internal_notes),
+           updated_at = $8
+       WHERE id = $1
+       RETURNING *`,
+      [
+        leadId,
+        patch.status ?? null,
+        patch.priority ?? null,
+        patch.assignee ?? null,
+        hasFollowUpPatch,
+        formattedFollowUp,
+        patch.internalNotes ?? null,
+        now,
+      ]
+    );
+    if (!res.rows[0]) return null;
+
+    if (patch.aiAnalysis) {
+      await upsertLeadAiAnalysisPg(client, leadId, patch.aiAnalysis);
+    }
+
+    const [commRes, aiRes] = await Promise.all([
+      client.query(
+        `SELECT * FROM public.lead_comm_logs WHERE lead_id = $1 ORDER BY created_at DESC`,
+        [leadId]
+      ),
+      client.query(`SELECT * FROM public.lead_ai_analyses WHERE lead_id = $1 LIMIT 1`, [
+        leadId,
+      ]),
+    ]);
+
+    return mapPgLeadRow(
+      res.rows[0],
+      commRes.rows.map(mapPgLeadCommLogRow),
+      aiRes.rows[0] ? mapPgLeadAiAnalysisRow(aiRes.rows[0]) : undefined
+    );
+  });
 }
 
 export async function addLeadNoteRepo(
@@ -349,21 +953,36 @@ export async function addLeadNoteRepo(
   }
 
   return withPgTransaction(async (client) => {
-    const currRes = await client.query(
-      `SELECT * FROM public.leads WHERE id = $1 FOR UPDATE`,
-      [leadId]
-    );
-    if (!currRes.rows[0]) return null;
-    const current = mapPgLeadRow(currRes.rows[0]);
-    const nextLog = [entry, ...current.commLog];
     const updRes = await client.query(
       `UPDATE public.leads
-       SET comm_log = $2::jsonb, updated_at = $3
+       SET updated_at = $2
        WHERE id = $1
        RETURNING *`,
-      [leadId, JSON.stringify(nextLog), entry.createdAt]
+      [leadId, entry.createdAt]
     );
-    return mapPgLeadRow(updRes.rows[0]);
+    if (!updRes.rows[0]) return null;
+
+    await client.query(
+      `INSERT INTO public.lead_comm_logs (id, lead_id, author, channel, content, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [entry.id, leadId, entry.author, entry.channel, entry.content, entry.createdAt]
+    );
+
+    const [commRes, aiRes] = await Promise.all([
+      client.query(
+        `SELECT * FROM public.lead_comm_logs WHERE lead_id = $1 ORDER BY created_at DESC`,
+        [leadId]
+      ),
+      client.query(`SELECT * FROM public.lead_ai_analyses WHERE lead_id = $1 LIMIT 1`, [
+        leadId,
+      ]),
+    ]);
+
+    return mapPgLeadRow(
+      updRes.rows[0],
+      commRes.rows.map(mapPgLeadCommLogRow),
+      aiRes.rows[0] ? mapPgLeadAiAnalysisRow(aiRes.rows[0]) : undefined
+    );
   });
 }
 
@@ -385,12 +1004,19 @@ export async function deleteLeadByIdRepo(
     return { deleted: Boolean(removedName), removedName };
   }
 
-  const res = await pgQuery<{ name: string }>(
-    `DELETE FROM public.leads WHERE id = $1 RETURNING name`,
-    [leadId]
-  );
-  if (!res.rows[0]) return { deleted: false, removedName: "" };
-  return { deleted: true, removedName: String(res.rows[0].name) };
+  return withPgTransaction(async (client) => {
+    await client.query(`UPDATE public.appointments SET lead_id = NULL WHERE lead_id = $1`, [
+      leadId,
+    ]);
+    await client.query(`DELETE FROM public.lead_comm_logs WHERE lead_id = $1`, [leadId]);
+    await client.query(`DELETE FROM public.lead_ai_analyses WHERE lead_id = $1`, [leadId]);
+    const res = await client.query<{ name: string }>(
+      `DELETE FROM public.leads WHERE id = $1 RETURNING name`,
+      [leadId]
+    );
+    if (!res.rows[0]) return { deleted: false, removedName: "" };
+    return { deleted: true, removedName: String(res.rows[0].name) };
+  });
 }
 
 // ============================================================================
@@ -407,7 +1033,7 @@ export async function listSubscribersRepo(): Promise<StoredSubscriber[]> {
     id: String(r.id),
     email: String(r.email),
     source: String(r.source ?? "footer"),
-    subscribedAt: new Date(String(r.subscribed_at)).toISOString(),
+    subscribedAt: toIsoTimestamp(r.subscribed_at),
   }));
 }
 
@@ -457,7 +1083,7 @@ export async function subscribeNewsletterRepo(
     return {
       id: String(inserted.rows[0].id),
       alreadySubscribed: false,
-      subscribedAt: new Date(String(inserted.rows[0].subscribed_at)).toISOString(),
+      subscribedAt: toIsoTimestamp(inserted.rows[0].subscribed_at),
     };
   }
 
@@ -469,7 +1095,7 @@ export async function subscribeNewsletterRepo(
     id: String(existing.rows[0]?.id || candidateId),
     alreadySubscribed: true,
     subscribedAt: existing.rows[0]?.subscribed_at
-      ? new Date(String(existing.rows[0].subscribed_at)).toISOString()
+      ? toIsoTimestamp(existing.rows[0].subscribed_at)
       : subscribedAt,
   };
 }
@@ -525,7 +1151,7 @@ export async function listBlogCommentsRepo(
     name: String(r.name),
     email: String(r.email),
     comment: String(r.comment),
-    createdAt: new Date(String(r.created_at)).toISOString(),
+    createdAt: toIsoTimestamp(r.created_at),
   }));
 }
 
@@ -559,6 +1185,8 @@ export async function createBlogCommentRepo(
 // ============================================================================
 // APPOINTMENTS
 // ============================================================================
+class AppointmentConflictError extends Error {}
+
 export async function listAppointmentsRepo(): Promise<AppointmentRecord[]> {
   if (!isDatabaseConfigured()) {
     return readJsonArray<AppointmentRecord>(APPOINTMENTS_FILE);
@@ -608,7 +1236,7 @@ export async function createAppointmentWithLeadRepo(
       const duplicateEmailSameDay = existing.some(
         (a) =>
           a.date === appointment.date &&
-          a.email.toLowerCase() === appointment.email &&
+          a.email.toLowerCase() === appointment.email.toLowerCase() &&
           a.status !== "cancelled"
       );
       if (duplicateEmailSameDay) {
@@ -628,115 +1256,122 @@ export async function createAppointmentWithLeadRepo(
     return { ok: true, appointment };
   }
 
-  try {
-    await withPgTransaction(async (client) => {
-      const slotRes = await client.query(
-        `SELECT 1 FROM public.appointments
-         WHERE date = $1 AND time_slot = $2 AND status <> 'cancelled' LIMIT 1`,
-        [appointment.date, appointment.timeSlot]
-      );
-      if (slotRes.rows[0]) {
-        throw new AppointmentConflictError(
-          "That IST time slot has already been reserved. Please choose another available slot."
+  const maxAttempts = 3;
+  let candidateAppt: AppointmentRecord = { ...appointment };
+  let candidateLead: NormalizedLead = {
+    ...mirroredLead,
+    meta: mirroredLead.meta ? { ...mirroredLead.meta } : undefined,
+  };
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      await withPgTransaction(async (client) => {
+        const slotRes = await client.query(
+          `SELECT 1 FROM public.appointments
+           WHERE date = $1 AND time_slot = $2 AND status <> 'cancelled' LIMIT 1`,
+          [candidateAppt.date, candidateAppt.timeSlot]
         );
-      }
+        if (slotRes.rows[0]) {
+          throw new AppointmentConflictError(
+            "That IST time slot has already been reserved. Please choose another available slot."
+          );
+        }
 
-      const emailRes = await client.query(
-        `SELECT 1 FROM public.appointments
-         WHERE date = $1 AND lower(email) = $2 AND status <> 'cancelled' LIMIT 1`,
-        [appointment.date, appointment.email.toLowerCase()]
-      );
-      if (emailRes.rows[0]) {
-        throw new AppointmentConflictError(
-          "An active booking already exists for this email on the selected date. Contact our desk if you need to reschedule."
+        const emailRes = await client.query(
+          `SELECT 1 FROM public.appointments
+           WHERE date = $1 AND lower(email) = $2 AND status <> 'cancelled' LIMIT 1`,
+          [candidateAppt.date, candidateAppt.email.toLowerCase()]
         );
+        if (emailRes.rows[0]) {
+          throw new AppointmentConflictError(
+            "An active booking already exists for this email on the selected date. Contact our desk if you need to reschedule."
+          );
+        }
+
+        await insertLeadRecordPg(client, candidateLead);
+
+        await client.query(
+          `INSERT INTO public.appointments (
+            id, booking_ref, date, time_slot, timezone, visitor_timezone, consultation_type,
+            service, department, name, email, phone, company, message, status, assignee,
+            meeting_notes, lead_id, created_at, updated_at
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, $9, $10, $11, $12, $13, $14, $15, $16,
+            $17, $18, $19, $20
+          )`,
+          [
+            candidateAppt.id,
+            candidateAppt.bookingRef,
+            candidateAppt.date,
+            candidateAppt.timeSlot,
+            candidateAppt.timezone,
+            candidateAppt.visitorTimezone,
+            candidateAppt.consultationType,
+            candidateAppt.service,
+            candidateAppt.department,
+            candidateAppt.name,
+            candidateAppt.email,
+            candidateAppt.phone,
+            candidateAppt.company,
+            candidateAppt.message,
+            candidateAppt.status,
+            candidateAppt.assignee,
+            candidateAppt.meetingNotes,
+            candidateAppt.leadId || null,
+            candidateAppt.createdAt,
+            candidateAppt.updatedAt,
+          ]
+        );
+      });
+      return { ok: true, appointment: candidateAppt };
+    } catch (err) {
+      if (err instanceof AppointmentConflictError) {
+        return { ok: false, conflictError: err.message };
       }
-
-      await client.query(
-        `INSERT INTO public.leads (
-          id, type, name, email, phone, company, service, budget_range, preferred_date,
-          message, source, meta, received_at, status, priority, assignee, follow_up_date,
-          internal_notes, comm_log, ai_analysis, updated_at
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9,
-          $10, $11, $12::jsonb, $13, $14, $15, $16, $17,
-          $18, $19::jsonb, NULL, $20
-        )`,
-        [
-          mirroredLead.id,
-          mirroredLead.type,
-          mirroredLead.name,
-          mirroredLead.email,
-          mirroredLead.phone,
-          mirroredLead.company,
-          mirroredLead.service,
-          mirroredLead.budgetRange,
-          mirroredLead.preferredDate,
-          mirroredLead.message,
-          mirroredLead.source,
-          mirroredLead.meta ? JSON.stringify(mirroredLead.meta) : null,
-          mirroredLead.receivedAt,
-          mirroredLead.status,
-          mirroredLead.priority,
-          mirroredLead.assignee,
-          mirroredLead.followUpDate,
-          mirroredLead.internalNotes,
-          JSON.stringify(mirroredLead.commLog),
-          mirroredLead.updatedAt,
-        ]
-      );
-
-      await client.query(
-        `INSERT INTO public.appointments (
-          id, booking_ref, date, time_slot, timezone, visitor_timezone, consultation_type,
-          service, department, name, email, phone, company, message, status, assignee,
-          meeting_notes, lead_id, created_at, updated_at
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12, $13, $14, $15, $16,
-          $17, $18, $19, $20
-        )`,
-        [
-          appointment.id,
-          appointment.bookingRef,
-          appointment.date,
-          appointment.timeSlot,
-          appointment.timezone,
-          appointment.visitorTimezone,
-          appointment.consultationType,
-          appointment.service,
-          appointment.department,
-          appointment.name,
-          appointment.email,
-          appointment.phone,
-          appointment.company,
-          appointment.message,
-          appointment.status,
-          appointment.assignee,
-          appointment.meetingNotes,
-          appointment.leadId || null,
-          appointment.createdAt,
-          appointment.updatedAt,
-        ]
-      );
-    });
-    return { ok: true, appointment };
-  } catch (err) {
-    if (err instanceof AppointmentConflictError) {
-      return { ok: false, conflictError: err.message };
+      const pgErr = err as { code?: string; constraint?: string; detail?: string };
+      if (pgErr?.code === "23505") {
+        const isBookingRefCollision =
+          Boolean(pgErr.constraint?.includes("booking_ref")) ||
+          Boolean(pgErr.detail?.includes("booking_ref"));
+        if (isBookingRefCollision && attempt < maxAttempts - 1) {
+          const freshRef = `PTS-${candidateAppt.date.replace(/-/g, "").slice(2)}-${crypto
+            .randomBytes(3)
+            .toString("hex")
+            .toUpperCase()}`;
+          const freshTs = new Date().toISOString();
+          candidateAppt = {
+            ...candidateAppt,
+            bookingRef: freshRef,
+            createdAt: freshTs,
+            updatedAt: freshTs,
+          };
+          candidateLead = {
+            ...candidateLead,
+            internalNotes: `Booking Ref: ${freshRef} (${candidateAppt.consultationType})`,
+            meta: {
+              ...(candidateLead.meta || {}),
+              bookingRef: freshRef,
+            },
+            receivedAt: freshTs,
+            updatedAt: freshTs,
+          };
+          continue;
+        }
+        const msg = pgErr.constraint?.includes("email")
+          ? "An active booking already exists for this email on the selected date. Contact our desk if you need to reschedule."
+          : "That IST time slot has already been reserved. Please choose another available slot.";
+        return { ok: false, conflictError: msg };
+      }
+      throw err;
     }
-    const pgErr = err as { code?: string; constraint?: string };
-    if (pgErr?.code === "23505") {
-      const msg = pgErr.constraint?.includes("email")
-        ? "An active booking already exists for this email on the selected date. Contact our desk if you need to reschedule."
-        : "That IST time slot has already been reserved. Please choose another available slot.";
-      return { ok: false, conflictError: msg };
-    }
-    throw err;
   }
-}
 
-class AppointmentConflictError extends Error {}
+  return {
+    ok: false,
+    conflictError: "Unable to reserve consultation reference. Please try again.",
+  };
+}
 
 export async function updateAppointmentByIdRepo(
   apptId: string,
@@ -777,10 +1412,7 @@ export async function updateAppointmentByIdRepo(
         : curr.timeSlot;
       const targetStatus = patch.status ?? curr.status;
 
-      if (
-        (patch.date !== undefined || patch.timeSlot !== undefined) &&
-        targetStatus !== "cancelled"
-      ) {
+      if (targetStatus !== "cancelled") {
         if (!validSlots.includes(targetSlot)) {
           errorMsg = "Selected time slot is outside IST business hours.";
           return;
@@ -789,15 +1421,27 @@ export async function updateAppointmentByIdRepo(
           errorMsg = "Cannot reschedule to a Sunday.";
           return;
         }
-        const collision = items.some(
+        const slotCollision = items.some(
           (a) =>
             a.id !== apptId &&
             a.date === targetDate &&
             normalizeAppointmentSlot(a.timeSlot) === targetSlot &&
             a.status !== "cancelled"
         );
-        if (collision) {
+        if (slotCollision) {
           errorMsg = "Another active appointment already occupies that slot.";
+          return;
+        }
+        const emailCollision = items.some(
+          (a) =>
+            a.id !== apptId &&
+            a.date === targetDate &&
+            a.email.toLowerCase() === curr.email.toLowerCase() &&
+            a.status !== "cancelled"
+        );
+        if (emailCollision) {
+          errorMsg =
+            "Another active booking already exists for this client email on the selected date.";
           return;
         }
       }
@@ -860,10 +1504,7 @@ export async function updateAppointmentByIdRepo(
         : curr.timeSlot;
       const targetStatus = patch.status ?? curr.status;
 
-      if (
-        (patch.date !== undefined || patch.timeSlot !== undefined) &&
-        targetStatus !== "cancelled"
-      ) {
+      if (targetStatus !== "cancelled") {
         if (!validSlots.includes(targetSlot)) {
           return {
             status: "conflict" as const,
@@ -882,6 +1523,18 @@ export async function updateAppointmentByIdRepo(
           return {
             status: "conflict" as const,
             error: "Another active appointment already occupies that slot.",
+          };
+        }
+        const emailColRes = await client.query(
+          `SELECT 1 FROM public.appointments
+           WHERE id <> $1 AND date = $2 AND lower(email) = $3 AND status <> 'cancelled' LIMIT 1`,
+          [apptId, targetDate, curr.email.toLowerCase()]
+        );
+        if (emailColRes.rows[0]) {
+          return {
+            status: "conflict" as const,
+            error:
+              "Another active booking already exists for this client email on the selected date.",
           };
         }
       }
@@ -929,6 +1582,14 @@ export async function updateAppointmentByIdRepo(
               : targetStatus === "completed" && leadNorm.status !== "won"
               ? "proposal"
               : leadNorm.status;
+          const [formattedPref, formattedFollowUp] = await Promise.all([
+            formatDateFieldForColumn(
+              "leads",
+              "preferred_date",
+              `${updated.date} · ${updated.timeSlot} IST`
+            ),
+            formatDateFieldForColumn("leads", "follow_up_date", updated.date),
+          ]);
           await client.query(
             `UPDATE public.leads
              SET preferred_date = $2,
@@ -939,9 +1600,9 @@ export async function updateAppointmentByIdRepo(
              WHERE id = $1`,
             [
               curr.leadId,
-              `${updated.date} · ${updated.timeSlot} IST`,
+              formattedPref,
               updated.assignee || leadNorm.assignee,
-              updated.date,
+              formattedFollowUp,
               nextLeadStatus,
               now,
             ]
@@ -952,11 +1613,13 @@ export async function updateAppointmentByIdRepo(
       return { status: "ok" as const, appointment: updated };
     });
   } catch (err) {
-    const pgErr = err as { code?: string };
+    const pgErr = err as { code?: string; constraint?: string };
     if (pgErr?.code === "23505") {
       return {
         status: "conflict",
-        error: "Another active appointment already occupies that slot.",
+        error: pgErr.constraint?.includes("email")
+          ? "Another active booking already exists for this client email on the selected date."
+          : "Another active appointment already occupies that slot.",
       };
     }
     throw err;
@@ -980,15 +1643,23 @@ export async function getAdminCredentialsRepo(): Promise<{
     };
   }
   const res = await pgQuery<{
-    admin_salt: string;
-    admin_hash: string;
-    admin_claimed_at: string;
-  }>(`SELECT admin_salt, admin_hash, admin_claimed_at FROM public.admin_credentials WHERE id = 'pts-admin' LIMIT 1`);
-  if (!res.rows[0]) return {};
+    admin_salt: string | null;
+    admin_hash: string | null;
+    admin_claimed_at: string | Date | null;
+  }>(
+    `SELECT admin_salt, admin_hash, admin_claimed_at
+     FROM public.admin_auth
+     WHERE id = 'pts-admin'
+     LIMIT 1`
+  );
+  const row = res.rows[0];
+  if (!row || !row.admin_salt || !row.admin_hash) return {};
   return {
-    adminSalt: String(res.rows[0].admin_salt),
-    adminHash: String(res.rows[0].admin_hash),
-    adminClaimedAt: new Date(String(res.rows[0].admin_claimed_at)).toISOString(),
+    adminSalt: String(row.admin_salt),
+    adminHash: String(row.admin_hash),
+    adminClaimedAt: row.admin_claimed_at
+      ? toIsoTimestamp(row.admin_claimed_at)
+      : undefined,
   };
 }
 
@@ -1014,9 +1685,14 @@ export async function claimAdminCredentialsRepo(
   }
 
   const res = await pgQuery<{ id: string }>(
-    `INSERT INTO public.admin_credentials (id, admin_salt, admin_hash, admin_claimed_at)
+    `INSERT INTO public.admin_auth (id, admin_salt, admin_hash, admin_claimed_at)
      VALUES ('pts-admin', $1, $2, $3)
-     ON CONFLICT (id) DO NOTHING
+     ON CONFLICT (id) DO UPDATE
+       SET admin_salt = EXCLUDED.admin_salt,
+           admin_hash = EXCLUDED.admin_hash,
+           admin_claimed_at = EXCLUDED.admin_claimed_at
+       WHERE public.admin_auth.admin_salt IS NULL
+         AND public.admin_auth.admin_hash IS NULL
      RETURNING id`,
     [salt, hash, claimedAt]
   );
@@ -1025,7 +1701,7 @@ export async function claimAdminCredentialsRepo(
 
 export async function isSessionTokenRevokedRepo(jti: string): Promise<boolean> {
   if (!isDatabaseConfigured()) {
-    return false; // synchronous verifySessionToken already checks in-memory revokedTokenIds
+    return false;
   }
   const now = Date.now();
   const res = await pgQuery(
@@ -1062,7 +1738,7 @@ export async function listClientAccountsRepo(): Promise<ClientAccount[]> {
     return auth.clients;
   }
   const res = await pgQuery(
-    `SELECT * FROM public.client_accounts ORDER BY created_at DESC`
+    `SELECT * FROM public.clients ORDER BY created_at DESC`
   );
   return res.rows.map(mapPgClientRow);
 }
@@ -1076,7 +1752,7 @@ export async function findClientByEmailRepo(
     return auth.clients.find((c) => c.email.toLowerCase() === normalized) || null;
   }
   const res = await pgQuery(
-    `SELECT * FROM public.client_accounts WHERE lower(email) = $1 LIMIT 1`,
+    `SELECT * FROM public.clients WHERE lower(email) = $1 LIMIT 1`,
     [normalized]
   );
   return res.rows[0] ? mapPgClientRow(res.rows[0]) : null;
@@ -1088,7 +1764,7 @@ export async function findClientByIdRepo(id: string): Promise<ClientAccount | nu
     return auth.clients.find((c) => c.id === id) || null;
   }
   const res = await pgQuery(
-    `SELECT * FROM public.client_accounts WHERE id = $1 LIMIT 1`,
+    `SELECT * FROM public.clients WHERE id = $1 LIMIT 1`,
     [id]
   );
   return res.rows[0] ? mapPgClientRow(res.rows[0]) : null;
@@ -1117,7 +1793,7 @@ export async function createClientAccountRepo(
 
   try {
     await pgQuery(
-      `INSERT INTO public.client_accounts (
+      `INSERT INTO public.clients (
         id, name, company, email, phone, passcode_salt, passcode_hash, active, created_at
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [
@@ -1149,16 +1825,16 @@ export async function readPortalSnapshotRepo(): Promise<PortalState> {
   if (!isDatabaseConfigured()) {
     return readPortalState();
   }
-  const [projRes, tickRes, notifRes] = await Promise.all([
-    pgQuery(`SELECT * FROM public.client_projects ORDER BY updated_at DESC`),
-    pgQuery(`SELECT * FROM public.client_tickets ORDER BY updated_at DESC`),
+  const [projects, tickets, notifRes] = await Promise.all([
+    fetchProjectsGraphPg(),
+    fetchTicketsGraphPg(),
     pgQuery(
       `SELECT * FROM public.client_notifications ORDER BY created_at DESC LIMIT 500`
     ),
   ]);
   return {
-    projects: projRes.rows.map(mapPgProjectRow),
-    tickets: tickRes.rows.map(mapPgTicketRow),
+    projects,
+    tickets,
     notifications: notifRes.rows.map(mapPgNotificationRow),
   };
 }
@@ -1184,16 +1860,10 @@ export async function readClientDashboardRepo(clientId: string): Promise<{
     };
   }
 
-  const [client, projRes, tickRes, notifRes] = await Promise.all([
+  const [client, projects, tickets, notifRes] = await Promise.all([
     findClientByIdRepo(clientId),
-    pgQuery(
-      `SELECT * FROM public.client_projects WHERE client_id = $1 ORDER BY updated_at DESC`,
-      [clientId]
-    ),
-    pgQuery(
-      `SELECT * FROM public.client_tickets WHERE client_id = $1 ORDER BY updated_at DESC`,
-      [clientId]
-    ),
+    fetchProjectsGraphPg(clientId),
+    fetchTicketsGraphPg(clientId),
     pgQuery(
       `SELECT * FROM public.client_notifications WHERE client_id = $1 ORDER BY created_at DESC LIMIT 20`,
       [clientId]
@@ -1202,8 +1872,8 @@ export async function readClientDashboardRepo(clientId: string): Promise<{
 
   return {
     client,
-    projects: projRes.rows.map(mapPgProjectRow),
-    tickets: tickRes.rows.map(mapPgTicketRow),
+    projects,
+    tickets,
     notifications: notifRes.rows.map(mapPgNotificationRow),
   };
 }
@@ -1222,12 +1892,17 @@ export async function createClientProjectRepo(
     return project;
   }
 
+  const [startDateVal, targetDateVal] = await Promise.all([
+    formatDateFieldForColumn("projects", "start_date", project.startDate),
+    formatDateFieldForColumn("projects", "target_date", project.targetDate),
+  ]);
+
   await withPgTransaction(async (client) => {
     await client.query(
-      `INSERT INTO public.client_projects (
+      `INSERT INTO public.projects (
         id, client_id, title, service_category, status, progress, lead_name,
-        start_date, target_date, summary, milestones, documents, timeline, updated_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13::jsonb, $14)`,
+        start_date, target_date, summary, updated_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [
         project.id,
         project.clientId,
@@ -1236,15 +1911,45 @@ export async function createClientProjectRepo(
         project.status,
         project.progress,
         project.leadName,
-        project.startDate,
-        project.targetDate,
+        startDateVal,
+        targetDateVal,
         project.summary,
-        JSON.stringify(project.milestones || []),
-        JSON.stringify(project.documents || []),
-        JSON.stringify(project.timeline || []),
         project.updatedAt,
       ]
     );
+
+    const milestones = project.milestones || [];
+    for (let i = 0; i < milestones.length; i++) {
+      const m = milestones[i];
+      const dueDateVal = await formatDateFieldForColumn(
+        "project_milestones",
+        "due_date",
+        m.dueDate || ""
+      );
+      await client.query(
+        `INSERT INTO public.project_milestones (id, project_id, title, due_date, status, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [m.id, project.id, m.title, dueDateVal, m.status, i]
+      );
+    }
+
+    for (const d of project.documents || []) {
+      await client.query(
+        `INSERT INTO public.project_documents (id, project_id, title, type, url, added_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [d.id, project.id, d.title, d.type, d.url, d.addedAt]
+      );
+    }
+
+    for (const t of project.timeline || []) {
+      await client.query(
+        `INSERT INTO public.project_timeline_entries (
+          id, project_id, author_role, author_name, kind, message, created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [t.id, project.id, t.authorRole, t.authorName, t.kind, t.message, t.createdAt]
+      );
+    }
+
     await client.query(
       `INSERT INTO public.client_notifications (id, client_id, title, detail, created_at)
        VALUES ($1, $2, $3, $4, $5)`,
@@ -1262,10 +1967,7 @@ export async function createClientProjectRepo(
 
 export async function updateClientProjectRepo(
   projectId: string,
-  applyUpdate: (curr: ClientProject, now: string) => {
-    updated: ClientProject;
-    notification: ClientNotification;
-  }
+  patch: ProjectPatchInput
 ): Promise<ClientProject | null> {
   const now = new Date().toISOString();
 
@@ -1275,10 +1977,112 @@ export async function updateClientProjectRepo(
       const portal = await readPortalState();
       const idx = portal.projects.findIndex((p) => p.id === projectId);
       if (idx === -1) return;
-      const result = applyUpdate(portal.projects[idx], now);
-      portal.projects[idx] = result.updated;
-      portal.notifications.unshift(result.notification);
-      updated = result.updated;
+      const existingProj = portal.projects[idx];
+      const curr: ClientProject = {
+        ...existingProj,
+        milestones: [...existingProj.milestones],
+        documents: [...existingProj.documents],
+        timeline: Array.isArray(existingProj.timeline)
+          ? [...existingProj.timeline]
+          : [],
+      };
+      const timelineEvents: ProjectTimelineEntry[] = [];
+
+      if (patch.status !== undefined && patch.status !== curr.status) {
+        curr.status = patch.status;
+        timelineEvents.push({
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: curr.leadName || "PTS Team",
+          kind: "status",
+          message: `Project stage moved to ${patch.status.replace("_", " ")}.`,
+          createdAt: now,
+        });
+      }
+      if (patch.progress !== undefined) {
+        curr.progress = patch.progress;
+      }
+      if (patch.summary !== undefined) curr.summary = patch.summary;
+      if (patch.targetDate !== undefined) curr.targetDate = patch.targetDate;
+
+      if (patch.milestoneTitle) {
+        curr.milestones.push({
+          id: crypto.randomUUID(),
+          title: patch.milestoneTitle,
+          dueDate: patch.milestoneDueDate || "",
+          status: patch.milestoneStatus || "planned",
+        });
+        timelineEvents.push({
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: curr.leadName || "PTS Team",
+          kind: "milestone",
+          message: `Added milestone: ${patch.milestoneTitle}`,
+          createdAt: now,
+        });
+      }
+
+      if (patch.toggleMilestoneId && patch.nextMilestoneStatus) {
+        const targetMs = curr.milestones.find(
+          (m) => m.id === patch.toggleMilestoneId
+        );
+        if (targetMs) {
+          curr.milestones = curr.milestones.map((m) =>
+            m.id === patch.toggleMilestoneId
+              ? { ...m, status: patch.nextMilestoneStatus! }
+              : m
+          );
+          timelineEvents.push({
+            id: crypto.randomUUID(),
+            authorRole: "pts_team",
+            authorName: curr.leadName || "PTS Team",
+            kind: "milestone",
+            message: `Milestone "${targetMs.title}" marked ${patch.nextMilestoneStatus.replace("_", " ")}.`,
+            createdAt: now,
+          });
+        }
+      }
+
+      if (patch.documentTitle && patch.documentUrl) {
+        curr.documents.push({
+          id: crypto.randomUUID(),
+          title: patch.documentTitle,
+          type: patch.documentType || "deliverable",
+          url: patch.documentUrl,
+          addedAt: now,
+        });
+        timelineEvents.push({
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: curr.leadName || "PTS Team",
+          kind: "document",
+          message: `Shared document: ${patch.documentTitle}`,
+          createdAt: now,
+        });
+      }
+
+      if (patch.removeDocumentId) {
+        curr.documents = curr.documents.filter(
+          (d) => d.id !== patch.removeDocumentId
+        );
+      }
+
+      if (timelineEvents.length > 0) {
+        curr.timeline = [...timelineEvents, ...(curr.timeline || [])].slice(0, 60);
+      }
+
+      curr.updatedAt = now;
+      portal.projects[idx] = curr;
+      portal.notifications.unshift({
+        id: crypto.randomUUID(),
+        clientId: curr.clientId,
+        title: `Project Updated: ${curr.title}`,
+        detail:
+          timelineEvents[0]?.message ||
+          `Progress is now ${curr.progress}% (${curr.status.replace("_", " ")}).`,
+        createdAt: now,
+      });
+      updated = curr;
       await writeJsonFile(PORTAL_FILE, portal);
     });
     return updated;
@@ -1286,48 +2090,154 @@ export async function updateClientProjectRepo(
 
   return withPgTransaction(async (client) => {
     const res = await client.query(
-      `SELECT * FROM public.client_projects WHERE id = $1 FOR UPDATE`,
+      `SELECT * FROM public.projects WHERE id = $1 FOR UPDATE`,
       [projectId]
     );
     if (!res.rows[0]) return null;
-    const curr = mapPgProjectRow(res.rows[0]);
-    const { updated, notification } = applyUpdate(curr, now);
+    const baseProj = mapPgProjectRow(res.rows[0]);
+    const timelineEvents: ProjectTimelineEntry[] = [];
+
+    const nextStatus = patch.status ?? baseProj.status;
+    const nextProgress = patch.progress ?? baseProj.progress;
+    const nextSummary = patch.summary !== undefined ? patch.summary : baseProj.summary;
+    const nextTargetDateRaw =
+      patch.targetDate !== undefined ? patch.targetDate : baseProj.targetDate;
+    const nextTargetDate = await formatDateFieldForColumn(
+      "projects",
+      "target_date",
+      nextTargetDateRaw
+    );
+
+    if (patch.status !== undefined && patch.status !== baseProj.status) {
+      timelineEvents.push({
+        id: crypto.randomUUID(),
+        authorRole: "pts_team",
+        authorName: baseProj.leadName || "PTS Team",
+        kind: "status",
+        message: `Project stage moved to ${patch.status.replace("_", " ")}.`,
+        createdAt: now,
+      });
+    }
 
     await client.query(
-      `UPDATE public.client_projects
+      `UPDATE public.projects
        SET status = $2,
            progress = $3,
            summary = $4,
            target_date = $5,
-           milestones = $6::jsonb,
-           documents = $7::jsonb,
-           timeline = $8::jsonb,
-           updated_at = $9
+           updated_at = $6
        WHERE id = $1`,
-      [
-        projectId,
-        updated.status,
-        updated.progress,
-        updated.summary,
-        updated.targetDate,
-        JSON.stringify(updated.milestones || []),
-        JSON.stringify(updated.documents || []),
-        JSON.stringify(updated.timeline || []),
-        updated.updatedAt,
-      ]
+      [projectId, nextStatus, nextProgress, nextSummary, nextTargetDate, now]
     );
+
+    if (patch.milestoneTitle) {
+      const sortRes = await client.query<{ next_sort: number }>(
+        `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next_sort
+         FROM public.project_milestones
+         WHERE project_id = $1`,
+        [projectId]
+      );
+      const nextSort = Number(sortRes.rows[0]?.next_sort ?? 0);
+      const dueDateVal = await formatDateFieldForColumn(
+        "project_milestones",
+        "due_date",
+        patch.milestoneDueDate || ""
+      );
+      await client.query(
+        `INSERT INTO public.project_milestones (id, project_id, title, due_date, status, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          crypto.randomUUID(),
+          projectId,
+          patch.milestoneTitle,
+          dueDateVal,
+          patch.milestoneStatus || "planned",
+          nextSort,
+        ]
+      );
+      timelineEvents.push({
+        id: crypto.randomUUID(),
+        authorRole: "pts_team",
+        authorName: baseProj.leadName || "PTS Team",
+        kind: "milestone",
+        message: `Added milestone: ${patch.milestoneTitle}`,
+        createdAt: now,
+      });
+    }
+
+    if (patch.toggleMilestoneId && patch.nextMilestoneStatus) {
+      const msUpd = await client.query<{ title: string }>(
+        `UPDATE public.project_milestones
+         SET status = $3
+         WHERE id = $1 AND project_id = $2
+         RETURNING title`,
+        [patch.toggleMilestoneId, projectId, patch.nextMilestoneStatus]
+      );
+      if (msUpd.rowCount && msUpd.rows[0]) {
+        timelineEvents.push({
+          id: crypto.randomUUID(),
+          authorRole: "pts_team",
+          authorName: baseProj.leadName || "PTS Team",
+          kind: "milestone",
+          message: `Milestone "${msUpd.rows[0].title}" marked ${patch.nextMilestoneStatus.replace("_", " ")}.`,
+          createdAt: now,
+        });
+      }
+    }
+
+    if (patch.documentTitle && patch.documentUrl) {
+      await client.query(
+        `INSERT INTO public.project_documents (id, project_id, title, type, url, added_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          crypto.randomUUID(),
+          projectId,
+          patch.documentTitle,
+          patch.documentType || "deliverable",
+          patch.documentUrl,
+          now,
+        ]
+      );
+      timelineEvents.push({
+        id: crypto.randomUUID(),
+        authorRole: "pts_team",
+        authorName: baseProj.leadName || "PTS Team",
+        kind: "document",
+        message: `Shared document: ${patch.documentTitle}`,
+        createdAt: now,
+      });
+    }
+
+    if (patch.removeDocumentId) {
+      await client.query(
+        `DELETE FROM public.project_documents WHERE id = $1 AND project_id = $2`,
+        [patch.removeDocumentId, projectId]
+      );
+    }
+
+    for (const ev of timelineEvents) {
+      await client.query(
+        `INSERT INTO public.project_timeline_entries (
+          id, project_id, author_role, author_name, kind, message, created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [ev.id, projectId, ev.authorRole, ev.authorName, ev.kind, ev.message, ev.createdAt]
+      );
+    }
+
     await client.query(
       `INSERT INTO public.client_notifications (id, client_id, title, detail, created_at)
        VALUES ($1, $2, $3, $4, $5)`,
       [
-        notification.id,
-        notification.clientId,
-        notification.title,
-        notification.detail,
-        notification.createdAt,
+        crypto.randomUUID(),
+        baseProj.clientId,
+        `Project Updated: ${baseProj.title}`,
+        timelineEvents[0]?.message ||
+          `Progress is now ${nextProgress}% (${nextStatus.replace("_", " ")}).`,
+        now,
       ]
     );
-    return updated;
+
+    return fetchProjectWithRelationsPg(client, projectId);
   });
 }
 
@@ -1380,7 +2290,7 @@ export async function appendProjectTimelineRepo(options: {
 
   return withPgTransaction(async (client) => {
     const res = await client.query(
-      `SELECT * FROM public.client_projects WHERE id = $1 FOR UPDATE`,
+      `SELECT * FROM public.projects WHERE id = $1 FOR UPDATE`,
       [options.projectId]
     );
     if (!res.rows[0]) return { status: "not_found" as const };
@@ -1389,14 +2299,26 @@ export async function appendProjectTimelineRepo(options: {
       return { status: "forbidden" as const };
     }
     const { entry, notification } = options.buildEntry(curr, now);
-    const nextTimeline = [entry, ...(curr.timeline || [])].slice(0, 60);
-    const updRes = await client.query(
-      `UPDATE public.client_projects
-       SET timeline = $2::jsonb, updated_at = $3
-       WHERE id = $1
-       RETURNING *`,
-      [options.projectId, JSON.stringify(nextTimeline), now]
+
+    await client.query(
+      `INSERT INTO public.project_timeline_entries (
+        id, project_id, author_role, author_name, kind, message, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        entry.id,
+        options.projectId,
+        entry.authorRole,
+        entry.authorName,
+        entry.kind,
+        entry.message,
+        entry.createdAt,
+      ]
     );
+    await client.query(`UPDATE public.projects SET updated_at = $2 WHERE id = $1`, [
+      options.projectId,
+      now,
+    ]);
+
     if (notification) {
       await client.query(
         `INSERT INTO public.client_notifications (id, client_id, title, detail, created_at)
@@ -1410,7 +2332,9 @@ export async function appendProjectTimelineRepo(options: {
         ]
       );
     }
-    return { status: "ok" as const, project: mapPgProjectRow(updRes.rows[0]) };
+
+    const fullProject = await fetchProjectWithRelationsPg(client, options.projectId);
+    return { status: "ok" as const, project: fullProject! };
   });
 }
 
@@ -1436,34 +2360,52 @@ export async function createClientTicketRepo(
     return forbidden ? { status: "project_forbidden" } : { status: "ok", ticket };
   }
 
-  return withPgTransaction(async (client) => {
-    if (projectId) {
-      const projRes = await client.query<{ client_id: string }>(
-        `SELECT client_id FROM public.client_projects WHERE id = $1 LIMIT 1`,
-        [projectId]
-      );
-      if (!projRes.rows[0] || String(projRes.rows[0].client_id) !== clientId) {
-        return { status: "project_forbidden" as const };
+  try {
+    return await withPgTransaction(async (client) => {
+      if (projectId) {
+        const projRes = await client.query<{ client_id: string }>(
+          `SELECT client_id FROM public.projects WHERE id = $1 LIMIT 1`,
+          [projectId]
+        );
+        if (!projRes.rows[0] || String(projRes.rows[0].client_id) !== clientId) {
+          return { status: "project_forbidden" as const };
+        }
       }
+
+      await client.query(
+        `INSERT INTO public.tickets (
+          id, client_id, project_id, subject, priority, status, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          ticket.id,
+          ticket.clientId,
+          projectId || null,
+          ticket.subject,
+          ticket.priority,
+          ticket.status,
+          ticket.createdAt,
+          ticket.updatedAt,
+        ]
+      );
+
+      for (const msg of ticket.messages || []) {
+        await client.query(
+          `INSERT INTO public.ticket_messages (
+            id, ticket_id, sender_role, sender_name, message, created_at
+          ) VALUES ($1, $2, $3, $4, $5, $6)`,
+          [msg.id, ticket.id, msg.senderRole, msg.senderName, msg.message, msg.createdAt]
+        );
+      }
+
+      return { status: "ok" as const, ticket };
+    });
+  } catch (err) {
+    const pgErr = err as { code?: string };
+    if (pgErr?.code === "23503") {
+      return { status: "project_forbidden" };
     }
-    await client.query(
-      `INSERT INTO public.client_tickets (
-        id, client_id, project_id, subject, priority, status, created_at, updated_at, messages
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)`,
-      [
-        ticket.id,
-        ticket.clientId,
-        ticket.projectId,
-        ticket.subject,
-        ticket.priority,
-        ticket.status,
-        ticket.createdAt,
-        ticket.updatedAt,
-        JSON.stringify(ticket.messages || []),
-      ]
-    );
-    return { status: "ok" as const, ticket };
-  });
+    throw err;
+  }
 }
 
 export async function replyAdminTicketRepo(
@@ -1513,33 +2455,32 @@ export async function replyAdminTicketRepo(
 
   return withPgTransaction(async (client) => {
     const res = await client.query(
-      `SELECT * FROM public.client_tickets WHERE id = $1 FOR UPDATE`,
+      `SELECT * FROM public.tickets WHERE id = $1 FOR UPDATE`,
       [ticketId]
     );
     if (!res.rows[0]) return null;
     const curr = mapPgTicketRow(res.rows[0]);
-    const messages = [
-      ...curr.messages,
-      {
-        id: crypto.randomUUID(),
-        senderRole: "pts_team" as const,
-        senderName: "PTS Support Team",
-        message: messageText,
-        createdAt: now,
-      },
-    ];
     const resolvedStatus = nextStatus
       ? nextStatus
       : curr.status === "open"
       ? "in_progress"
       : curr.status;
+
     const updRes = await client.query(
-      `UPDATE public.client_tickets
-       SET status = $2, messages = $3::jsonb, updated_at = $4
+      `UPDATE public.tickets
+       SET status = $2, updated_at = $3
        WHERE id = $1
        RETURNING *`,
-      [ticketId, resolvedStatus, JSON.stringify(messages), now]
+      [ticketId, resolvedStatus, now]
     );
+
+    await client.query(
+      `INSERT INTO public.ticket_messages (
+        id, ticket_id, sender_role, sender_name, message, created_at
+      ) VALUES ($1, $2, 'pts_team', 'PTS Support Team', $3, $4)`,
+      [crypto.randomUUID(), ticketId, messageText, now]
+    );
+
     await client.query(
       `INSERT INTO public.client_notifications (id, client_id, title, detail, created_at)
        VALUES ($1, $2, $3, $4, $5)`,
@@ -1551,7 +2492,13 @@ export async function replyAdminTicketRepo(
         now,
       ]
     );
-    return mapPgTicketRow(updRes.rows[0]);
+
+    const msgRes = await client.query(
+      `SELECT * FROM public.ticket_messages WHERE ticket_id = $1 ORDER BY created_at ASC`,
+      [ticketId]
+    );
+
+    return mapPgTicketRow(updRes.rows[0], msgRes.rows.map(mapPgTicketMessageRow));
   });
 }
 
@@ -1606,32 +2553,38 @@ export async function replyClientTicketRepo(
 
   return withPgTransaction(async (client) => {
     const res = await client.query(
-      `SELECT * FROM public.client_tickets WHERE id = $1 FOR UPDATE`,
+      `SELECT * FROM public.tickets WHERE id = $1 FOR UPDATE`,
       [ticketId]
     );
     if (!res.rows[0]) return { status: "not_found" as const };
     const curr = mapPgTicketRow(res.rows[0]);
     if (curr.clientId !== clientId) return { status: "forbidden" as const };
 
-    const messages = [
-      ...curr.messages,
-      {
-        id: crypto.randomUUID(),
-        senderRole: "client" as const,
-        senderName,
-        message: messageText,
-        createdAt: now,
-      },
-    ];
     const nextStatus = curr.status === "resolved" ? "open" : curr.status;
     const updRes = await client.query(
-      `UPDATE public.client_tickets
-       SET status = $2, messages = $3::jsonb, updated_at = $4
+      `UPDATE public.tickets
+       SET status = $2, updated_at = $3
        WHERE id = $1
        RETURNING *`,
-      [ticketId, nextStatus, JSON.stringify(messages), now]
+      [ticketId, nextStatus, now]
     );
-    return { status: "ok" as const, ticket: mapPgTicketRow(updRes.rows[0]) };
+
+    await client.query(
+      `INSERT INTO public.ticket_messages (
+        id, ticket_id, sender_role, sender_name, message, created_at
+      ) VALUES ($1, $2, 'client', $3, $4, $5)`,
+      [crypto.randomUUID(), ticketId, senderName, messageText, now]
+    );
+
+    const msgRes = await client.query(
+      `SELECT * FROM public.ticket_messages WHERE ticket_id = $1 ORDER BY created_at ASC`,
+      [ticketId]
+    );
+
+    return {
+      status: "ok" as const,
+      ticket: mapPgTicketRow(updRes.rows[0], msgRes.rows.map(mapPgTicketMessageRow)),
+    };
   });
 }
 
@@ -1678,7 +2631,7 @@ export async function listAuditLogsRepo(limit = 500): Promise<AuditEntry[]> {
   );
   return res.rows.map((r) => ({
     id: String(r.id),
-    timestamp: new Date(String(r.timestamp)).toISOString(),
+    timestamp: toIsoTimestamp(r.timestamp),
     actorRole: r.actor_role as AuditEntry["actorRole"],
     actorLabel: String(r.actor_label),
     action: String(r.action),
@@ -1712,6 +2665,26 @@ export async function createPendingUploadRecordRepo(
   );
 }
 
+export async function createVerifiedLocalUploadRecordRepo(
+  record: Omit<UploadRecordEntry, "status" | "createdAt" | "verifiedAt" | "storageProvider">
+): Promise<void> {
+  if (!isDatabaseConfigured()) return;
+  await pgQuery(
+    `INSERT INTO public.upload_records (
+      stored_name, kind, original_file_name, mime_type, object_key, size_bytes,
+      storage_provider, status, created_at, verified_at
+    ) VALUES ($1, $2, $3, $4, $5, $6, 'local', 'verified', NOW(), NOW())`,
+    [
+      record.storedName,
+      record.kind,
+      record.originalFileName,
+      record.mimeType,
+      record.objectKey,
+      record.sizeBytes,
+    ]
+  );
+}
+
 export async function findUploadRecordRepo(
   storedName: string
 ): Promise<UploadRecordEntry | null> {
@@ -1731,8 +2704,8 @@ export async function findUploadRecordRepo(
     sizeBytes: Number(r.size_bytes),
     storageProvider: r.storage_provider as "r2" | "local",
     status: r.status as "pending" | "verified",
-    createdAt: new Date(String(r.created_at)).toISOString(),
-    verifiedAt: r.verified_at ? new Date(String(r.verified_at)).toISOString() : undefined,
+    createdAt: toIsoTimestamp(r.created_at),
+    verifiedAt: r.verified_at ? toIsoTimestamp(r.verified_at) : undefined,
   };
 }
 

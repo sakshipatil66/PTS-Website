@@ -275,7 +275,9 @@ export default function BusinessROICalculator({
           indicativeAnnualBenefitInr: calculation.annualBenefit,
           indicativeNetYearOneInr: calculation.netYearOneGain,
           indicativeRoiPct: calculation.roiPercent,
-          paybackMonths: calculation.paybackMonths,
+          ...(calculation.paybackMonths !== null
+            ? { paybackMonths: calculation.paybackMonths }
+            : {}),
         },
       });
       if (!result.saved) {
