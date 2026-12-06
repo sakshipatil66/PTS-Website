@@ -35,9 +35,16 @@ import {
   Download,
   Globe2,
   Loader2,
+  MapPin,
+  Navigation,
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import {
+  PTS_GOOGLE_MAPS_DIRECTIONS_URL,
+  PTS_GOOGLE_MAPS_URL,
+  PTS_OFFICE_FULL_ADDRESS,
+} from "@/lib/location";
 import { getWhatsAppUrl } from "./WhatsAppButton";
 import {
   bookAppointment,
@@ -498,14 +505,27 @@ const BookingModal = ({
             </div>
 
             {confirmedBooking && (
-              <Button
-                type="button"
-                onClick={() => handleDownloadIcs(confirmedBooking)}
-                className="mb-3 w-full bg-[#14283D] text-[#35E6FF] hover:bg-[#1C3452]"
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Download Calendar Invite (.ics)
-              </Button>
+              <div className="mb-3 flex w-full flex-col gap-2 sm:flex-row">
+                <Button
+                  type="button"
+                  onClick={() => handleDownloadIcs(confirmedBooking)}
+                  className="flex-1 bg-[#14283D] text-[#35E6FF] hover:bg-[#1C3452]"
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Download Calendar Invite (.ics)
+                </Button>
+                {confirmedBooking.consultationType === "in_person" && (
+                  <a
+                    href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#35E6FF]/45 bg-[#0B192B] px-3 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF]"
+                  >
+                    <Navigation className="h-3.5 w-3.5" />
+                    <span>Get Directions</span>
+                  </a>
+                )}
+              </div>
             )}
 
             <div className="mb-4 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -757,6 +777,45 @@ const BookingModal = ({
                     options={["1", "2", "3", "4", "5", "6+"]}
                   />
                 </div>
+
+                {formData.meetingType === "In-Person (Pune)" && (
+                  <div
+                    data-testid="modal-in-office-location"
+                    className="rounded-xl border border-[#1E3A5F] bg-[#0B192B] p-3.5 text-xs text-[#C5D0DC]"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#35E6FF]" />
+                      <div className="space-y-2">
+                        <p className="font-semibold text-[#F7F9FC]">
+                          PTS Pune Corporate Office
+                        </p>
+                        <p className="leading-relaxed text-[#C5D0DC]">
+                          {PTS_OFFICE_FULL_ADDRESS}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                          <a
+                            href={PTS_GOOGLE_MAPS_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#35E6FF] hover:text-white"
+                          >
+                            <MapPin className="h-3 w-3" />
+                            <span>View Map</span>
+                          </a>
+                          <a
+                            href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#35E6FF] hover:text-white"
+                          >
+                            <Navigation className="h-3 w-3" />
+                            <span>Get Directions</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

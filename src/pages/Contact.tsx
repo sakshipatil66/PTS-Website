@@ -32,11 +32,18 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Navigation,
   Phone,
   Send,
   TrendingUp,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import {
+  PTS_GOOGLE_MAPS_DIRECTIONS_URL,
+  PTS_GOOGLE_MAPS_EMBED_URL,
+  PTS_GOOGLE_MAPS_URL,
+  PTS_OFFICE_FULL_ADDRESS,
+} from "@/lib/location";
 import { getWhatsAppUrl } from "@/components/WhatsAppButton";
 import {
   buildMailtoUrl,
@@ -1069,9 +1076,28 @@ const Contact = () => {
                         Pune Corporate Office
                       </h3>
                       <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
-                        Office No. A1002, Boulevard Towers, Sadhu Vaswani Chowk,
-                        Camp, Pune, Maharashtra 411001, India
+                        {PTS_OFFICE_FULL_ADDRESS}
                       </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <a
+                          href={PTS_GOOGLE_MAPS_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0077B6] transition-colors hover:text-[#07111F]"
+                        >
+                          <MapPin className="h-3.5 w-3.5" />
+                          <span>View Map</span>
+                        </a>
+                        <a
+                          href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0077B6] transition-colors hover:text-[#07111F]"
+                        >
+                          <Navigation className="h-3.5 w-3.5" />
+                          <span>Get Directions</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1189,15 +1215,26 @@ const Contact = () => {
               description="Located at Boulevard Towers in Camp, Pune — easily accessible for client workshops and project kickoffs."
               theme="dark"
               rightSlot={
-                <a
-                  href="https://maps.app.goo.gl/ZVvNZZYkSjCVRXkq9"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pts-btn-secondary-dark"
-                >
-                  <span>Open in Google Maps</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#35E6FF]" />
-                </a>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pts-btn-cyan"
+                  >
+                    <Navigation className="h-4 w-4" />
+                    <span>Get Directions</span>
+                  </a>
+                  <a
+                    href={PTS_GOOGLE_MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pts-btn-secondary-dark"
+                  >
+                    <span>View Map</span>
+                    <ArrowUpRight className="h-4 w-4 text-[#35E6FF]" />
+                  </a>
+                </div>
               }
             />
 
@@ -1214,9 +1251,29 @@ const Contact = () => {
                     Pawar Technology Services
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-[#C7D2DE]">
-                    Office No. A1002, Boulevard Towers, Sadhu Vaswani Chowk,
-                    Camp, Pune, Maharashtra 411001, India.
+                    {PTS_OFFICE_FULL_ADDRESS}.
                   </p>
+
+                  <div className="mt-5 flex flex-wrap gap-2.5">
+                    <a
+                      href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pts-btn-cyan !min-h-[40px] !px-4 !text-xs"
+                    >
+                      <Navigation className="h-3.5 w-3.5" />
+                      <span>Get Directions</span>
+                    </a>
+                    <a
+                      href={PTS_GOOGLE_MAPS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pts-btn-secondary-dark !min-h-[40px] !px-4 !text-xs"
+                    >
+                      <span>View Map</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#35E6FF]" />
+                    </a>
+                  </div>
 
                   <div className="mt-6 space-y-3 border-t border-[#14283D] pt-5 text-xs text-[#C7D2DE]">
                     <a
@@ -1240,17 +1297,17 @@ const Contact = () => {
                   </div>
                 </div>
 
-                <div className="relative min-h-[320px] bg-[#0B1930]">
+                <div className="relative min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] bg-[#0B1930]">
                   <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.428778283783!2d73.85608767496005!3d18.51113098259191!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2c1f55b86563b%3A0xe76bf0285653ddd5!2sBoulevard%20Towers%20by%20BramhaCorp!5e0!3m2!1sen!2sin!4v1740000000000"
+                    src={PTS_GOOGLE_MAPS_EMBED_URL}
                     width="100%"
                     height="100%"
-                    style={{ border: 0, minHeight: "320px" }}
+                    style={{ border: 0 }}
                     allowFullScreen
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
-                    title="Boulevard Towers by BramhaCorp - Pawar Technology Services Office Location"
-                    className="absolute inset-0 h-full w-full"
+                    title="Boulevard Towers, Sadhu Vaswani Chowk, Camp, Pune - Pawar Technology Services Office Location"
+                    className="h-[300px] w-full sm:h-[360px] lg:absolute lg:inset-0 lg:h-full"
                   />
                 </div>
               </div>

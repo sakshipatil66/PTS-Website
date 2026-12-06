@@ -3,11 +3,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   LockKeyhole,
+  MapPin,
   MessageCircle,
   ShieldCheck,
   Users,
   Zap,
 } from "lucide-react";
+import { PTS_GOOGLE_MAPS_URL } from "@/lib/location";
 import BookingModal from "../BookingModal";
 import { getWhatsAppUrl } from "../WhatsAppButton";
 import { MEDIA_PHOTOS } from "@/data/mediaAssets";
@@ -195,9 +197,15 @@ const CTASection = () => {
                   })}
                 </div>
 
-                <p className="mt-1.5 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] tabular-nums">
-                  Boulevard Towers · Camp, Pune · 18.5196° N, 73.8787° E
-                </p>
+                <a
+                  href={PTS_GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1.5 inline-flex items-center justify-center gap-1.5 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] transition-colors hover:text-[#35E6FF] tabular-nums"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[#00D9FF]" />
+                  <span>Boulevard Towers · Camp, Pune · 18.5196° N, 73.8787° E</span>
+                </a>
               </RevealBlock>
             </div>
 

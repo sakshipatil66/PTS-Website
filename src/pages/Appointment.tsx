@@ -38,11 +38,14 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   Globe2,
   Headphones,
   Loader2,
   Mail,
+  MapPin,
   MessageCircle,
+  Navigation,
   Phone,
   ShieldCheck,
   Target,
@@ -51,6 +54,12 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import {
+  PTS_GOOGLE_MAPS_DIRECTIONS_URL,
+  PTS_GOOGLE_MAPS_EMBED_URL,
+  PTS_GOOGLE_MAPS_URL,
+  PTS_OFFICE_FULL_ADDRESS,
+} from "@/lib/location";
 import { getWhatsAppUrl } from "@/components/WhatsAppButton";
 import {
   buildMailtoUrl,
@@ -738,6 +747,67 @@ const Appointment = () => {
                           );
                         })}
                       </div>
+
+                      {consultationType === "in_person" && (
+                        <div
+                          data-testid="in-office-location-panel"
+                          className="mt-3 overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#071525] text-[#F7F9FC]"
+                        >
+                          <div className="pts-hairline-cyan h-[2px] w-full" />
+                          <div className="p-4 sm:p-5">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                              <div className="flex items-start gap-3">
+                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#1E3A5F] bg-[#0B1930] text-[#35E6FF]">
+                                  <MapPin className="h-4 w-4" />
+                                </span>
+                                <div>
+                                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#35E6FF]">
+                                    Pune Office Location
+                                  </p>
+                                  <p className="mt-1 text-xs leading-relaxed text-[#E2E8F0]">
+                                    {PTS_OFFICE_FULL_ADDRESS}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <a
+                                  href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#040A13] transition-colors hover:bg-[#35E6FF]"
+                                >
+                                  <Navigation className="h-3.5 w-3.5" />
+                                  <span>Get Directions</span>
+                                </a>
+                                <a
+                                  href={PTS_GOOGLE_MAPS_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#0B1930] px-3 py-1.5 text-xs font-semibold text-[#C7D2DE] transition-colors hover:border-[#35E6FF] hover:text-white"
+                                >
+                                  <span>View Map</span>
+                                  <ExternalLink className="h-3 w-3 text-[#35E6FF]" />
+                                </a>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 overflow-hidden rounded-lg border border-[#1E3A5F] bg-[#0B1930]">
+                              <iframe
+                                src={PTS_GOOGLE_MAPS_EMBED_URL}
+                                width="100%"
+                                height="250"
+                                style={{ border: 0 }}
+                                allowFullScreen
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                title="Pawar Technology Services Pune Office - Boulevard Towers, Camp"
+                                className="h-[220px] w-full sm:h-[260px]"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-4">
@@ -916,6 +986,17 @@ const Appointment = () => {
                             <MessageCircle className="h-3.5 w-3.5" />
                             <span>Confirm on WhatsApp</span>
                           </a>
+                          {confirmedBooking.consultationType === "in_person" && (
+                            <a
+                              href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#0077B6]/40 bg-white px-3 py-1.5 text-xs font-semibold text-[#07111F] hover:border-[#0077B6]"
+                            >
+                              <Navigation className="h-3.5 w-3.5 text-[#0077B6]" />
+                              <span>Get Directions</span>
+                            </a>
+                          )}
                         </div>
                       </div>
                     )}

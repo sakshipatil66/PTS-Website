@@ -8,10 +8,16 @@ import {
   Linkedin,
   Mail,
   MapPin,
+  Navigation,
   Phone,
   Send,
   Sparkles,
 } from "lucide-react";
+import {
+  PTS_GOOGLE_MAPS_DIRECTIONS_URL,
+  PTS_GOOGLE_MAPS_URL,
+  PTS_OFFICE_FULL_ADDRESS,
+} from "@/lib/location";
 import { submitNewsletter } from "@/lib/submissions";
 import { isValidEmail } from "@/lib/validation";
 import { Button } from "./ui/button";
@@ -187,15 +193,34 @@ const Footer = () => {
                 18.5196° N · 73.8787° E · Camp, Pune
               </p>
               <p className="leading-4">
-                Office No. A1002, Boulevard Towers, Sadhu Vaswani Chowk, Camp,
-                Pune, Maharashtra 411001, India.
+                {PTS_OFFICE_FULL_ADDRESS}.
               </p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+                <a
+                  href={PTS_GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
+                >
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>View Map</span>
+                </a>
+                <a
+                  href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  <span>Get Directions</span>
+                </a>
+              </div>
               <p>
                 <a
                   href="tel:+919096649556"
                   className="font-mono text-[#FFFFFF] transition-colors hover:text-[#35E6FF] tabular-nums"
                 >
-                  +91 9096649556
+                  +91 90966 49556
                 </a>
               </p>
               <p>
@@ -228,7 +253,7 @@ const Footer = () => {
               </a>
 
               <a
-                href="https://maps.app.goo.gl/ZVvNZZYkSjCVRXkq9"
+                href={PTS_GOOGLE_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="PTS Pune Office on Google Maps"

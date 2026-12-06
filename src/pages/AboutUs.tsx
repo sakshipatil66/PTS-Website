@@ -37,6 +37,7 @@ import {
   Lightbulb,
   Linkedin,
   MapPin,
+  Navigation,
   Rocket,
   Settings,
   Target,
@@ -44,6 +45,11 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import {
+  PTS_GOOGLE_MAPS_DIRECTIONS_URL,
+  PTS_GOOGLE_MAPS_URL,
+  PTS_OFFICE_FULL_ADDRESS,
+} from "@/lib/location";
 import { handleTablistKeyDown } from "@/lib/validation";
 
 const stats = [
@@ -406,9 +412,28 @@ const AboutUs = () => {
                       Headquarters
                     </p>
                     <p className="mt-1 text-sm font-semibold text-white">
-                      Office No A1002, Boulevard Towers, Sadhu Vaswani Chowk,
-                      Camp, Pune 411001
+                      {PTS_OFFICE_FULL_ADDRESS}
                     </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <a
+                        href={PTS_GOOGLE_MAPS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-white hover:underline"
+                      >
+                        <MapPin className="h-3.5 w-3.5" />
+                        <span>View Map</span>
+                      </a>
+                      <a
+                        href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-white hover:underline"
+                      >
+                        <Navigation className="h-3.5 w-3.5" />
+                        <span>Get Directions</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
