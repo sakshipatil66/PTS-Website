@@ -292,6 +292,30 @@ export const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     keywords: ["appointment", "book", "schedule", "call", "meeting", "pune"],
   },
   {
+    title: "Partners & Collaborations",
+    description:
+      "Technology integration, agency co-delivery, startup advisory, and referral partnerships with PTS.",
+    category: "Partnerships",
+    to: "/partners",
+    keywords: ["partners", "partnership", "collaboration", "referral", "agency", "alliance"],
+  },
+  {
+    title: "Trusted Clients & Brand Wall",
+    description:
+      "25+ client organizations partnered with PTS across real estate, jewellery, retail, healthcare, and education.",
+    category: "Clients",
+    to: "/trusted-business-partners",
+    keywords: ["trusted clients", "brands", "jewelskart", "zarinova", "client wall"],
+  },
+  {
+    title: "Startup Digital Marketing",
+    description:
+      "SEO, PPC advertising, content strategy, and funnel attribution structured for scaling startups.",
+    category: "Startup Launchpad",
+    to: "/products/startup/digital-marketing",
+    keywords: ["startup", "digital marketing", "ppc", "seo", "growth", "campaign"],
+  },
+  {
     title: "Contact & Project Estimator",
     description:
       "Send an inquiry, estimate project scope, or reach our Boulevard Towers, Camp, Pune office.",

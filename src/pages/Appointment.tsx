@@ -116,10 +116,6 @@ const Appointment = () => {
   } | null>(null);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
-
-  useEffect(() => {
     const serviceParam = searchParams.get("service");
     const budgetParam = searchParams.get("budget");
     if (!serviceParam && !budgetParam) return;

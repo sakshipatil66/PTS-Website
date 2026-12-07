@@ -42,6 +42,8 @@ const Footer = () => {
   const companyLinks = [
     { label: "About PTS", to: "/about" },
     { label: "Leadership & Team", to: "/team" },
+    { label: "Partners", to: "/partners" },
+    { label: "Trusted Clients", to: "/trusted-business-partners" },
     { label: "Technology Stack", to: "/tech-stack" },
     { label: "Case Studies", to: "/case-studies" },
     { label: "Insights & Journal", to: "/blog" },
@@ -58,7 +60,9 @@ const Footer = () => {
     { label: "Software Solutions", to: "/business/software-development" },
     { label: "Digital Marketing", to: "/business/digital-marketing" },
     { label: "Recruitment & Hiring", to: "/business/support-hiring" },
-    { label: "Cloud & Cybersecurity", to: "/it/cloud" },
+    { label: "Cloud Infrastructure", to: "/it/cloud" },
+    { label: "DevOps & CI/CD", to: "/it/devops" },
+    { label: "Cybersecurity & QA", to: "/it/cybersecurity" },
   ];
 
   const productLinks = [
@@ -67,6 +71,8 @@ const Footer = () => {
     { label: "Billing & Invoicing (BIS)", to: "/products/billing" },
     { label: "LMS Platform", to: "/products/lms" },
     { label: "All Products & Launchpad", to: "/products" },
+    { label: "Client Projects", to: "/projects" },
+    { label: "Growth Results", to: "/growth-results" },
   ];
 
   const industryLinks = [

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
@@ -32,10 +32,6 @@ import {
 const LMS = () => {
   const [demoOpen, setDemoOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   const features = [
     {

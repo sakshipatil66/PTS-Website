@@ -2,18 +2,28 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
+  Award,
   BriefcaseBusiness,
+  Building2,
   Calendar,
   ChevronDown,
+  Cloud,
   Code2,
+  Cpu,
   FileCheck2,
+  FolderKanban,
+  Handshake,
   Landmark,
   Layers,
+  LineChart,
   Menu,
   Megaphone,
   Palette,
+  Quote,
   Receipt,
+  ShieldCheck,
   Sparkles,
+  Terminal,
   Users,
   X,
 } from "lucide-react";
@@ -73,8 +83,75 @@ const specializedLinks = [
   { label: "Cloud Infrastructure", href: "/it/cloud" },
   { label: "DevOps & CI/CD", href: "/it/devops" },
   { label: "Cybersecurity & QA", href: "/it/cybersecurity" },
-  { label: "Trusted Partners", href: "/trusted-business-partners" },
+  { label: "Partners", href: "/partners" },
+  { label: "Trusted Clients", href: "/trusted-business-partners" },
   { label: "Leadership & Team", href: "/team" },
+];
+
+const itMobileLinks = [
+  { title: "Cloud Infrastructure", href: "/it/cloud", icon: Cloud },
+  { title: "DevOps & CI/CD", href: "/it/devops", icon: Terminal },
+  { title: "Cybersecurity & QA", href: "/it/cybersecurity", icon: ShieldCheck },
+];
+
+const workDropdownItems = [
+  {
+    title: "Projects",
+    description: "Delivered web platforms, apps & QA rollouts.",
+    href: "/projects",
+    icon: FolderKanban,
+  },
+  {
+    title: "Case Studies",
+    description: "Client delivery dossiers with real metrics.",
+    href: "/case-studies",
+    icon: Award,
+  },
+  {
+    title: "Testimonials",
+    description: "Verified client feedback across sectors.",
+    href: "/testimonials",
+    icon: Quote,
+  },
+  {
+    title: "Growth Results",
+    description: "Attribution frameworks & acquisition velocity.",
+    href: "/growth-results",
+    icon: LineChart,
+  },
+];
+
+const companyDropdownItems = [
+  {
+    title: "Leadership & Team",
+    description: "Meet our Pune founders, engineers & delivery leads.",
+    href: "/team",
+    icon: Users,
+  },
+  {
+    title: "Partners",
+    description: "Collaboration programs & strategic alliances.",
+    href: "/partners",
+    icon: Handshake,
+  },
+  {
+    title: "Trusted Clients",
+    description: "25+ client brands & industry verticals.",
+    href: "/trusted-business-partners",
+    icon: Building2,
+  },
+  {
+    title: "Careers",
+    description: "Open engineering, design & growth roles.",
+    href: "/careers",
+    icon: BriefcaseBusiness,
+  },
+  {
+    title: "Technology Stack",
+    description: "6-layer architecture, cloud & security standards.",
+    href: "/tech-stack",
+    icon: Cpu,
+  },
 ];
 
 const productDropdownItems = [
@@ -112,16 +189,24 @@ const Navbar = () => {
   const [showBooking, setShowBooking] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [workOpen, setWorkOpen] = useState(false);
+  const [companyOpen, setCompanyOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   const servicesRef = useRef<HTMLDivElement | null>(null);
   const productsRef = useRef<HTMLDivElement | null>(null);
+  const workRef = useRef<HTMLDivElement | null>(null);
+  const companyRef = useRef<HTMLDivElement | null>(null);
   const servicesTriggerRef = useRef<HTMLButtonElement | null>(null);
   const productsTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const workTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const companyTriggerRef = useRef<HTMLButtonElement | null>(null);
   const servicesHoverAtRef = useRef<number>(0);
   const productsHoverAtRef = useRef<number>(0);
+  const workHoverAtRef = useRef<number>(0);
+  const companyHoverAtRef = useRef<number>(0);
 
   const focusMenuItem = (
     container: HTMLDivElement | null,
@@ -209,12 +294,20 @@ const Navbar = () => {
       if (productsRef.current && !productsRef.current.contains(target)) {
         setProductsOpen(false);
       }
+      if (workRef.current && !workRef.current.contains(target)) {
+        setWorkOpen(false);
+      }
+      if (companyRef.current && !companyRef.current.contains(target)) {
+        setCompanyOpen(false);
+      }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setServicesOpen(false);
         setProductsOpen(false);
+        setWorkOpen(false);
+        setCompanyOpen(false);
         setIsOpen(false);
       }
     };
@@ -232,6 +325,8 @@ const Navbar = () => {
     setIsOpen(false);
     setServicesOpen(false);
     setProductsOpen(false);
+    setWorkOpen(false);
+    setCompanyOpen(false);
     setMobileServicesOpen(false);
     setMobileProductsOpen(false);
   }, [location.pathname]);
@@ -248,12 +343,31 @@ const Navbar = () => {
 
   const productsActive = location.pathname.startsWith("/products");
 
+  const workActive =
+    location.pathname.startsWith("/projects") ||
+    location.pathname.startsWith("/case-studies") ||
+    location.pathname.startsWith("/testimonials") ||
+    location.pathname.startsWith("/growth-results");
+
+  const companyActive =
+    location.pathname.startsWith("/team") ||
+    location.pathname.startsWith("/partners") ||
+    location.pathname.startsWith("/trusted-business-partners") ||
+    location.pathname.startsWith("/careers") ||
+    location.pathname.startsWith("/tech-stack");
+
   const useSolidHeader =
-    !isHome || scrolled || isOpen || servicesOpen || productsOpen;
+    !isHome ||
+    scrolled ||
+    isOpen ||
+    servicesOpen ||
+    productsOpen ||
+    workOpen ||
+    companyOpen;
 
   return (
     <>
-      <header className="fixed left-0 right-0 top-0 z-[100] px-2 pt-2 sm:px-5 sm:pt-3">
+      <header className="fixed left-0 right-0 top-0 z-[100] px-2 pt-2 sm:px-3 sm:pt-3 xl:px-5">
         <div
           className={`relative mx-auto max-w-[1380px] rounded-2xl border transition-all duration-300 ${
             useSolidHeader
@@ -273,7 +387,7 @@ const Navbar = () => {
           />
           <nav
             aria-label="Main navigation"
-            className="mx-auto flex h-[54px] items-center justify-between gap-3 px-3.5 sm:h-[60px] sm:px-6 lg:h-[64px] lg:px-7"
+            className="mx-auto flex h-[54px] items-center justify-between gap-2 px-3 sm:h-[60px] sm:px-4 lg:h-[64px] lg:px-4 xl:gap-3 xl:px-7"
           >
             {/* Brand Zone */}
             <Link
@@ -285,13 +399,13 @@ const Navbar = () => {
                 src={logo}
                 alt="Pawar Technology Services"
                 decoding="async"
-                className="pts-img-crisp h-[30px] w-auto object-contain sm:h-[36px]"
+                className="pts-img-crisp h-[28px] w-auto object-contain sm:h-[30px] xl:h-[36px]"
                 referrerPolicy="no-referrer"
               />
             </Link>
 
             {/* Desktop Navigation — Single Crisp Row */}
-            <div className="hidden items-center gap-2.5 lg:flex lg:gap-3 xl:gap-6">
+            <div className="hidden items-center gap-2 lg:flex lg:gap-2 xl:gap-4 2xl:gap-5">
               <Link
                 to="/"
                 className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
@@ -334,6 +448,8 @@ const Navbar = () => {
                   servicesHoverAtRef.current = Date.now();
                   setServicesOpen(true);
                   setProductsOpen(false);
+                  setWorkOpen(false);
+                  setCompanyOpen(false);
                 }}
                 onMouseLeave={() => setServicesOpen(false)}
                 onBlur={(e) => {
@@ -354,12 +470,16 @@ const Navbar = () => {
                       setServicesOpen((prev) => !prev);
                     }
                     setProductsOpen(false);
+                    setWorkOpen(false);
+                    setCompanyOpen(false);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                       e.preventDefault();
                       setServicesOpen(true);
                       setProductsOpen(false);
+                      setWorkOpen(false);
+                      setCompanyOpen(false);
                       focusMenuItem(
                         servicesRef.current,
                         e.key === "ArrowUp" ? "last" : "first"
@@ -515,6 +635,8 @@ const Navbar = () => {
                   productsHoverAtRef.current = Date.now();
                   setProductsOpen(true);
                   setServicesOpen(false);
+                  setWorkOpen(false);
+                  setCompanyOpen(false);
                 }}
                 onMouseLeave={() => setProductsOpen(false)}
                 onBlur={(e) => {
@@ -535,12 +657,16 @@ const Navbar = () => {
                       setProductsOpen((prev) => !prev);
                     }
                     setServicesOpen(false);
+                    setWorkOpen(false);
+                    setCompanyOpen(false);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                       e.preventDefault();
                       setProductsOpen(true);
                       setServicesOpen(false);
+                      setWorkOpen(false);
+                      setCompanyOpen(false);
                       focusMenuItem(
                         productsRef.current,
                         e.key === "ArrowUp" ? "last" : "first"
@@ -650,22 +776,245 @@ const Navbar = () => {
                 )}
               </Link>
 
-              <Link
-                to="/case-studies"
-                className={`relative whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
-                  isActive("/case-studies") || isActive("/projects")
-                    ? "text-[#FFFFFF]"
-                    : "text-[#C7D2DE] hover:text-[#35E6FF]"
-                }`}
+              {/* Work Dropdown */}
+              <div
+                ref={workRef}
+                className="relative"
+                onMouseEnter={() => {
+                  workHoverAtRef.current = Date.now();
+                  setWorkOpen(true);
+                  setServicesOpen(false);
+                  setProductsOpen(false);
+                  setCompanyOpen(false);
+                }}
+                onMouseLeave={() => setWorkOpen(false)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setWorkOpen(false);
+                  }
+                }}
               >
-                Case Studies
-                {(isActive("/case-studies") || isActive("/projects")) && (
-                  <motion.span
-                    layoutId="navbar-active-line"
-                    className="absolute bottom-[10px] left-0 right-0 mx-auto h-[2px] w-full rounded-sm bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]"
+                <button
+                  ref={workTriggerRef}
+                  type="button"
+                  aria-expanded={workOpen}
+                  aria-haspopup="menu"
+                  onClick={() => {
+                    if (Date.now() - workHoverAtRef.current < 350) {
+                      setWorkOpen(true);
+                    } else {
+                      setWorkOpen((prev) => !prev);
+                    }
+                    setServicesOpen(false);
+                    setProductsOpen(false);
+                    setCompanyOpen(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setWorkOpen(true);
+                      setServicesOpen(false);
+                      setProductsOpen(false);
+                      setCompanyOpen(false);
+                      focusMenuItem(
+                        workRef.current,
+                        e.key === "ArrowUp" ? "last" : "first"
+                      );
+                    } else if (e.key === "Escape" && workOpen) {
+                      e.preventDefault();
+                      setWorkOpen(false);
+                      workTriggerRef.current?.focus();
+                    }
+                  }}
+                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
+                    workActive || workOpen
+                      ? "text-[#FFFFFF]"
+                      : "text-[#C7D2DE] hover:text-[#35E6FF]"
+                  }`}
+                >
+                  Work
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      workOpen ? "rotate-180 text-[#00D9FF]" : ""
+                    }`}
                   />
-                )}
-              </Link>
+                  {workActive && (
+                    <span className="absolute bottom-[10px] left-0 right-0 mx-auto h-[2px] rounded-sm bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {workOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.985 }}
+                      transition={{ duration: 0.16 }}
+                      role="menu"
+                      aria-label="Work menu"
+                      onKeyDown={(e) =>
+                        handleMenuContainerKeyDown(
+                          e,
+                          workRef,
+                          workTriggerRef,
+                          () => setWorkOpen(false)
+                        )
+                      }
+                      className="absolute left-1/2 top-[calc(100%-2px)] w-[340px] -translate-x-1/2 pt-3"
+                    >
+                      <div className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] p-3.5 shadow-[0_24px_70px_rgba(7,21,37,0.9)]">
+                        <div className="pts-hairline-cyan pointer-events-none absolute inset-x-6 top-0 h-px opacity-80" />
+                        <div className="space-y-1.5">
+                          {workDropdownItems.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <Link
+                                key={item.href}
+                                to={item.href}
+                                role="menuitem"
+                                onClick={() => setWorkOpen(false)}
+                                className="group flex items-start gap-3 rounded-xl border border-transparent p-2.5 transition hover:border-[#00D9FF]/45 hover:bg-[#0B1930] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                              >
+                                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#14283D] bg-[#0B1930] text-[#00D9FF]">
+                                  <Icon className="h-4 w-4" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[13px] font-semibold text-[#FFFFFF]">
+                                    {item.title}
+                                  </span>
+                                  <span className="mt-0.5 block text-xs leading-4 text-[#C7D2DE]">
+                                    {item.description}
+                                  </span>
+                                </span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Company Dropdown */}
+              <div
+                ref={companyRef}
+                className="relative"
+                onMouseEnter={() => {
+                  companyHoverAtRef.current = Date.now();
+                  setCompanyOpen(true);
+                  setServicesOpen(false);
+                  setProductsOpen(false);
+                  setWorkOpen(false);
+                }}
+                onMouseLeave={() => setCompanyOpen(false)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setCompanyOpen(false);
+                  }
+                }}
+              >
+                <button
+                  ref={companyTriggerRef}
+                  type="button"
+                  aria-expanded={companyOpen}
+                  aria-haspopup="menu"
+                  onClick={() => {
+                    if (Date.now() - companyHoverAtRef.current < 350) {
+                      setCompanyOpen(true);
+                    } else {
+                      setCompanyOpen((prev) => !prev);
+                    }
+                    setServicesOpen(false);
+                    setProductsOpen(false);
+                    setWorkOpen(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setCompanyOpen(true);
+                      setServicesOpen(false);
+                      setProductsOpen(false);
+                      setWorkOpen(false);
+                      focusMenuItem(
+                        companyRef.current,
+                        e.key === "ArrowUp" ? "last" : "first"
+                      );
+                    } else if (e.key === "Escape" && companyOpen) {
+                      e.preventDefault();
+                      setCompanyOpen(false);
+                      companyTriggerRef.current?.focus();
+                    }
+                  }}
+                  className={`relative flex items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-1 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] xl:text-sm ${
+                    companyActive || companyOpen
+                      ? "text-[#FFFFFF]"
+                      : "text-[#C7D2DE] hover:text-[#35E6FF]"
+                  }`}
+                >
+                  Company
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      companyOpen ? "rotate-180 text-[#00D9FF]" : ""
+                    }`}
+                  />
+                  {companyActive && (
+                    <span className="absolute bottom-[10px] left-0 right-0 mx-auto h-[2px] rounded-sm bg-gradient-to-r from-[#00D9FF] to-[#35E6FF]" />
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {companyOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.985 }}
+                      transition={{ duration: 0.16 }}
+                      role="menu"
+                      aria-label="Company menu"
+                      onKeyDown={(e) =>
+                        handleMenuContainerKeyDown(
+                          e,
+                          companyRef,
+                          companyTriggerRef,
+                          () => setCompanyOpen(false)
+                        )
+                      }
+                      className="absolute left-1/2 top-[calc(100%-2px)] w-[350px] -translate-x-1/2 pt-3"
+                    >
+                      <div className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] bg-[#071525] p-3.5 shadow-[0_24px_70px_rgba(7,21,37,0.9)]">
+                        <div className="pts-hairline-cyan pointer-events-none absolute inset-x-6 top-0 h-px opacity-80" />
+                        <div className="space-y-1.5">
+                          {companyDropdownItems.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <Link
+                                key={item.href}
+                                to={item.href}
+                                role="menuitem"
+                                onClick={() => setCompanyOpen(false)}
+                                className="group flex items-start gap-3 rounded-xl border border-transparent p-2.5 transition hover:border-[#00D9FF]/45 hover:bg-[#0B1930] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                              >
+                                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#14283D] bg-[#0B1930] text-[#00D9FF]">
+                                  <Icon className="h-4 w-4" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[13px] font-semibold text-[#FFFFFF]">
+                                    {item.title}
+                                  </span>
+                                  <span className="mt-0.5 block text-xs leading-4 text-[#C7D2DE]">
+                                    {item.description}
+                                  </span>
+                                </span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <Link
                 to="/blog"
@@ -703,16 +1052,16 @@ const Navbar = () => {
             </div>
 
             {/* Right CTA Cluster */}
-            <div className="hidden items-center gap-2 lg:flex">
+            <div className="hidden items-center gap-1.5 lg:flex xl:gap-2">
               <Link
                 to="/portal"
-                className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-[#1E3A5F] bg-[#071525] px-3 text-xs font-semibold text-[#C7D2DE] transition hover:border-[#00D9FF]/75 hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] whitespace-nowrap xl:px-3.5"
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-[#1E3A5F] bg-[#071525] px-2.5 text-xs font-semibold text-[#C7D2DE] transition hover:border-[#00D9FF]/75 hover:text-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] whitespace-nowrap xl:px-3.5"
               >
                 Client Portal
               </Link>
               <Link
                 to="/contact"
-                className="group inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] px-3.5 text-xs font-bold text-[#071525] shadow-[0_8px_24px_rgba(0,217,255,0.28)] transition hover:from-[#FFFFFF] hover:to-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] whitespace-nowrap xl:px-4"
+                className="group inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#35E6FF] to-[#00D9FF] px-3 text-xs font-bold text-[#071525] shadow-[0_8px_24px_rgba(0,217,255,0.28)] transition hover:from-[#FFFFFF] hover:to-[#35E6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] whitespace-nowrap xl:gap-2 xl:px-4"
               >
                 <span>Let&apos;s Talk</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -746,7 +1095,7 @@ const Navbar = () => {
                     <Link
                       to="/"
                       onClick={() => setIsOpen(false)}
-                      className={`block rounded-xl px-3.5 py-3 text-sm font-medium ${
+                      className={`flex min-h-[44px] items-center rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                         isActive("/")
                           ? "bg-[#14283D] text-[#F7F9FC]"
                           : "text-[#C5D0DC] hover:bg-[#0B192B] hover:text-[#F7F9FC]"
@@ -757,7 +1106,7 @@ const Navbar = () => {
                     <Link
                       to="/about"
                       onClick={() => setIsOpen(false)}
-                      className={`block rounded-xl px-3.5 py-3 text-sm font-medium ${
+                      className={`flex min-h-[44px] items-center rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                         isActive("/about")
                           ? "bg-[#14283D] text-[#F7F9FC]"
                           : "text-[#C5D0DC] hover:bg-[#0B192B] hover:text-[#F7F9FC]"
@@ -772,7 +1121,7 @@ const Navbar = () => {
                         type="button"
                         aria-expanded={mobileServicesOpen}
                         onClick={() => setMobileServicesOpen((prev) => !prev)}
-                        className="flex w-full items-center justify-between px-3.5 py-3 text-sm font-medium text-[#F7F9FC]"
+                        className="flex min-h-[44px] w-full items-center justify-between px-3.5 py-3 text-sm font-medium text-[#F7F9FC]"
                       >
                         <span>Services</span>
                         <ChevronDown
@@ -818,6 +1167,27 @@ const Navbar = () => {
                                   </Link>
                                 );
                               })}
+                              <p className="mt-2 px-3 pb-1 pt-2 border-t border-[#14283D] font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
+                                IT &amp; Security Infrastructure
+                              </p>
+                              {itMobileLinks.map((item) => {
+                                const Icon = item.icon;
+                                return (
+                                  <Link
+                                    key={item.href}
+                                    to={item.href}
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-[#07111F]"
+                                  >
+                                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#14283D] bg-[#07111F]">
+                                      <Icon className="h-3.5 w-3.5 text-[#35E6FF]" />
+                                    </span>
+                                    <span className="text-xs font-medium text-[#F7F9FC]">
+                                      {item.title}
+                                    </span>
+                                  </Link>
+                                );
+                              })}
                             </div>
                           </motion.div>
                         )}
@@ -830,7 +1200,7 @@ const Navbar = () => {
                         type="button"
                         aria-expanded={mobileProductsOpen}
                         onClick={() => setMobileProductsOpen((prev) => !prev)}
-                        className="flex w-full items-center justify-between px-3.5 py-3 text-sm font-medium text-[#F7F9FC]"
+                        className="flex min-h-[44px] w-full items-center justify-between px-3.5 py-3 text-sm font-medium text-[#F7F9FC]"
                       >
                         <span>Products</span>
                         <ChevronDown
@@ -877,10 +1247,13 @@ const Navbar = () => {
                     {[
                       { name: "Industries", href: "/industries" },
                       { name: "Technology Stack", href: "/tech-stack" },
-                      { name: "Case Studies", href: "/case-studies" },
                       { name: "Projects", href: "/projects" },
-                      { name: "Partners", href: "/trusted-business-partners" },
+                      { name: "Case Studies", href: "/case-studies" },
+                      { name: "Growth Results", href: "/growth-results" },
                       { name: "Testimonials", href: "/testimonials" },
+                      { name: "Leadership & Team", href: "/team" },
+                      { name: "Partners", href: "/partners" },
+                      { name: "Trusted Clients", href: "/trusted-business-partners" },
                       { name: "Insights", href: "/blog" },
                       { name: "Careers", href: "/careers" },
                       { name: "Client Portal", href: "/portal" },
@@ -890,7 +1263,7 @@ const Navbar = () => {
                         key={item.name}
                         to={item.href}
                         onClick={() => setIsOpen(false)}
-                        className={`block rounded-xl px-3.5 py-3 text-sm font-medium ${
+                        className={`flex min-h-[44px] items-center rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                           isActive(item.href)
                             ? "bg-[#14283D] text-[#F7F9FC]"
                             : "text-[#C5D0DC] hover:bg-[#0B192B] hover:text-[#F7F9FC]"

@@ -27,6 +27,7 @@ const CaseStudyDetail = lazy(() => import("./pages/CaseStudyDetail"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogDetail = lazy(() => import("./pages/BlogDetail"));
 const TrustedBusinessPartners = lazy(() => import("./pages/TrustedBusinessPartners"));
+const Partners = lazy(() => import("./pages/Partners"));
 const Team = lazy(() => import("./pages/Team"));
 const Careers = lazy(() => import("./pages/Careers"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -182,6 +183,7 @@ const App = () => {
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogDetail />} />
+            <Route path="/partners" element={<Partners />} />
             <Route path="/trusted-business-partners" element={<TrustedBusinessPartners />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/contact" element={<Contact />} />

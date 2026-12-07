@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Layout from "@/components/Layout";
@@ -57,10 +57,6 @@ const GrowthResults = () => {
   const [selectedMonthIdx, setSelectedMonthIdx] = useState(
     monthlyPerformance.length - 1
   );
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
 
   const maxLeads = Math.max(...monthlyPerformance.map((item) => item.leads));
   const selectedMonth =

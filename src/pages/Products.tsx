@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
@@ -55,10 +55,6 @@ const Products = () => {
   const [demoProduct, setDemoProduct] = useState("");
   const [bookingOpen, setBookingOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<ProductFilter>("All Platforms");
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   const openDemo = (productName: string) => {
     setDemoProduct(productName);
@@ -208,6 +204,12 @@ const Products = () => {
       description: "Founder decks, executive profiles, and hiring-ready documentation.",
       href: "/products/startup/resume-services",
       icon: BarChart3,
+    },
+    {
+      title: "Startup Digital Marketing",
+      description: "Full-funnel SEO, PPC, and social acquisition structured for early growth.",
+      href: "/products/startup/digital-marketing",
+      icon: Megaphone,
     },
   ];
 
@@ -574,7 +576,7 @@ const Products = () => {
             chapter="02"
             label="Venture Launchpad & Digital Growth"
             theme="dark"
-            rightLabel="8 Specialized Practice Tracks"
+            rightLabel="9 Specialized Practice Tracks"
           />
 
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[1.18fr_0.82fr]">

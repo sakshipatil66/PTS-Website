@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
@@ -9,6 +9,7 @@ import Footer from "./Footer";
 import WhatsAppButton from "./WhatsAppButton";
 import PTSGuideWidget from "./PTSGuideWidget";
 import AmbientCursor from "./AmbientCursor";
+import { applyPendingRouteScroll } from "@/lib/scrollManager";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,7 +19,7 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   const prefersReduced = useReducedMotion();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const { scrollYProgress } = useScroll();
   const [showScrollTop, setShowScrollTop] = useState(false);
   const scaleX = useSpring(scrollYProgress, {
@@ -26,6 +27,10 @@ const Layout = ({ children }: LayoutProps) => {
     damping: 32,
     restDelta: 0.001,
   });
+
+  useLayoutEffect(() => {
+    applyPendingRouteScroll(pathname);
+  }, [pathname, key]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

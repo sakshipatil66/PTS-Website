@@ -340,10 +340,6 @@ const Careers = () => {
   const [showContactInfo, setShowContactInfo] = useState(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
     if (!showApplicationModal && !showContactInfo) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
