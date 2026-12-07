@@ -4,10 +4,46 @@ const DEFAULT_TO_EMAIL = "Pawartechnologyservices@gmail.com";
 const DEFAULT_FROM_EMAIL =
   "Pawar Technology Services <onboarding@resend.dev>";
 
+export type EmailSenderMode =
+  | "custom_domain"
+  | "resend_sandbox"
+  | "unconfigured";
+
 export interface EmailSendResult {
   sent: boolean;
+  messageId?: string;
   reason?: string;
+  statusCode?: number;
+  attempts?: number;
 }
+
+export interface EmailServiceStatus {
+  configured: boolean;
+  senderMode: EmailSenderMode;
+  recipientConfigured: boolean;
+  lastAttemptAt: string | null;
+  lastOutcome: "sent" | "failed" | "skipped" | null;
+  lastReason: string | null;
+  sentCount: number;
+  failedCount: number;
+  skippedCount: number;
+}
+
+const emailTelemetry: {
+  lastAttemptAt: string | null;
+  lastOutcome: "sent" | "failed" | "skipped" | null;
+  lastReason: string | null;
+  sentCount: number;
+  failedCount: number;
+  skippedCount: number;
+} = {
+  lastAttemptAt: null,
+  lastOutcome: null,
+  lastReason: null,
+  sentCount: 0,
+  failedCount: 0,
+  skippedCount: 0,
+};
 
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY?.trim());
@@ -19,6 +55,38 @@ function getNotificationRecipient(): string {
 
 function getNotificationSender(): string {
   return process.env.PTS_NOTIFICATION_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+}
+
+export function getEmailSenderMode(): EmailSenderMode {
+  if (!isEmailConfigured()) return "unconfigured";
+  const sender = getNotificationSender().toLowerCase();
+  return sender.includes("@resend.dev") ? "resend_sandbox" : "custom_domain";
+}
+
+export function getEmailServiceStatus(): EmailServiceStatus {
+  return {
+    configured: isEmailConfigured(),
+    senderMode: getEmailSenderMode(),
+    recipientConfigured: Boolean(getNotificationRecipient()),
+    lastAttemptAt: emailTelemetry.lastAttemptAt,
+    lastOutcome: emailTelemetry.lastOutcome,
+    lastReason: emailTelemetry.lastReason,
+    sentCount: emailTelemetry.sentCount,
+    failedCount: emailTelemetry.failedCount,
+    skippedCount: emailTelemetry.skippedCount,
+  };
+}
+
+function recordTelemetry(
+  outcome: "sent" | "failed" | "skipped",
+  reason: string | null
+): void {
+  emailTelemetry.lastAttemptAt = new Date().toISOString();
+  emailTelemetry.lastOutcome = outcome;
+  emailTelemetry.lastReason = reason;
+  if (outcome === "sent") emailTelemetry.sentCount += 1;
+  else if (outcome === "failed") emailTelemetry.failedCount += 1;
+  else emailTelemetry.skippedCount += 1;
 }
 
 function escapeHtml(value: unknown): string {
@@ -52,6 +120,24 @@ function tryAcquireEmailDedup(dedupKey: string): boolean {
   return true;
 }
 
+function sanitizeResendErrorDetail(rawText: string): string {
+  if (!rawText) return "No error body";
+  try {
+    const parsed = JSON.parse(rawText) as { message?: string; name?: string };
+    const parts = [parsed.name, parsed.message].filter(Boolean);
+    if (parts.length > 0) {
+      return parts.join(": ").slice(0, 200);
+    }
+  } catch {
+    // plain text fallback
+  }
+  return rawText.replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function dispatchResendEmail(payload: {
   dedupKey?: string;
   subject: string;
@@ -61,53 +147,98 @@ async function dispatchResendEmail(payload: {
 }): Promise<EmailSendResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
-    return { sent: false, reason: "not_configured" };
+    console.warn(
+      "[PTS Email] RESEND_API_KEY is not configured; notification skipped."
+    );
+    recordTelemetry("skipped", "not_configured");
+    return { sent: false, reason: "not_configured", attempts: 0 };
   }
   if (payload.dedupKey && !tryAcquireEmailDedup(payload.dedupKey)) {
-    return { sent: false, reason: "duplicate_suppressed" };
+    recordTelemetry("skipped", "duplicate_suppressed");
+    return { sent: false, reason: "duplicate_suppressed", attempts: 0 };
   }
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: getNotificationSender(),
-        to: [getNotificationRecipient()],
-        ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
-        subject: payload.subject,
-        html: payload.html,
-        text: payload.text,
-      }),
-      signal: AbortSignal.timeout(5000),
-    });
+  const sender = getNotificationSender();
+  const recipient = getNotificationRecipient();
+  const senderMode = getEmailSenderMode();
+  const maxAttempts = 2;
 
-    if (!response.ok) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          ...(payload.dedupKey ? { "Idempotency-Key": payload.dedupKey } : {}),
+        },
+        body: JSON.stringify({
+          from: sender,
+          to: [recipient],
+          ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
+          subject: payload.subject,
+          html: payload.html,
+          text: payload.text,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (response.ok) {
+        const resJson = (await response.json().catch(() => ({}))) as {
+          id?: string;
+        };
+        recordTelemetry("sent", null);
+        return {
+          sent: true,
+          ...(resJson.id ? { messageId: resJson.id } : {}),
+          statusCode: response.status,
+          attempts: attempt,
+        };
+      }
+
       const errorText = await response.text().catch(() => "");
-      console.warn(
-        `[PTS Email] Notification delivery returned HTTP ${response.status}: ${errorText.slice(0, 200)}`
-      );
-      return { sent: false, reason: `http_${response.status}` };
-    }
+      const detail = sanitizeResendErrorDetail(errorText);
+      const reason = `http_${response.status}`;
+      const isTransient = response.status >= 500 || response.status === 429;
 
-    return { sent: true };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn("[PTS Email] Notification delivery failed cleanly:", msg);
-    return { sent: false, reason: "network_error" };
+      console.warn(
+        `[PTS Email] Attempt ${attempt}/${maxAttempts} failed (${senderMode}, HTTP ${response.status}): ${detail}`
+      );
+
+      if (isTransient && attempt < maxAttempts) {
+        await sleep(250);
+        continue;
+      }
+
+      recordTelemetry("failed", reason);
+      return {
+        sent: false,
+        reason,
+        statusCode: response.status,
+        attempts: attempt,
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(
+        `[PTS Email] Attempt ${attempt}/${maxAttempts} network/timeout failure:`,
+        msg
+      );
+      if (attempt < maxAttempts) {
+        await sleep(250);
+        continue;
+      }
+      recordTelemetry("failed", "network_error");
+      return { sent: false, reason: "network_error", attempts: attempt };
+    }
   }
+
+  recordTelemetry("failed", "unknown_error");
+  return { sent: false, reason: "unknown_error", attempts: maxAttempts };
 }
 
 export async function sendLeadNotificationEmail(
   lead: NormalizedLead
 ): Promise<EmailSendResult> {
-  if (!isEmailConfigured()) {
-    return { sent: false, reason: "not_configured" };
-  }
-
   const metaEntries = Object.entries(lead.meta || {}).filter(
     ([, val]) => val !== "" && val !== undefined && val !== null
   );
@@ -173,10 +304,6 @@ export async function sendLeadNotificationEmail(
 export async function sendAppointmentNotificationEmail(
   appointment: AppointmentRecord
 ): Promise<EmailSendResult> {
-  if (!isEmailConfigured()) {
-    return { sent: false, reason: "not_configured" };
-  }
-
   return dispatchResendEmail({
     dedupKey: `appt:${appointment.id}`,
     subject: `[PTS Appointment · ${appointment.bookingRef}] ${appointment.date} ${appointment.timeSlot} IST — ${appointment.name}`,
@@ -219,10 +346,6 @@ export async function sendNewsletterNotificationEmail(subscriber: {
   source: string;
   subscribedAt: string;
 }): Promise<EmailSendResult> {
-  if (!isEmailConfigured()) {
-    return { sent: false, reason: "not_configured" };
-  }
-
   return dispatchResendEmail({
     dedupKey: `newsletter:${subscriber.email.toLowerCase()}`,
     subject: `[PTS Newsletter] New subscriber: ${subscriber.email}`,

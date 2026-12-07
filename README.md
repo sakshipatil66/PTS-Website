@@ -65,6 +65,9 @@ See `.env.example` for the full template.
 | Variable | Default / Purpose |
 | :--- | :--- |
 | `PORT` | Server port (defaults to `3000`). |
+| `RESEND_API_KEY` | Server-side Resend API key for outbound lead, appointment, and newsletter notifications. Without it, `/api/health` reports `emailConfigured: false` and email notifications are recorded as skipped in the audit log. |
+| `PTS_NOTIFICATION_FROM_EMAIL` | Verified Resend sender address (e.g., `Pawar Technology Services <no-reply@pawartechnologyservices.com>`). Defaults to `onboarding@resend.dev`, which Resend restricts to the account owner's email. |
+| `PTS_NOTIFICATION_TO_EMAIL` | Destination inbox for admin enquiry/booking alerts (defaults to `Pawartechnologyservices@gmail.com`). |
 | `VITE_BUSINESS_EMAIL` | Public contact email override in client UI (`Pawartechnologyservices@gmail.com` default). |
 | `VITE_BUSINESS_PHONE` | Public phone override in client UI. |
 | `VITE_WHATSAPP_PHONE_NUMBER` | WhatsApp quick-connect phone number (`9096649556` default). |

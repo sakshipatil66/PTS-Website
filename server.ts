@@ -93,10 +93,12 @@ import {
   isGeminiConfigured,
 } from "./server/ai.js";
 import {
+  getEmailServiceStatus,
   isEmailConfigured,
   sendAppointmentNotificationEmail,
   sendLeadNotificationEmail,
   sendNewsletterNotificationEmail,
+  type EmailSendResult,
 } from "./server/email.js";
 import { timingSafeEqualPlaintext } from "./server/storage.js";
 
@@ -391,15 +393,46 @@ async function safeAppendAuditEntry(
   }
 }
 
-async function safeSendNotification(task: () => Promise<unknown>): Promise<void> {
+async function dispatchAndTrackEmailNotification(
+  context: {
+    eventType: "lead" | "appointment" | "newsletter";
+    targetId: string;
+    actorLabel: string;
+    summary: string;
+  },
+  task: () => Promise<EmailSendResult>
+): Promise<EmailSendResult> {
+  let result: EmailSendResult;
   try {
-    await task();
+    result = await task();
   } catch (err) {
-    console.warn(
-      "[PTS Email] Post-commit notification error:",
-      err instanceof Error ? err.message : String(err)
-    );
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn("[PTS Email] Post-commit notification error:", msg);
+    result = { sent: false, reason: "unexpected_error" };
   }
+
+  const action = result.sent
+    ? "email_notification_sent"
+    : result.reason === "not_configured" || result.reason === "duplicate_suppressed"
+    ? "email_notification_skipped"
+    : "email_notification_failed";
+
+  const detail = result.sent
+    ? `${context.summary} delivered${result.messageId ? ` (id: ${result.messageId})` : ""}`
+    : `${context.summary} ${
+        action === "email_notification_skipped" ? "skipped" : "failed"
+      } (${result.reason || "unknown"})`;
+
+  await safeAppendAuditEntry({
+    actorRole: "public",
+    actorLabel: context.actorLabel,
+    action,
+    targetType: "email",
+    targetId: context.targetId,
+    detail,
+  });
+
+  return result;
 }
 
 function extractBearerToken(req: Request): string | null {
@@ -624,6 +657,7 @@ async function buildApp(): Promise<express.Express> {
       aiModel: aiStatus.model,
       ...(aiStatus.reason ? { aiReason: aiStatus.reason } : {}),
       emailConfigured: isEmailConfigured(),
+      emailStatus: getEmailServiceStatus(),
       storageMode: persistence.storageMode,
       databaseConfigured: persistence.dbConfigured,
       r2Configured: persistence.r2Configured,
@@ -786,11 +820,23 @@ async function buildApp(): Promise<express.Express> {
         targetId: savedRecord.id,
         detail: `${savedRecord.name} (${savedRecord.service || savedRecord.source})`,
       });
-      await safeSendNotification(() => sendLeadNotificationEmail(savedRecord));
+      const emailResult = await dispatchAndTrackEmailNotification(
+        {
+          eventType: "lead",
+          targetId: savedRecord.id,
+          actorLabel: savedRecord.email,
+          summary: `Lead alert (${savedRecord.type}) for ${savedRecord.name}`,
+        },
+        () => sendLeadNotificationEmail(savedRecord)
+      );
       res.status(201).json({
         ok: true,
         id: savedRecord.id,
         receivedAt: savedRecord.receivedAt,
+        emailNotification: {
+          sent: emailResult.sent,
+          ...(emailResult.reason ? { reason: emailResult.reason } : {}),
+        },
       });
     } catch {
       res.status(500).json({
@@ -821,6 +867,7 @@ async function buildApp(): Promise<express.Express> {
         new Date().toISOString()
       );
 
+      let emailResult: EmailSendResult | null = null;
       if (!subResult.alreadySubscribed) {
         await safeAppendAuditEntry({
           actorRole: "public",
@@ -830,12 +877,19 @@ async function buildApp(): Promise<express.Express> {
           targetId: subResult.id,
           detail: `Subscribed via ${parsed.data.source}`,
         });
-        await safeSendNotification(() =>
-          sendNewsletterNotificationEmail({
-            email: normalizedEmail,
-            source: parsed.data.source,
-            subscribedAt: subResult.subscribedAt,
-          })
+        emailResult = await dispatchAndTrackEmailNotification(
+          {
+            eventType: "newsletter",
+            targetId: subResult.id,
+            actorLabel: normalizedEmail,
+            summary: `Newsletter alert for ${normalizedEmail}`,
+          },
+          () =>
+            sendNewsletterNotificationEmail({
+              email: normalizedEmail,
+              source: parsed.data.source,
+              subscribedAt: subResult.subscribedAt,
+            })
         );
       }
 
@@ -844,6 +898,14 @@ async function buildApp(): Promise<express.Express> {
         id: subResult.id,
         subscribed: true,
         alreadySubscribed: subResult.alreadySubscribed,
+        ...(emailResult
+          ? {
+              emailNotification: {
+                sent: emailResult.sent,
+                ...(emailResult.reason ? { reason: emailResult.reason } : {}),
+              },
+            }
+          : {}),
       });
     } catch {
       res.status(500).json({
@@ -1405,13 +1467,23 @@ async function buildApp(): Promise<express.Express> {
         detail: `${parsed.data.name} booked ${parsed.data.service} (${parsed.data.date} ${normalizedSlot} IST · ${bookingResult.appointment.bookingRef})`,
       });
 
-      await safeSendNotification(() =>
-        sendAppointmentNotificationEmail(bookingResult.appointment)
+      const emailResult = await dispatchAndTrackEmailNotification(
+        {
+          eventType: "appointment",
+          targetId: appointmentId,
+          actorLabel: normalizedEmail,
+          summary: `Appointment alert (${bookingResult.appointment.bookingRef}) for ${parsed.data.name}`,
+        },
+        () => sendAppointmentNotificationEmail(bookingResult.appointment)
       );
 
       res.status(201).json({
         ok: true,
         appointment: bookingResult.appointment,
+        emailNotification: {
+          sent: emailResult.sent,
+          ...(emailResult.reason ? { reason: emailResult.reason } : {}),
+        },
       });
     } catch {
       res.status(500).json({
@@ -1822,11 +1894,23 @@ async function buildApp(): Promise<express.Express> {
       ticketByPriority[t.priority] = (ticketByPriority[t.priority] || 0) + 1;
     }
 
+    const allAuditLogs = await listAuditLogsRepo(200);
+    const emailAuditSummary = {
+      sent: allAuditLogs.filter((a) => a.action === "email_notification_sent").length,
+      failed: allAuditLogs.filter((a) => a.action === "email_notification_failed").length,
+      skipped: allAuditLogs.filter((a) => a.action === "email_notification_skipped").length,
+    };
+
     res.json({
       ok: true,
       aiConfigured: aiStatus.configured,
       aiAvailable: aiStatus.available,
       ...(aiStatus.reason ? { aiReason: aiStatus.reason } : {}),
+      emailConfigured: isEmailConfigured(),
+      emailStatus: {
+        ...getEmailServiceStatus(),
+        auditSummary: emailAuditSummary,
+      },
       range: {
         preset: rangeParam,
         from: fromParam || rangeStartIso.slice(0, 10),

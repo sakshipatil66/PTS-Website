@@ -135,6 +135,23 @@ type NoticeState = {
   text: string;
 } | null;
 
+interface AdminEmailStatusView {
+  configured: boolean;
+  senderMode: "custom_domain" | "resend_sandbox" | "unconfigured";
+  recipientConfigured: boolean;
+  lastAttemptAt: string | null;
+  lastOutcome: "sent" | "failed" | "skipped" | null;
+  lastReason: string | null;
+  sentCount: number;
+  failedCount: number;
+  skippedCount: number;
+  auditSummary?: {
+    sent: number;
+    failed: number;
+    skipped: number;
+  };
+}
+
 const TYPE_OPTIONS = [
   { value: "all", label: "All Types" },
   { value: "contact", label: "Contact" },
@@ -249,6 +266,7 @@ export default function AdminDashboard() {
   const [deletingSubscriberId, setDeletingSubscriberId] = useState<string | null>(null);
   const [subscriberNotice, setSubscriberNotice] = useState<NoticeState>(null);
   const [copiedFallbackLeadId, setCopiedFallbackLeadId] = useState<string | null>(null);
+  const [auditFilter, setAuditFilter] = useState<"all" | "email">("all");
 
   useEffect(() => {
     void getAdminBootstrapStatus()
@@ -1389,6 +1407,108 @@ export default function AdminDashboard() {
                       </div>
                     ))}
                   </div>
+
+                  {/* Email Notification & Delivery Health Card */}
+                  {(() => {
+                    const emailStatus = (
+                      overview as AdminOverviewData & {
+                        emailConfigured?: boolean;
+                        emailStatus?: AdminEmailStatusView;
+                      }
+                    ).emailStatus;
+                    const emailAuditEvents = auditLogs.filter((l) =>
+                      l.action.startsWith("email_notification_")
+                    );
+                    const auditSent =
+                      emailStatus?.auditSummary?.sent ??
+                      emailAuditEvents.filter((e) => e.action === "email_notification_sent")
+                        .length;
+                    const auditFailed =
+                      emailStatus?.auditSummary?.failed ??
+                      emailAuditEvents.filter((e) => e.action === "email_notification_failed")
+                        .length;
+                    const auditSkipped =
+                      emailStatus?.auditSummary?.skipped ??
+                      emailAuditEvents.filter((e) => e.action === "email_notification_skipped")
+                        .length;
+                    const configured = Boolean(emailStatus?.configured);
+                    const senderMode = emailStatus?.senderMode ?? "unconfigured";
+
+                    return (
+                      <div
+                        data-testid="admin-email-status-card"
+                        className="pts-glass-dark relative overflow-hidden p-5"
+                      >
+                        <div className="pts-hairline-cyan absolute inset-x-0 top-0 h-px opacity-70" />
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#C7D2DE]">
+                                <Mail className="h-3.5 w-3.5 text-[#35E6FF]" />
+                                Email Notification Engine
+                              </span>
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase ${
+                                  !configured
+                                    ? "border-amber-400/50 bg-amber-950/50 text-amber-200"
+                                    : senderMode === "resend_sandbox"
+                                    ? "border-[#00D9FF]/50 bg-[#071525] text-[#35E6FF]"
+                                    : "border-emerald-400/50 bg-emerald-950/50 text-emerald-200"
+                                }`}
+                              >
+                                {!configured
+                                  ? "Not Configured"
+                                  : senderMode === "resend_sandbox"
+                                  ? "Sandbox Sender (resend.dev)"
+                                  : "Verified Domain Ready"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#C7D2DE]">
+                              {!configured
+                                ? "RESEND_API_KEY is not set on the server. Submissions still save to the CRM, but automated email alerts are skipped."
+                                : senderMode === "resend_sandbox"
+                                ? "Using onboarding@resend.dev fallback. Set PTS_NOTIFICATION_FROM_EMAIL to a verified @pawartechnologyservices.com address for full delivery."
+                                : "Resend custom domain sender is configured. Delivery attempts are tracked in the System Audit Log."}
+                              {emailStatus?.lastReason
+                                ? ` Last status: ${emailStatus.lastOutcome} (${emailStatus.lastReason}).`
+                                : ""}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 text-xs">
+                            <div className="rounded-lg border border-[#14283D] bg-[#071525] px-3 py-2">
+                              <span className="text-[#94A3B8]">Sent: </span>
+                              <span className="font-mono font-bold text-emerald-300 tabular-nums">
+                                {auditSent}
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-[#14283D] bg-[#071525] px-3 py-2">
+                              <span className="text-[#94A3B8]">Skipped: </span>
+                              <span className="font-mono font-bold text-amber-300 tabular-nums">
+                                {auditSkipped}
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-[#14283D] bg-[#071525] px-3 py-2">
+                              <span className="text-[#94A3B8]">Failed: </span>
+                              <span className="font-mono font-bold text-red-300 tabular-nums">
+                                {auditFailed}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAuditFilter("email");
+                                setActiveTab("audit");
+                              }}
+                              className="rounded-lg border border-[#1E3A5F] bg-[#0B1930] px-3 py-2 font-mono text-[11px] font-semibold text-[#35E6FF] transition hover:border-[#00D9FF]"
+                            >
+                              View Email Logs
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Charts Row: Daily Volume + Monthly Enquiry Trends */}
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -3184,40 +3304,101 @@ export default function AdminDashboard() {
               {/* AUDIT LOG TAB */}
               {activeTab === "audit" && (
                 <div className="pts-glass-dark p-6">
-                  <h2 className="pts-card-title text-[#F7F9FC]">
-                    System Audit Log
-                  </h2>
-                  <p className="mt-1 text-xs text-[#C7D2DE]">
-                    Chronological ledger of inbound form submissions, CRM updates, CSV exports, and portal activity.
-                  </p>
-                  <div className="pts-table-wrap mt-5 divide-y divide-[#14283D]">
-                    {auditLogs.length === 0 ? (
-                      <p className="py-8 text-center text-sm text-[#C7D2DE]">
-                        No audit events recorded yet.
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="pts-card-title text-[#F7F9FC]">
+                        System Audit Log
+                      </h2>
+                      <p className="mt-1 text-xs text-[#C7D2DE]">
+                        Chronological ledger of inbound form submissions, email delivery outcomes, CRM updates, CSV exports, and portal activity.
                       </p>
-                    ) : (
-                      auditLogs.map((log) => (
-                        <div
-                          key={log.id}
-                          className="flex flex-col gap-1 py-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {(
+                        [
+                          { id: "all", label: `All Events (${auditLogs.length})` },
+                          {
+                            id: "email",
+                            label: `Email Delivery (${
+                              auditLogs.filter((l) =>
+                                l.action.startsWith("email_notification_")
+                              ).length
+                            })`,
+                          },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setAuditFilter(opt.id)}
+                          className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+                            auditFilter === opt.id
+                              ? "bg-[#00D9FF] text-[#071525]"
+                              : "border border-[#14283D] bg-[#071525] text-[#C7D2DE] hover:border-[#00D9FF]/50"
+                          }`}
                         >
-                          <div>
-                            <span className="mr-2 font-mono text-xs font-semibold uppercase text-[#00D9FF]">
-                              [{log.actorRole}]
-                            </span>
-                            <span className="font-semibold text-[#F7F9FC]">
-                              {log.detail}
-                            </span>
-                            <span className="ml-2 font-mono text-xs text-[#94A3B8]">
-                              ({log.action} · {log.actorLabel})
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="pts-table-wrap mt-5 divide-y divide-[#14283D]">
+                    {(() => {
+                      const visibleLogs =
+                        auditFilter === "email"
+                          ? auditLogs.filter((l) =>
+                              l.action.startsWith("email_notification_")
+                            )
+                          : auditLogs;
+                      if (visibleLogs.length === 0) {
+                        return (
+                          <p className="py-8 text-center text-sm text-[#C7D2DE]">
+                            {auditFilter === "email"
+                              ? "No email delivery events recorded yet."
+                              : "No audit events recorded yet."}
+                          </p>
+                        );
+                      }
+                      return visibleLogs.map((log) => {
+                        const isEmailFailed =
+                          log.action === "email_notification_failed";
+                        const isEmailSent =
+                          log.action === "email_notification_sent";
+                        const isEmailSkipped =
+                          log.action === "email_notification_skipped";
+                        return (
+                          <div
+                            key={log.id}
+                            className="flex flex-col gap-1 py-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div>
+                              <span
+                                className={`mr-2 font-mono text-xs font-semibold uppercase ${
+                                  isEmailFailed
+                                    ? "text-red-300"
+                                    : isEmailSent
+                                    ? "text-emerald-300"
+                                    : isEmailSkipped
+                                    ? "text-amber-300"
+                                    : "text-[#00D9FF]"
+                                }`}
+                              >
+                                [{log.targetType === "email" ? "EMAIL" : log.actorRole}]
+                              </span>
+                              <span className="font-semibold text-[#F7F9FC]">
+                                {log.detail}
+                              </span>
+                              <span className="ml-2 font-mono text-xs text-[#94A3B8]">
+                                ({log.action} · {log.actorLabel})
+                              </span>
+                            </div>
+                            <span className="shrink-0 font-mono text-xs text-[#C7D2DE] tabular-nums">
+                              {new Date(log.timestamp).toLocaleString("en-IN")}
                             </span>
                           </div>
-                          <span className="shrink-0 font-mono text-xs text-[#C7D2DE] tabular-nums">
-                            {new Date(log.timestamp).toLocaleString("en-IN")}
-                          </span>
-                        </div>
-                      ))
-                    )}
+                        );
+                      });
+                    })()}
                   </div>
                 </div>
               )}
