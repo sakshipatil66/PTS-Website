@@ -277,7 +277,7 @@ export default function EcosystemGallerySection({
                       setActiveCategory(category);
                       setSelectedIndex(null);
                     }}
-                    className={`relative min-h-[40px] shrink-0 overflow-hidden rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`relative inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap sm:min-h-[40px] sm:min-w-0 ${
                       isSelected
                         ? isDark
                           ? "border-[#00D9FF] text-[#071525]"

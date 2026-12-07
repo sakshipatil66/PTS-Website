@@ -355,14 +355,14 @@ export default function ClientPortal() {
                   Need client onboarding credentials or a workspace invite?{" "}
                   <Link
                     to="/contact"
-                    className="pts-link-underline font-semibold text-[#35E6FF]"
+                    className="pts-link-underline inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-[#35E6FF]"
                   >
                     Contact your PTS delivery coordinator
                   </Link>{" "}
                   or call{" "}
                   <a
                     href="tel:+919096649556"
-                    className="font-mono text-[#F7F9FC] hover:text-[#00D9FF]"
+                    className="inline-flex min-h-[44px] sm:min-h-0 items-center font-mono text-[#F7F9FC] hover:text-[#00D9FF]"
                   >
                     +91 90966 49556
                   </a>

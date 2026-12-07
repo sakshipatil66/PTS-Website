@@ -418,7 +418,7 @@ const CaseStudyDetail = () => {
               </p>
               <Link
                 to="/case-studies"
-                className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
               >
                 <span>Back to Case Study Index</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />

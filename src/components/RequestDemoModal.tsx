@@ -161,7 +161,7 @@ const RequestDemoModal = ({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="grid h-10 w-10 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+              className="grid h-11 w-11 sm:h-10 sm:w-10 place-items-center rounded-lg border border-[#14283D] bg-[#071525] text-[#C7D2DE] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -189,7 +189,7 @@ const RequestDemoModal = ({
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <a
                 href={directMailto}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#3478F6] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                className="inline-flex min-h-[44px] sm:h-10 items-center justify-center gap-2 rounded-lg bg-[#3478F6] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB]"
               >
                 <Mail className="h-4 w-4" />
                 Send via Email
@@ -202,7 +202,7 @@ const RequestDemoModal = ({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#35E6FF]/40 bg-[#14283D] px-3 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF]"
+                className="inline-flex min-h-[44px] sm:h-10 items-center justify-center gap-2 rounded-lg border border-[#35E6FF]/40 bg-[#14283D] px-3 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF]"
               >
                 <MessageCircle className="h-4 w-4 text-[#35E6FF]" />
                 WhatsApp Team
@@ -212,7 +212,7 @@ const RequestDemoModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-10 w-full rounded-lg border border-[#14283D] bg-[#0B192B] text-xs font-semibold text-white transition-colors hover:border-[#35E6FF] hover:bg-[#14283D]"
+              className="min-h-[44px] sm:h-10 w-full rounded-lg border border-[#14283D] bg-[#0B192B] text-xs font-semibold text-white transition-colors hover:border-[#35E6FF] hover:bg-[#14283D]"
             >
               Close
             </button>

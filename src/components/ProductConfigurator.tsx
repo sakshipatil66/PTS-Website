@@ -251,7 +251,7 @@ export default function ProductConfigurator({
                     key={step.id}
                     type="button"
                     onClick={() => setWizardStep(step.id)}
-                    className={`relative min-h-[38px] rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
+                    className={`relative min-h-[44px] sm:min-h-[38px] rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
                       active
                         ? "text-[#35E6FF]"
                         : isDark
@@ -300,7 +300,7 @@ export default function ProductConfigurator({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setCategory(item)}
-                          className={`min-h-[40px] rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                          className={`min-h-[44px] sm:min-h-[40px] rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                             active
                               ? "border-[#00D9FF] bg-[#0B1930] text-[#35E6FF]"
                               : isDark
@@ -384,7 +384,7 @@ export default function ProductConfigurator({
                           type="button"
                           aria-pressed={active}
                           onClick={() => toggleItem(mod, setModules, true)}
-                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                          className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                             active
                               ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
                               : isDark
@@ -415,7 +415,7 @@ export default function ProductConfigurator({
                             type="button"
                             aria-pressed={active}
                             onClick={() => toggleItem(intg, setIntegrations, false)}
-                            className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                            className={`flex min-h-[44px] sm:min-h-0 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                               active
                                 ? "border-[#00D9FF] bg-[#0B1930] text-[#35E6FF]"
                                 : isDark
@@ -444,7 +444,7 @@ export default function ProductConfigurator({
                             type="button"
                             aria-pressed={active}
                             onClick={() => toggleItem(plat, setPlatforms, true)}
-                            className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                            className={`flex min-h-[44px] sm:min-h-0 w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                               active
                                 ? "border-[#00D9FF] bg-[#0B1930] text-[#35E6FF]"
                                 : isDark
@@ -471,7 +471,7 @@ export default function ProductConfigurator({
             <button
               type="button"
               onClick={() => setWizardStep(1)}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isDark
                   ? "border-[#1E3A5F] text-[#C5D0DC] hover:border-[#00D9FF]"
                   : "border-[#D5DEE8] text-[#07111F] hover:border-[#0077B6]"
@@ -490,7 +490,7 @@ export default function ProductConfigurator({
             <button
               type="button"
               onClick={() => setWizardStep(2)}
-              className="pts-btn-primary min-h-[38px] px-4 py-1.5 text-xs"
+              className="pts-btn-primary min-h-[44px] sm:min-h-[38px] px-4 py-1.5 text-xs"
             >
               <span>Modules &amp; Targets</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -569,7 +569,7 @@ export default function ProductConfigurator({
             <button
               type="button"
               onClick={handleCopy}
-              className="pts-btn-secondary-dark min-h-[38px] flex-1 py-1.5 text-xs"
+              className="pts-btn-secondary-dark min-h-[44px] sm:min-h-[38px] flex-1 py-1.5 text-xs"
             >
               {copied ? (
                 <ClipboardCheck className="h-3.5 w-3.5 text-[#00D9FF]" />
@@ -581,7 +581,7 @@ export default function ProductConfigurator({
             <button
               type="button"
               onClick={handleDownloadBrief}
-              className="pts-btn-secondary-dark min-h-[38px] flex-1 py-1.5 text-xs"
+              className="pts-btn-secondary-dark min-h-[44px] sm:min-h-[38px] flex-1 py-1.5 text-xs"
             >
               <Download className="h-3.5 w-3.5 text-[#00D9FF]" />
               <span>Download .txt</span>

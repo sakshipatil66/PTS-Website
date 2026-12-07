@@ -621,7 +621,7 @@ const HeroSection = () => {
                         aria-selected={isActive}
                         aria-label={`Show slide ${idx + 1}: ${slide.titleMain}`}
                         onClick={() => goToSlide(idx)}
-                        className="flex min-h-[44px] items-center rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                        className="flex min-h-[44px] min-w-[44px] sm:min-w-0 items-center justify-center rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
                       >
                         <span
                           className={`relative block h-1.5 overflow-hidden rounded-sm transition-all duration-300 ${
@@ -773,7 +773,7 @@ const HeroSection = () => {
                 type="button"
                 onClick={() => scrollToSection("trusted-client-brands")}
                 aria-label="Scroll down to explore PTS"
-                className="group inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[#1E3A5F]/85 bg-[#071525]/85 px-4 py-1 text-[11px] font-medium text-[#C7D2DE] transition-all hover:border-[#00D9FF]/75 hover:text-[#35E6FF]"
+                className="group inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-xl border border-[#1E3A5F]/85 bg-[#071525]/85 px-4 py-1 text-[11px] font-medium text-[#C7D2DE] transition-all hover:border-[#00D9FF]/75 hover:text-[#35E6FF]"
               >
                 <span className="font-mono uppercase tracking-[0.14em]">Scroll to Explore</span>
                 <ChevronDown className="h-3.5 w-3.5 text-[#35E6FF] transition-transform duration-200 group-hover:translate-y-0.5" />

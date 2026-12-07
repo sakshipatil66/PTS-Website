@@ -188,19 +188,19 @@ const Footer = () => {
               Your 360° business and technology partner in Pune — delivering incorporation, branding, custom engineering, CRM/ERP suites, and growth advisory.
             </p>
 
-            <div className="mt-3 space-y-1.5 border-t border-[#14283D] pt-2.5 text-xs text-[#C7D2DE]">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#00D9FF]">
+            <div className="mt-3 space-y-0 border-t border-[#14283D] pt-2.5 text-xs text-[#C7D2DE] sm:space-y-1.5">
+              <p className="pb-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#00D9FF] sm:pb-0">
                 18.5196° N · 73.8787° E · Camp, Pune
               </p>
               <p className="leading-4">
                 {PTS_OFFICE_FULL_ADDRESS}.
               </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0 pt-0.5 sm:gap-y-1">
                 <a
                   href={PTS_GOOGLE_MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline sm:min-h-0"
                 >
                   <MapPin className="h-3.5 w-3.5" />
                   <span>View Map</span>
@@ -209,7 +209,7 @@ const Footer = () => {
                   href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline sm:min-h-0"
                 >
                   <Navigation className="h-3.5 w-3.5" />
                   <span>Get Directions</span>
@@ -218,7 +218,7 @@ const Footer = () => {
               <p>
                 <a
                   href="tel:+919096649556"
-                  className="font-mono text-[#FFFFFF] transition-colors hover:text-[#35E6FF] tabular-nums"
+                  className="inline-flex min-h-[44px] items-center font-mono text-[#FFFFFF] transition-colors hover:text-[#35E6FF] tabular-nums sm:min-h-0"
                 >
                   +91 90966 49556
                 </a>
@@ -226,7 +226,7 @@ const Footer = () => {
               <p>
                 <a
                   href="mailto:Pawartechnologyservices@gmail.com"
-                  className="break-all text-[#FFFFFF] transition-colors hover:text-[#35E6FF]"
+                  className="inline-flex min-h-[44px] items-center break-all text-[#FFFFFF] transition-colors hover:text-[#35E6FF] sm:min-h-0"
                 >
                   Pawartechnologyservices@gmail.com
                 </a>
@@ -295,12 +295,12 @@ const Footer = () => {
                 Services
               </h3>
             </div>
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 sm:block sm:space-y-1.5">
               {serviceLinks.map((service) => (
                 <Link
                   key={service.label}
                   to={service.to}
-                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline flex min-h-[44px] w-fit items-center text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF] sm:inline-flex sm:min-h-0"
                 >
                   {service.label}
                 </Link>
@@ -316,12 +316,12 @@ const Footer = () => {
                 Products
               </h3>
             </div>
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 sm:block sm:space-y-1.5">
               {productLinks.map((product) => (
                 <Link
                   key={product.label}
                   to={product.to}
-                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline flex min-h-[44px] w-fit items-center text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF] sm:inline-flex sm:min-h-0"
                 >
                   {product.label}
                 </Link>
@@ -337,12 +337,12 @@ const Footer = () => {
                 Industries
               </h3>
             </div>
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 sm:block sm:space-y-1.5">
               {industryLinks.map((ind) => (
                 <Link
                   key={ind.label}
                   to={ind.to}
-                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline flex min-h-[44px] w-fit items-center text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF] sm:inline-flex sm:min-h-0"
                 >
                   {ind.label}
                 </Link>
@@ -358,12 +358,12 @@ const Footer = () => {
                 Company
               </h3>
             </div>
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 sm:block sm:space-y-1.5">
               {companyLinks.map((link) => (
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="pts-link-underline block w-fit text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF]"
+                  className="pts-link-underline flex min-h-[44px] w-fit items-center text-[13px] text-[#C7D2DE] transition-colors hover:text-[#FFFFFF] sm:inline-flex sm:min-h-0"
                 >
                   {link.label}
                 </Link>
@@ -405,13 +405,13 @@ const Footer = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
                       required
-                      className="h-10 border-0 bg-transparent px-3 text-sm text-[#FFFFFF] shadow-none placeholder:text-[#94A3B8] focus-visible:ring-2 focus-visible:ring-[#35E6FF] sm:text-xs"
+                      className="min-h-[44px] sm:h-10 border-0 bg-transparent px-3 text-sm text-[#FFFFFF] shadow-none placeholder:text-[#94A3B8] focus-visible:ring-2 focus-visible:ring-[#35E6FF] sm:text-xs"
                     />
 
                     <Button
                       type="submit"
                       disabled={subscribing}
-                      className="group h-10 w-full rounded-lg bg-[#00D9FF] px-4 text-xs font-bold text-[#071525] hover:bg-[#35E6FF] focus-visible:ring-2 focus-visible:ring-[#FFFFFF] whitespace-nowrap"
+                      className="group min-h-[44px] sm:h-10 w-full rounded-lg bg-[#00D9FF] px-4 text-xs font-bold text-[#071525] hover:bg-[#35E6FF] focus-visible:ring-2 focus-visible:ring-[#FFFFFF] whitespace-nowrap"
                     >
                       {subscribing ? "Joining..." : "Subscribe"}
                       <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -450,10 +450,10 @@ const Footer = () => {
               © {new Date().getFullYear()} Pawar Technology Services. All rights reserved.
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-5">
               <Link
                 to="/privacy"
-                className="text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"
+                className="inline-flex min-h-[44px] items-center px-1 text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF] sm:min-h-0 sm:px-0"
               >
                 Privacy Policy
               </Link>
@@ -464,7 +464,7 @@ const Footer = () => {
 
               <Link
                 to="/terms"
-                className="text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"
+                className="inline-flex min-h-[44px] items-center px-1 text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF] sm:min-h-0 sm:px-0"
               >
                 Terms &amp; Conditions
               </Link>
@@ -475,7 +475,7 @@ const Footer = () => {
 
               <Link
                 to="/admin"
-                className="text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF]"
+                className="inline-flex min-h-[44px] items-center px-1 text-xs text-[#C7D2DE] transition-colors hover:text-[#35E6FF] sm:min-h-0 sm:px-0"
               >
                 Admin Console
               </Link>

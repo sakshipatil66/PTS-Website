@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router-dom";
-import { useEffect } from "react";
 import Layout from "@/components/Layout";
 import SeoHead from "@/components/common/SeoHead";
 import { AmbientCyanField, RevealBlock } from "@/components/common/MotionPrimitives";
@@ -7,13 +6,6 @@ import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
 
   return (
     <Layout>

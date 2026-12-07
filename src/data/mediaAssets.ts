@@ -78,7 +78,7 @@ export const MEDIA_PHOTOS = {
     jewelskart: "/image/jewelskart.png",
     zarinova: "/image/brand/Z.png",
     vistabellaRealty: "/image/brand/Vistabella Realty.png",
-    brandingProfile: "/image/branding/portfolio-company-profile.jpg",
+    brandingProfile: "/image/branding/portfolio-company-profile.png",
     brandingLogo: "/image/branding/portfolio-logo-design.jpg",
     engineerTesting: "/media/photos/portfolio/typing-engineer.jpg",
   },

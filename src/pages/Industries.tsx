@@ -214,7 +214,7 @@ export default function Industries() {
                           {active.caseStudyRoute ? (
                             <Link
                               to={active.caseStudyRoute}
-                              className="font-bold text-[#35E6FF] underline decoration-[#00D9FF]/60 underline-offset-4 hover:text-white"
+                              className="inline-flex min-h-[44px] sm:min-h-0 items-center font-bold text-[#35E6FF] underline decoration-[#00D9FF]/60 underline-offset-4 hover:text-white"
                             >
                               {active.caseStudyClient}
                             </Link>

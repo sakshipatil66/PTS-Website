@@ -31,6 +31,9 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           if (id.includes("node_modules/three")) return "vendor-three";
           if (id.includes("node_modules/gsap")) return "vendor-gsap";
+          if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) return "vendor-recharts";
+          if (id.includes("node_modules/framer-motion")) return "vendor-motion";
+          if (id.includes("node_modules/@radix-ui")) return "vendor-radix";
         },
       },
     },

@@ -109,14 +109,14 @@ const PrivacyPolicy = () => {
                     To request correction or deletion of your submitted contact information, please reach out to us at{" "}
                     <a
                       href="mailto:Pawartechnologyservices@gmail.com"
-                      className="font-semibold text-[#0077B6] underline underline-offset-4 hover:text-[#07111F]"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-[#0077B6] underline underline-offset-4 hover:text-[#07111F]"
                     >
                       Pawartechnologyservices@gmail.com
                     </a>{" "}
                     or call{" "}
                     <a
                       href="tel:+919096649556"
-                      className="font-semibold text-[#0077B6] underline underline-offset-4 hover:text-[#07111F]"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-[#0077B6] underline underline-offset-4 hover:text-[#07111F]"
                     >
                       +91 90966 49556
                     </a>

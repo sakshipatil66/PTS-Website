@@ -2713,7 +2713,7 @@ export default function AdminDashboard() {
                           className="pts-input-dark text-xs"
                         />
                         <input
-                          type="text"
+                          type="tel"
                           value={newClientPhone}
                           onChange={(e) => setNewClientPhone(e.target.value)}
                           placeholder="Phone (Optional)"
@@ -2750,7 +2750,7 @@ export default function AdminDashboard() {
                                 `PTS Portal Login - Email: ${createdCredential.email} | Code: ${createdCredential.accessCode}`
                               )
                             }
-                            className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#35E6FF] hover:underline"
+                            className="mt-2 inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#35E6FF] hover:underline"
                           >
                             <ClipboardCopy className="h-3.5 w-3.5" />
                             <span>Copy Invite Details</span>
@@ -3177,7 +3177,7 @@ export default function AdminDashboard() {
                                   type="button"
                                   disabled={replyingTicketId === t.id}
                                   onClick={() => void handleReplyTicket(t.id, "in_progress")}
-                                  className="min-h-[36px] rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:opacity-50"
+                                  className="min-h-[44px] sm:min-h-[36px] rounded bg-[#00D9FF] px-3 text-xs font-bold text-[#071525] transition hover:bg-[#35E6FF] disabled:opacity-50"
                                 >
                                   {replyingTicketId === t.id ? "Sending..." : "Send"}
                                 </button>
@@ -3185,7 +3185,7 @@ export default function AdminDashboard() {
                                   type="button"
                                   disabled={replyingTicketId === t.id}
                                   onClick={() => void handleReplyTicket(t.id, "resolved")}
-                                  className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs font-semibold text-[#35E6FF] hover:border-[#35E6FF] disabled:opacity-50"
+                                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1 rounded border border-[#14283D] bg-[#0B1930] px-2.5 text-xs font-semibold text-[#35E6FF] hover:border-[#35E6FF] disabled:opacity-50"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                   Resolve
@@ -3279,7 +3279,7 @@ export default function AdminDashboard() {
                             type="button"
                             disabled={deletingSubscriberId === sub.id}
                             onClick={() => void handleDeleteSubscriber(sub.id)}
-                            className="min-h-[36px] rounded border border-[#14283D] bg-[#071525] px-3 py-1 text-xs text-[#C7D2DE] transition hover:border-red-500/40 hover:text-red-300 disabled:opacity-50"
+                            className="min-h-[44px] sm:min-h-[36px] rounded border border-[#14283D] bg-[#071525] px-3 py-1 text-xs text-[#C7D2DE] transition hover:border-red-500/40 hover:text-red-300 disabled:opacity-50"
                           >
                             {deletingSubscriberId === sub.id ? "Removing..." : "Remove"}
                           </button>
@@ -3322,7 +3322,7 @@ export default function AdminDashboard() {
                           key={opt.id}
                           type="button"
                           onClick={() => setAuditFilter(opt.id)}
-                          className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+                          className={`min-h-[44px] sm:min-h-0 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
                             auditFilter === opt.id
                               ? "bg-[#00D9FF] text-[#071525]"
                               : "border border-[#14283D] bg-[#071525] text-[#C7D2DE] hover:border-[#00D9FF]/50"

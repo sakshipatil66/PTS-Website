@@ -87,7 +87,7 @@ export default function BrandIntroSection() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setViewMode(tab.id)}
-                  className={`relative min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`relative min-h-[44px] sm:min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                     selected
                       ? "text-[#35E6FF]"
                       : "text-[#475569] hover:text-[#07111F]"
@@ -156,7 +156,7 @@ export default function BrandIntroSection() {
                     </Link>
                     <Link
                       to="/about"
-                      className="pts-link-underline min-h-[40px] text-xs font-semibold text-[#07111F] transition-colors hover:text-[#3478F6]"
+                      className="pts-link-underline inline-flex min-h-[44px] sm:min-h-[40px] items-center text-xs font-semibold text-[#07111F] transition-colors hover:text-[#3478F6]"
                     >
                       Read Our Philosophy →
                     </Link>
@@ -199,7 +199,7 @@ export default function BrandIntroSection() {
 
                           <Link
                             to={pillar.href}
-                            className="mt-3 inline-flex items-center gap-2 border-t border-[#E2E8F0] pt-2.5 text-xs font-semibold tracking-[0.04em] text-[#07111F] transition-colors group-hover:text-[#3478F6]"
+                            className="mt-3 inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 border-t border-[#E2E8F0] pt-2.5 text-xs font-semibold tracking-[0.04em] text-[#07111F] transition-colors group-hover:text-[#3478F6]"
                           >
                             <span>Explore Discipline</span>
                             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />

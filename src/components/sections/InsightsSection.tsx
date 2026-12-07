@@ -71,7 +71,7 @@ export default function InsightsSection() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`relative min-h-[38px] overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap sm:min-h-[38px] sm:min-w-0 ${
                   active
                     ? "border-[#07111F] text-[#35E6FF] shadow-sm"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -156,7 +156,7 @@ export default function InsightsSection() {
 
                       <Link
                         to={`/blog/${featuredPost.slug}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0077B6] transition-colors hover:text-[#07111F]"
+                        className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs font-bold text-[#0077B6] transition-colors hover:text-[#07111F]"
                       >
                         <span>Read Full Article</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -217,7 +217,7 @@ export default function InsightsSection() {
                         </span>
                         <Link
                           to={`/blog/${post.slug}`}
-                          className="inline-flex shrink-0 items-center gap-1 font-bold text-[#0077B6] hover:text-[#07111F]"
+                          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-end gap-1 font-bold text-[#0077B6] hover:text-[#07111F] sm:min-h-0 sm:min-w-0 sm:justify-start"
                         >
                           <span>Read</span>
                           <ArrowRight className="h-3.5 w-3.5" />

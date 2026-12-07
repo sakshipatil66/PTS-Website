@@ -386,7 +386,7 @@ const Services = () => {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setSelectedCategory(cat)}
-                        className={`relative min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
+                        className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] sm:min-h-[40px] sm:min-w-0 ${
                           active
                             ? "border-[#00D9FF] text-[#35E6FF] shadow-sm"
                             : "border-[#D5DEE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -412,14 +412,14 @@ const Services = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search capabilities, React, GST..."
                     aria-label="Search PTS services"
-                    className="min-h-[40px] w-full rounded-xl border border-[#D5DEE8] bg-white py-1.5 pl-9 pr-8 text-xs text-[#07111F] placeholder:text-[#64748B] focus:border-[#0077B6] focus:outline-none"
+                    className="min-h-[44px] sm:min-h-[40px] w-full rounded-xl border border-[#D5DEE8] bg-white py-1.5 pl-9 pr-11 text-sm sm:text-xs text-[#07111F] placeholder:text-[#64748B] focus:border-[#0077B6] focus:outline-none"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear service search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#07111F]"
+                      className="absolute right-0.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-[#64748B] hover:text-[#07111F]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -542,21 +542,21 @@ const Services = () => {
                     <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#E2E8F0] pt-5">
                       <Link
                         to={service.href}
-                        className="pts-btn-primary !min-h-[42px] !px-4 !text-xs whitespace-nowrap"
+                        className="pts-btn-primary !min-h-[44px] sm:!min-h-[42px] !px-4 !text-xs whitespace-nowrap"
                       >
                         <span>Explore Service</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       <Link
                         to={`/contact?service=${encodeURIComponent(service.title)}`}
-                        className="pts-btn-secondary-light !min-h-[42px] !px-4 !text-xs whitespace-nowrap"
+                        className="pts-btn-secondary-light !min-h-[44px] sm:!min-h-[42px] !px-4 !text-xs whitespace-nowrap"
                       >
                         Request Quote
                       </Link>
                       <button
                         type="button"
                         onClick={() => openBookingFor(service.title)}
-                        className="pts-btn-secondary-light !min-h-[42px] !px-4 !text-xs whitespace-nowrap"
+                        className="pts-btn-secondary-light !min-h-[44px] sm:!min-h-[42px] !px-4 !text-xs whitespace-nowrap"
                       >
                         Book Call
                       </button>
@@ -564,7 +564,7 @@ const Services = () => {
                         type="button"
                         aria-pressed={isInBundle}
                         onClick={() => toggleBundleService(service.title)}
-                        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
+                        className={`inline-flex min-h-[44px] sm:min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
                           isInBundle
                             ? "border-[#0077B6] bg-[#071525] text-[#35E6FF]"
                             : "border-[#D5DEE8] bg-[#FAFBFD] text-[#07111F] hover:border-[#0077B6]"
@@ -725,7 +725,7 @@ const Services = () => {
                   to={`/contact?services=${encodeURIComponent(
                     bundleServices.join(", ")
                   )}`}
-                  className="pts-btn-cyan !min-h-[38px] !px-4 !text-xs whitespace-nowrap"
+                  className="pts-btn-cyan !min-h-[44px] sm:!min-h-[38px] !px-4 !text-xs whitespace-nowrap"
                 >
                   <span>Build Bundle Quote</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -733,7 +733,7 @@ const Services = () => {
                 <button
                   type="button"
                   onClick={() => openBookingFor(bundleServices.join(" + "))}
-                  className="pts-btn-secondary-dark !min-h-[38px] !px-3.5 !text-xs whitespace-nowrap"
+                  className="pts-btn-secondary-dark !min-h-[44px] sm:!min-h-[38px] !px-3.5 !text-xs whitespace-nowrap"
                 >
                   Book Bundle Call
                 </button>
@@ -741,7 +741,7 @@ const Services = () => {
                   type="button"
                   onClick={() => setBundleServices([])}
                   aria-label="Clear scope bundle"
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#07111F] text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
+                  className="grid h-11 w-11 sm:h-9 sm:w-9 place-items-center rounded-lg border border-[#1E3A5F] bg-[#07111F] text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>

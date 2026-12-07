@@ -550,7 +550,7 @@ const Products = () => {
                       <td className="px-6 py-4 text-right">
                         <Link
                           to={p.href}
-                          className="inline-flex min-h-[38px] items-center gap-1 font-mono text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                          className="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1 font-mono text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
                         >
                           <span>Inspect {p.shortName}</span>
                           <ArrowRight className="h-3.5 w-3.5" />

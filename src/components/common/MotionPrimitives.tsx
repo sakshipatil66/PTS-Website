@@ -1315,7 +1315,7 @@ export function SplitComparisonSlider({
           <button
             type="button"
             onClick={() => setSplitPct(22)}
-            className={`min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+            className={`min-h-[44px] sm:min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
               splitPct < 38
                 ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
                 : "border-[#14283D] text-[#94A3B8] hover:text-white"
@@ -1326,7 +1326,7 @@ export function SplitComparisonSlider({
           <button
             type="button"
             onClick={() => setSplitPct(50)}
-            className={`min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+            className={`min-h-[44px] sm:min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
               splitPct >= 38 && splitPct <= 62
                 ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
                 : "border-[#14283D] text-[#94A3B8] hover:text-white"
@@ -1337,7 +1337,7 @@ export function SplitComparisonSlider({
           <button
             type="button"
             onClick={() => setSplitPct(78)}
-            className={`min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+            className={`min-h-[44px] sm:min-h-[34px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
               splitPct > 62
                 ? "border-[#F59E0B]/70 bg-[#F59E0B]/10 text-[#FCD34D]"
                 : "border-[#14283D] text-[#94A3B8] hover:text-white"
@@ -1647,7 +1647,7 @@ export function ChapterNavRail({ chapters }: { chapters: ChapterItem[] }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Open 9-chapter homepage navigator"
-            className="flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#14283D] bg-[#040A13]/95 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg backdrop-blur-md"
+            className="flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-lg border border-[#14283D] bg-[#040A13]/95 px-3 py-1.5 text-[11px] font-medium text-white shadow-lg backdrop-blur-md"
           >
             <span className="font-mono font-bold text-[#00D9FF]">
               {activeChapter.code}
@@ -1972,7 +1972,7 @@ export function AnimatedTimelineTrack({
               key={step.code + idx}
               type="button"
               onClick={() => onSelect?.(idx)}
-              className={`group relative rounded-lg border px-2.5 py-2 text-left transition-all ${
+              className={`group relative min-h-[48px] sm:min-h-0 rounded-lg border px-2.5 py-2 text-left transition-all ${
                 active
                   ? isLight
                     ? "border-[#0077B6] bg-[#EFF6FF] shadow-sm"

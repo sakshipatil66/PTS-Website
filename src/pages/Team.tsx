@@ -334,7 +334,7 @@ const Team = () => {
                 href={PTS_GOOGLE_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#475569] transition-colors hover:text-[#0077B6]"
+                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 text-xs font-semibold text-[#475569] transition-colors hover:text-[#0077B6]"
               >
                 <MapPin className="h-4 w-4 text-[#0077B6]" />
                 <span>Sadhu Vaswani Chowk, Camp, Pune</span>

@@ -471,7 +471,7 @@ export default function Cybersecurity() {
               <div className="mt-8 space-y-4 border-t border-[#14283D] pt-6 text-sm">
                 <a
                   href="mailto:Pawartechnologyservices@gmail.com"
-                  className="flex items-center gap-3 text-white transition hover:text-[#35E6FF]"
+                  className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-3 text-white transition hover:text-[#35E6FF]"
                 >
                   <Mail className="h-4 w-4 text-[#00D9FF]" />
                   <span>Pawartechnologyservices@gmail.com</span>

@@ -252,7 +252,7 @@ export default function PTSGuideWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close PTS Guide"
-                className="grid h-9 w-9 place-items-center rounded-md border border-[#14283D] text-[#C7D2DE] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                className="grid h-11 w-11 sm:h-9 sm:w-9 place-items-center rounded-md border border-[#14283D] text-[#C7D2DE] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -263,7 +263,7 @@ export default function PTSGuideWidget() {
               <button
                 type="button"
                 onClick={() => setTab("navigate")}
-                className={`min-h-[38px] rounded-lg py-1.5 text-xs font-semibold transition ${
+                className={`min-h-[44px] sm:min-h-[38px] rounded-lg py-1.5 text-xs font-semibold transition ${
                   tab === "navigate"
                     ? "bg-[#00D9FF] text-[#071525] font-bold"
                     : "text-[#C7D2DE] hover:bg-[#0B1930]"
@@ -274,7 +274,7 @@ export default function PTSGuideWidget() {
               <button
                 type="button"
                 onClick={() => setTab("search")}
-                className={`inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
                   tab === "search"
                     ? "bg-[#00D9FF] text-[#071525] font-bold"
                     : "text-[#C7D2DE] hover:bg-[#0B1930]"
@@ -286,7 +286,7 @@ export default function PTSGuideWidget() {
               <button
                 type="button"
                 onClick={() => setTab("ask")}
-                className={`inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
                   tab === "ask"
                     ? "bg-[#00D9FF] text-[#071525] font-bold"
                     : "text-[#C7D2DE] hover:bg-[#0B1930]"
@@ -394,14 +394,14 @@ export default function PTSGuideWidget() {
                                 ?.scrollIntoView({ behavior: "smooth" });
                             }, 220);
                           }}
-                          className="h-9 rounded-lg border border-[#00D9FF]/50 bg-[#040A13] px-3 text-xs font-semibold text-[#35E6FF]"
+                          className="h-11 sm:h-9 rounded-lg border border-[#00D9FF]/50 bg-[#040A13] px-3 text-xs font-semibold text-[#35E6FF]"
                         >
                           Open Smart Solution Finder
                         </button>
                         <button
                           type="button"
                           onClick={() => setTab("search")}
-                          className="h-9 rounded-lg bg-[#14283D] px-3 text-xs font-semibold text-[#FFFFFF]"
+                          className="h-11 sm:h-9 rounded-lg bg-[#14283D] px-3 text-xs font-semibold text-[#FFFFFF]"
                         >
                           Search Catalog
                         </button>
@@ -418,7 +418,7 @@ export default function PTSGuideWidget() {
                               key={item.to}
                               type="button"
                               onClick={() => handleNavigate(item.to)}
-                              className="flex w-full items-center justify-between rounded-lg bg-[#040A13] px-2.5 py-1.5 text-left text-xs text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                              className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between rounded-lg bg-[#040A13] px-2.5 py-1.5 text-left text-xs text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
                             >
                               <span className="truncate font-medium">{item.title}</span>
                               <ArrowRight className="h-3 w-3 shrink-0 text-[#00D9FF]" />
@@ -491,7 +491,7 @@ export default function PTSGuideWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close PTS Solution Finder" : "Open PTS Solution Finder"}
         aria-expanded={open}
-        className="flex h-10 min-w-[40px] items-center justify-center gap-2 rounded-xl border border-[#00D9FF]/45 bg-[#071525]/95 px-2.5 text-xs font-semibold text-[#FFFFFF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:h-11 sm:px-3.5"
+        className="flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-xl border border-[#00D9FF]/45 bg-[#071525]/95 px-2.5 text-xs font-semibold text-[#FFFFFF] shadow-[0_12px_32px_rgba(4,10,19,0.72)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#00D9FF] hover:bg-[#0B1930] sm:px-3.5"
       >
         <Compass className="h-4 w-4 text-[#00D9FF]" />
         <span className="hidden md:inline">Solution Finder</span>

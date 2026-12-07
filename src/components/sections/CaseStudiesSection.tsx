@@ -143,7 +143,7 @@ const CaseStudiesSection = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveFilter(filter)}
-                className={`relative min-h-[38px] shrink-0 overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] whitespace-nowrap ${
+                className={`relative inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-lg border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] whitespace-nowrap sm:min-h-[38px] sm:min-w-0 ${
                   active
                     ? "border-[#040A13] text-[#35E6FF]"
                     : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -240,17 +240,17 @@ const CaseStudiesSection = () => {
                   <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3">
                     <Link
                       to={`/case-studies/${study.id}`}
-                      className="pts-link-underline inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6]"
+                      className="pts-link-underline inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#0077B6] sm:min-h-[38px] sm:min-w-0"
                     >
                       <span>Case Study</span>
                       <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
                     </Link>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <button
                         type="button"
                         onClick={() => setSelectedStudy(study)}
-                        className="min-h-[38px] text-xs font-semibold text-[#475569] hover:text-[#07111F]"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-xs font-semibold text-[#475569] hover:text-[#07111F] sm:min-h-[38px] sm:min-w-0"
                       >
                         Quick View
                       </button>
@@ -260,7 +260,7 @@ const CaseStudiesSection = () => {
                           href={study.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap sm:min-h-[38px] sm:min-w-0"
                         >
                           <span>Live</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -269,7 +269,7 @@ const CaseStudiesSection = () => {
                         <button
                           type="button"
                           onClick={() => openConsultationForStudy(study)}
-                          className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap"
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline whitespace-nowrap sm:min-h-[38px] sm:min-w-0"
                         >
                           <span>Consult</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />

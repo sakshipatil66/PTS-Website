@@ -170,7 +170,7 @@ const ProjectsShowcase = () => {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => selectProject(idx)}
-                className={`relative flex min-h-[36px] flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] whitespace-nowrap ${
+                className={`relative flex min-h-[44px] sm:min-h-[36px] flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] whitespace-nowrap ${
                   isSelected
                     ? "text-[#071525]"
                     : "text-[#C5D0DC] hover:bg-[#0B192B]/80 hover:text-white"

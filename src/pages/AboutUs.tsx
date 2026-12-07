@@ -342,7 +342,10 @@ const AboutUs = () => {
             aria-label="Breadcrumb"
             className="mb-6 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#94A3B8]"
           >
-            <Link to="/" className="transition hover:text-white">
+            <Link
+              to="/"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center transition hover:text-white sm:min-h-0 sm:min-w-0 sm:justify-start"
+            >
               Home
             </Link>
             <span className="text-[#00D9FF]">/</span>
@@ -414,12 +417,12 @@ const AboutUs = () => {
                     <p className="mt-1 text-sm font-semibold text-white">
                       {PTS_OFFICE_FULL_ADDRESS}
                     </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <div className="mt-2 flex flex-wrap items-center gap-3 sm:mt-3">
                       <a
                         href={PTS_GOOGLE_MAPS_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-white hover:underline"
+                        className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-white hover:underline"
                       >
                         <MapPin className="h-3.5 w-3.5" />
                         <span>View Map</span>
@@ -428,7 +431,7 @@ const AboutUs = () => {
                         href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-white hover:underline"
+                        className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-white hover:underline"
                       >
                         <Navigation className="h-3.5 w-3.5" />
                         <span>Get Directions</span>
@@ -517,7 +520,7 @@ const AboutUs = () => {
                     href={`#${chap.id}`}
                     onClick={() => setActiveNarrativeId(chap.id)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-sm transition-all ${
+                    className={`inline-flex min-h-[44px] sm:min-h-[42px] shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-sm transition-all ${
                       isActive
                         ? "border-[#071525] bg-[#071525] text-[#35E6FF]"
                         : "border-[#D5DEE8] bg-white text-[#07111F] hover:border-[#0077B6] hover:bg-[#071525] hover:text-[#35E6FF]"
@@ -652,7 +655,7 @@ const AboutUs = () => {
                             <div className="mt-5">
                               <Link
                                 to={chap.cta.to}
-                                className="pts-link-underline inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#0077B6] hover:text-[#3478F6]"
+                                className="pts-link-underline inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#0077B6] hover:text-[#3478F6]"
                               >
                                 <span>{chap.cta.label}</span>
                                 <ArrowRight className="h-3.5 w-3.5" />
@@ -875,7 +878,7 @@ const AboutUs = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${member.name} LinkedIn profile`}
-                        className="absolute bottom-3 right-3 z-10 grid h-10 w-10 place-items-center rounded-lg border border-[#00D9FF]/50 bg-[#071525]/90 text-[#35E6FF] transition hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
+                        className="absolute bottom-3 right-3 z-10 grid h-11 w-11 sm:h-10 sm:w-10 place-items-center rounded-lg border border-[#00D9FF]/50 bg-[#071525]/90 text-[#35E6FF] transition hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
                       >
                         <Linkedin className="h-4 w-4" />
                       </a>

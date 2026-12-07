@@ -409,7 +409,7 @@ export default function BusinessROICalculator({
                       key={amt}
                       type="button"
                       onClick={() => setInvestment(amt)}
-                      className={`px-2 py-0.5 text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      className={`min-h-[44px] sm:min-h-0 px-2.5 py-0.5 text-[11px] font-semibold border transition-colors cursor-pointer ${
                         investment === amt
                           ? "bg-[#0A1424] text-[#00D9FF] border-[#0A1424]"
                           : "bg-white text-[#52657D] border-[#DCE5F0] hover:border-[#0082B3]"

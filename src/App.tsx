@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,71 +14,81 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SectionErrorBoundary from "@/components/common/SectionErrorBoundary";
 import EntranceSplash from "@/components/common/EntranceSplash";
 
-// Pages
+// Eager primary entry & fallback
 import Index from "./pages/Index";
-import AboutUs from "./pages/AboutUs";
-import Services from "./pages/Services";
-import Products from "./pages/Products";
-import CaseStudies from "./pages/CaseStudies";
-import CaseStudyDetail from "./pages/CaseStudyDetail";
-import Blog from "./pages/Blog";
-import BlogDetail from "./pages/BlogDetail";
-import TrustedBusinessPartners from "./pages/TrustedBusinessPartners";
-import Team from "./pages/Team";
-import Careers from "./pages/Careers";
-import Contact from "./pages/Contact";
-import Appointment from "./pages/Appointment";
-import Projects from "./pages/Projects";
-import ProjectDetail from "./pages/ProjectDetail";
-import CRM from "./pages/products/CRM";
-import LMS from "./pages/products/LMS";
-import ERP from "./pages/products/ERP";
-import Billing from "./pages/products/Billing";
-import GrowthResults from "./pages/GrowthResults";
-import GrowthCaseStudy from "./pages/GrowthCaseStudy";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsOfService from "./pages/TermsOfService";
-import Testimonials from "./pages/Testimonials";
-import Industries from "./pages/Industries";
-import TechStack from "./pages/TechStack";
-import ClientPortal from "./pages/ClientPortal";
-import AdminDashboard from "./pages/AdminDashboard";
-
-// Startup
-import BusinessPlanning from "./pages/startup/BusinessPlanning";
-import MVPDevelopment from "./pages/startup/MVPDevelopment";
-import MarketResearch from "./pages/startup/MarketResearch";
-import ResumeServices from "./pages/startup/ResumeServices";
-import StartupDigitalMarketing from "./pages/startup/DigitalMarketing";
-
-// Growth
-import SEOServices from "./pages/growth/SEOServices";
-import SocialMediaGrowth from "./pages/growth/SocialMediaGrowth";
-import ContentStrategy from "./pages/growth/ContentStrategy";
-import LeadGeneration from "./pages/growth/LeadGeneration";
-
-// Services
-import HRServiceDetail from "./pages/services/HRServiceDetail";
-
-// Business
-import CompanyRegistration from "./components/business/CompanyRegistration";
-import Branding from "./components/business/Branding";
-import WebsiteDevelopment from "./components/business/WebsiteDevelopment";
-import SoftwareDevelopment from "./components/business/SoftwareDevelopment";
-import DigitalMarketingBusiness from "./components/business/DigitalMarketing";
-import SupportHiring from "./components/business/SupportHiring";
-import RealEstate from "./components/business/RealEstate";
-import LoanSupport from "./components/business/LoanSupport";
-import LeadSalesGeneration from "./components/business/lead-sales-generation";
-
-// IT
-import CloudServices from "./components/it/CloudServices";
-import DevOps from "./components/it/DevOps";
-import Cybersecurity from "./components/it/Cybersecurity";
-
 import NotFound from "./pages/NotFound";
 
+// Code-split secondary, product, business, IT, portal & admin routes
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const Services = lazy(() => import("./pages/Services"));
+const Products = lazy(() => import("./pages/Products"));
+const CaseStudies = lazy(() => import("./pages/CaseStudies"));
+const CaseStudyDetail = lazy(() => import("./pages/CaseStudyDetail"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogDetail = lazy(() => import("./pages/BlogDetail"));
+const TrustedBusinessPartners = lazy(() => import("./pages/TrustedBusinessPartners"));
+const Team = lazy(() => import("./pages/Team"));
+const Careers = lazy(() => import("./pages/Careers"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Appointment = lazy(() => import("./pages/Appointment"));
+const Projects = lazy(() => import("./pages/Projects"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const CRM = lazy(() => import("./pages/products/CRM"));
+const LMS = lazy(() => import("./pages/products/LMS"));
+const ERP = lazy(() => import("./pages/products/ERP"));
+const Billing = lazy(() => import("./pages/products/Billing"));
+const GrowthResults = lazy(() => import("./pages/GrowthResults"));
+const GrowthCaseStudy = lazy(() => import("./pages/GrowthCaseStudy"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const Testimonials = lazy(() => import("./pages/Testimonials"));
+const Industries = lazy(() => import("./pages/Industries"));
+const TechStack = lazy(() => import("./pages/TechStack"));
+const ClientPortal = lazy(() => import("./pages/ClientPortal"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+
+// Startup
+const BusinessPlanning = lazy(() => import("./pages/startup/BusinessPlanning"));
+const MVPDevelopment = lazy(() => import("./pages/startup/MVPDevelopment"));
+const MarketResearch = lazy(() => import("./pages/startup/MarketResearch"));
+const ResumeServices = lazy(() => import("./pages/startup/ResumeServices"));
+const StartupDigitalMarketing = lazy(() => import("./pages/startup/DigitalMarketing"));
+
+// Growth
+const SEOServices = lazy(() => import("./pages/growth/SEOServices"));
+const SocialMediaGrowth = lazy(() => import("./pages/growth/SocialMediaGrowth"));
+const ContentStrategy = lazy(() => import("./pages/growth/ContentStrategy"));
+const LeadGeneration = lazy(() => import("./pages/growth/LeadGeneration"));
+
+// Services
+const HRServiceDetail = lazy(() => import("./pages/services/HRServiceDetail"));
+
+// Business
+const CompanyRegistration = lazy(() => import("./components/business/CompanyRegistration"));
+const Branding = lazy(() => import("./components/business/Branding"));
+const WebsiteDevelopment = lazy(() => import("./components/business/WebsiteDevelopment"));
+const SoftwareDevelopment = lazy(() => import("./components/business/SoftwareDevelopment"));
+const DigitalMarketingBusiness = lazy(() => import("./components/business/DigitalMarketing"));
+const SupportHiring = lazy(() => import("./components/business/SupportHiring"));
+const RealEstate = lazy(() => import("./components/business/RealEstate"));
+const LoanSupport = lazy(() => import("./components/business/LoanSupport"));
+const LeadSalesGeneration = lazy(() => import("./components/business/lead-sales-generation"));
+
+// IT
+const CloudServices = lazy(() => import("./components/it/CloudServices"));
+const DevOps = lazy(() => import("./components/it/DevOps"));
+const Cybersecurity = lazy(() => import("./components/it/Cybersecurity"));
+
 const queryClient = new QueryClient();
+
+const RouteFallback = () => (
+  <div
+    className="flex min-h-screen items-center justify-center bg-[#040A13] text-[#35E6FF]"
+    aria-label="Loading page"
+  >
+    <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#14283D] border-t-[#00D9FF]" />
+  </div>
+);
 
 const App = () => {
   return (
@@ -108,6 +119,7 @@ const App = () => {
               </div>
             }
           >
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             {/* HOME */}
             <Route path="/" element={<Index />} />
@@ -192,6 +204,7 @@ const App = () => {
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
           </SectionErrorBoundary>
         </BrowserRouter>
       </TooltipProvider>

@@ -519,7 +519,7 @@ const BookingModal = ({
                     href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#35E6FF]/45 bg-[#0B192B] px-3 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF]"
+                    className="inline-flex min-h-[44px] sm:h-10 items-center justify-center gap-2 rounded-md border border-[#35E6FF]/45 bg-[#0B192B] px-3 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF]"
                   >
                     <Navigation className="h-3.5 w-3.5" />
                     <span>Get Directions</span>
@@ -531,7 +531,7 @@ const BookingModal = ({
             <div className="mb-4 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
               <a
                 href={directMailto}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#3478F6] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#35E6FF] hover:text-[#07111F]"
+                className="inline-flex min-h-[44px] sm:h-10 items-center justify-center gap-2 rounded-lg bg-[#3478F6] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#35E6FF] hover:text-[#07111F]"
               >
                 <Mail className="h-4 w-4" />
                 Send via Email
@@ -546,7 +546,7 @@ const BookingModal = ({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#35E6FF]/45 bg-[#14283D] px-3 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF]"
+                className="inline-flex min-h-[44px] sm:h-10 items-center justify-center gap-2 rounded-lg border border-[#35E6FF]/45 bg-[#14283D] px-3 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF]"
               >
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp Team
@@ -624,6 +624,7 @@ const BookingModal = ({
                   value={formData.phone}
                   onChange={(val) => setFormData({ ...formData, phone: val })}
                   id="booking-phone"
+                  type="tel"
                   placeholder="+91 90966 49556"
                   required
                 />

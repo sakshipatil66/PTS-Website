@@ -352,7 +352,7 @@ export default function InteractiveProductDemo({
             </div>
             <Link
               to={`/contact?product=${encodeURIComponent(productMeta.contactParam)}`}
-              className="font-mono text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#00D9FF]"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center font-mono text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#00D9FF]"
             >
               Discuss Custom Deployment →
             </Link>
@@ -504,7 +504,7 @@ export default function InteractiveProductDemo({
                           <button
                             type="button"
                             onClick={() => advanceLeadStage(lead.id)}
-                            className="rounded-md border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                            className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-md border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
                           >
                             Advance Stage →
                           </button>
@@ -553,7 +553,7 @@ export default function InteractiveProductDemo({
                         key={branch}
                         type="button"
                         onClick={() => setErpBranch(branch)}
-                        className={`min-h-[38px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 py-1.5 text-xs font-semibold transition-colors sm:min-h-[38px] sm:min-w-0 ${
                           erpBranch === branch
                             ? "bg-[#14283D] text-[#35E6FF]"
                             : "text-[#9FB0C3] hover:text-white"
@@ -628,7 +628,7 @@ export default function InteractiveProductDemo({
                                       )
                                     )
                                   }
-                                  className="rounded-md border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                                  className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-md border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
                                 >
                                   {item.poRaised ? "Clear PO Flag" : "Raise Reorder PO"}
                                 </button>
@@ -690,7 +690,7 @@ export default function InteractiveProductDemo({
                                 )
                               )
                             }
-                            className="rounded-lg bg-[#00D9FF] px-3.5 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
+                            className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-lg bg-[#00D9FF] px-3.5 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
                           >
                             {po.approved ? "Revert Status" : "Approve Batch"}
                           </button>
@@ -751,7 +751,7 @@ export default function InteractiveProductDemo({
                         <button
                           type="button"
                           onClick={() => setPayrollVerified((v) => !v)}
-                          className="rounded-lg bg-[#00D9FF] px-4 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
+                          className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-lg bg-[#00D9FF] px-4 py-1.5 text-xs font-semibold text-[#071525] transition-colors hover:bg-[#35E6FF]"
                         >
                           {payrollVerified ? "Undo Approval" : "Verify Payroll Run"}
                         </button>
@@ -991,7 +991,7 @@ export default function InteractiveProductDemo({
                     <button
                       type="button"
                       onClick={onBookConsultation}
-                      className="text-xs font-semibold text-[#35E6FF] hover:text-white"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center text-xs font-semibold text-[#35E6FF] hover:text-white"
                     >
                       Book BIS Implementation →
                     </button>

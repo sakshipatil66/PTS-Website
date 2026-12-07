@@ -431,7 +431,7 @@ export default function IndustriesSection() {
                           >
                             <Link
                               to={item.href}
-                              className="inline-flex items-center gap-1 rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
                             >
                               <span>{item.label}</span>
                               <ArrowUpRight className="h-3 w-3 text-[#00D9FF]" />
@@ -453,7 +453,7 @@ export default function IndustriesSection() {
 
                     <Link
                       to="/contact"
-                      className="pts-link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5D0DC] transition-colors hover:text-[#35E6FF] whitespace-nowrap"
+                      className="pts-link-underline inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs font-semibold text-[#C5D0DC] transition-colors hover:text-[#35E6FF] whitespace-nowrap"
                     >
                       <span>Enquire for {active.name}</span>
                       <ArrowRight className="h-3.5 w-3.5" />

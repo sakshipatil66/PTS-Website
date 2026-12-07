@@ -126,7 +126,7 @@ export default function EntranceSplash() {
       role="dialog"
       aria-modal="false"
       onClick={dismiss}
-      className={`fixed inset-0 z-[150] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_78%_68%_at_50%_46%,#0B1728_0%,#07111F_52%,#040A13_100%)] px-5 text-[#F5F7FA] select-none transition-[opacity,transform] duration-[460ms] ease-out sm:px-8 ${
+      className={`fixed inset-0 z-[150] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_78%_68%_at_50%_46%,#0B1728_0%,#07111F_52%,#040A13_100%)] px-5 text-[#F5F7FA] select-none transition-[opacity,transform] duration-500 ease-out sm:px-8 ${
         exiting
           ? "pointer-events-none scale-[1.035] opacity-0"
           : "scale-100 opacity-100"
@@ -310,14 +310,14 @@ export default function EntranceSplash() {
         />
 
         {/* Exact Corporate Name Reveal */}
-        <motion.h1
+        <motion.p
           initial={{ opacity: 0, y: 12, letterSpacing: "0.34em" }}
           animate={{ opacity: 1, y: 0, letterSpacing: "0.22em" }}
           transition={{ duration: 0.72, delay: 1.05, ease: [0.16, 1, 0.3, 1] }}
           className="mt-4 text-center font-display text-sm font-bold uppercase text-[#FFFFFF] [text-shadow:0_2px_18px_rgba(0,217,255,0.28)] sm:text-lg md:text-xl"
         >
           PAWAR TECHNOLOGY SERVICES
-        </motion.h1>
+        </motion.p>
 
         {/* Refined Tagline */}
         <motion.p

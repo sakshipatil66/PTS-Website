@@ -206,7 +206,7 @@ const Projects = () => {
                     setIndustryFilter(industry);
                     setVisibleCount(9);
                   }}
-                  className={`relative min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
+                  className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] sm:min-h-[38px] sm:min-w-0 ${
                     active
                       ? "border-[#0077B6] text-white"
                       : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -371,7 +371,7 @@ const Projects = () => {
                             <button
                               type="button"
                               onClick={() => setVisibleCount(remainingProjects.length)}
-                              className="pts-link-underline text-xs font-semibold text-[#0077B6]"
+                              className="pts-link-underline min-h-[44px] sm:min-h-0 text-xs font-semibold text-[#0077B6]"
                             >
                               Show All ({remainingProjects.length}) →
                             </button>

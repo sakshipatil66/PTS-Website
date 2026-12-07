@@ -132,7 +132,7 @@ export default function WhyChoosePTSSection() {
                 </div>
                 <Link
                   to="/contact"
-                  className="mt-4 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#35E6FF] transition-colors hover:text-white"
+                  className="mt-4 inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#35E6FF] transition-colors hover:text-white"
                 >
                   <span>Speak With Our Pune Team</span>
                   <ArrowRight className="h-3.5 w-3.5" />

@@ -699,7 +699,7 @@ const Contact = () => {
                                       `[PTS Enquiry] ${submittedRecord.projectType} — ${submittedRecord.subject}`,
                                       `Name: ${submittedRecord.name}\nEmail: ${submittedRecord.email}\nProject Type: ${submittedRecord.projectType}\nExpected Timeline: ${submittedRecord.timeline}\nBudget: ${submittedRecord.budget}\n\n${submittedRecord.message}`
                                     )}
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#071525] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0077B6]"
+                                    className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-lg bg-[#071525] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0077B6]"
                                   >
                                     <Mail className="h-3.5 w-3.5" />
                                     <span>Copy via Email</span>
@@ -710,7 +710,7 @@ const Contact = () => {
                                     )}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600/30 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                                    className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-emerald-600/30 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
                                   >
                                     <MessageCircle className="h-3.5 w-3.5" />
                                     <span>WhatsApp Desk</span>
@@ -1083,7 +1083,7 @@ const Contact = () => {
                           href={PTS_GOOGLE_MAPS_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0077B6] transition-colors hover:text-[#07111F]"
+                          className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 font-mono text-xs font-semibold text-[#0077B6] transition-colors hover:text-[#07111F]"
                         >
                           <MapPin className="h-3.5 w-3.5" />
                           <span>View Map</span>
@@ -1092,7 +1092,7 @@ const Contact = () => {
                           href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0077B6] transition-colors hover:text-[#07111F]"
+                          className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 font-mono text-xs font-semibold text-[#0077B6] transition-colors hover:text-[#07111F]"
                         >
                           <Navigation className="h-3.5 w-3.5" />
                           <span>Get Directions</span>
@@ -1259,7 +1259,7 @@ const Contact = () => {
                       href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="pts-btn-cyan !min-h-[40px] !px-4 !text-xs"
+                      className="pts-btn-cyan !min-h-[44px] sm:!min-h-[40px] !px-4 !text-xs"
                     >
                       <Navigation className="h-3.5 w-3.5" />
                       <span>Get Directions</span>
@@ -1268,24 +1268,24 @@ const Contact = () => {
                       href={PTS_GOOGLE_MAPS_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="pts-btn-secondary-dark !min-h-[40px] !px-4 !text-xs"
+                      className="pts-btn-secondary-dark !min-h-[44px] sm:!min-h-[40px] !px-4 !text-xs"
                     >
                       <span>View Map</span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#35E6FF]" />
                     </a>
                   </div>
 
-                  <div className="mt-6 space-y-3 border-t border-[#14283D] pt-5 text-xs text-[#C7D2DE]">
+                  <div className="mt-5 space-y-1 sm:mt-6 sm:space-y-3 border-t border-[#14283D] pt-4 sm:pt-5 text-xs text-[#C7D2DE]">
                     <a
                       href="tel:+919096649556"
-                      className="flex items-center gap-2.5 transition-colors hover:text-[#35E6FF] tabular-nums"
+                      className="flex min-h-[44px] sm:min-h-0 items-center gap-2.5 transition-colors hover:text-[#35E6FF] tabular-nums"
                     >
                       <Phone className="h-3.5 w-3.5 text-[#35E6FF]" />
                       +91 90966 49556
                     </a>
                     <a
                       href="mailto:Pawartechnologyservices@gmail.com"
-                      className="flex items-center gap-2.5 transition-colors hover:text-[#35E6FF]"
+                      className="flex min-h-[44px] sm:min-h-0 items-center gap-2.5 transition-colors hover:text-[#35E6FF]"
                     >
                       <Mail className="h-3.5 w-3.5 text-[#35E6FF]" />
                       Pawartechnologyservices@gmail.com

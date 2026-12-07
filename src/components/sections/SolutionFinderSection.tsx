@@ -438,7 +438,7 @@ export default function SolutionFinderSection() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setWizardStep(tab.id)}
-                        className={`relative min-h-[38px] sm:min-h-[34px] rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                        className={`relative min-h-[44px] sm:min-h-[34px] rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"
@@ -489,7 +489,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => setBusinessType(item)}
-                              className={`min-h-[38px] sm:min-h-[34px] rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
+                              className={`min-h-[44px] sm:min-h-[34px] rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
                                 active
                                   ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                   : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -517,7 +517,7 @@ export default function SolutionFinderSection() {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setStage(item)}
-                                className={`flex min-h-[38px] sm:min-h-[32px] w-full items-center justify-between rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
+                                className={`flex min-h-[44px] sm:min-h-[32px] w-full items-center justify-between rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
                                   active
                                     ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                     : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -543,7 +543,7 @@ export default function SolutionFinderSection() {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setMaturityIndex(idx)}
-                                className={`flex min-h-[38px] sm:min-h-[32px] w-full items-center justify-between rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
+                                className={`flex min-h-[44px] sm:min-h-[32px] w-full items-center justify-between rounded-lg border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${
                                   active
                                     ? "border-[#00D9FF]/80 bg-[#0B1930] text-[#35E6FF]"
                                     : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"
@@ -572,7 +572,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => setChallenge(item)}
-                              className={`flex min-h-[38px] sm:min-h-[32px] w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-left text-xs font-medium transition-colors ${
+                              className={`flex min-h-[44px] sm:min-h-[32px] w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-left text-xs font-medium transition-colors ${
                                 isLast ? "sm:col-span-2" : ""
                               } ${
                                 active
@@ -613,7 +613,7 @@ export default function SolutionFinderSection() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => toggleService(srv)}
-                              className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                              className={`min-h-[44px] sm:min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                                 active
                                   ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
                                   : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF]/60"
@@ -693,7 +693,7 @@ export default function SolutionFinderSection() {
                 <button
                   type="button"
                   onClick={() => setWizardStep(1)}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
+                  className="inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1 text-xs font-semibold text-[#C5D0DC] hover:border-[#00D9FF] hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to Profile</span>
@@ -708,7 +708,7 @@ export default function SolutionFinderSection() {
                 <button
                   type="button"
                   onClick={() => setWizardStep(2)}
-                  className="pts-btn-cyan min-h-[34px] px-3.5 py-1 text-xs"
+                  className="pts-btn-cyan min-h-[44px] sm:min-h-[34px] px-3.5 py-1 text-xs"
                 >
                   <span>Capabilities &amp; Timeline</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -905,7 +905,7 @@ export default function SolutionFinderSection() {
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="pts-btn-cyan min-h-[36px] flex-1 py-1.5 text-xs disabled:opacity-50"
+                        className="pts-btn-cyan min-h-[44px] sm:min-h-[36px] flex-1 py-1.5 text-xs disabled:opacity-50"
                       >
                         <Send className="h-3.5 w-3.5" />
                         <span>
@@ -915,7 +915,7 @@ export default function SolutionFinderSection() {
                       <button
                         type="button"
                         onClick={() => setBookingOpen(true)}
-                        className="pts-btn-secondary-dark min-h-[36px] py-1.5 text-xs"
+                        className="pts-btn-secondary-dark min-h-[44px] sm:min-h-[36px] py-1.5 text-xs"
                       >
                         <CalendarCheck className="h-3.5 w-3.5 text-[#00D9FF]" />
                         <span>Schedule Call</span>

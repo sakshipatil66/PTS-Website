@@ -1054,7 +1054,7 @@ export default function EcosystemScene3D({
                   setSceneReady(false);
                   setViewMode("3d");
                 }}
-                className="rounded-md border border-[#14283D] bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF] hover:bg-[#14283D] whitespace-nowrap"
+                className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded-md border border-[#14283D] bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF] hover:bg-[#14283D] whitespace-nowrap"
               >
                 Switch to 3D View
               </button>
@@ -1305,7 +1305,7 @@ export default function EcosystemScene3D({
               type="button"
               onClick={() => cycleNode(-1)}
               aria-label="Previous ecosystem pillar"
-              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 font-mono text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 font-mono text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
             >
               ← Prev
             </button>
@@ -1313,7 +1313,7 @@ export default function EcosystemScene3D({
               type="button"
               onClick={() => cycleNode(1)}
               aria-label="Next ecosystem pillar"
-              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 font-mono text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-2.5 py-1 font-mono text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
             >
               Next →
             </button>
@@ -1321,7 +1321,7 @@ export default function EcosystemScene3D({
               type="button"
               onClick={() => setAutoOrbit((prev) => !prev)}
               aria-pressed={autoOrbit}
-              className={`min-h-[34px] rounded-md border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`min-h-[44px] sm:min-h-[34px] rounded-md border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                 autoOrbit
                   ? "border-[#00D9FF]/60 bg-[#07111F] text-[#35E6FF]"
                   : "border-[#1E3A5F] bg-[#07111F] text-[#94A3B8] hover:text-white"
@@ -1333,7 +1333,7 @@ export default function EcosystemScene3D({
               <button
                 type="button"
                 onClick={() => resetViewRef.current()}
-                className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#14283D] px-3 py-1 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                className="min-h-[44px] sm:min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#14283D] px-3 py-1 text-xs font-semibold text-[#F7F9FC] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
               >
                 Reset View
               </button>
@@ -1341,7 +1341,7 @@ export default function EcosystemScene3D({
             <button
               type="button"
               onClick={() => setViewMode("2d")}
-              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-3 py-1 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-3 py-1 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
             >
               2D Map
             </button>
@@ -1349,7 +1349,7 @@ export default function EcosystemScene3D({
               type="button"
               onClick={() => setDockCollapsed((prev) => !prev)}
               aria-expanded={!dockCollapsed}
-              className="min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-3 py-1 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[34px] rounded-md border border-[#1E3A5F] bg-[#07111F] px-3 py-1 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#35E6FF] hover:text-[#F7F9FC] whitespace-nowrap"
             >
               {dockCollapsed ? "Show Hubs" : "Hide Dock"}
             </button>
@@ -1365,7 +1365,7 @@ export default function EcosystemScene3D({
                   key={node.id}
                   type="button"
                   onClick={() => onSelectNode(isSelected ? null : node.id)}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
                     isSelected
                       ? "border-[#35E6FF] bg-[#3478F6]/25 text-[#F7F9FC] shadow-[0_0_0_1px_rgba(53,230,255,0.25)]"
                       : "border-[#14283D] bg-[#07111F] text-[#C5D0DC] hover:border-[#35E6FF]/70 hover:text-[#F7F9FC]"

@@ -278,7 +278,7 @@ const Navbar = () => {
             {/* Brand Zone */}
             <Link
               to="/"
-              className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] sm:min-h-0 sm:min-w-0"
               aria-label="Pawar Technology Services Home"
             >
               <img
@@ -795,7 +795,7 @@ const Navbar = () => {
                               <Link
                                 to="/services"
                                 onClick={() => setIsOpen(false)}
-                                className="mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#35E6FF] hover:bg-[#07111F]"
+                                className="mb-1 flex min-h-[44px] items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#35E6FF] hover:bg-[#07111F]"
                               >
                                 All Services Overview
                                 <ArrowRight className="h-3.5 w-3.5" />
@@ -807,7 +807,7 @@ const Navbar = () => {
                                     key={service.title}
                                     to={service.href}
                                     onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-[#07111F]"
+                                    className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-[#07111F]"
                                   >
                                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#14283D] bg-[#07111F]">
                                       <Icon className="h-3.5 w-3.5 text-[#3478F6]" />
@@ -853,7 +853,7 @@ const Navbar = () => {
                               <Link
                                 to="/products"
                                 onClick={() => setIsOpen(false)}
-                                className="mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#35E6FF] hover:bg-[#07111F]"
+                                className="mb-1 flex min-h-[44px] items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#35E6FF] hover:bg-[#07111F]"
                               >
                                 All Software Products
                                 <ArrowRight className="h-3.5 w-3.5" />
@@ -863,7 +863,7 @@ const Navbar = () => {
                                   key={item.href}
                                   to={item.href}
                                   onClick={() => setIsOpen(false)}
-                                  className="block rounded-xl px-3 py-2.5 text-xs font-medium text-[#F7F9FC] hover:bg-[#07111F]"
+                                  className="flex min-h-[44px] items-center rounded-xl px-3 py-2 text-xs font-medium text-[#F7F9FC] hover:bg-[#07111F]"
                                 >
                                   {item.title}
                                 </Link>

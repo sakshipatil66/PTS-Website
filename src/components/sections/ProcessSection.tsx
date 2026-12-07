@@ -333,7 +333,7 @@ export default function ProcessSection() {
                       prev === 0 ? STAGES.length - 1 : prev - 1
                     )
                   }
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#07111F] px-3.5 py-1.5 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white"
+                  className="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#07111F] px-3.5 py-1.5 text-xs font-semibold text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Previous</span>
@@ -343,7 +343,7 @@ export default function ProcessSection() {
                   onClick={() =>
                     setActiveIndex((prev) => (prev + 1) % STAGES.length)
                   }
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#00D9FF]/50 bg-[#0B192B] px-3.5 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:bg-[#00D9FF] hover:text-[#071525]"
+                  className="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1.5 rounded-lg border border-[#00D9FF]/50 bg-[#0B192B] px-3.5 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:bg-[#00D9FF] hover:text-[#071525]"
                 >
                   <span>Next Stage</span>
                   <ArrowRight className="h-3.5 w-3.5" />

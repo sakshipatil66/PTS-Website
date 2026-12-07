@@ -243,7 +243,7 @@ export default function ProjectCostEstimator({
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleCategoryChange(cat.id)}
-                  className={`min-h-[42px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] sm:min-h-[42px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
                       ? isDark
                         ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
@@ -406,7 +406,7 @@ export default function ProjectCostEstimator({
                 <button
                   type="button"
                   onClick={handleApply}
-                  className="pts-btn-cyan !min-h-[42px] !px-4 !text-xs"
+                  className="pts-btn-cyan !min-h-[44px] sm:!min-h-[42px] !px-4 !text-xs"
                 >
                   <span>Apply to Enquiry Form</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -420,7 +420,7 @@ export default function ProjectCostEstimator({
                   )}&timeline=${encodeURIComponent(
                     estimate.timelineLabel
                   )}&scope=${encodeURIComponent(summaryText)}`}
-                  className="pts-btn-cyan !min-h-[42px] !px-4 !text-xs"
+                  className="pts-btn-cyan !min-h-[44px] sm:!min-h-[42px] !px-4 !text-xs"
                 >
                   <span>Submit With Estimate</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -434,7 +434,7 @@ export default function ProjectCostEstimator({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pts-btn-secondary-dark !min-h-[42px] !px-4 !text-xs"
+                className="pts-btn-secondary-dark !min-h-[44px] sm:!min-h-[42px] !px-4 !text-xs"
               >
                 <MessageCircle className="h-3.5 w-3.5 text-[#35E6FF]" />
                 <span>WhatsApp Desk</span>

@@ -109,7 +109,7 @@ const TermsOfService = () => {
                     For questions regarding these terms or formal service agreements, write to{" "}
                     <a
                       href="mailto:Pawartechnologyservices@gmail.com"
-                      className="font-semibold text-[#0077B6] underline underline-offset-4 hover:text-[#07111F]"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-[#0077B6] underline underline-offset-4 hover:text-[#07111F]"
                     >
                       Pawartechnologyservices@gmail.com
                     </a>{" "}

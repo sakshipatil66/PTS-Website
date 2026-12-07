@@ -613,6 +613,7 @@ const Appointment = () => {
                         </Label>
                         <Input
                           id="phone"
+                          type="tel"
                           value={formData.phone}
                           onChange={(e) =>
                             setFormData({ ...formData, phone: e.target.value })
@@ -775,7 +776,7 @@ const Appointment = () => {
                                   href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#040A13] transition-colors hover:bg-[#35E6FF]"
+                                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-lg bg-[#00D9FF] px-3 py-1.5 text-xs font-bold text-[#040A13] transition-colors hover:bg-[#35E6FF]"
                                 >
                                   <Navigation className="h-3.5 w-3.5" />
                                   <span>Get Directions</span>
@@ -784,7 +785,7 @@ const Appointment = () => {
                                   href={PTS_GOOGLE_MAPS_URL}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#0B1930] px-3 py-1.5 text-xs font-semibold text-[#C7D2DE] transition-colors hover:border-[#35E6FF] hover:text-white"
+                                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#0B1930] px-3 py-1.5 text-xs font-semibold text-[#C7D2DE] transition-colors hover:border-[#35E6FF] hover:text-white"
                                 >
                                   <span>View Map</span>
                                   <ExternalLink className="h-3 w-3 text-[#35E6FF]" />

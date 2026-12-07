@@ -812,8 +812,8 @@ export default function TechArchitecture3D({
       />
 
       {/* Bottom Interactive Layer Selector Bar (No backdrop-filter over WebGL) */}
-      <div className="pointer-events-none absolute inset-x-2.5 bottom-2 z-20 flex flex-row items-center justify-between gap-2">
-        <div className="pointer-events-auto min-w-0 flex-1 rounded-lg border border-[#1E3A5F] bg-[#071525]/95 px-2.5 py-1.5">
+      <div className="pointer-events-none absolute inset-x-2.5 bottom-2 z-20 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+        <div className="pointer-events-auto w-full min-w-0 rounded-lg border border-[#1E3A5F] bg-[#071525]/95 px-2.5 py-1.5 sm:w-auto sm:flex-1">
           <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#00D9FF]">
             {activeLayer.code}
           </p>
@@ -822,13 +822,13 @@ export default function TechArchitecture3D({
           </p>
         </div>
 
-        <div className="pointer-events-auto flex shrink-0 flex-nowrap items-center gap-1 rounded-lg border border-[#1E3A5F] bg-[#071525]/95 p-1">
+        <div className="pointer-events-auto flex w-full shrink-0 flex-nowrap items-center justify-between gap-1 rounded-lg border border-[#1E3A5F] bg-[#071525]/95 p-1 sm:w-auto sm:justify-start">
           {layers.map((layer, idx) => (
             <button
               key={layer.id}
               type="button"
               onClick={() => setSelectedIndex(idx)}
-              className={`min-h-[28px] rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap ${
+              className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap sm:min-h-[28px] sm:min-w-0 sm:flex-none ${
                 selectedIndex === idx
                   ? "bg-[#00D9FF] text-[#071525] font-bold"
                   : "text-[#C7D2DE] hover:text-[#35E6FF]"

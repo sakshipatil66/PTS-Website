@@ -184,7 +184,7 @@ const AboutSection = () => {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setStoryMediaMode(modeTab.id)}
-                        className={`relative inline-flex min-h-[40px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        className={`relative inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"
@@ -251,7 +251,7 @@ const AboutSection = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Rahul Pawar LinkedIn profile"
-                            className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#00D9FF]/50 bg-[#071525] text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
+                            className="grid h-11 w-11 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-md border border-[#00D9FF]/50 bg-[#071525] text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
                           >
                             <Linkedin className="h-4 w-4" />
                           </a>
@@ -324,7 +324,7 @@ const AboutSection = () => {
                               key={form}
                               type="button"
                               onClick={() => setParticleFormation(form)}
-                              className={`rounded-md border px-2.5 py-1 font-mono text-xs uppercase transition-colors ${
+                              className={`min-h-[44px] sm:min-h-0 rounded-md border px-3 py-1 font-mono text-xs uppercase transition-colors ${
                                 particleFormation === form
                                   ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525] font-bold"
                                   : "border-[#1E3A5F] text-[#C5D0DC] hover:text-white"
@@ -351,7 +351,7 @@ const AboutSection = () => {
                       poster={HERO_VIDEO.collaborationPoster}
                       posterAlt="Collaborative corporate workspace environment"
                       overlayStyle="linear-gradient(to top, rgba(4,10,19,0.88) 0%, rgba(4,10,19,0.25) 60%, rgba(4,10,19,0.4) 100%)"
-                      preload="auto"
+                      preload="metadata"
                     />
                     <div className="relative z-10 flex h-full flex-col justify-end p-5">
                       <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#00D9FF]">
@@ -398,7 +398,7 @@ const AboutSection = () => {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setRightPanelTab(tab.id)}
-                        className={`relative min-h-[40px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                        className={`relative min-h-[44px] sm:min-h-[40px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                           active
                             ? "text-[#071525]"
                             : "text-[#C5D0DC] hover:text-white"
@@ -528,7 +528,7 @@ const AboutSection = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/team")}
-                  className="pts-link-underline text-xs font-semibold text-[#35E6FF]"
+                  className="pts-link-underline inline-flex min-h-[44px] sm:min-h-0 items-center text-xs font-semibold text-[#35E6FF]"
                 >
                   Meet Leadership →
                 </button>

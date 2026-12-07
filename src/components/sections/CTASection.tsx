@@ -174,7 +174,7 @@ const CTASection = () => {
                         key={f}
                         type="button"
                         onClick={() => setFormation(f)}
-                        className={`relative overflow-hidden rounded-md border px-3 py-1 font-mono text-[11px] uppercase transition-colors ${
+                        className={`relative min-h-[44px] sm:min-h-0 overflow-hidden rounded-md border px-3 py-1 font-mono text-[11px] uppercase transition-colors ${
                           active
                             ? "border-[#00D9FF] text-[#071525] font-bold"
                             : "border-[#1E3A5F] bg-[#040A13] text-[#C5D0DC] hover:text-white"
@@ -201,7 +201,7 @@ const CTASection = () => {
                   href={PTS_GOOGLE_MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center justify-center gap-1.5 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] transition-colors hover:text-[#35E6FF] tabular-nums"
+                  className="mt-1.5 inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 text-center font-mono text-xs font-semibold tracking-[0.12em] text-[#C5D0DC] transition-colors hover:text-[#35E6FF] tabular-nums"
                 >
                   <MapPin className="h-3.5 w-3.5 text-[#00D9FF]" />
                   <span>Boulevard Towers · Camp, Pune · 18.5196° N, 73.8787° E</span>

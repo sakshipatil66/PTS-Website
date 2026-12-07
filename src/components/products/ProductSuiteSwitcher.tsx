@@ -75,7 +75,7 @@ export default function ProductSuiteSwitcher({
                 key={suite.id}
                 to={suite.to}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-[40px] sm:min-w-0 sm:justify-start ${
                   active
                     ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
                     : "border-[#14283D] bg-[#081322] text-[#C7D2DE] hover:border-[#00D9FF]/60 hover:text-white"
@@ -91,7 +91,7 @@ export default function ProductSuiteSwitcher({
 
         <Link
           to="/products#suite-matrix"
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#071525] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#35E6FF] transition-colors hover:border-[#00D9FF]"
+          className="inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#1E3A5F] bg-[#071525] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#35E6FF] transition-colors hover:border-[#00D9FF]"
         >
           <LayoutGrid className="h-3.5 w-3.5" />
           <span>Compare Suites</span>

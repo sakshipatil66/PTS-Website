@@ -219,7 +219,7 @@ export default function ContactSection() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
+                    className={`relative inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
                       active
                         ? "text-[#35E6FF]"
                         : "text-[#475569] hover:text-[#07111F]"
@@ -271,12 +271,12 @@ export default function ContactSection() {
                   <p className="mt-0.5 text-xs leading-relaxed text-[#C5D0DC]">
                     {PTS_OFFICE_FULL_ADDRESS}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 sm:mt-2">
                     <a
                       href={PTS_GOOGLE_MAPS_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
                     >
                       <MapPin className="h-3.5 w-3.5" />
                       <span>View Map</span>
@@ -285,7 +285,7 @@ export default function ContactSection() {
                       href={PTS_GOOGLE_MAPS_DIRECTIONS_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-xs font-semibold text-[#35E6FF] transition-colors hover:text-[#FFFFFF] hover:underline"
                     >
                       <Navigation className="h-3.5 w-3.5" />
                       <span>Get Directions</span>
@@ -304,7 +304,7 @@ export default function ContactSection() {
                   </h3>
                   <a
                     href="tel:+919096649556"
-                    className="font-mono text-xs text-[#35E6FF] transition-colors hover:text-[#00D9FF] sm:text-sm tabular-nums"
+                    className="inline-flex min-h-[44px] sm:min-h-0 items-center font-mono text-xs text-[#35E6FF] transition-colors hover:text-[#00D9FF] sm:text-sm tabular-nums"
                   >
                     +91 9096649556
                   </a>
@@ -321,7 +321,7 @@ export default function ContactSection() {
                   </h3>
                   <a
                     href="mailto:Pawartechnologyservices@gmail.com"
-                    className="break-all text-xs text-[#C5D0DC] transition-colors hover:text-[#35E6FF] sm:text-sm"
+                    className="inline-flex min-h-[44px] sm:min-h-0 items-center break-all text-xs text-[#C5D0DC] transition-colors hover:text-[#35E6FF] sm:text-sm"
                   >
                     Pawartechnologyservices@gmail.com
                   </a>
@@ -354,7 +354,7 @@ export default function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS LinkedIn"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Linkedin className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>LinkedIn</span>
@@ -365,7 +365,7 @@ export default function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="PTS Instagram"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D5DEE8] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:border-[#0077B6] hover:text-[#0077B6]"
                 >
                   <Instagram className="h-3.5 w-3.5 text-[#3478F6]" />
                   <span>Instagram</span>

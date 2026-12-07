@@ -124,7 +124,7 @@ export default function ArchitectureVisualizer() {
           <button
             type="button"
             onClick={() => setExplodeFactor(0.05)}
-            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
               explodeFactor < 0.35
                 ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
                 : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:text-white"
@@ -136,7 +136,7 @@ export default function ArchitectureVisualizer() {
           <button
             type="button"
             onClick={() => setExplodeFactor(0.95)}
-            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
               explodeFactor >= 0.7
                 ? "border-[#00D9FF] bg-[#00D9FF]/15 text-[#35E6FF]"
                 : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:text-white"
@@ -145,7 +145,7 @@ export default function ArchitectureVisualizer() {
             <Maximize2 className="h-3.5 w-3.5" />
             <span>Explode Stack</span>
           </button>
-          <label className="flex items-center gap-2 font-mono text-xs text-[#94A3B8]">
+          <label className="flex min-h-[44px] sm:min-h-0 items-center gap-2 font-mono text-xs text-[#94A3B8]">
             <span>Spread</span>
             <input
               type="range"
@@ -154,7 +154,7 @@ export default function ArchitectureVisualizer() {
               value={Math.round(explodeFactor * 100)}
               onChange={(e) => setExplodeFactor(Number(e.target.value) / 100)}
               aria-label="Architecture 3D layer separation slider"
-              className="h-1.5 w-20 cursor-pointer accent-[#00D9FF]"
+              className="h-11 sm:h-1.5 w-20 cursor-pointer accent-[#00D9FF]"
             />
           </label>
         </div>
@@ -189,7 +189,7 @@ export default function ArchitectureVisualizer() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedIndex(idx)}
-                  className={`rounded-lg border p-2 text-left transition-colors ${
+                  className={`min-h-[44px] rounded-lg border p-2 text-left transition-colors ${
                     active
                       ? "border-[#00D9FF] bg-[#0B1930] text-white"
                       : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#3478F6]"

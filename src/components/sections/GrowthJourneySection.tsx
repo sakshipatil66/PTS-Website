@@ -336,7 +336,7 @@ export default function GrowthJourneySection() {
                       >
                         <Link
                           to={srv.href}
-                          className="group flex items-center justify-between rounded-lg border border-[#14283D] bg-[#040A13]/90 px-3.5 py-2 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF] sm:text-sm"
+                          className="group flex min-h-[44px] sm:min-h-0 items-center justify-between rounded-lg border border-[#14283D] bg-[#040A13]/90 px-3.5 py-2 text-xs font-medium text-[#F7F9FC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF] sm:text-sm"
                         >
                           <span>{srv.label}</span>
                           <ArrowUpRight className="h-4 w-4 text-[#00D9FF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -233,7 +233,7 @@ export default function TechStackSection() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setViewMode(tab.id)}
-                  className={`relative min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] whitespace-nowrap ${
+                  className={`relative min-h-[44px] sm:min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] whitespace-nowrap ${
                     selected
                       ? "text-[#35E6FF]"
                       : "text-[#475569] hover:text-[#07111F]"
@@ -344,7 +344,7 @@ export default function TechStackSection() {
                       </div>
                       <Link
                         to="/tech-stack"
-                        className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#3478F6] hover:underline"
+                        className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 font-mono text-xs font-semibold text-[#3478F6] hover:underline"
                       >
                         <span>Full Matrix</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -422,7 +422,7 @@ export default function TechStackSection() {
                     </Link>
                     <Link
                       to="/it/devops"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#3478F6] whitespace-nowrap"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs font-semibold text-[#07111F] transition-colors hover:text-[#3478F6] whitespace-nowrap"
                     >
                       <span>DevOps Architecture</span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#3478F6]" />
@@ -490,7 +490,7 @@ export default function TechStackSection() {
                     <button
                       type="button"
                       onClick={() => setViewMode("layers")}
-                      className="font-semibold text-[#00D9FF] hover:text-white"
+                      className="inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-[#00D9FF] hover:text-white"
                     >
                       Inspect 6 Layers →
                     </button>

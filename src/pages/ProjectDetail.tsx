@@ -615,7 +615,7 @@ const ProjectDetail = () => {
                   </p>
                   <Link
                     to="/projects"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                    className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
                   >
                     <span>All Delivered Projects</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -690,7 +690,7 @@ const ProjectDetail = () => {
                 type="button"
                 onClick={() => setLightboxOpen(false)}
                 aria-label="Close lightbox"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-white hover:border-[#00D9FF]"
+                className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#040A13] text-white hover:border-[#00D9FF]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -713,7 +713,7 @@ const ProjectDetail = () => {
                       (prev) => (prev - 1 + gallery.length) % gallery.length
                     )
                   }
-                  className="pts-btn-secondary-dark !min-h-[38px] text-xs"
+                  className="pts-btn-secondary-dark !min-h-[44px] sm:!min-h-[38px] text-xs"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Previous</span>
@@ -723,7 +723,7 @@ const ProjectDetail = () => {
                   onClick={() =>
                     setSelectedMediaIdx((prev) => (prev + 1) % gallery.length)
                   }
-                  className="pts-btn-cyan !min-h-[38px] text-xs"
+                  className="pts-btn-cyan !min-h-[44px] sm:!min-h-[38px] text-xs"
                 >
                   <span>Next</span>
                   <ArrowRight className="h-3.5 w-3.5" />

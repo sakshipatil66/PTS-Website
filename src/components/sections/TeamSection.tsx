@@ -195,7 +195,7 @@ export default function TeamSection() {
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`${founder.name} LinkedIn profile`}
-                              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/60 bg-[#071525] text-[#35E6FF] transition-colors duration-200 hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
+                              className="grid h-11 w-11 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-lg border border-[#00D9FF]/60 bg-[#071525] text-[#35E6FF] transition-colors duration-200 hover:border-[#00D9FF] hover:bg-[#00D9FF] hover:text-[#071525]"
                             >
                               <Linkedin className="h-4 w-4" />
                             </a>
@@ -227,7 +227,7 @@ export default function TeamSection() {
             </p>
             <Link
               to="/team"
-              className="pts-link-underline text-xs font-semibold text-[#F7F9FC] transition hover:text-[#35E6FF]"
+              className="pts-link-underline min-h-[44px] sm:min-h-0 text-xs font-semibold text-[#F7F9FC] transition hover:text-[#35E6FF]"
             >
               View Full Profiles →
             </Link>
@@ -247,7 +247,7 @@ export default function TeamSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${member.name} LinkedIn`}
-                      className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-md border border-[#00D9FF]/45 bg-[#040A13]/90 text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
+                      className="absolute right-2 top-2 grid h-11 w-11 sm:h-9 sm:w-9 place-items-center rounded-md border border-[#00D9FF]/45 bg-[#040A13]/90 text-[#35E6FF] transition hover:bg-[#00D9FF] hover:text-[#071525]"
                     >
                       <Linkedin className="h-3.5 w-3.5" />
                     </a>

@@ -208,7 +208,7 @@ export default function SubpageHero({
             {crumb.to ? (
               <Link
                 to={crumb.to}
-                className="rounded px-1 py-0.5 transition-colors hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00D9FF]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded px-1 py-0.5 transition-colors hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00D9FF] sm:min-h-0 sm:min-w-0 sm:justify-start"
               >
                 {crumb.label}
               </Link>

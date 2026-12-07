@@ -461,14 +461,14 @@ const ServicesSection = () => {
                         <button
                           type="button"
                           onClick={() => setBookingOpen(true)}
-                          className="inline-flex min-h-[38px] items-center rounded-lg border border-[#00D9FF]/45 bg-[#071525] px-3 py-1.5 text-xs font-semibold text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                          className="inline-flex min-h-[44px] sm:min-h-[38px] items-center rounded-lg border border-[#00D9FF]/45 bg-[#071525] px-3 py-1.5 text-xs font-semibold text-[#F7F9FC] transition hover:border-[#00D9FF] hover:text-[#35E6FF]"
                         >
                           Book Consult
                         </button>
                         <button
                           type="button"
                           onClick={() => setExpandedDetail((prev) => !prev)}
-                          className="inline-flex min-h-[38px] items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition hover:border-[#00D9FF]"
+                          className="inline-flex min-h-[44px] sm:min-h-[38px] items-center rounded-lg border border-[#1E3A5F] bg-[#040A13] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition hover:border-[#00D9FF]"
                         >
                           {expandedDetail ? "Hide Blueprint" : "Execution Blueprint"}
                         </button>

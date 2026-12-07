@@ -161,7 +161,7 @@ export default function GrowthPreview() {
               </AnimatePresence>
             </div>
 
-            <div className="relative mt-3.5 flex h-[145px] items-end gap-2.5 sm:gap-5">
+            <div className="no-scrollbar relative mt-3.5 flex h-[145px] items-end gap-1 overflow-x-auto sm:gap-5 sm:overflow-visible">
               <div className="pointer-events-none absolute inset-0 flex flex-col justify-between pb-6">
                 {[1, 2, 3, 4, 5].map((line) => (
                   <div
@@ -184,7 +184,7 @@ export default function GrowthPreview() {
                     onClick={() => setSelectedMonthIdx(index)}
                     aria-label={`${item.month}: ${item.value} qualified leads`}
                     aria-pressed={isSelected}
-                    className="group relative z-10 flex h-full flex-1 flex-col justify-end text-center focus-visible:outline-none"
+                    className="group relative z-10 flex h-full min-w-[44px] flex-1 flex-col justify-end text-center focus-visible:outline-none sm:min-w-0"
                   >
                     <span
                       className={`mb-1.5 text-center font-mono text-xs font-medium transition-colors tabular-nums ${

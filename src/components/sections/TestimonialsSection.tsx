@@ -275,7 +275,7 @@ const TestimonialsSection = () => {
                 <div className="flex flex-wrap items-center justify-end gap-3">
                   <Link
                     to="/case-studies"
-                    className="pts-link-underline mr-2 text-xs font-semibold text-[#3478F6]"
+                    className="pts-link-underline mr-2 min-h-[44px] sm:min-h-0 text-xs font-semibold text-[#3478F6]"
                   >
                     Explore Case Studies →
                   </Link>
@@ -319,30 +319,32 @@ const TestimonialsSection = () => {
               </div>
 
               {/* Segmented Electric Cyan Progress */}
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
                 {testimonials.map((t, index) => (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => goToSlide(index)}
                     aria-label={`Go to testimonial ${index + 1}`}
-                    className="group h-1.5 overflow-hidden bg-[#DDE5EF]"
+                    className="group flex min-h-[44px] min-w-[44px] items-center py-4 sm:min-w-0"
                   >
-                    <motion.span
-                      initial={false}
-                      animate={{
-                        width:
-                          index <= currentIndex ? "100%" : "0%",
-                      }}
-                      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                      className={`block h-full ${
-                        index === currentIndex
-                          ? "bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]"
-                          : index < currentIndex
-                          ? "bg-[#07111F]/35"
-                          : "bg-[#0077B6]/40 group-hover:w-full"
-                      }`}
-                    />
+                    <span className="block h-1.5 w-full overflow-hidden bg-[#DDE5EF]">
+                      <motion.span
+                        initial={false}
+                        animate={{
+                          width:
+                            index <= currentIndex ? "100%" : "0%",
+                        }}
+                        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                        className={`block h-full ${
+                          index === currentIndex
+                            ? "bg-gradient-to-r from-[#0077B6] via-[#00D9FF] to-[#3478F6]"
+                            : index < currentIndex
+                            ? "bg-[#07111F]/35"
+                            : "bg-[#0077B6]/40 group-hover:w-full"
+                        }`}
+                      />
+                    </span>
                   </button>
                 ))}
               </div>

@@ -391,7 +391,7 @@ const ProductsSection = () => {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] sm:px-3.5 ${
+                  className={`relative inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] sm:min-h-[40px] sm:min-w-0 sm:px-3.5 ${
                     isSelected
                       ? "text-[#35E6FF]"
                       : "text-[#475569] hover:text-[#07111F]"
@@ -557,7 +557,7 @@ const ProductsSection = () => {
                       role="tab"
                       aria-selected={previewMode === "video"}
                       onClick={() => setPreviewMode("video")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                      className={`min-h-[44px] sm:min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "video"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"
@@ -570,7 +570,7 @@ const ProductsSection = () => {
                       role="tab"
                       aria-selected={previewMode === "interactive"}
                       onClick={() => setPreviewMode("interactive")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                      className={`min-h-[44px] sm:min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "interactive"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"
@@ -583,7 +583,7 @@ const ProductsSection = () => {
                       role="tab"
                       aria-selected={previewMode === "3d"}
                       onClick={() => setPreviewMode("3d")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                      className={`min-h-[44px] sm:min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "3d"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"
@@ -596,7 +596,7 @@ const ProductsSection = () => {
                       role="tab"
                       aria-selected={previewMode === "screen"}
                       onClick={() => setPreviewMode("screen")}
-                      className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
+                      className={`min-h-[44px] sm:min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E6FF] ${
                         previewMode === "screen"
                           ? "bg-[#00D9FF] text-[#071525]"
                           : "text-[#C5D0DC] hover:text-white"
@@ -608,7 +608,7 @@ const ProductsSection = () => {
                       type="button"
                       onClick={() => setIsPreviewModalOpen(true)}
                       aria-label="Expand product preview"
-                      className="ml-1 inline-flex h-[36px] w-[36px] items-center justify-center rounded-md border border-[#1E3A5F] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
+                      className="ml-1 inline-flex h-11 w-11 sm:h-[36px] sm:w-[36px] items-center justify-center rounded-md border border-[#1E3A5F] text-[#C5D0DC] transition-colors hover:border-[#00D9FF] hover:text-[#35E6FF]"
                     >
                       <Maximize2 className="h-3.5 w-3.5" />
                     </button>
@@ -656,7 +656,7 @@ const ProductsSection = () => {
                                 href={activeProduct.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
                               >
                                 <span>Open Demo Sandbox</span>
                                 <ExternalLink className="h-3.5 w-3.5" />
@@ -665,7 +665,7 @@ const ProductsSection = () => {
                               <button
                                 type="button"
                                 onClick={() => setIsRequestDemoOpen(true)}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
                               >
                                 <span>Book Guided Demo</span>
                                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -674,7 +674,7 @@ const ProductsSection = () => {
                             <button
                               type="button"
                               onClick={() => setIsPreviewModalOpen(true)}
-                              className="font-semibold text-[#35E6FF] hover:text-white whitespace-nowrap"
+                              className="inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-[#35E6FF] hover:text-white whitespace-nowrap"
                             >
                               Fullscreen →
                             </button>
@@ -698,7 +698,7 @@ const ProductsSection = () => {
                                 href={activeProduct.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
                               >
                                 <span>Open Demo Sandbox</span>
                                 <ExternalLink className="h-3.5 w-3.5" />
@@ -707,7 +707,7 @@ const ProductsSection = () => {
                               <button
                                 type="button"
                                 onClick={() => setIsRequestDemoOpen(true)}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
                               >
                                 <span>Book Guided Demo</span>
                                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -726,7 +726,7 @@ const ProductsSection = () => {
                                     key={step.step}
                                     type="button"
                                     onClick={() => setWalkthroughStep(idx)}
-                                    className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold transition-colors ${
+                                    className={`min-h-[44px] sm:min-h-0 rounded-md border px-2.5 py-0.5 font-mono text-[11px] font-semibold transition-colors ${
                                       walkthroughStep === idx
                                         ? "border-[#00D9FF] bg-[#00D9FF] text-[#071525]"
                                         : "border-[#14283D] bg-[#040A13] text-[#C5D0DC] hover:border-[#00D9FF]/60"
@@ -798,7 +798,7 @@ const ProductsSection = () => {
                                           )
                                         );
                                       }}
-                                      className={`grid w-full grid-cols-4 items-center gap-2 px-3 py-2 text-left text-xs text-[#F7F9FC]/90 transition-colors ${
+                                      className={`grid min-h-[44px] sm:min-h-0 w-full grid-cols-4 items-center gap-2 px-3 py-2 text-left text-xs text-[#F7F9FC]/90 transition-colors ${
                                         isSelectedRow
                                           ? "bg-[#0B192B] ring-1 ring-inset ring-[#00D9FF]/40"
                                           : "hover:bg-[#0B192B]/70"
@@ -831,7 +831,7 @@ const ProductsSection = () => {
                           <button
                             type="button"
                             onClick={() => setIsPreviewModalOpen(true)}
-                            className="font-semibold text-[#35E6FF] hover:text-white"
+                            className="inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-[#35E6FF] hover:text-white"
                           >
                             Inspect Full Screen →
                           </button>
@@ -850,7 +850,7 @@ const ProductsSection = () => {
                               href={activeProduct.link}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
                             >
                               <span>Open Demo Sandbox</span>
                               <ExternalLink className="h-3.5 w-3.5" />
@@ -859,7 +859,7 @@ const ProductsSection = () => {
                             <button
                               type="button"
                               onClick={() => setIsRequestDemoOpen(true)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
+                              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-md border border-[#00D9FF]/40 bg-[#0B192B] px-3 py-1.5 text-xs font-semibold text-[#35E6FF] transition-colors hover:border-[#35E6FF] whitespace-nowrap"
                             >
                               <span>Book Guided Demo</span>
                               <ArrowUpRight className="h-3.5 w-3.5" />

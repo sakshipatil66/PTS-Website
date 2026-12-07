@@ -216,7 +216,7 @@ const CaseStudies = () => {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setActiveFilter(filter)}
-                        className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] ${
+                        className={`relative inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0077B6] sm:min-h-[40px] sm:min-w-0 ${
                           active
                             ? "border-[#071525] text-[#35E6FF]"
                             : "border-[#D5DEE8] bg-white text-[#475569] hover:border-[#0077B6] hover:text-[#07111F]"
@@ -244,14 +244,14 @@ const CaseStudies = () => {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search client or tech..."
                       aria-label="Search case studies"
-                      className="min-h-[40px] w-full rounded-xl border border-[#D5DEE8] bg-white py-1.5 pl-9 pr-8 text-xs text-[#07111F] placeholder:text-[#64748B] focus:border-[#0077B6] focus:outline-none"
+                      className="min-h-[44px] sm:min-h-[40px] w-full rounded-xl border border-[#D5DEE8] bg-white py-1.5 pl-9 pr-10 text-xs text-[#07111F] placeholder:text-[#64748B] focus:border-[#0077B6] focus:outline-none"
                     />
                     {searchQuery && (
                       <button
                         type="button"
                         onClick={() => setSearchQuery("")}
                         aria-label="Clear case study search"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#07111F]"
+                        className="absolute right-0.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-[#64748B] hover:text-[#07111F]"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -267,7 +267,7 @@ const CaseStudies = () => {
                       type="button"
                       onClick={() => setViewMode("matrix")}
                       aria-pressed={viewMode === "matrix"}
-                      className={`relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`relative inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         viewMode === "matrix"
                           ? "text-[#35E6FF]"
                           : "text-[#475569] hover:text-[#07111F]"
@@ -287,7 +287,7 @@ const CaseStudies = () => {
                       type="button"
                       onClick={() => setViewMode("stack")}
                       aria-pressed={viewMode === "stack"}
-                      className={`relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`relative inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         viewMode === "stack"
                           ? "text-[#35E6FF]"
                           : "text-[#475569] hover:text-[#07111F]"
@@ -316,7 +316,7 @@ const CaseStudies = () => {
                     <Link
                       key={`jump-${study.id}`}
                       to={`/case-studies/${study.id}`}
-                      className="inline-flex min-h-[38px] shrink-0 items-center rounded-lg border border-[#D5DEE8] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6] whitespace-nowrap"
+                      className="inline-flex min-h-[44px] sm:min-h-[38px] shrink-0 items-center rounded-lg border border-[#D5DEE8] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#07111F] transition hover:border-[#0077B6] hover:text-[#0077B6] whitespace-nowrap"
                     >
                       {String(idx + 1).padStart(2, "0")} · {study.client}
                     </Link>
@@ -417,7 +417,7 @@ const CaseStudies = () => {
                           <div className="flex items-center justify-between gap-2 border-t border-[#E6ECF3] bg-[#FAFBFD] px-5 py-3">
                             <Link
                               to={`/case-studies/${study.id}`}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
+                              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#07111F] hover:text-[#0077B6]"
                             >
                               <span>Read Case Study</span>
                               <ArrowRight className="h-3.5 w-3.5 text-[#0077B6]" />
@@ -426,7 +426,7 @@ const CaseStudies = () => {
                               <button
                                 type="button"
                                 onClick={() => jumpToDossier(study.id)}
-                                className="min-h-[40px] text-xs font-semibold text-[#475569] hover:text-[#07111F]"
+                                className="min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-[#475569] hover:text-[#07111F]"
                               >
                                 Full Dossier
                               </button>
@@ -435,7 +435,7 @@ const CaseStudies = () => {
                                   href={study.liveUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline"
+                                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline sm:min-h-[40px] sm:min-w-0 sm:justify-start"
                                 >
                                   <span>Live</span>
                                   <ArrowUpRight className="h-3.5 w-3.5" />

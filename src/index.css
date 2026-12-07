@@ -420,6 +420,15 @@
     transform: scaleX(1);
     transform-origin: left;
   }
+  @media (max-width: 639px) {
+    .pts-link-underline {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .pts-link-underline::after {
+      bottom: 9px;
+    }
+  }
 
   /* Unified Interactive Controls (Minimum 44px mobile touch target) */
   .pts-btn-primary {
