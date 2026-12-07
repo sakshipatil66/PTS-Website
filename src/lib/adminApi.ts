@@ -177,10 +177,34 @@ export interface AuditRecord {
   detail: string;
 }
 
+export interface AdminEmailStatus {
+  configured: boolean;
+  senderMode: "custom_domain" | "resend_sandbox" | "unconfigured";
+  recipientConfigured: boolean;
+  customerConfirmationEnabled?: boolean;
+  dryRunMode?: boolean;
+  lastAttemptAt: string | null;
+  lastOutcome: "sent" | "failed" | "skipped" | null;
+  lastReason: string | null;
+  sentCount: number;
+  failedCount: number;
+  skippedCount: number;
+  auditSummary?: {
+    sent: number;
+    failed: number;
+    skipped: number;
+    customerSent?: number;
+    customerFailed?: number;
+    customerSkipped?: number;
+  };
+}
+
 export interface AdminOverviewData {
   aiConfigured: boolean;
   aiAvailable?: boolean;
   aiReason?: string;
+  emailConfigured?: boolean;
+  emailStatus?: AdminEmailStatus;
   range?: {
     preset: string;
     from: string;

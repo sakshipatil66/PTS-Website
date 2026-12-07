@@ -135,23 +135,6 @@ type NoticeState = {
   text: string;
 } | null;
 
-interface AdminEmailStatusView {
-  configured: boolean;
-  senderMode: "custom_domain" | "resend_sandbox" | "unconfigured";
-  recipientConfigured: boolean;
-  lastAttemptAt: string | null;
-  lastOutcome: "sent" | "failed" | "skipped" | null;
-  lastReason: string | null;
-  sentCount: number;
-  failedCount: number;
-  skippedCount: number;
-  auditSummary?: {
-    sent: number;
-    failed: number;
-    skipped: number;
-  };
-}
-
 const TYPE_OPTIONS = [
   { value: "all", label: "All Types" },
   { value: "contact", label: "Contact" },
@@ -1410,12 +1393,7 @@ export default function AdminDashboard() {
 
                   {/* Email Notification & Delivery Health Card */}
                   {(() => {
-                    const emailStatus = (
-                      overview as AdminOverviewData & {
-                        emailConfigured?: boolean;
-                        emailStatus?: AdminEmailStatusView;
-                      }
-                    ).emailStatus;
+                    const emailStatus = overview.emailStatus;
                     const emailAuditEvents = auditLogs.filter((l) =>
                       l.action.startsWith("email_notification_")
                     );
@@ -1431,6 +1409,11 @@ export default function AdminDashboard() {
                       emailStatus?.auditSummary?.skipped ??
                       emailAuditEvents.filter((e) => e.action === "email_notification_skipped")
                         .length;
+                    const customerSent =
+                      emailStatus?.auditSummary?.customerSent ??
+                      auditLogs.filter(
+                        (e) => e.action === "email_customer_confirmation_sent"
+                      ).length;
                     const configured = Boolean(emailStatus?.configured);
                     const senderMode = emailStatus?.senderMode ?? "unconfigured";
 
@@ -1467,8 +1450,8 @@ export default function AdminDashboard() {
                               {!configured
                                 ? "RESEND_API_KEY is not set on the server. Submissions still save to the CRM, but automated email alerts are skipped."
                                 : senderMode === "resend_sandbox"
-                                ? "Using onboarding@resend.dev fallback. Set PTS_NOTIFICATION_FROM_EMAIL to a verified @pawartechnologyservices.com address for full delivery."
-                                : "Resend custom domain sender is configured. Delivery attempts are tracked in the System Audit Log."}
+                                ? "Using onboarding@resend.dev fallback. Set PTS_NOTIFICATION_FROM_EMAIL to a verified @pawartechnologyservices.com address to activate customer confirmations."
+                                : "Resend SDK with custom domain sender is active for business alerts and customer confirmations."}
                               {emailStatus?.lastReason
                                 ? ` Last status: ${emailStatus.lastOutcome} (${emailStatus.lastReason}).`
                                 : ""}
@@ -1480,6 +1463,12 @@ export default function AdminDashboard() {
                               <span className="text-[#94A3B8]">Sent: </span>
                               <span className="font-mono font-bold text-emerald-300 tabular-nums">
                                 {auditSent}
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-[#14283D] bg-[#071525] px-3 py-2">
+                              <span className="text-[#94A3B8]">Confirmations: </span>
+                              <span className="font-mono font-bold text-[#35E6FF] tabular-nums">
+                                {customerSent}
                               </span>
                             </div>
                             <div className="rounded-lg border border-[#14283D] bg-[#071525] px-3 py-2">
@@ -3320,8 +3309,10 @@ export default function AdminDashboard() {
                           {
                             id: "email",
                             label: `Email Delivery (${
-                              auditLogs.filter((l) =>
-                                l.action.startsWith("email_notification_")
+                              auditLogs.filter(
+                                (l) =>
+                                  l.action.startsWith("email_notification_") ||
+                                  l.action.startsWith("email_customer_confirmation_")
                               ).length
                             })`,
                           },
@@ -3346,8 +3337,10 @@ export default function AdminDashboard() {
                     {(() => {
                       const visibleLogs =
                         auditFilter === "email"
-                          ? auditLogs.filter((l) =>
-                              l.action.startsWith("email_notification_")
+                          ? auditLogs.filter(
+                              (l) =>
+                                l.action.startsWith("email_notification_") ||
+                                l.action.startsWith("email_customer_confirmation_")
                             )
                           : auditLogs;
                       if (visibleLogs.length === 0) {
@@ -3361,11 +3354,14 @@ export default function AdminDashboard() {
                       }
                       return visibleLogs.map((log) => {
                         const isEmailFailed =
-                          log.action === "email_notification_failed";
+                          log.action === "email_notification_failed" ||
+                          log.action === "email_customer_confirmation_failed";
                         const isEmailSent =
-                          log.action === "email_notification_sent";
+                          log.action === "email_notification_sent" ||
+                          log.action === "email_customer_confirmation_sent";
                         const isEmailSkipped =
-                          log.action === "email_notification_skipped";
+                          log.action === "email_notification_skipped" ||
+                          log.action === "email_customer_confirmation_skipped";
                         return (
                           <div
                             key={log.id}

@@ -95,9 +95,13 @@ import {
 import {
   getEmailServiceStatus,
   isEmailConfigured,
+  sendAppointmentConfirmationEmail,
   sendAppointmentNotificationEmail,
+  sendLeadConfirmationEmail,
   sendLeadNotificationEmail,
+  sendNewsletterConfirmationEmail,
   sendNewsletterNotificationEmail,
+  sendSupportTicketNotificationEmail,
   type EmailSendResult,
 } from "./server/email.js";
 import { timingSafeEqualPlaintext } from "./server/storage.js";
@@ -395,7 +399,8 @@ async function safeAppendAuditEntry(
 
 async function dispatchAndTrackEmailNotification(
   context: {
-    eventType: "lead" | "appointment" | "newsletter";
+    eventType: "lead" | "appointment" | "newsletter" | "ticket";
+    audience?: "business" | "customer";
     targetId: string;
     actorLabel: string;
     summary: string;
@@ -411,17 +416,29 @@ async function dispatchAndTrackEmailNotification(
     result = { sent: false, reason: "unexpected_error" };
   }
 
+  const isCustomer = context.audience === "customer";
+  const prefix = isCustomer ? "email_customer_confirmation" : "email_notification";
+  const isSkipped =
+    result.reason === "not_configured" ||
+    result.reason === "duplicate_suppressed" ||
+    result.reason === "sandbox_sender_customer_skipped" ||
+    result.reason === "customer_confirmation_disabled" ||
+    result.reason === "invalid_recipient" ||
+    result.reason === "invalid_sender";
+
   const action = result.sent
-    ? "email_notification_sent"
-    : result.reason === "not_configured" || result.reason === "duplicate_suppressed"
-    ? "email_notification_skipped"
-    : "email_notification_failed";
+    ? `${prefix}_sent`
+    : isSkipped
+    ? `${prefix}_skipped`
+    : `${prefix}_failed`;
 
   const detail = result.sent
-    ? `${context.summary} delivered${result.messageId ? ` (id: ${result.messageId})` : ""}`
-    : `${context.summary} ${
-        action === "email_notification_skipped" ? "skipped" : "failed"
-      } (${result.reason || "unknown"})`;
+    ? `${context.summary} delivered${result.dryRun ? " [dry-run]" : ""}${
+        result.messageId ? ` (id: ${result.messageId})` : ""
+      }`
+    : `${context.summary} ${isSkipped ? "skipped" : "failed"} (${
+        result.reason || "unknown"
+      })`;
 
   await safeAppendAuditEntry({
     actorRole: "public",
@@ -584,6 +601,82 @@ const uploadRateLimiter = createEndpointRateLimiter({
   message: "Too many file uploads. Please wait a minute and try again.",
 });
 
+const leadRateLimiter = createEndpointRateLimiter({
+  namespace: "lead",
+  windowMs: 60_000,
+  max: 20,
+  message: "Too many submissions in a short time. Please wait a minute and try again.",
+});
+
+const newsletterRateLimiter = createEndpointRateLimiter({
+  namespace: "newsletter",
+  windowMs: 60_000,
+  max: 20,
+  message: "Too many subscription attempts. Please wait a minute and try again.",
+});
+
+const DUPLICATE_LEAD_WINDOW_MS = 2 * 60 * 1000;
+const recentLeadFingerprints = new Map<
+  string,
+  { id: string; receivedAt: string; expiresAt: number }
+>();
+
+function getLeadSubmissionFingerprint(
+  req: Request,
+  data: z.infer<typeof leadSchema>
+): string {
+  const idempotencyHeader = req.headers["idempotency-key"];
+  if (typeof idempotencyHeader === "string" && idempotencyHeader.trim().length > 0) {
+    return crypto
+      .createHash("sha256")
+      .update(`hdr:${idempotencyHeader.trim()}`)
+      .digest("hex");
+  }
+  const normalized = [
+    data.type,
+    data.email.trim().toLowerCase(),
+    (data.service || "").trim().toLowerCase(),
+    (data.message || "").trim().toLowerCase(),
+    (data.source || "").trim().toLowerCase(),
+  ].join("|");
+  return crypto.createHash("sha256").update(normalized).digest("hex");
+}
+
+function findRecentDuplicateLead(
+  fingerprint: string
+): { id: string; receivedAt: string } | null {
+  const now = Date.now();
+  const existing = recentLeadFingerprints.get(fingerprint);
+  if (existing && existing.expiresAt > now) {
+    return { id: existing.id, receivedAt: existing.receivedAt };
+  }
+  if (existing) {
+    recentLeadFingerprints.delete(fingerprint);
+  }
+  return null;
+}
+
+function rememberLeadFingerprint(
+  fingerprint: string,
+  id: string,
+  receivedAt: string
+): void {
+  const now = Date.now();
+  recentLeadFingerprints.set(fingerprint, {
+    id,
+    receivedAt,
+    expiresAt: now + DUPLICATE_LEAD_WINDOW_MS,
+  });
+  if (recentLeadFingerprints.size > 500) {
+    for (const [key, val] of recentLeadFingerprints.entries()) {
+      if (val.expiresAt <= now || recentLeadFingerprints.size > 500) {
+        recentLeadFingerprints.delete(key);
+      }
+      if (recentLeadFingerprints.size <= 500) break;
+    }
+  }
+}
+
 let cachedAppPromise: Promise<express.Express> | null = null;
 
 async function buildApp(): Promise<express.Express> {
@@ -741,13 +834,29 @@ async function buildApp(): Promise<express.Express> {
   // =========================================================================
   // PUBLIC LEAD & NEWSLETTER CAPTURE
   // =========================================================================
-  app.post("/api/leads", async (req, res) => {
+  app.post("/api/leads", leadRateLimiter, async (req, res) => {
     const parsed = leadSchema.safeParse(req.body);
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];
       res.status(400).json({
         ok: false,
         error: firstIssue?.message || "Invalid submission fields.",
+      });
+      return;
+    }
+
+    const fingerprint = getLeadSubmissionFingerprint(req, parsed.data);
+    const duplicate = findRecentDuplicateLead(fingerprint);
+    if (duplicate) {
+      res.status(200).json({
+        ok: true,
+        id: duplicate.id,
+        receivedAt: duplicate.receivedAt,
+        duplicateSuppressed: true,
+        emailNotification: {
+          sent: false,
+          reason: "duplicate_suppressed",
+        },
       });
       return;
     }
@@ -812,6 +921,8 @@ async function buildApp(): Promise<express.Express> {
         await createLeadRepo(savedRecord);
       }
 
+      rememberLeadFingerprint(fingerprint, savedRecord.id, savedRecord.receivedAt);
+
       await safeAppendAuditEntry({
         actorRole: "public",
         actorLabel: savedRecord.email,
@@ -823,11 +934,22 @@ async function buildApp(): Promise<express.Express> {
       const emailResult = await dispatchAndTrackEmailNotification(
         {
           eventType: "lead",
+          audience: "business",
           targetId: savedRecord.id,
           actorLabel: savedRecord.email,
           summary: `Lead alert (${savedRecord.type}) for ${savedRecord.name}`,
         },
         () => sendLeadNotificationEmail(savedRecord)
+      );
+      const confirmationResult = await dispatchAndTrackEmailNotification(
+        {
+          eventType: "lead",
+          audience: "customer",
+          targetId: savedRecord.id,
+          actorLabel: savedRecord.email,
+          summary: `Customer confirmation (${savedRecord.type}) to ${savedRecord.email}`,
+        },
+        () => sendLeadConfirmationEmail(savedRecord)
       );
       res.status(201).json({
         ok: true,
@@ -836,6 +958,12 @@ async function buildApp(): Promise<express.Express> {
         emailNotification: {
           sent: emailResult.sent,
           ...(emailResult.reason ? { reason: emailResult.reason } : {}),
+        },
+        customerConfirmation: {
+          sent: confirmationResult.sent,
+          ...(confirmationResult.reason
+            ? { reason: confirmationResult.reason }
+            : {}),
         },
       });
     } catch {
@@ -847,7 +975,7 @@ async function buildApp(): Promise<express.Express> {
     }
   });
 
-  app.post("/api/newsletter", async (req, res) => {
+  app.post("/api/newsletter", newsletterRateLimiter, async (req, res) => {
     const parsed = newsletterSchema.safeParse(req.body);
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];
@@ -868,6 +996,7 @@ async function buildApp(): Promise<express.Express> {
       );
 
       let emailResult: EmailSendResult | null = null;
+      let confirmationResult: EmailSendResult | null = null;
       if (!subResult.alreadySubscribed) {
         await safeAppendAuditEntry({
           actorRole: "public",
@@ -880,6 +1009,7 @@ async function buildApp(): Promise<express.Express> {
         emailResult = await dispatchAndTrackEmailNotification(
           {
             eventType: "newsletter",
+            audience: "business",
             targetId: subResult.id,
             actorLabel: normalizedEmail,
             summary: `Newsletter alert for ${normalizedEmail}`,
@@ -890,6 +1020,16 @@ async function buildApp(): Promise<express.Express> {
               source: parsed.data.source,
               subscribedAt: subResult.subscribedAt,
             })
+        );
+        confirmationResult = await dispatchAndTrackEmailNotification(
+          {
+            eventType: "newsletter",
+            audience: "customer",
+            targetId: subResult.id,
+            actorLabel: normalizedEmail,
+            summary: `Newsletter confirmation to ${normalizedEmail}`,
+          },
+          () => sendNewsletterConfirmationEmail({ email: normalizedEmail })
         );
       }
 
@@ -903,6 +1043,16 @@ async function buildApp(): Promise<express.Express> {
               emailNotification: {
                 sent: emailResult.sent,
                 ...(emailResult.reason ? { reason: emailResult.reason } : {}),
+              },
+            }
+          : {}),
+        ...(confirmationResult
+          ? {
+              customerConfirmation: {
+                sent: confirmationResult.sent,
+                ...(confirmationResult.reason
+                  ? { reason: confirmationResult.reason }
+                  : {}),
               },
             }
           : {}),
@@ -1470,11 +1620,23 @@ async function buildApp(): Promise<express.Express> {
       const emailResult = await dispatchAndTrackEmailNotification(
         {
           eventType: "appointment",
+          audience: "business",
           targetId: appointmentId,
           actorLabel: normalizedEmail,
           summary: `Appointment alert (${bookingResult.appointment.bookingRef}) for ${parsed.data.name}`,
         },
         () => sendAppointmentNotificationEmail(bookingResult.appointment)
+      );
+
+      const confirmationResult = await dispatchAndTrackEmailNotification(
+        {
+          eventType: "appointment",
+          audience: "customer",
+          targetId: appointmentId,
+          actorLabel: normalizedEmail,
+          summary: `Appointment confirmation (${bookingResult.appointment.bookingRef}) to ${normalizedEmail}`,
+        },
+        () => sendAppointmentConfirmationEmail(bookingResult.appointment)
       );
 
       res.status(201).json({
@@ -1483,6 +1645,12 @@ async function buildApp(): Promise<express.Express> {
         emailNotification: {
           sent: emailResult.sent,
           ...(emailResult.reason ? { reason: emailResult.reason } : {}),
+        },
+        customerConfirmation: {
+          sent: confirmationResult.sent,
+          ...(confirmationResult.reason
+            ? { reason: confirmationResult.reason }
+            : {}),
         },
       });
     } catch {
@@ -1899,6 +2067,15 @@ async function buildApp(): Promise<express.Express> {
       sent: allAuditLogs.filter((a) => a.action === "email_notification_sent").length,
       failed: allAuditLogs.filter((a) => a.action === "email_notification_failed").length,
       skipped: allAuditLogs.filter((a) => a.action === "email_notification_skipped").length,
+      customerSent: allAuditLogs.filter(
+        (a) => a.action === "email_customer_confirmation_sent"
+      ).length,
+      customerFailed: allAuditLogs.filter(
+        (a) => a.action === "email_customer_confirmation_failed"
+      ).length,
+      customerSkipped: allAuditLogs.filter(
+        (a) => a.action === "email_customer_confirmation_skipped"
+      ).length,
     };
 
     res.json({
@@ -2833,6 +3010,22 @@ async function buildApp(): Promise<express.Express> {
       targetId: newTicket.id,
       detail: parsed.data.subject,
     });
+
+    await dispatchAndTrackEmailNotification(
+      {
+        eventType: "ticket",
+        audience: "business",
+        targetId: newTicket.id,
+        actorLabel: req.auth!.email,
+        summary: `Support ticket alert (${newTicket.priority}) from ${clientName}`,
+      },
+      () =>
+        sendSupportTicketNotificationEmail({
+          ticket: ticketResult.ticket,
+          clientEmail: req.auth!.email,
+          clientName,
+        })
+    );
 
     res.status(201).json({ ok: true, ticket: ticketResult.ticket });
   });
